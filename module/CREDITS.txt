@@ -1,0 +1,18 @@
+Commands & Colors: Samurai Battles Ultimate Edition (CCSB UE) - credits (licence terms: LICENSE.txt)
+
+- Commands & Colors: Samurai Battles is designed by Richard Borg and published by GMT Games, LLC (c) 2020 GMT Games.
+  The game's art (board, terrain tiles, block stickers, Command and Dragon cards, charts) is GMT Games' and is used under
+  GMT's Vassal permission, as published at gmtgames.com. Rules text summarised here is from the GMT rule book.
+- CCSB UE: module by Mark Benson (rules engine and interface, after his Commands & Colors: Napoleonics and Ancients
+  Ultimate Editions). All rights reserved for the module's own code.
+- The CCSB v2 Vassal module (Mark Benson), whose art, scenario set-ups and sounds this module uses.
+- Community scenarios (MM, MY series) published via commandsandcolors.net: by their designers (MY: Minakami Yuki).
+- Community reskinned Dragon card deck ("Event cards", optional card faces): layout by Alessandro Crespi after the idea
+  of Minakami Yuki, published via commandsandcolors.net (November 2025).
+- VarRobot, the computer opponent: Mark Benson's UE bot design (CCN UE's and CCA UE's heuristic player, ported to CCSB),
+  with his tactical guidance; Close Combat and First Strike judgement after the CCA strategies FAQ on commandsandcolors.net.
+- MM01 by Mark McG, published via commandsandcolors.net.
+- Samurai Naginata and Samurai No-Dachi unit blocks and rules: the commandsandcolors.net unit pages (GMT Edition, custom).
+- Card flip, dice, shuffle and marching sounds from the v2 module.
+- Battle sounds (cavalry gallop and charge, clash of blades, arrows, a unit eliminated): CCA UE's, mixed from CC0
+  recordings (OpenGameArt; no credit required) and CCN UE's gallop and collapse. Arquebus fire: CCN UE's musket shot.

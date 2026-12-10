@@ -1,0 +1,52 @@
+package ccsbue.engine;
+
+import ccue.engine.Msg;
+import ccsbue.engine.Board.Hex;
+import ccue.engine.Side;
+import java.util.*;
+
+/** What the engine is waiting for: who must act, what kind of input, and the legal choices. */
+public final class Decision {
+  public enum Kind {
+    PLAY_CARD,        // active player plays a Command card (cards = hand)
+    ORDER,            // select units/leaders to order (pieces = orderable), ORDERS_DONE to finish
+    MOVE,             // move ordered pieces, MOVES_DONE to finish
+    COMBAT,           // pick an ordered unit and a target, COMBAT_DONE to finish
+    RESPOND,          // defender's response to a declared Close Combat (options: STAND, FIRST_STRIKE, Dragon cards)
+    IGNORE_FLAGS,     // owner chooses how many flags to ignore (0..max)
+    RETREAT,          // owner chooses the next retreat hex (hexes)
+    LEADER_RETREAT,   // owner chooses where a lone leader retreats to (hexes; "SEPPUKU" in options)
+    ADVANCE,          // gain ground (hexes), or DECLINE
+    BONUS_ATTACK,     // bonus Close Combat target (hexes), or DECLINE
+    SELECT_PIECE,     // generic piece pick (a Dragon card's target), DECLINE to stop where allowed
+    SELECT_HEX,       // generic hex pick
+    CHOOSE,           // generic choice among options (RESPOND|option)
+    DRAGON,           // a Dragon card may be played now (options: card names), or DECLINE
+    PREROLL,          // before a combat roll: options ROLL, INSPIRE, Dragon card names
+    CHOOSE_CARD,      // Order One Unit: keep one of the cards drawn (cards); Wise Advisor: pick from the discard
+    DRAGON_DISCARD,   // end of turn: discard a Dragon card for 1 H&F (options), or DECLINE
+    END_CHOICE,       // end of turn: draw a Dragon card or take 2 H&F (options DRAGON, HONOR)
+    LEADER_CHECK,     // a leader casualty check waits for its roll (ROLL), made by the other side (subject = the leader)
+    GAME_OVER
+  }
+
+  public final Kind kind;
+  public final Side side;
+  /** English prompt (logs, tests); the UI renders {@link #msg} in the reader's language. */
+  public final String prompt;
+  public final Msg msg;
+  public final List<Hex> hexes = new ArrayList<>();
+  public final List<Integer> pieces = new ArrayList<>();
+  public final List<Card> cards = new ArrayList<>();
+  public final List<String> options = new ArrayList<>();
+  public int max;             // IGNORE_FLAGS maximum, or remaining selections
+  public boolean canDecline;  // DECLINE allowed
+  /** The piece this decision is about (the retreating unit, the advancing unit, the defender...), or 0. */
+  public int subject;
+
+  public Decision(Kind k, Side s, Msg msg, String english) { kind = k; side = s; this.msg = msg; this.prompt = english; }
+  @Override public String toString() {
+    return kind + " (" + side + "): " + prompt + (hexes.isEmpty() ? "" : " hexes=" + hexes) + (pieces.isEmpty() ? "" : " pieces=" + pieces)
+        + (options.isEmpty() ? "" : " options=" + options) + (cards.isEmpty() ? "" : " cards=" + cards) + (max > 0 ? " max=" + max : "");
+  }
+}

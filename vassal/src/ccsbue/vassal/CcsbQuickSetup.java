@@ -1,0 +1,100 @@
+package ccsbue.vassal;
+
+import ccsbue.ui.ViewOptions;
+import ccsbue.ui.ViewOptions.Opt;
+import ccue.setup.Profile;
+import ccue.setup.QuickSetupGame;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * CCSB's answers to core's Quick setup (core QuickSetupGame, docs/quick-setup.md; core standards "Play levels are core"),
+ * after CCA's CcaQuickSetup: each level turned into this module's own preferences, and its preferences read back into
+ * levels. Module preferences only: never VASSAL's global settings, the log pointer flashes or the match tie-breaks.
+ * Not in CCSB yet (left out of the questions or mapped to the nearest): Key moments sound, a phase that ends by itself
+ * (Full auto plays as Assisted), CCA's v4 counters and the solo card systems.
+ */
+final class CcsbQuickSetup implements QuickSetupGame {
+  final Supplier<Profile> stored;
+  final Supplier<String> startChoice; final Consumer<String> setStartChoice;
+  final BiConsumer<Opt, Boolean> save; final Consumer<String> saveDoubleClick;
+  final boolean guest, computer;
+
+  CcsbQuickSetup(Supplier<Profile> stored, Supplier<String> startChoice, Consumer<String> setStartChoice,
+                 BiConsumer<Opt, Boolean> save, Consumer<String> saveDoubleClick, boolean guest, boolean computer) {
+    this.stored = stored; this.startChoice = startChoice; this.setStartChoice = setStartChoice;
+    this.save = save; this.saveDoubleClick = saveDoubleClick; this.guest = guest; this.computer = computer;
+  }
+
+  static boolean on(Opt o) { return ViewOptions.on(o); }
+  void set(Opt o, boolean v) { ViewOptions.setQuiet(o, v); save.accept(o, v); }
+
+  @Override public Profile current() {
+    Profile p = stored.get().copy();
+    String dc = ViewOptions.doubleClick();
+    Profile.Automation was = p.automation;
+    p.automation = "NONE".equals(dc) ? Profile.Automation.HANDS_ON
+        : "ALWAYS".equals(dc) ? (was == Profile.Automation.FULL ? Profile.Automation.FULL : Profile.Automation.ASSISTED)
+        : Profile.Automation.STANDARD;
+    p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
+    p.show = on(Opt.BATTLE_CLOSEUP) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
+        : on(Opt.ANIMATION) ? Profile.Show.BRISK : Profile.Show.NONE;
+    p.sound = on(Opt.SOUND) ? Profile.Sound.ON : Profile.Sound.OFF;
+    p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : Profile.Units.BLOCKS;
+    String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
+    String mode = c[0], where = c.length > 3 ? c[3] : "";
+    if (!mode.isEmpty())
+      p.opponent = "COMPUTER".equals(mode) ? Profile.Opponent.COMPUTER : "SOLO".equals(mode) ? Profile.Opponent.SOLO
+          : "EMAIL".equals(where) ? Profile.Opponent.EMAIL : Profile.Opponent.ONLINE;
+    p.soloMode = Profile.SoloMode.NORMAL;
+    p.testReports = on(Opt.TEST_REPORTS);
+    // at the board game's pace only while play is hands on with no dice worked out ahead
+    if (p.style == Profile.Style.TABLE && (p.automation != Profile.Automation.HANDS_ON || on(Opt.DICE_PREVIEW))) p.style = Profile.Style.ADMIN;
+    return p;
+  }
+
+  @Override public void apply(Profile p) {
+    boolean table = p.style == Profile.Style.TABLE;   // the board game's pace: hands on, the sums the player's; rules always checked
+    if (table) p.automation = Profile.Automation.HANDS_ON;
+    if (table) ccue.ui.ChatPlace.suggest(ccue.ui.ChatPlace.Place.RIGHT);
+    // Automation: double-click does nothing (Hands on), only where it can be undone (Standard) or ends the phase (Assisted, Full auto)
+    boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.ASSISTED || p.automation == Profile.Automation.FULL;
+    String dc = hands ? "NONE" : assisted ? "ALWAYS" : "UNDOABLE";
+    ViewOptions.setDoubleClick(dc, false); saveDoubleClick.accept(dc);
+    // Board help
+    boolean full = p.help == Profile.BoardHelp.FULL, clean = p.help == Profile.BoardHelp.CLEAN;
+    set(Opt.ORDER_HINTS, !clean);
+    set(Opt.DICE_PREVIEW, !clean && !table);
+    set(Opt.CLICK_TO_ROLL, hands && !table);   // Click to Roll at Hands on (core v0.82.0); at the board game's pace the player does the sums
+    set(Opt.ARROWS, full);
+    set(Opt.TOOLTIPS, !clean);
+    set(Opt.CARD_ZOOM, !clean);
+    // Show
+    Profile.Show s = p.show;
+    boolean closeUp = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
+    set(Opt.BATTLE_CLOSEUP, closeUp);
+    set(Opt.DICE_ON_BOARD, closeUp);
+    set(Opt.RING_DICE, s == Profile.Show.CINEMATIC);
+    set(Opt.ANIMATION, !none);
+    set(Opt.COMBAT_WINDOW, !none);
+    set(Opt.MOVE_ANIM, closeUp);
+    // Sound (no Key moments level yet)
+    set(Opt.SOUND, p.sound != Profile.Sound.OFF);
+    // Units
+    set(Opt.FIGURES, p.units == Profile.Units.FIGURES);
+    // Usual opponent: the scenario chooser's opening choice, the side and computer level kept
+    if (!guest) {
+      String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
+      String side = c.length > 1 ? c[1] : "", level = c.length > 2 ? c[2] : "";
+      String mode = p.opponent == Profile.Opponent.COMPUTER ? "COMPUTER" : p.opponent == Profile.Opponent.SOLO ? "SOLO" : "TWO";
+      String where = p.opponent == Profile.Opponent.EMAIL ? "EMAIL" : p.opponent == Profile.Opponent.ONLINE ? "ONLINE" : "HERE";
+      setStartChoice.accept(mode + "|" + side + "|" + level + "|" + where + "|OPEN");
+    }
+    set(Opt.TEST_REPORTS, p.testReports);
+  }
+
+  @Override public boolean offers(Profile.Units u) { return u != Profile.Units.LABELS; }
+  @Override public boolean offersOpponent() { return !guest; }
+  @Override public boolean offersComputer() { return computer; }
+}

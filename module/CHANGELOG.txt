@@ -1,0 +1,347 @@
+Commands & Colors: Samurai Battles Ultimate Edition - change log
+
+0.0.25 (8 Dec 2026) - the log names the unit a leader is ordered with
+- When a Leadership card orders an attached leader, his unit is ordered with him, and the log now names both
+  ("<leader> is ordered with <unit>.") where it named only the leader (Mark, 8 Dec 2026, from the Varrobot v Yukibot
+  games; CCA, CCM and CCSB alike). Nothing in play changes.
+
+0.0.24 (8 Dec 2026) - the module's own Dock icon; one About on every system
+- macOS: while the module is open, the Dock shows its own icon instead of Vassal's: the new UE tile (the base box's title
+  and samurai framed on navy with a gold "UE"), rounded, with Vassal's badge in the corner, on Vassal 3.8 as it is (Mark,
+  8 Dec 2026: "implementing this custom fix to vassal about standards and mac desktop icons for the CCUE suite"). The
+  tile is also the module's About image for Vassal (its About Screen and aboutImage), as in CCN, CCA and CCM.
+- About where the system puts it: on macOS the application menu's About opens the module's About (before, Vassal's
+  splash, with the module's About in Help); on Windows and Linux Help ends with one "About Commands & Colors: Samurai
+  Battles UE" in place of "About VASSAL" (the Module Manager keeps Vassal's About).
+- The Dock's hover name still reads "java" on stock Vassal: only Vassal can change that.
+- Core v0.82.0 -> v0.87.0 (DockIcon; ModuleAbout on every system; rooms, pass and play: nothing to call yet).
+
+0.0.23 (7 Dec 2026) - step through VarRobot's turn; Click to Roll
+- Stepping through the computer's turn (Mark, 7 Dec 2026, from the CCA browser alpha; core v0.82.0): while VarRobot has a
+  step to make, a bar under the prompt says what it is doing and offers Pause, Next move and Auto, with the speed (Slow,
+  Normal, Fast: the same setting as the preference). Pause holds its next step: it still thinks, and its chosen step
+  waits for Next move, which plays it at once and pauses again. Auto (the default, and again at each new game) lets it
+  play on. Nothing in the game changes: no step is added to the record, the log or the wire; an undo drops a held step.
+  The Guest has no computer player, so no bar.
+- Click to Roll (Mark, 7 Dec 2026; core v0.82.0): a display option, on at Hands on in the Quick setup. When you choose a
+  target, before anything is sent the dice about to roll and the symbols that hit (by their die faces), with the flags'
+  retreat, are shown beside the target, with Roll N dice and Cancel (Esc too). Cancel sends nothing and leaves the unit
+  picked. It is yours alone: the game, its log and the other player's screen are as before.
+
+0.0.22 (7 Dec 2026) - an approved test report waits for the network
+- An approved test report now waits for the network (Mark, 6 Dec 2026: "a thought on reporting - leave it pending for
+  the next network connect, if approved"; core v0.81.0). When you press Send and the report service can't be reached (no
+  connection, or the service busy or down), the report is kept on this computer and goes by itself the next time the
+  module is online: at the next start, and every ten minutes while Vassal stays open. The chat says it is kept, and later
+  that it was sent, with the issue number. A report the service refuses for good is saved in the logs folder as before.
+
+0.0.21 (6 Dec 2026) - test reports offered by a prompt
+- Test reports are offered by a prompt, as CCN and CCA UE (Mark, 6 Dec 2026: "no github account required is the
+  requirement"; "prompt to report to github when they close a game or the game crashes. Except games that end normally
+  (close) with no actions taken"; "once one player per game reports, stop prompting"; "Wait for the close of the game or
+  the module itself"; core v0.79.0 TestReportPrompt): when a game with actions taken in it here is closed, over or not
+  (File › Close, another game, Vassal quit; Vassal waits for the answer), never at the moment it ends; after an error in
+  a game in play (in place of the automatic error report); and at the next start when Vassal closed during a game. A box
+  for your summary and comments, your email if you like (remembered, never on the tracker), Send or Not now.
+  Preferences › Game Setup still turns reports off. Every player may be offered it; once any player has sent a game's
+  report, no one is asked again. Before, the host's report went by itself at game over.
+- A game's report is known by a key from its first action (the same all game long, on every computer).
+- core v0.79.0 (from v0.75.1).
+
+0.0.20 (3 Dec 2026) - the Guest welcome
+- The Guest Module opens on a short welcome each time (core GuestIntro, v0.75.0; Mark, 3 Dec 2026: "an intro to the
+  module for the guest users. fire it every time with an option to skip"; "a 'Get you up and running' tour of the main
+  features ... assume transferring from Vassal v4/5"). Skip on every page. Welcome: what the Guest is, the big change
+  from the v4 and v5 modules, and a short note on the standard data the module sends (Privacy one click away). The game
+  window: its eight parts numbered, lit as you point at them. Good to know: Join a game, Back and Reset, hovering, F8
+  comments, the rule books and Report an issue. Help › Welcome to the Guest edition… opens it again. It replaces the
+  Guest screen that opened at start-up (still Help › About the Guest Module), and the Guest no longer opens the Quick
+  setup at a new install (Quick setup… stays on the Start Screen). The look page is left out until CCSB has a second
+  look (figure art). The full module is unchanged.
+
+0.0.19 (3 Dec 2026) - Back and Reset
+- Back and Reset, as in CCN (Mark, 3 Dec 2026: "Back should go back one action. Reset goes back to the last checkpoint
+  or start of current / previous (if just transitioned) phase"; now a core standard for every UE module). Undo is
+  Back: it takes back your last step. The new Reset button beside it takes back every step of the current phase, so
+  the phase starts again; when the phase has only just begun, it takes back the previous phase instead (for example
+  your moves, just after you finished moving). Reset never goes past dice, a card draw or the other side's answer:
+  it stops there, and its hover says what it will do.
+
+0.0.18 (3 Dec 2026) - greyed buttons readable
+- Greyed buttons stay easy to read (Mark, 3 Dec 2026, CCN 0.1.309's side panel: "learn how to properly grey out buttons -
+  they should still be readable!!"). A button that cannot be used now (Undo, Redo, Turn rules off…, a dialog's Back)
+  was drawn by the system as a see-through face with light grey text, which on the dark side panel was grey on grey.
+  It now keeps a solid stone-grey face, clearly unlike an enabled button's white, with its label in dark grey (6:1,
+  well above the 4.5:1 readability guide); Undo's and Redo's arrows are drawn the same dark grey. Every button of the
+  module does this (core v0.74.0, ReadableButton).
+
+0.0.17 (3 Dec 2026)
+- The game log is saved in the background after each action, as in CCA and CCN (core LogSaver), and no longer starts
+  a new Java program each time: Vassal's own save, used after every action until now, told its Module Manager about
+  the log by starting "ModuleManager --update-game" as a process of its own (Mark's iMac, 3 Dec 2026: one every 1 to 3
+  seconds in CCN). The Module Manager is told when the log is written at once (a report, the game closing). Closing a
+  game writes its log at once.
+- Core v0.73.1 (from v0.67.0). Core's 1 Dec asks (the official "May Ignore" mark, HexLabel retreat labels, card
+  activation) are not done here: still for the next feature build.
+
+0.0.16 (1 Dec 2026)
+- Prompt buttons by role (core standard, Mark 1 Dec 2026: "it's GO!!!"): Go green, Optional blue, Decline hollow,
+  Costly red, placed right after the sentence and in that order. Finish movement, Finish combat and Done ordering are
+  Costly (red, with a mark) while units could still act, and Go with a tick once none can. Spending a card shows it on
+  its button (the Dragon card, the First Strike card, the card to keep); Ignore flags shows the "May Ignore" flag and
+  the count; Inspire and Seppuku are Costly.
+- The step tag before the sentence: YOUR MOVE, YOUR CHOICE, WAITING, or NO CHOICE; solo and hot seat show the side's
+  own name in its army's colour. Your own prompt no longer starts with your side's name.
+- Point-and-click retreats: when a unit must take flags, every hex its retreat can end on is lit (for each number of
+  flags it may ignore, Stay on its own hex), labelled with the hexes moved, "Join leader" (it must stop there) or the
+  blocks it would lose; pointing at one draws the way there. One click answers the flags and makes the whole retreat.
+  The buttons and the unit's menu still work as before.
+- A forced retreat is announced: with one way open and nothing to choose, the unit is ringed and its way drawn for
+  about 1.5 seconds under NO CHOICE before it moves.
+- Greyed buttons stay readable (Undo, Concede, Override banners, Start game, a Dragon card waiting for a unit).
+- The secure dice are described in plain words: dice are rolled on a secure server and may be tracked against the game.
+- Core v0.67.0 (PromptKit, MarkerContrast with CCSB's own palette for its light sage battlefield).
+
+0.0.15 (1 Dec 2026)
+- The set-up shows the banners held at the start (core standard; Mark, 1 Dec 2026): an objective scored "at the start
+  of a turn" with temporary banners (a zone, a hill majority) is counted on the set-up itself, for both sides. A side
+  that already occupies it holds those banners from the start, shown on its banner bar and logged once, instead of
+  waiting for its first turn (MM01 Satomi, G39 Osaka). New games only; older logs replay as they were played.
+- Fix: in Koriyama Castle (G04), "across the river" ran over the shallow fords, so nearly the whole battlefield
+  counted and the Shinguto could win at their first turn. The fords now divide the banks as the river does (new games).
+- Core v0.65.0.
+
+0.0.14 (30 Nov 2026)
+- Fix: the Quick setup's words showed doubled apostrophes ("Let''s set the module up…"). They now come straight from
+  the shared core.
+
+0.0.13 (30 Nov 2026)
+- Quick setup and the play levels (core standards, "Play levels are core"): a few questions on a new install, and any
+  time from the Start Screen (Quick setup?), set how you like to play: the board game's pace or the module doing the
+  admin; Hands on, Standard, Assisted or Full auto (Full auto plays as Assisted until a phase can end by itself); how
+  much help the battlefield gives; how much is shown; sound; blocks or figures; your usual opponent (the scenario
+  chooser now opens on it, and remembers the last start); and the name to show in games.
+- Report a game (Start Screen and Tools): a report of the open game, one log, several logs of one game joined in play
+  order, or a match: Overview (heading, players, result, the figures and the battlefield at the end), Extended (the
+  banners won and leaders lost, turn by turn, with a picture of the battlefield at each banner) or Full (every line of
+  the battle log), with a video if ticked. One folder per report (Report.html, Report.txt, the pictures and the logs),
+  its text on the clipboard ready for a forum post.
+- Discord status: "Playing Vassal · C&C Samurai Battles · <battle> · Turn 6 · Red 3 – 2 Blue", at the level set in
+  Preferences (nothing, the game, the game and the battle, or everything).
+- Line of sight shared: hold Cmd (Mac) or Ctrl while drawing the thread and your opponent sees it too, with your name,
+  for about 12 seconds (never logged). The thread itself now comes from the shared core.
+- Long scenario names wrap in the scenario chooser instead of being cut short.
+- Fix: Make a video stopped at once with an error (the video maker could not start without a screen).
+- The battle report says "Samurai Battles" (it said "Ancients").
+
+0.0.12 (30 Nov 2026)
+- VarRobot, the computer opponent (Mark, 30 Nov 2026: "develop bots for CCM and CCSB"): choose Opponent: Computer:
+  VarRobot (Standard) in the scenario chooser. It is CCA UE's heuristic player brought to Samurai Battles: it plays the
+  card that orders most, moves for the best attack against the least danger, battles by expected hits and banners less
+  the battle back, plays First Strike when its battle back would hurt, and retreats toward safety. Against random play
+  it won 101 of 104 games (every scenario, both sides). Dragon cards and Honor & Fortune spending are its next step.
+- The full set of map buttons down the battlefield's right edge, as CCN UE and CCA UE (Mark: "these should be core
+  already"): zoom, whole battlefield and own window, then line of sight (drag from a unit to see what blocks the line),
+  comment on the last action, a photo of the battlefield, and the report and video once the game is over.
+- Error reporting as CCA UE: an error is reported by itself to the public issue tracker (vassal-module-issues), once
+  per fault and at most three a session, with no GitHub account needed; Help › Report an issue sends one the same way.
+- The chat is saved beside each game's log ("Game NNN chat.txt"), each line marked with the game's turn and action.
+- Help › Rules: GMT's rule book, and the CDG solo system's rules and play sheet, open in the computer's PDF viewer.
+- The scenario chooser in the CCN UE / CCA UE look: a dark header; the list down the left with the code, the name and
+  the year; grouped by game box / designer (Base Game first, then each community designer marked ✎); every section
+  closed at the start of a session; filters for format, length, special rule type and community scenarios; the
+  players and options down the right with Start at the foot. The filters and the scenario are kept for the session.
+- The Start Screen and About as CCN UE and CCA UE: the module's picture, What's new, the verbs (New game, Join, Open,
+  Learn) and About… and Quit; About keeps Credits, Buy the game and Licence. "‹ Start Screen" at the scenario
+  chooser's top left goes back.
+- Tools menu: Start Screen and Make a video from a game log (module utilities in Tools, not File). The video's file
+  chooser is the Mac's own on a Mac.
+- "Vassal", not "VASSAL", in the module's words. MM01's designer (Mark McG) is named.
+- Built on the shared UE core v0.61.0.
+
+0.0.11 (30 Nov 2026)
+- The dice are drawn as a true rounded cube: the corners are transparent, with no square edges around the die (Mark,
+  30 Nov 2026: "dice corners - should be transparent"), as CCA UE 0.1.252.
+- The dice now scale with the board at every zoom, always 17 mm against the 54 mm hex (they were held at a 30-pixel
+  minimum, which made them too big when zoomed out).
+- Built on the shared UE core v0.56.1.
+
+0.0.10 (30 Nov 2026)
+- The thrown dice are drawn as GMT's black C&C dice (Mark's photo, 30 Nov 2026): 17 mm against the board's 54 mm hex
+  (was 18 mm), the symbol 16 mm across, rounded glossy corners and edges, faces in opposite pairs (circle/square,
+  triangle/flag, Honor & Fortune/swords). "To the table" is now the default dice animation (as CCA UE); the dice tray
+  is still in the Display options.
+- Built on the shared UE core v0.56.0 (its thrown dice, ccue.ui.Dice3D).
+- Privacy fix (19 Nov 2026; CCA 0.1.84): the Fair Play game label no longer carries your VASSAL password (VASSAL's getUserId() is the Password preference, and the label shows on the service's audit page); it is the scenario and date only. Request ids between the players' modules use a random tag, and a missing VASSAL name shows as "Player".
+- Built on the shared UE core v0.10.1. The module is now named "Commands & Colors: Samurai Battles Ultimate Edition";
+  your settings (name, password, display) carry over from the old name the first time it opens.
+- The module file no longer carries its source code (it travels separately), and its sounds sit in their own folder.
+- If the screen stops responding, a note is written to the logs folder to help find the cause.
+- From CCA UE 0.1.67 (the shared interface the UE modules now have in common):
+  - The module opens on a front page: Learn, New game, Join, Open. New game asks Where: here, online or by email;
+    online, the game's room is made for you and the other player finds it under Join. Open lists your recent games.
+  - Start is pressed by the player of the side that moves first, and the log says who pressed it. Each game records
+    which version of the module made it and the oldest that can play it; an older module says so instead of failing.
+  - Online, after every move both computers compare short fingerprints of the game; if they differ, the module says
+    so and offers to get the game from the other player (More... > Get the game from...).
+  - Played cards land on the battlefield and can be dragged to the In Play area or aside. One click on a card plays it.
+  - The battle log names every unit and army in its side's colour and gives each hex's coordinate.
+  - Each unit's state (ordered, moved, battled, the battle being fought) is an outline on its hex.
+  - Click a side's Victory Banners for its banner track. When the battle ends, a window shows who won and how,
+    with Play again, Swap sides (a Match of two games) and Save and exit (a saved game, a picture and a battle report).
+  - Dice can be thrown onto the battlefield (Display > Dice animation); movement and battle sounds by unit type.
+  - Flags that may be ignored but would cost blocks if taken are ignored by themselves (Preferences), and a retreat
+    with only one way goes by itself.
+  - Alpha test reports: at the end of each game, one report goes to the issue tracker (you are asked first; Preferences
+    turns it off); F8 or More... > Comment... adds a note to the game for the testers' report.
+  - Record video (More...), Help > Community links, Help > About as one page.
+  - The hand can lie down the left (as before), across the top or across the bottom (More... > Hand), or in a window
+    of its own; the Dragon cards go with it in every layout.
+  - Battle sounds by unit: cavalry gallop and charge, the clash of blades, arrows, arquebus fire, a unit eliminated.
+  - The Guest Module (CCSamuraiBattlesUltimate-Guest.vmod): for players who do not own the game; it joins games and
+    browses the scenarios but cannot set one out or start it.
+  - Manual: More... > Manual > Play in Manual... lets you play your army by hand (drag units, roll dice, order, draw and
+    discard), each change logged; Back to the rules checks the position first. Online, the opponent is asked.
+- Card and piece enlargements as in CCN UE and CCA UE 0.1.67: never open under the pointer, keep clear of
+  the menu bar, the Dock or task bar and the battlefield's zoom buttons, and if the system still puts one
+  under the pointer it moves off once and stays (no more flicker near a window or screen edge). A hand
+  card's enlargement goes when the game moves on (core standard "A card's enlargement goes with the card").
+- The pointer (as on Board Game Arena; from CCN UE via CCA UE 0.1.68): Alt + click (Option + click on a Mac)
+  turns your pointer on, and the other players see a pointing finger with your name follow your mouse, on
+  the same place of the battlefield whatever their zoom or view side; hold Alt / Option to flash it; its
+  flashes are kept in the log for games by email (Display option, on by default).
+- The battle log: what happened since your last action sits on a soft band that fades over your next
+  action or two; cards played, banners and units and Leaders lost are bold for good.
+- Dice on the battlefield (with "ring the dice" on): only the dice that took effect are ringed: no ring on
+  hits beyond the target's last block, none on the flags of a unit the hits eliminated, and flags ignored
+  (a Bodyguard ignores them all) lose their ring.
+
+0.0.9 (7 Nov 2026)
+- Built on the shared UE core v0.6.3 (it adds the computer-opponent and legacy-log tools only; no change to play).
+- G37 Sekigahara (East of Mt. Nangu) is ready: the Mori units on and beside Mt. Nangu may be ordered only with Order One
+  Unit Left, and the Chosokabe units in the far corner only with Order One Unit Right, until each has been ordered once.
+- MY08 Arita-Nakaide 02 (community) is ready: Aiou Mototsuna's samurai foot unit may move 2 hexes without battling, and
+  Kumagai Motonao may inspire a unit with up to 2 tokens (+1 die each).
+- MY11 Uedahara (community) is ready: the first Murakami unit to end a turn next to the Takeda command tent gains the
+  Murakami 5 Honor & Fortune and costs the Takeda 5 (a Lack of Honor roll for any they cannot pay). The battle notes do
+  not say who moves first, so the players roll for it.
+- MY07 Arita-Nakaide 01 and MY09 Arita-Nakaide 03 (community) are ready. Efficient Command: while Mouri Motonari is on
+  the battlefield, the Mouri may order 2 more units from any section; the last units ordered are the extra ones, and they
+  may move but not battle, and no card acts on them. MY07: a Takeda unit on a village at the start of a Takeda turn
+  destroys it for 1 Victory Banner, the Takeda win only with both villages destroyed, and the Mouri levies give no
+  banner. MY09: Takeda Motoshige inspires with +2 dice, and costs the Takeda 1 Honor & Fortune at the start of each of
+  their turns while he is on their side of the Matauchigawa (or in it); Aiou Mototsuna as in MY08.
+- MY04, MY05 and MY06 Shizugatake (community) are ready. Oni-Genba's Rampage: when the unit with Sakuma Morimasa attacks
+  in close combat (not in battle back), its Honor & Fortune symbols give no tokens; each is a flag on every enemy unit
+  next to it, taken in the order their owner chooses (each may ignore flags as usual). MY06: at the end of any turn with
+  Hashiba Hideyoshi next to Maeda Toshiie, Maeda and his three units leave the battle with no banners; Shibata
+  Katsuie's main camp is the Shibata army's own (the community module had set its blocks up in blue).
+- MY02 Usayama Castle, MY03 Tennouji and MY10 Sawayama Castle (community) are ready, with their special units:
+  Monks (1 hex and battle, may ignore 1 flag, may inspire themselves), Ninja Troopers (3 blocks; retreat 1-3 hexes a flag
+  for 1 token a flag; enemy units next to them lose all terrain protection; when inspired, their flags cannot be ignored)
+  and Akazonae cavalry (after a close combat roll, any swords may be turned into flags). Ashigaru Attack does not count
+  Monks or Ninjas. MY02: after an Alliance turn with an Order One Unit card, a full-strength unit may join on the Alliance
+  baseline. MY03: no Victory Banner win; Toyotomi win by eliminating Tokugawa Ieyasu or entering his tent, Tokugawa by
+  destroying every Toyotomi unit; the Tokugawa lose 2 tokens a loss and the Toyotomi a Command card every 2 losses; the
+  first Toyotomi unit next to the tent gains them 5 tokens and costs the Tokugawa 5.
+- MY01 Yamazaki (community) is ready, so all 52 scenarios now play: the side with fewer units on Mt. Tennouzan orders one
+  unit fewer than its card says (at least 1), and at the start of each Hashiba turn with 2 or more Hashiba units on the
+  Akechi side of the Enmyoujigawa the Akechi lose 1 Honor & Fortune. The second army is named Hashiba (was "Blue").
+
+0.0.8 (6 Nov 2026)
+- Built on the shared UE core v0.3.0: the sides, messages, action text, seeded dice and dice service client are now
+  the core's (cc-ue-core). No change to play: games and logs made with 0.0.7 replay exactly as before.
+- Help > "Copy debug details".
+- Attached Leaders (as the other UE modules): a click on the unit is the unit's, and only a click on the Leader's own
+  block orders or picks the Leader. In new games, a unit and its Leader that were both ordered separately move
+  separately (the unit no longer carries him off). When a piece could move onto a hex that holds another piece that
+  can move, a menu asks: "Move ... here" or "Select ... to move".
+- Dice tray: titled "<Side> roll" on the side's colour, showing only the last roll (the full account is in the battle
+  log), and larger on zoomed-out views so the dice stay at least about 40 pixels.
+- Pinned unit aids work like the dice tray: drag one anywhere to move it, click it to close it. Nothing under the tray
+  or an aid reacts to the mouse or shows its hover card.
+- Player Aids is a toggle (a second press closes it), and Battle Notes is its first tab, so the separate Battle Notes
+  button is gone; Scenario tour takes its place.
+- Gain ground and bonus attacks are declined by clicking the next unit to battle, which is then picked.
+- Pieces that have done everything this turn show a grey base and a tick.
+- Preferences are starting values, on two tabs: "CCSB UE: Display" (look and handling) and "CCSB UE: Game set-up"
+  (quick start, solo options, logging, the Dragon card faces, the dice service address). They apply when a game starts
+  or is opened; choices made in a game are for that game only and are never written back. In the game, the new
+  Display... button holds the display choices; More... keeps the game's own.
+- Only the clicked copy of a duplicated Command card is picked.
+- Rules fix (new games only): a cavalry unit on a field, or attacking a unit on a field, rolls at most 2 dice in ranged
+  combat too, as the rule book and the Terrain Effects Chart say ("battles with a maximum of 2 dice"); earlier builds
+  capped only close combat. Found by the new rules-matrix test; games started earlier replay as they were.
+
+0.0.7 (6 Nov 2026)
+- Results recording (cc-ue-core results): beside each automatic game log, "Game NNN.times" (when each action was
+  applied, here or received, and RESUME when a saved game is continued) and "Game NNN.seats" (which sides this
+  computer's player held). The game itself records, for each roll, the faces that could have hit, and why the game
+  ended; replays of earlier saves are unchanged.
+- The first-player roll (G22, G23) shows in the roll list too.
+- Secure dice through the shared Fair Play service (cc-ue-core): each roll is numbered and signed by the service
+  for this game (module CCSBue); numbers only go up, and a skipped number shows in the log as a re-roll.
+- LICENSE.txt: the module is published only on vassalengine.org; owners of the game point other players to that page.
+- Issue reports carry the debug details (as CCN UE): the module and computer, the decision in hand, the last log lines
+  and every action of the game, so it can be replayed exactly. They go on the clipboard, into the report folder
+  ("Debug details.txt") and into the form's Debug details box. More... > "Copy debug details" copies them at any time;
+  More... > "Report an issue (GitHub)..." opens the report.
+- The module file is now CCSamuraiBattlesUltimate.vmod.
+
+0.0.6 (4 Nov 2026)
+- LICENSE.txt: GMT Games' terms for its material; the module's code and Mark Benson's own material all rights
+  reserved; community material credited.
+- Bug reports: an error in the module's own code opens its own dialog (Report on GitHub, Copy details, Close). The
+  report goes to the shared UE issue tracker (RiverWanderer-Vassal/cc-ue-issues) on the Samurai Battles form, with
+  the module, VASSAL and computer details, the scenario, the game state, the error and the game log's path filled in.
+  Errors in VASSAL itself still go to VASSAL's own dialog.
+- Help > "Report an issue (GitHub)...": the shared UE reporter. It prepares a folder with this game's log and saved
+  game (zipped, as GitHub accepts neither file type) and a screenshot, opens it, and opens the Samurai Battles form (or
+  the rules question/request form) with the details filled in. The error dialog's Report button uses the same flow.
+- The module is now named "Commands & Colors: Samurai Battles UE" (no dash), as the other UE modules. Older saves may
+  show VASSAL's "different module" warning once; they still load.
+- The battle log never scrolls sideways: it wraps to the column, and the turn bars fit it (from CCA UE 0.1.3).
+
+0.0.5 (4 Nov 2026)
+- Hand cards grow as the hand column is widened (drag its divider): up to the zoomed size (hovering then no longer
+  zooms), or until the whole hand would no longer fit with a small gap between cards.
+- Battle log: each entry opens with an icon for its action (card played, order, move, close combat, ranged fire,
+  retreat, blocks lost, eliminated, H&F, banner) and the unit's own block; dice show as die faces; each turn opens with
+  a bar in the side's colour; the last action's entries are highlighted.
+
+0.0.4 (4 Nov 2026)
+- The Army Commander killed: his remaining Bodyguard blocks stay in the command tent, and the tent stays, until they are
+  eliminated (C&C.net FAQ); they no longer surrender.
+
+0.0.3 (4 Nov 2026)
+- Hidden hands: reaction pauses no longer give a hand away. The defender is asked before every close combat, and the
+  opponent's Dragon card windows open, whenever a First Strike or a playable Dragon card could be held, judged only from
+  what the other player can see (discards, cards in play, his own hand, H&F, the board). Answering offers "Skip
+  reactions this turn" and "Skip reactions until further notice"; More... > "Pause for ... reactions" turns them back on.
+- Fields no longer block line of sight (rule book; the Terrain Effects Chart says otherwise).
+- Optional card faces: the community reskinned Dragon card deck (More... > Display options).
+- New units: Samurai Naginata and Samurai No-Dachi (commandsandcolors.net unit pages); No-Dachi H&F transfers.
+
+0.0.2 (4 Nov 2026)
+- Scenario victory objectives enforced: temporary banners for units across a river or ravine (G04, G16, G26) or on
+  Konodai (MM01); permanent banners for Arai village and Hitotori bridge (G34); a banner per section clear of the
+  enemy (G18, G19, G37); hill majority (G39); Mori Ashigaru Spearmen leaving across the Tajii (G05); extra banners
+  for named leaders (G03, MY06, MY09).
+- The Tedori River (G32): the Oda draw only with 3 units across; banners for either side as the notes. Lake Yogo
+  impassable (MY04, MY05).
+- The Imagawa hand grows from 2 to 5 cards (G12); rolling for the first player (G22, G23); Niiyama Castle as a building (G21); the tombs impassable (G40).
+- Koriyama Castle's second army is the Amako; Konodai's starting cards, Dragon cards and H&F as the battle notes.
+- 40 of the 52 scenarios now fully rules-enforced (was 23).
+- The combat dice window places itself clear of every unit and leader in or near the battle (targets and their
+  neighbours, ordered units and their possible targets, the hexes and pieces of the current choice), and of other
+  pieces where the board allows.
+
+0.0.1 (4 Nov 2026) - first build
+- Fully rules-enforced Standard game (GMT 2020 rule book, Reference Card, Terrain Effects Chart): the 60 Command cards,
+  all 40 Dragon cards with their timing, Honor & Fortune (common pool, inspiration, retreat costs, Lack of Honor),
+  superior stature and rank, leader casualty checks, lone leaders and seppuku, the Army Commander and his Bodyguard,
+  command tents, gaining ground, bonus close combat, battle back, bolster morale, every terrain type.
+- The 52 scenarios of the v2.0a06 module converted (G01-G40, MM01, MY01-MY11); those whose special rules are all
+  enforced can be played, the others are listed (on request) and marked as not yet rules-complete.
+- The CCN/CCA UE interface, adapted: H&F and Dragon cards in the status strip, Dragon cards in the hand column, the
+  Dragon cards in play and the H&F pool on the card table, choices on the prompt bar.

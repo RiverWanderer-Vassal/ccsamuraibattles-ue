@@ -1,0 +1,418 @@
+package ccue.ui;
+
+import ccue.setup.Profile;
+import ccue.setup.QuickSetupGame;
+import ccue.setup.SetupStrings;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GraphicsEnvironment;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Rectangle;
+import java.awt.Window;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+
+/**
+ * The Quick setup (docs/quick-setup.md; standards, "Quick setup"; Mark, 22 Nov 2026): on a new install it comes before
+ * the About page, in the About page's colours, and walks through a few questions: who the player is, how much the
+ * module does for him, how much help and show he wants, how the units are drawn, whom he usually plays and what he
+ * agrees to share. It ends on the About page, whose Quick setup… button ({@link #aboutButton}) runs it again.
+ *
+ * Pages are cheap Swing components built on the event thread; nothing here reads or writes files. Apply hands the
+ * profile to the game's hook ({@link QuickSetupGame#apply}) and to {@code done}; storing it (off the event thread) is
+ * ccue.vassal.QuickSetupLink's.
+ */
+public final class QuickSetup extends JPanel {
+  /** The pages' text width: the window stays well under the popup standard (half of a 1440-wide screen). */
+  static final int TEXT_W = 520;
+  static final Color PANEL = new Color(23, 36, 77), PANEL_EDGE = new Color(58, 71, 112), CHOSEN = new Color(28, 63, 134),
+      MUTED = new Color(0xb9b3a4), FOOT = new Color(12, 22, 52);
+
+  final QuickSetupGame game; final Strings strings; final Function<String, String> privacyT;
+  final Profile before, p;
+  final List<String> pages = new ArrayList<>();
+  int page;
+  final JPanel body = new JPanel(new BorderLayout());
+  final JButton back, skip, next;
+  Consumer<Profile> done;
+  boolean moreNames;
+
+  public QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT) { this(game, strings, privacyT, null); }
+  /** {@code picture}: the About page's picture (images/about.png), shown as a band across the top so the setup reads as
+   *  the About page's first part; null for none. */
+  public QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT, java.awt.image.BufferedImage picture) {
+    super(new BorderLayout());
+    this.game = game; this.strings = strings; this.privacyT = privacyT;
+    before = game.current().copy(); p = before.copy();
+    moreNames = !p.ccnNet.isEmpty() || !p.bgg.isEmpty() || !p.vassalForum.isEmpty() || !p.discord.isEmpty();
+    pages.add("welcome"); pages.add("me"); pages.add("experience"); pages.add("style"); if (p.style != Profile.Style.TABLE) pages.add("automation"); pages.add("help"); pages.add("show"); pages.add("units");
+    if (game.offersScreen()) pages.add("screen");
+    if (game.offersOpponent()) pages.add("opponent");
+    pages.add("share"); pages.add("summary");
+    setBackground(FrontDoor.NAVY);
+    body.setOpaque(false); body.setBorder(BorderFactory.createEmptyBorder(18, 36, 14, 36));
+    add(body, BorderLayout.CENTER);
+    if (picture != null) add(band(picture), BorderLayout.NORTH);
+    JPanel foot = new JPanel(new BorderLayout()); foot.setBackground(FOOT); foot.setBorder(BorderFactory.createEmptyBorder(8, 30, 8, 30));
+    back = new ReadableButton(t("setup.back")); back.setName("setup.back"); back.addActionListener(e -> go(page - 1));
+    skip = new ReadableButton(t("setup.skip")); skip.setName("setup.skip"); skip.addActionListener(e -> finish(null));
+    next = new ReadableButton(t("setup.next")); next.setName("setup.next"); next.setFont(next.getFont().deriveFont(Font.BOLD));
+    next.addActionListener(e -> { if (page == pages.size() - 1) finish(p); else go(page + 1); });
+    JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); left.setOpaque(false); left.add(back);
+    if (privacyT != null) left.add(PrivacyNotice.link(privacyT, FrontDoor.GOLD));
+    JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0)); right.setOpaque(false); right.add(skip); right.add(next);
+    foot.add(left, BorderLayout.WEST); foot.add(right, BorderLayout.EAST);
+    add(foot, BorderLayout.SOUTH);
+    go(0);
+  }
+
+  /** The picture scaled to the window's width, at most {@link #BAND_H} high (its middle kept), fading into the navy below. */
+  static final int BAND_H = 150;
+  static JComponent band(java.awt.image.BufferedImage im) {
+    int w = TEXT_W + 72; double f = (double) w / im.getWidth(); int h = (int) Math.round(im.getHeight() * f), bh = Math.min(h, BAND_H);
+    java.awt.image.BufferedImage out = new java.awt.image.BufferedImage(w, bh, java.awt.image.BufferedImage.TYPE_INT_RGB);
+    java.awt.Graphics2D g = out.createGraphics();
+    g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    g.drawImage(im, 0, -(h - bh) / 2, w, h, null);
+    g.setPaint(new java.awt.GradientPaint(0, bh * 0.55f, new Color(16, 28, 64, 0), 0, bh, FrontDoor.NAVY)); g.fillRect(0, 0, w, bh);
+    g.dispose();
+    JLabel l = new JLabel(new javax.swing.ImageIcon(out)); l.setName("setup.picture"); return l;
+  }
+
+  String t(String key, Object... a) { return SetupStrings.t((k, x) -> strings == null ? null : strings.t(k, x), key, a); }
+  /** The number of question pages (not the welcome or the summary). */
+  int questions() { return pages.size() - 2; }
+  public String pageName() { return pages.get(page); }
+  public Profile answers() { return p; }
+
+  void go(int i) {
+    page = Math.max(0, Math.min(pages.size() - 1, i));
+    body.removeAll();
+    body.add(build(pages.get(page)), BorderLayout.NORTH);
+    FrontDoor.available(back, page > 0, null);   // readable when greyed ("Unavailable buttons readable")
+    skip.setVisible(page < pages.size() - 1);
+    next.setText(t(page == 0 ? "setup.start" : page == pages.size() - 1 ? "setup.apply" : "setup.next"));
+    body.revalidate(); body.repaint();
+    Window w = SwingUtilities.getWindowAncestor(this);
+    javax.swing.JRootPane rp = SwingUtilities.getRootPane(this);
+    if (rp != null) { rp.setDefaultButton(next); next.requestFocusInWindow(); }
+  }
+
+  void finish(Profile chosen) {
+    if (chosen != null) game.apply(chosen);
+    Window w = SwingUtilities.getWindowAncestor(this);
+    Consumer<Profile> d = done; done = null;   // once only (a window close after Apply does not report a skip)
+    if (w != null) w.dispose();
+    if (d != null) d.accept(chosen);
+  }
+
+  JComponent build(String name) {
+    JPanel c = column();
+    switch (name) {
+      case "welcome":
+        c.add(step(t("setup.welcome.step"))); c.add(head(t("setup.welcome.head")));
+        c.add(text(t("setup.welcome.text", questions()), FrontDoor.CREAM)); c.add(text(t("setup.welcome.skipNote"), MUTED));
+        break;
+      case "me": me(c); break;
+      case "experience": experience(c); break;
+      case "style": style(c); break;
+      case "automation": choices(c, "automation", Profile.Automation.values(), p.automation, Profile.DEFAULTS.automation, v -> { p.automation = v; touched.add("automation"); }); break;
+      case "help": choices(c, "help", Profile.BoardHelp.values(), p.help, Profile.DEFAULTS.help, v -> p.help = v); break;
+      case "show": choices(c, "show", Profile.Show.values(), p.show, Profile.DEFAULTS.show, v -> p.show = v); sound(c); break;
+      case "units": {
+        List<Profile.Units> us = new ArrayList<>(); for (Profile.Units u : Profile.Units.values()) if (game.offers(u)) us.add(u);
+        if (!us.contains(p.units)) p.units = Profile.Units.BLOCKS;
+        choices(c, "units", us.toArray(new Profile.Units[0]), p.units, Profile.DEFAULTS.units, v -> { p.units = v; touched.add("units"); }); break;
+      }
+      case "screen":
+        choices(c, "screen", Profile.Screen.values(), p.screen, Profile.DEFAULTS.screen, v -> p.screen = v);
+        c.add(text(t("setup.screen.note"), MUTED)); break;
+      case "opponent": {
+        List<Profile.Opponent> os = new ArrayList<>(); for (Profile.Opponent o : Profile.Opponent.values()) if (o != Profile.Opponent.COMPUTER || game.offersComputer()) os.add(o);
+        if (!os.contains(p.opponent)) p.opponent = Profile.Opponent.ONLINE;
+        choices(c, "opponent", os.toArray(new Profile.Opponent[0]), p.opponent, Profile.DEFAULTS.opponent, v -> { p.opponent = v; soloRow(); });
+        solo(c); break;
+      }
+      case "share": share(c); break;
+      default: summary(c); break;
+    }
+    return c;
+  }
+
+  /** The pages the player has answered by hand: an Experience answer no longer presets them. */
+  final Set<String> touched = new HashSet<>();
+  /** Experience: New, Board game ★, on VASSAL (the v4/v5 split of v0.44 is now the play style page). */
+  void experience(JPanel c) {
+    choices(c, "experience", Profile.Experience.values(), p.experience, Profile.DEFAULTS.experience, v -> { p.experience = v; p.earlier = Profile.Earlier.ANY; });
+  }
+  /** How do you like to play? (Mark, 24 Nov 2026): the module does the admin ★, or the board game's pace (you drag the
+   *  pieces and give each command; the rules are still checked). Each says which earlier module it is closest to, where
+   *  the game names them. */
+  void style(JPanel c) {
+    c.add(questionStep()); c.add(head(t("setup.style.head")));
+    List<JButton> all = new ArrayList<>();
+    for (Profile.Style v : Profile.Style.values()) {
+      String label = t("setup.style." + v.name()); if (v == Profile.DEFAULTS.style) label = t("setup.default", label);
+      String what = t("setup.style." + v.name() + ".text");
+      String closest = game.earlierModule(v == Profile.Style.TABLE ? Profile.Earlier.RULES_FREE : Profile.Earlier.ASSISTED);
+      if (closest != null) what = what + " " + t("setup.style.closest", closest);
+      JButton b = answer(label, what, p.style == v);
+      b.setName("setup.style." + v.name());
+      b.addActionListener(e -> { p.style = v; preset(); go(page); });   // rebuilt: the question count changes
+      all.add(b); c.add(b); c.add(Box.createVerticalStrut(6));
+    }
+  }
+  /** The board game's pace starts at the most hands-on level and needs no levels page; the admin answer puts the level
+   *  back and shows the page. A level chosen by hand is kept. */
+  void preset() {
+    boolean table = p.style == Profile.Style.TABLE;
+    if (!touched.contains("automation")) p.automation = table ? Profile.Automation.HANDS_ON : before.automation;
+    int i = pages.indexOf("automation");
+    if (table && i >= 0) pages.remove(i);
+    else if (!table && i < 0) pages.add(pages.indexOf("style") + 1, "automation");
+  }
+
+  // ---- pieces of a page
+  static JPanel column() { JPanel c = new JPanel(); c.setLayout(new BoxLayout(c, BoxLayout.Y_AXIS)); c.setOpaque(false); return c; }
+  JComponent progress() {
+    int n = questions(), done = Math.min(page, n);
+    JComponent bar = new JComponent() {
+      @Override protected void paintComponent(java.awt.Graphics g) {
+        int w = getWidth(), gap = 4, seg = (w - gap * (n - 1)) / Math.max(1, n);
+        for (int i = 0; i < n; i++) { g.setColor(i < done ? TourHighlight.BLUE : PANEL_EDGE); g.fillRoundRect(i * (seg + gap), 0, seg, 4, 3, 3); }
+      }
+    };
+    bar.setPreferredSize(new Dimension(TEXT_W, 4)); bar.setMaximumSize(new Dimension(TEXT_W, 4)); bar.setAlignmentX(LEFT_ALIGNMENT);
+    return bar;
+  }
+  JComponent step(String s) {
+    JLabel l = new JLabel(s.toUpperCase()); l.setForeground(FrontDoor.GOLD); l.setFont(l.getFont().deriveFont(Font.PLAIN, 11.5f));
+    l.setBorder(BorderFactory.createEmptyBorder(10, 0, 4, 0)); l.setAlignmentX(LEFT_ALIGNMENT); return l;
+  }
+  JComponent questionStep() {
+    JPanel c = column(); c.setAlignmentX(LEFT_ALIGNMENT);
+    c.add(progress()); c.add(step(t("setup.step", page, questions()))); return c;
+  }
+  static JComponent head(String s) {
+    JLabel l = new JLabel("<html><body style='width:" + css(TEXT_W) + "px'>" + esc(s) + "</body></html>"); l.setForeground(FrontDoor.CREAM);
+    l.setFont(l.getFont().deriveFont(Font.BOLD, 19f)); l.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0)); l.setAlignmentX(LEFT_ALIGNMENT); return l;
+  }
+  static JComponent text(String s, Color colour) {
+    JLabel l = new JLabel("<html><body style='width:" + css(TEXT_W) + "px'>" + esc(s) + "</body></html>"); l.setForeground(colour);
+    l.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0)); l.setAlignmentX(LEFT_ALIGNMENT); return l;
+  }
+  /** Swing's HTML reads a CSS width in points (4/3 of a pixel): the width to write for {@code px} screen pixels. */
+  static int css(int px) { return px * 3 / 4; }
+  static String esc(String s) { return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"); }
+
+  /** A page of answers, one chosen: each a wide button with its name and what it does, the chosen one in tour blue. */
+  <E extends Enum<E>> void choices(JPanel c, String key, E[] values, E chosen, E def, Consumer<E> set) {
+    c.add(questionStep()); c.add(head(t("setup." + key + ".head")));
+    List<JButton> all = new ArrayList<>();
+    for (E v : values) {
+      String label = t("setup." + key + "." + v.name()); if (v == def) label = t("setup.default", label);
+      JButton b = answer(label, t("setup." + key + "." + v.name() + ".text"), v == chosen);
+      b.setName("setup." + key + "." + v.name());
+      b.addActionListener(e -> { set.accept(v); for (JButton o : all) mark(o, o == b); });
+      all.add(b); c.add(b); c.add(Box.createVerticalStrut(6));
+    }
+  }
+  static JButton answer(String label, String what, boolean chosen) {
+    JButton b = new ReadableButton("<html><body style='width:" + css(TEXT_W - 40) + "px'><b>" + esc(label) + "</b><br><span style='color:#b9b3a4'>" + esc(what) + "</span></body></html>");
+    b.setHorizontalAlignment(SwingConstants.LEFT); b.setFocusPainted(true); b.setContentAreaFilled(false); b.setOpaque(true);
+    b.setForeground(FrontDoor.CREAM); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); b.setAlignmentX(LEFT_ALIGNMENT);
+    b.setMaximumSize(new Dimension(TEXT_W + 30, Integer.MAX_VALUE));
+    mark(b, chosen); return b;
+  }
+  static void mark(JButton b, boolean chosen) {
+    b.setBackground(chosen ? CHOSEN : PANEL);
+    b.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(chosen ? TourHighlight.BLUE : PANEL_EDGE, chosen ? 2 : 1),
+        BorderFactory.createEmptyBorder(chosen ? 7 : 8, chosen ? 11 : 12, chosen ? 7 : 8, chosen ? 11 : 12)));
+    b.putClientProperty("setup.chosen", chosen);
+  }
+  public static boolean chosen(JButton b) { return Boolean.TRUE.equals(b.getClientProperty("setup.chosen")); }
+
+  void sound(JPanel c) {
+    JPanel r = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); r.setOpaque(false); r.setAlignmentX(LEFT_ALIGNMENT);
+    JLabel l = new JLabel(t("setup.sound")); l.setForeground(FrontDoor.CREAM); l.setFont(l.getFont().deriveFont(Font.BOLD)); r.add(l);
+    ButtonGroup g = new ButtonGroup();
+    if (p.sound == Profile.Sound.KEY_MOMENTS && !game.offersKeyMoments()) p.sound = Profile.Sound.ON;
+    for (Profile.Sound s : Profile.Sound.values()) {
+      if (s == Profile.Sound.KEY_MOMENTS && !game.offersKeyMoments()) continue;
+      JRadioButton b = new JRadioButton(t("setup.sound." + s.name()), p.sound == s); b.setName("setup.sound." + s.name());
+      b.setOpaque(false); b.setForeground(FrontDoor.CREAM);
+      if (s == Profile.Sound.KEY_MOMENTS) b.setToolTipText(t("setup.sound.KEY_MOMENTS.tip"));
+      b.addActionListener(e -> p.sound = s); g.add(b); r.add(b);
+    }
+    c.add(Box.createVerticalStrut(4)); c.add(r);
+  }
+
+  /** Under "Myself, both sides": the solo system, Normal chosen by default (Mark, 24 Nov 2026); only the game's systems,
+   *  and only while Solo is the answer. */
+  JPanel soloPanel;
+  void solo(JPanel c) {
+    List<Profile.SoloMode> ms = new ArrayList<>(); for (Profile.SoloMode m : Profile.SoloMode.values()) if (m == Profile.SoloMode.NORMAL || game.offers(m)) ms.add(m);
+    if (!ms.contains(p.soloMode)) p.soloMode = Profile.SoloMode.NORMAL;
+    soloPanel = null;
+    if (ms.size() < 2) return;
+    JPanel r = column(); r.setAlignmentX(LEFT_ALIGNMENT); r.setName("setup.solo");   // one system a line: the names are long
+    r.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 0));
+    JLabel l = new JLabel(t("setup.solo")); l.setForeground(FrontDoor.CREAM); l.setFont(l.getFont().deriveFont(Font.BOLD)); l.setToolTipText(t("setup.solo.tip")); r.add(l);
+    ButtonGroup g = new ButtonGroup();
+    for (Profile.SoloMode m : ms) {
+      String label = t("setup.solo." + m.name()); if (m == Profile.DEFAULTS.soloMode) label = t("setup.default", label);
+      JRadioButton b = new JRadioButton(label, p.soloMode == m); b.setName("setup.solo." + m.name());
+      b.setOpaque(false); b.setForeground(FrontDoor.CREAM); b.setAlignmentX(LEFT_ALIGNMENT); b.addActionListener(e -> p.soloMode = m); g.add(b); r.add(b);
+    }
+    soloPanel = r; c.add(r); soloRow();
+  }
+  void soloRow() { if (soloPanel != null) { soloPanel.setVisible(p.opponent == Profile.Opponent.SOLO); soloPanel.revalidate(); } }
+
+  void me(JPanel c) {
+    c.add(questionStep()); c.add(head(t("setup.me.head")));
+    JPanel f = form(); row(f, "setup.me.name", "displayName", p.displayName); c.add(f);
+    c.add(text(t("setup.me.nameNote"), MUTED));
+    JButton more = new ReadableButton(t(moreNames ? "setup.me.less" : "setup.me.more")); more.setName("setup.me.more"); more.setAlignmentX(LEFT_ALIGNMENT);
+    more.addActionListener(e -> { moreNames = !moreNames; go(page); });
+    c.add(more); c.add(Box.createVerticalStrut(8));
+    if (moreNames) {
+      JPanel g = form();
+      row(g, "setup.me.ccnNet", "ccnNet", p.ccnNet); row(g, "setup.me.bgg", "bgg", p.bgg);
+      row(g, "setup.me.vassalForum", "vassalForum", p.vassalForum); row(g, "setup.me.discord", "discord", p.discord);
+      c.add(g); c.add(text(t("setup.me.idsNote"), MUTED));
+    }
+  }
+  static JPanel form() { JPanel f = new JPanel(new GridBagLayout()); f.setOpaque(false); f.setAlignmentX(LEFT_ALIGNMENT); return f; }
+  void row(JPanel f, String labelKey, String field, String value) {
+    GridBagConstraints a = new GridBagConstraints(); a.gridx = 0; a.anchor = GridBagConstraints.WEST; a.insets = new Insets(3, 0, 3, 12);
+    JLabel l = new JLabel(t(labelKey)); l.setForeground(FrontDoor.CREAM); f.add(l, a);
+    GridBagConstraints b = new GridBagConstraints(); b.gridx = 1; b.weightx = 1; b.fill = GridBagConstraints.HORIZONTAL; b.insets = new Insets(3, 0, 3, 0);
+    JTextField tf = new JTextField(value, 16); tf.setName("setup.field." + field);
+    tf.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+      void up() { p.set(field, tf.getText()); }
+      public void insertUpdate(javax.swing.event.DocumentEvent e) { up(); } public void removeUpdate(javax.swing.event.DocumentEvent e) { up(); } public void changedUpdate(javax.swing.event.DocumentEvent e) { up(); }
+    });
+    f.add(tf, b);
+  }
+
+  void share(JPanel c) {
+    c.add(questionStep()); c.add(head(t("setup.share.head")));
+    c.add(tick("setup.share.test", p.testReports, v -> p.testReports = v, true));
+    if (game.offersResults()) {
+      c.add(tick("setup.share.results", p.results, v -> p.results = v, true));
+      JCheckBox n = new JCheckBox(t("setup.share.resultsName"), p.resultsName); n.setName("setup.share.resultsName");
+      n.setOpaque(false); n.setForeground(FrontDoor.CREAM); n.setBorder(BorderFactory.createEmptyBorder(0, 28, 6, 0)); n.setAlignmentX(LEFT_ALIGNMENT);
+      n.addActionListener(e -> p.resultsName = n.isSelected()); c.add(n);
+    }
+    c.add(Box.createVerticalStrut(4)); c.add(text(t("setup.share.note"), MUTED));
+  }
+  JComponent tick(String key, boolean on, Consumer<Boolean> set, boolean withText) {
+    JCheckBox b = new JCheckBox("<html><body style='width:" + css(TEXT_W - 40) + "px'><b>" + esc(t(key)) + "</b>" + (withText ? "<br><span style='color:#b9b3a4'>" + esc(t(key + ".text")) + "</span>" : "") + "</body></html>", on);
+    b.setName(key); b.setOpaque(false); b.setForeground(FrontDoor.CREAM); b.setAlignmentX(LEFT_ALIGNMENT); b.setVerticalTextPosition(SwingConstants.TOP);
+    b.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+    b.addActionListener(e -> set.accept(b.isSelected()));
+    return b;
+  }
+
+  void summary(JPanel c) {
+    c.add(progress()); c.add(step(t("setup.summary.step"))); c.add(head(t("setup.summary.head")));
+    List<String> changed = p.changedFrom(before);
+    if (changed.remove("earlier") && !changed.contains("experience")) changed.add(0, "experience");   // one row: "I've played the v5 module"
+    if (changed.isEmpty()) c.add(text(t("setup.summary.none"), FrontDoor.CREAM));
+    else {
+      c.add(text(t("setup.summary.changes"), MUTED));
+      JPanel g = form(); int r = 0;
+      for (String f : changed) {
+        GridBagConstraints a = new GridBagConstraints(); a.gridx = 0; a.gridy = r; a.anchor = GridBagConstraints.NORTHWEST; a.insets = new Insets(3, 0, 3, 16);
+        JLabel k = new JLabel(t("setup.field." + f)); k.setForeground(MUTED); g.add(k, a);
+        GridBagConstraints b = new GridBagConstraints(); b.gridx = 1; b.gridy = r++; b.weightx = 1; b.anchor = GridBagConstraints.NORTHWEST; b.insets = new Insets(3, 0, 3, 0);
+        JLabel v = new JLabel(shown(f)); v.setName("setup.summary." + f); v.setForeground(FrontDoor.CREAM); g.add(v, b);
+      }
+      c.add(g);
+    }
+    c.add(Box.createVerticalStrut(8)); c.add(text(t("setup.summary.foot"), MUTED));
+  }
+  /** A field's answer in words. */
+  String shown(String f) {
+    String v = p.get(f);
+    switch (f) {
+      case "experience": if (p.experience == Profile.Experience.VASSAL && p.earlier != Profile.Earlier.ANY && game.earlierModule(p.earlier) != null) return t("setup.experience." + p.earlier, game.earlierModule(p.earlier));
+      case "style": case "automation": case "help": case "show": case "sound": case "units": case "screen": case "opponent": return t("setup." + f + "." + v);
+      case "soloMode": return t("setup.solo." + v);
+      case "testReports": case "results": case "resultsName": return t(Boolean.parseBoolean(v) ? "setup.yes" : "setup.no");
+      case "displayName": return v.isEmpty() ? t("setup.vassalName") : v;
+      default: return v.isEmpty() ? t("setup.blank") : v;
+    }
+  }
+
+  // ---- windows
+
+  /**
+   * The Quick setup in a dialog of its own over {@code owner}, modeless and shown before it returns. {@code done} gets
+   * the applied profile, or null when the player skips or closes it; either way the game then shows the About page.
+   */
+  public static JDialog dialog(Window owner, String title, QuickSetupGame game, Strings strings, Function<String, String> privacyT, Consumer<Profile> done) {
+    return dialog(owner, title, game, strings, privacyT, null, done);
+  }
+  public static JDialog dialog(Window owner, String title, QuickSetupGame game, Strings strings, Function<String, String> privacyT, java.awt.image.BufferedImage picture, Consumer<Profile> done) {
+    QuickSetup q = new QuickSetup(game, strings, privacyT, picture); q.done = done;
+    JDialog d = new JDialog(owner, title != null ? title : q.t("setup.title"), java.awt.Dialog.ModalityType.MODELESS);
+    d.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+    d.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { Consumer<Profile> x = q.done; q.done = null; if (x != null) x.accept(null); } });
+    d.setContentPane(q); d.setResizable(false);
+    d.pack(); fitScreen(d); d.setLocationRelativeTo(owner);
+    d.getRootPane().setDefaultButton(q.next);
+    d.setVisible(true);
+    SwingUtilities.invokeLater(q.next::requestFocusInWindow);
+    return d;
+  }
+  /** The tallest page sets the window's height, so it never jumps between pages; kept inside the screen. */
+  static void fitScreen(JDialog d) {
+    QuickSetup q = (QuickSetup) d.getContentPane(); int keep = q.page, h = 0, w = 0;
+    for (int i = 0; i < q.pages.size(); i++) { q.go(i); d.pack(); h = Math.max(h, d.getHeight()); w = Math.max(w, d.getWidth()); }
+    boolean more = q.moreNames; q.moreNames = true; q.go(q.pages.indexOf("me")); d.pack(); h = Math.max(h, d.getHeight()); q.moreNames = more;
+    if (q.pages.contains("opponent")) { Profile.Opponent o = q.p.opponent; q.p.opponent = Profile.Opponent.SOLO; q.go(q.pages.indexOf("opponent")); d.pack(); h = Math.max(h, d.getHeight()); w = Math.max(w, d.getWidth()); q.p.opponent = o; }
+    q.go(keep);
+    Rectangle s = GraphicsEnvironment.isHeadless() ? new Rectangle(0, 0, 1440, 875) : GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+    d.setSize(Math.min(w, s.width), Math.min(h, s.height));
+  }
+
+  /** The About page's button that runs the Quick setup again (Mark, 22 Nov 2026): add it to {@code FrontDoor.Spec.buttons}. */
+  public static FrontDoor.Action aboutButton(Strings strings, Runnable open) {
+    return FrontDoor.Action.closing(SetupStrings.t((k, x) -> strings == null ? null : strings.t(k, x), "setup.aboutButton"),
+        SetupStrings.t((k, x) -> strings == null ? null : strings.t(k, x), "setup.aboutTip"), open).always();
+  }
+
+  /** Every named component under {@code c} (tests). */
+  public static Component named(java.awt.Container c, String name) {
+    for (Component k : c.getComponents()) { if (name.equals(k.getName())) return k; if (k instanceof java.awt.Container) { Component f = named((java.awt.Container) k, name); if (f != null) return f; } }
+    return null;
+  }
+}

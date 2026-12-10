@@ -1,0 +1,2220 @@
+package ccsbue.vassal;
+import ccue.vassal.DiceService;
+import ccue.engine.Side;
+import ccue.engine.Fair;
+
+import ccue.vassal.DiceService;
+import ccue.engine.Side;
+import ccue.engine.Fair;
+import ccsbue.engine.Action;
+import ccsbue.engine.*;
+import ccsbue.engine.Types.*;
+import ccsbue.ui.*;
+import java.awt.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.*;
+import java.util.List;
+import javax.swing.*;
+import VASSAL.build.AbstractConfigurable;
+import VASSAL.build.Buildable;
+import VASSAL.build.GameModule;
+import VASSAL.build.module.GameComponent;
+import VASSAL.build.module.PlayerRoster;
+import VASSAL.build.module.documentation.HelpFile;
+import VASSAL.command.Command;
+import VASSAL.command.CommandEncoder;
+import VASSAL.command.NullCommand;
+
+/**
+ * Commands & Colors: Samurai Battles Ultimate Edition — the rules-enforced game, hosted in VASSAL.
+ *
+ * VASSAL provides the window, chat, server play, PBEM logs and save files; the rules engine (ccsbue.engine) holds the
+ * game. Every player input is one engine Action, carried in an {@link ActionCmd} with the dice and draws its
+ * originating client generated, so all clients, logs and saves replay to the same state. Saves store the scenario
+ * code and the action history ({@link StateCmd}).
+ *
+ * Sides: VASSAL's player roster has "Top", "Bottom" and "Solo". CCA armies change with every scenario (Carthaginian,
+ * Roman, Greek…), so the roster names the scenario's two positions, as its set-up map does: Top is the army whose
+ * baseline is the top edge in the published scenario, Bottom the other. The module shows them with the army's name
+ * ("Top: Carthaginian").
+ */
+public final class CCSBUEModule extends AbstractConfigurable implements GameComponent, CommandEncoder, Controller {
+  static final String P_ACTION = "CCSBUEA\t", P_STATE = "CCSBUES\t", P_REQUEST = "CCSBUEQ\t", P_REPLY = "CCSBUEY\t", P_SETUP = "CCSBUEU\t", P_TEXT = "CCSBUET\t", P_GUEST = "CCSBUEG\t", P_CHECK = "CCSBUEK\t", P_TABLE = "CCSBUEW\t", P_VERSION = "CCSBUEV\t", P_SEATS = "CCSBUEP\t";
+  /** The pointer (Pointer.java), live: who, where, x, y, flashing, on; never logged. Its flashes in the log (by email).
+   *  Older modules skip both. */
+  static final String P_POINTER = "CCSBUEX\t", P_POINTMARK = "CCSBUEM\t";
+  /** A line of sight thread shared with Cmd / Ctrl (core LosThread): who, from, to. Never logged; older modules skip it. */
+  static final String P_LOS = "CCSBUEH\t";
+  /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
+  static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
+  public static final String VERSION = "0.0.25";
+  static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
+
+  private static CCSBUEModule instance;
+  /** The scenario's code (the key saves and logs carry). */
+  String scenarioName;
+  /** The text of the scenario in play (#20): it travels with the game (CCSBUET), so a game replays as it was set out and the
+   *  Guest Module, which has no library, can open it. */
+  String scenarioText;
+  Game game;
+  GamePanel panel;
+  JPanel holder;
+  JSplitPane chatSplit;   // the game above VASSAL's chat
+  JPanel startCard;
+  int requestSeq;
+  /** This session's prefix for request ids: random, never GameModule.getUserId(), which is the player's VASSAL password
+   *  (cc-ue-core docs/fair-play.md, "The player's password"; CCA 0.1.84). */
+  static final String REQ = Fair.nonce().substring(0, 12);
+  /** Game over and what next (core standards). */
+  final GameFlow flow = new GameFlow(this);
+  @Override public void restartGame(boolean swap) { flow.restartAsked(swap); }
+  @Override public boolean canRestart() { return flow.mayRestart(); }
+  @Override public void showGameOver() { flow.showOver(); }
+  @Override public File photoFile() { return flow.photoFile(); }
+  @Override public void takePhoto() { flow.takePhoto(); }
+  @Override public void afterRefresh() { flow.afterAction(); autoFlags(); autoForced(); }
+  String forcedDoneFor;
+  /** A retreat, evade or leader's retreat with only one way to go is made by itself, and animated like any move (Mark,
+   *  16 Nov 2026: "make retreats automatically for those steps where there is no other option"). The engine already
+   *  takes a step with one hex by itself; this answers what is left: a leader whose only way is off the battlefield,
+   *  and any such choice with a single hex and nothing else. An ordinary logged action; never in Manual or for the computer. */
+  void autoForced() {
+    Game g = game; if (g == null) return;
+    Decision d = g.decision();
+    if (d == null || !canActOn(d) || g.manual(d.side) || computerSeatNow(g) != null || replayingLog()) return;
+    if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) return;
+    Action a = null;
+    if (d.kind == Decision.Kind.LEADER_RETREAT && d.hexes.isEmpty() && d.options.size() == 1 && d.options.contains("OFF")) a = new Action(Action.Type.LEADER_RETREAT, "OFF");
+    else if ((d.kind == Decision.Kind.RETREAT || d.kind == Decision.Kind.LEADER_RETREAT) && d.hexes.size() == 1 && d.options.isEmpty() && !d.canDecline)
+      a = new Action(d.kind == Decision.Kind.RETREAT ? Action.Type.RETREAT : Action.Type.LEADER_RETREAT, d.hexes.get(0).toString());
+    if (a == null) return;
+    String key = g.encodedHistory().get(0) + "#" + g.historySize();
+    if (key.equals(forcedDoneFor)) return;
+    forcedDoneFor = key;
+    final Action act = a;
+    javax.swing.Timer t = new javax.swing.Timer(450, e -> {   // a moment, so the step before it is seen
+      Decision now = game == null ? null : game.decision();
+      if (now == null || now.kind != d.kind || game.historySize() != g.historySize()) return;
+      try { act(act); } catch (IllegalArgumentException ex) { /* the player answers */ }
+    });
+    t.setRepeats(false); t.start();
+  }
+  /** The flags decision answered here already (its game, history length). */
+  String flagsDoneFor;
+  /**
+   * Flags answered by themselves (Mark, 16 Nov 2026): a flag that may be ignored, but whose retreat would cost blocks,
+   * is ignored; the rest are taken. Worked out by trying each answer on a copy of the game (the retreat played out
+   * along its only or first route): the fewest flags ignored that loses no more blocks than ignoring them all. When
+   * taking every flag costs nothing, the player still chooses (retreat or hold). The answer is an ordinary logged action.
+   * Display option "Flags: ignore those that would cost blocks" (on by default); never in Manual or for the computer.
+   */
+  void autoFlags() {
+    Game g = game; if (g == null || !ViewOptions.on(ViewOptions.Opt.AUTO_FLAGS)) return;
+    Decision d = g.decision();
+    if (d == null || d.kind != Decision.Kind.IGNORE_FLAGS || !canActOn(d) || g.manual(d.side) || computerSeatNow(g) != null) return;
+    if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy || replayingLog()) return;
+    String key = g.encodedHistory().get(0) + "#" + g.historySize();
+    if (key.equals(flagsDoneFor)) return;
+    flagsDoneFor = key;
+    int unit = d.subject, max = d.max; int[] loss = new int[max + 1];
+    List<String> h = g.encodedHistory();
+    for (int k = 0; k <= max; k++) {
+      try {
+        Game c = Game.replay(g.scenario, h);
+        int before = c.piece(unit).blocks;
+        c.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
+        for (int i = 0; i < 30; i++) {
+          Decision x = c.decision();
+          if (x == null || x.kind != Decision.Kind.RETREAT || x.subject != unit || x.hexes.isEmpty()) break;
+          c.apply(new Action(Action.Type.RETREAT, x.hexes.get(0).toString()));
+        }
+        Piece u = c.piece(unit);
+        loss[k] = before - (u.gone ? 0 : u.blocks);
+      } catch (RuntimeException e) { return; }   // anything unexpected: the player answers
+    }
+    if (loss[0] <= loss[max]) return;   // taking them all costs nothing more: the player chooses
+    int k = 0; while (loss[k] > loss[max]) k++;
+    final int n = k;
+    SwingUtilities.invokeLater(() -> {
+      Decision now = game == null ? null : game.decision();
+      if (now == null || now.kind != Decision.Kind.IGNORE_FLAGS || game.historySize() != g.historySize()) return;
+      try { act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))); panelFlash(I18n.t("ui.flags.auto", I18n.piece(game, game.piece(unit)), n)); }
+      catch (IllegalArgumentException ex) { /* the player answers */ }
+    });
+  }
+  boolean replayingLog() { GameModule gm = GameModule.getGameModule(); return gm != null && gm.getBasicLogger() != null && gm.getBasicLogger().isReplaying(); }
+  final Map<String, Action> pendingOverrides = new HashMap<>();
+
+  // ---------------------------------------------------------------- secure dice between the two clients (see Fair)
+  /** This client's chain for this session: its secret, its published commitment and the links used so far. */
+  String mySecret, myCommit; int myUsed;
+  /** The opponent's commitment and the furthest link of it seen this session (later answers must go further down). */
+  String peerCommit, peerMax;
+  /** Actions waiting for the opponent's answer: request id -> action (with the value sent). */
+  final Map<String, Action> rollPending = new HashMap<>();
+  final Map<String, String> rollValue = new HashMap<>(), rollPin = new HashMap<>();
+  /** Actions waiting for the opponent's commitment before they can be sent as requests. */
+  final List<Action> awaitingCommit = new ArrayList<>();
+  javax.swing.Timer rollTimer;
+  static final int ROLL_WAIT_MS = 20000;
+
+  void resetSecure() { mySecret = myCommit = peerCommit = peerMax = null; myUsed = 0; rollPending.clear(); rollValue.clear(); awaitingCommit.clear(); if (rollTimer != null) rollTimer.stop(); }
+  void sendCommit() {
+    if (mySide() == null || GameModule.getGameModule().getServer() == null) return;
+    if (!amResponder()) { GameModule.getGameModule().getServer().sendToOthers(new RequestCmd("c" + (++requestSeq), "COMMITQ", mySide().name(), "")); return; }   // ask the other side's responder
+    if (mySecret == null) { mySecret = Fair.secret(); myCommit = Fair.link(mySecret, 0); myUsed = 0; }
+    GameModule.getGameModule().getServer().sendToOthers(new RequestCmd("c" + (++requestSeq), "COMMIT", mySide().name(), myCommit));
+  }
+  /** Both players online with sides: rolls and draws are agreed between the two clients. */
+  boolean securePlay() { return game != null && game.options().contains("SEEDED") && opponentPresent(); }
+  /** Would this action roll dice or draw cards? (tried on a copy of the game) */
+  boolean needsRandom(Action a) {
+    try { Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core())); return copy.lastStepRevealed(); }
+    catch (RuntimeException ex) { return false; }
+  }
+  void requestRoll(Action a) {
+    if (peerCommit == null) { awaitingCommit.add(a); sendCommit(); startRollTimer(); return; }
+    String id = REQ + "-r" + (++requestSeq), value = Fair.nonce();
+    rollPending.put(id, a); rollValue.put(id, value); rollPin.put(id, peerCommit);
+    GameModule.getGameModule().getServer().sendToOthers(new RequestCmd(id, "ROLL", mySide().name(), a.core() + "\u0001" + value + "\u0001" + peerCommit));
+    panelFlash(I18n.t("ui.module.secureWaiting"));
+    startRollTimer();
+  }
+  void startRollTimer() {
+    if (rollTimer == null) { rollTimer = new javax.swing.Timer(ROLL_WAIT_MS, e -> rollTimeout()); rollTimer.setRepeats(false); }
+    rollTimer.restart();
+  }
+  /** No answer from the opponent's client: the player may roll here instead (marked unsecured). */
+  void rollTimeout() {
+    if (rollPending.isEmpty() && awaitingCommit.isEmpty()) return;
+    List<Action> waiting = new ArrayList<>(rollPending.values()); waiting.addAll(awaitingCommit);
+    int ok = JOptionPane.showConfirmDialog(holder, I18n.t("ui.module.secureNoAnswer"), I18n.t("ui.module.secureTitle"), JOptionPane.YES_NO_OPTION);
+    if (ok != JOptionPane.YES_OPTION) { startRollTimer(); return; }
+    rollPending.clear(); rollValue.clear(); awaitingCommit.clear();
+    for (Action a : waiting) { try { actLocal(Action.decode(a.core())); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }
+  }
+  /** The opponent's client asks for our answer: check it, make the seed, apply the action and send it to everyone. */
+  void answerRoll(RequestCmd r) {
+    String[] p = r.payload.split("\u0001");
+    if (p.length != 3 || myCommit == null || !p[2].equals(myCommit)) { GameModule.getGameModule().getServer().sendToOthers(new ReplyCmd(r.id, false)); sendCommit(); return; }
+    Action x;
+    try {
+      x = Action.decode(p[0]);
+      Decision d = game.decision();
+      if (x.type != Action.Type.OVERRIDE && x.type != Action.Type.CONCEDE && (d == null || d.side == null || !d.side.name().equals(r.from))) throw new IllegalArgumentException("not their decision");
+      String link = Fair.link(mySecret, myUsed + 1);
+      x.withSeed('P', Fair.seed(p[1], link, x.core()), p[1] + ":" + link + ":" + myCommit);
+      game.applyRecorded(x);
+      AutoLog.actionApplied(game, false);   // the opponent's action, rolled here
+      myUsed++;
+    } catch (RuntimeException ex) { GameModule.getGameModule().getServer().sendToOthers(new ReplyCmd(r.id, false)); return; }
+    GameModule.getGameModule().sendAndLog(new ActionCmd(r.from, x.encode()));
+    recordPrint(); sendCheck();
+    AutoLog.flushSoon(); SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed);
+    TestReports.acted(this);   // played here: its report is offered at its close or after a crash (Mark, 6 Dec 2026)
+    if (panel != null) panel.refresh();
+  }
+  /** A secured action arrived: if it answers one of ours, its link must be a fresh one of the opponent's chain. */
+  void checkSecured(Action a) {
+    if (a.provenance() != 'P' || a.proof() == null) return;
+    String[] f = a.proof().split(":");
+    if (f.length != 3) return;
+    String core = a.core();
+    String done = null; for (Map.Entry<String, Action> e : rollPending.entrySet()) if (e.getValue().core().equals(core)) done = e.getKey();
+    if (done == null) return;
+    boolean ok = f[0].equals(rollValue.get(done)) && f[2].equals(peerCommit) && Fair.stepsTo(f[1], peerMax == null ? peerCommit : peerMax, Fair.CHAIN) > 0;
+    rollPending.remove(done); rollValue.remove(done);
+    if (ok) peerMax = f[1];
+    else GameModule.getGameModule().warn(I18n.t("ui.module.secureFailed"));
+    if (rollPending.isEmpty() && rollTimer != null) rollTimer.stop();
+  }
+
+  public static CCSBUEModule getInstance() { return instance; }
+
+  // ---------------------------------------------------------------- Buildable / Configurable
+
+  @Override public String[] getAttributeNames() { return new String[0]; }
+  @Override public String[] getAttributeDescriptions() { return new String[0]; }
+  @Override public Class<?>[] getAttributeTypes() { return new Class<?>[0]; }
+  @Override public void setAttribute(String key, Object value) { }
+  @Override public String getAttributeValueString(String key) { return null; }
+  @Override public Class<?>[] getAllowableConfigureComponents() { return new Class<?>[0]; }
+  @Override public HelpFile getHelpFile() { return null; }
+  public static String getConfigureTypeName() { return "CCSB Ultimate Edition rules engine"; }
+  @Override public void removeFrom(Buildable parent) { ccue.vassal.UeDiscordStatus.stop(); }
+
+  /** The module's tab in VASSAL's Preferences. */
+  /** Preferences tabs (UE common elements item 5): look and handling, and what each game starts with. */
+  static String PREFS_TAB = "CCSB UE: Game set-up", UI_TAB = "CCSB UE: Display";
+  /** Game set-up options (the rest of ViewOptions are Display). */
+  static final java.util.EnumSet<ViewOptions.Opt> GAME_OPTS = java.util.EnumSet.of(ViewOptions.Opt.QUICK_START, ViewOptions.Opt.SOLO_SHOW_HANDS,
+    ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.AUTO_LOG, ViewOptions.Opt.YUKI_DRAGON_DECK);
+  /**
+   * Preferences are starting values: applied when a session starts (a new game, or a save or log opened), never live,
+   * and nothing in a game writes back to them (in-game choices are for that game only).
+   */
+  final List<Runnable> prefsApply = new ArrayList<>();
+
+  @Override public void addTo(Buildable parent) {
+    instance = this;
+    BugReports.install();   // errors in this module's code come to its own issue form first (VASSAL 3.8 bug handlers)
+    GameModule gm = GameModule.getGameModule();
+    // text bundles and scenarios live in the module archive (VASSAL's class loader does not serve them as resources)
+    Text.setResourceLoader(name -> { try { return gm.getDataArchive().getInputStream(name); } catch (IOException e) { return null; } });
+    Scenarios.setLoader(name -> { try { return gm.getDataArchive().getInputStream(name); } catch (IOException e) { return null; } });
+    Text.setOverrides(lang -> {   // reviewers' corrections: <VASSAL conf dir>/ccsbue/ccsbue_<lang>.properties
+      File f = new File(VASSAL.Info.getConfDir(), "ccsbue/ccsbue_" + lang + ".properties");
+      try { return f.exists() ? new FileInputStream(f) : null; } catch (IOException e) { return null; }
+    });
+    I18n.setLanguage(VASSAL.i18n.Resources.getLocale().getLanguage());
+    PREFS_TAB = I18n.t("ui.prefs.tabGame"); UI_TAB = I18n.t("ui.prefs.tabUi");
+    gm.addCommandEncoder(this);
+    gm.getGameState().addGameComponent(this);
+    Art.setLoader(name -> {   // sounds from sounds/ (core repo standard), falling back to images/ for older builds
+      boolean sound = name.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(wav|mp3)$");
+      if (sound) try { return gm.getDataArchive().getInputStream("sounds/" + name); } catch (IOException e) { /* an older module: images/ */ }
+      try { return gm.getDataArchive().getInputStream("images/" + name); } catch (IOException e) { return null; }
+    });
+    migratePrefs(gm);   // settings carried over from the module's old name (core v0.6.4 names)
+    ccue.vassal.HangWatch.start("CCSB UE " + VERSION, () -> AutoLog.folder("x").getParentFile());   // a stalled screen writes "hang <time>.txt" to the logs folder (core v0.8.0)
+    holder = new JPanel(new CardLayout());
+    holder.setMinimumSize(new Dimension(300, 200));
+    holder.add(new JPanel(), "empty");
+    // the game above, VASSAL's chat (server play, PBEM messages) below it: a slim strip until playing online
+    JComponent chat = gm.getChatter();
+    // the chat indexed with the game's position ("t3.57": turn, action) and saved beside the game's log (core ChatLog;
+    // Mark, 30 Nov 2026: "Error reporting and chat logging is key to module development")
+    startDiscord();   // the player's Discord status: "Playing Vassal · C&C Samurai Battles · Nagashino (1575)" (core UeDiscordStatus)
+    ccue.vassal.ChatLog.position = () -> game == null ? null : "t" + game.turn() + "." + game.historySize();
+    if (chat != null) ccue.vassal.ChatLog.install(chat);
+    if (chat != null) {
+      if (chat.getParent() != null) chat.getParent().remove(chat);
+      chat.setPreferredSize(new Dimension(300, CHAT_SLIM)); chat.setMinimumSize(new Dimension(100, 0));
+      JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, holder, chat); chatSplit = split;
+      split.setResizeWeight(1.0); split.setOneTouchExpandable(true); split.setBorder(null); split.setMinimumSize(new Dimension(300, 200));
+      gm.getPlayerWindow().getControlPanel().add(split, BorderLayout.CENTER);
+    } else gm.getPlayerWindow().getControlPanel().add(holder, BorderLayout.CENTER);
+    ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
+    newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
+    // File > Preferences > "CCSB UE: Display" and "CCSB UE: Game set-up" (persisted by VASSAL); starting values only
+    for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+      Object[] ch = ViewOptions.choice(o);
+      if (ch != null) {   // a choice of two in Preferences too (standards, "The same option, the same words"); stored as before
+        VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), null, o.def);
+        gm.getPrefs().addOption(null, stored);   // kept, not shown
+        String onT = I18n.t((String) ch[2]), offT = I18n.t((String) ch[3]);
+        VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + o.name() + ".choice", I18n.t((String) ch[1]), new String[] { onT, offT });
+        gm.getPrefs().addOption(PREFS_TAB, pick);
+        pick.setValue(Boolean.TRUE.equals(stored.booleanValue()) ? onT : offT);   // the stored setting decides (the shown words may change with the language)
+        ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
+        pick.addPropertyChangeListener(e -> { boolean v = onT.equals(pick.getValueString()); stored.setValue(v); ViewOptions.setQuiet(o, v); });
+        stored.addPropertyChangeListener(e -> { boolean v = Boolean.TRUE.equals(stored.booleanValue()); ViewOptions.setQuiet(o, v); String t = v ? onT : offT; if (!t.equals(pick.getValueString())) pick.setValue(t); });
+        continue;
+      }
+      VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), o.text(), o.def);
+      gm.getPrefs().addOption(GAME_OPTS.contains(o) ? PREFS_TAB : UI_TAB, cfg);
+      prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
+    }
+    ViewOptions.setSaver(null);   // in-game choices never write back
+    Tours.register(gm);
+    ccsbue.ui.GamePanel.debugHeader = () -> BugReports.environment();   // the debug details start with the module and computer
+    { // the UE dice service's address (for testing another copy of the service; normally left as it is)
+      if (System.getProperty("ccsbue.diceUrl") != null) DiceService.url = System.getProperty("ccsbue.diceUrl");   // the module's own test setting (core reads -Dccue.diceUrl)
+      VASSAL.configure.StringConfigurer du = new VASSAL.configure.StringConfigurer("ccsbue.DICE_URL", I18n.t("ui.module.diceUrl"), DiceService.HOME);
+      gm.getPrefs().addOption(PREFS_TAB, du);
+      prefsApply.add(() -> { if (System.getProperty("ccsbue.diceUrl") == null && du.getValueString() != null && !du.getValueString().trim().isEmpty()) DiceService.url = du.getValueString().trim(); });
+    }
+    { // hover delay: VASSAL's own module-wide setting (General tab), registered here since the battlefield is the module's own
+      String label, tab; try { label = VASSAL.i18n.Resources.getString("CounterDetailViewer.delay_prompt"); tab = VASSAL.i18n.Resources.getString("Prefs.general_tab"); }
+      catch (RuntimeException e) { label = "Delay before automatic stack display (ms)"; tab = "General"; }
+      VASSAL.configure.IntConfigurer hd = new VASSAL.configure.IntConfigurer(VASSAL.build.module.map.CounterDetailViewer.PREFERRED_DELAY, label, ViewOptions.hoverDelay());
+      gm.getPrefs().addOption(tab, hd);
+      ViewOptions.setHoverDelay(hd.getIntValue(ViewOptions.hoverDelay()));
+      hd.addPropertyChangeListener(e -> ViewOptions.setHoverDelay(hd.getIntValue(ViewOptions.hoverDelay())));
+    }
+    SwingUtilities.invokeLater(() -> syncMute(gm));   // after VASSAL's own options are registered
+    { // Double-click: no effect / skip to the next phase (always) / only if it can be undone
+      String[] modes = ViewOptions.DOUBLE_CLICK_MODES, labels = new String[modes.length];
+      for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.dblclick." + modes[i]);
+      VASSAL.configure.StringEnumConfigurer dc = new VASSAL.configure.StringEnumConfigurer("ccsbue.DOUBLE_CLICK", I18n.t("ui.dblclick"), labels);
+      dc.setValue(labels[2]);
+      gm.getPrefs().addOption(UI_TAB, dc);
+      prefsApply.add(() -> { String v = dc.getValueString(); for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ViewOptions.setDoubleClick(modes[i], false); });
+      ViewOptions.setDoubleClickSaver(null);
+      saveDoubleClick = m -> { for (int i = 0; i < modes.length; i++) if (modes[i].equals(m)) { dc.setValue(labels[i]); savePrefs(); } };
+    }
+    { // the scenario chooser's opening choice ("mode|side|level|where|solo"), also set by the Quick setup's Usual opponent
+      VASSAL.configure.StringConfigurer last = new VASSAL.configure.StringConfigurer("ccsbue.START_CHOICE", "", "");
+      gm.getPrefs().addOption(null, last);   // kept, not shown
+      ScenarioBrowser.loadChoice = () -> { Object v = gm.getPrefs().getValue("ccsbue.START_CHOICE"); return v == null || v.toString().isEmpty() ? null : v.toString(); };
+      ScenarioBrowser.storeChoice = c -> { gm.getPrefs().setValue("ccsbue.START_CHOICE", c); savePrefs(); };
+    }
+    quickSetup = ccue.vassal.QuickSetupLink.install("ccsbue", PREFS_TAB, I18n::t);   // core Quick setup: the answers, and the name shown in games
+    for (Runnable r : prefsApply) r.run();   // the session's starting values
+    new javax.swing.Timer(1000, e -> startWatch()).start();   // seats change while a battle waits to start: Start follows (#30)
+    new javax.swing.Timer(5000, e -> heartbeat()).start();
+    ScenarioBrowser.inMainRoom = Lobby::inMainRoom;   // #43
+    MapCache.dir = new File(AutoLog.folder("x").getParentFile(), "cache");   // the Guest's maps from commandsandcolors.net   // #51: a quiet table still compares its copies
+    if (Edition.GUEST) {   // #20: the Guest Module says what it is, and tells the table so that Start passes over it
+      SwingUtilities.invokeLater(() -> gm.warn(I18n.t("ui.guest.line")));
+      new javax.swing.Timer(4000, e -> announceGuest()).start();
+    } else computerSeatSetUp(gm);   // play against the computer (core v0.7.0 computer seat), when a computer player is here
+    AutoLog.quietPrompts();   // games are logged automatically: no "Start new logfile?" question
+    quickStart(gm);
+    SwingUtilities.invokeLater(() -> {
+      VASSAL.build.module.ServerConnection sv = gm.getServer();
+      if (sv != null) sv.addPropertyChangeListener(VASSAL.build.module.ServerConnection.CONNECTED, ev -> SwingUtilities.invokeLater(this::updateRetire));
+      updateRetire();
+    });
+    addHelpMenu();
+    JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids"));
+    aids.setToolTipText(I18n.t("ui.module.playerAidsTip"));
+    PlayerAids.game = () -> game;
+    aids.addActionListener(e -> PlayerAids.show(gm.getPlayerWindow()));
+    gm.getToolBar().add(aids);
+    // #50 (Mark, 14 Nov 2026): no Play online or Resync on the toolbar. Hosting and joining go through New game › Online
+    // and Join; Get the game from… and Join a game… are on the More… menu during a game.
+  }
+
+  static final int CHAT_SLIM = 58, CHAT_ONLINE = 130;
+  void openChat(int h) {
+    if (chatSplit == null) return;
+    int want = chatSplit.getHeight() - chatSplit.getDividerSize() - h;
+    if (chatSplit.getDividerLocation() > want && want > 200) chatSplit.setDividerLocation(want);
+  }
+
+  boolean showServerPanel() {
+    GameModule gm = GameModule.getGameModule();
+    VASSAL.chat.ui.ChatServerControls sc = gm.getServerControls();
+    if (sc == null) return false;
+    JPanel cp = sc.getControls();
+    try {
+      if (cp.getTopLevelAncestor() == null) sc.toggleVisible();
+      VASSAL.tools.swing.SplitPane sp = null;
+      try { java.lang.reflect.Field f = VASSAL.chat.ui.ChatServerControls.class.getDeclaredField("splitPane"); f.setAccessible(true); sp = (VASSAL.tools.swing.SplitPane) f.get(sc); } catch (Exception e) { }
+      if (sp != null) {
+        sp.showRight();
+        final VASSAL.tools.swing.SplitPane split = sp;
+        SwingUtilities.invokeLater(() -> {
+          split.revalidate();
+          int w = split.getWidth();
+          if (w > 900 && (split.getDividerLocation() > w - 300 || split.getDividerLocation() < 300)) split.setDividerLocation(w - 520);
+        });
+      } else {
+        java.awt.Window w = SwingUtilities.getWindowAncestor(cp);
+        if (w != null && w != gm.getPlayerWindow()) { w.setVisible(true); w.toFront(); }
+      }
+      return cp.getTopLevelAncestor() != null && (cp.isVisible() || (sp != null && sp.isRightVisible()));
+    } catch (RuntimeException e) { return false; }
+  }
+
+  /** Tools: the module's utilities below Vassal's dividing line (Start Screen, Make a video from a game log…), and
+   *  Vassal's Load Continuation, Refresh Counters and Debug Window hidden, as CCN UE and CCA UE (core standards, "Module
+   *  utilities in Tools", Mark 29 Nov 2026). Vassal builds the menu itself, so its items are hidden again each time it opens. */
+  void addToolsMenu() {
+    try {
+      JMenuBar mb = GameModule.getGameModule().getPlayerWindow().getJMenuBar();
+      if (mb == null) return;
+      JMenu tools = null; String toolsName = VASSAL.i18n.Resources.getString("General.tools");
+      for (int i = 0; i < mb.getMenuCount(); i++) { JMenu m = mb.getMenu(i); if (m != null && toolsName.equals(m.getText())) tools = m; }
+      if (tools == null) return;
+      for (int i = 0; i < tools.getItemCount(); i++) if (tools.getItem(i) != null && st("start.title").equals(tools.getItem(i).getText())) return;
+      List<JMenuItem> mine = new ArrayList<>();
+      JMenuItem start = new JMenuItem(st("start.title")); start.setToolTipText(ccue.ui.BrowserLook.tip(st("start.toolbarTip"))); start.addActionListener(e -> showFront()); mine.add(start);
+      if (!Edition.GUEST) { JMenuItem it = new JMenuItem(st("start.report") + "…"); it.setToolTipText(ccue.ui.BrowserLook.tip(st("start.reportTip"))); it.addActionListener(e -> showReportDialog(null)); mine.add(it); }
+      if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.film.fromLog")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.film.fromLogTip"))); it.addActionListener(e -> videoFromLog()); mine.add(it); }
+      int at = -1;
+      for (int i = tools.getMenuComponentCount() - 1; i >= 0; i--) if (tools.getMenuComponent(i) instanceof JSeparator) { at = i + 1; break; }
+      if (at < 0) { tools.addSeparator(); for (JMenuItem it : mine) tools.add(it); }
+      else for (JMenuItem it : mine) tools.insert(it, at++);
+      final JMenu tm = tools;
+      hideVassalTools(tm);
+      tm.addMenuListener(new javax.swing.event.MenuListener() {
+        @Override public void menuSelected(javax.swing.event.MenuEvent e) { hideVassalTools(tm); }
+        @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
+        @Override public void menuCanceled(javax.swing.event.MenuEvent e) { }
+      });
+    } catch (RuntimeException e) { /* no Tools menu: Vassal laid out its menus differently */ }
+  }
+  /** Vassal's Tools entries the module does not use: hidden (not removed: Vassal may look for them). As CCN and CCA. */
+  static void hideVassalTools(JMenu tools) {
+    java.util.Set<String> hide = new java.util.HashSet<>();
+    for (String k : new String[] { "GameState.load_continuation", "GameState.load_game_old", "GameRefresher.refresh_counters", "Debug.show_debug_window", "Debug.component_type", "General.refresh" })
+      try { hide.add(VASSAL.i18n.Resources.getString(k).trim()); } catch (RuntimeException e) { }
+    for (int i = 0; i < tools.getItemCount(); i++) {
+      JMenuItem m = tools.getItem(i); if (m == null || m.getText() == null) continue;
+      String t = m.getText().trim();
+      if (hide.contains(t) || t.startsWith("Refresh") || t.toLowerCase(java.util.Locale.ROOT).contains("debug window")) m.setVisible(false);
+    }
+    boolean seen = false; java.awt.Component last = null;
+    for (int i = 0; i < tools.getMenuComponentCount(); i++) {
+      java.awt.Component c = tools.getMenuComponent(i);
+      if (c instanceof JSeparator) { c.setVisible(seen && !(last instanceof JSeparator)); if (c.isVisible()) last = c; }
+      else if (c.isVisible()) { seen = true; last = c; }
+    }
+  }
+
+  /** Help › Battle notes: greyed while no game is open (core "Unavailable menu items are greyed out, not hidden"). */
+  AbstractAction battleNotesAction;
+  /** Help (as CCN UE, Mark 10–13 Nov 2026): Player Aids, Battle notes, the Community links in a menu of their own,
+   *  Report an issue, and About (which holds the credits, buying the game and the licence). Copy debug details is on
+   *  More…, and Rules › (core RuleBooks). */
+  void addHelpMenu() {
+    VASSAL.tools.menu.MenuManager mm = VASSAL.tools.menu.MenuManager.getInstance();
+    SwingUtilities.invokeLater(this::addToolsMenu);
+    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuPlayerAids")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { PlayerAids.show(GameModule.getGameModule().getPlayerWindow()); }
+    }));
+    // Help › Rules (core RuleBooks, v0.59.0; standards "Every module has its rule books"): GMT's rule book and the CDG
+    // solo rules and play sheet, opened in the computer's PDF viewer; the Guest carries none and opens GMT's rules online
+    VASSAL.tools.menu.MenuProxy rules = new ccue.vassal.RuleBooks("ccsbue", I18n::t)
+        .add("ui.rules.base", "rules_base.pdf", "https://www.commandsandcolors.net/samuraibattles/the-game/rules-gmt.html")
+        .add("ui.rules.cdgSolo", "rules_cdg_solo.pdf")
+        .add("ui.rules.cdgSheet", "rules_cdg_playsheet.pdf")
+        .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
+    if (rules != null) mm.addToSection("Documentation.Module", rules);
+    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.colours.menu")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccsbue.ui.BoardColours.show(GameModule.getGameModule().getPlayerWindow()); }
+    }));
+    battleNotesAction = new AbstractAction(I18n.t("ui.module.menuBattleNotes")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { if (game != null) BattleNotes.show(GameModule.getGameModule().getPlayerWindow(), game); }
+    };
+    battleNotesAction.setEnabled(game != null);
+    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(battleNotesAction));
+    VASSAL.tools.menu.MenuProxy community = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.module.menuCommunity"));
+    for (String[] l : new String[][] { { "commandsandcolors.net", "https://www.commandsandcolors.net/samuraibattles" }, { null, null },
+        { "Vassal Module Support forum", "https://forum.vassalengine.org/c/module-support/11" } }) {
+      if (l[0] == null) {
+        community.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuScenarioPage")) {
+          @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+            String u = game == null ? null : BattleNotes.scenarioUrl(game.scenario);
+            VASSAL.tools.BrowserSupport.openURL(u != null ? u : "https://www.commandsandcolors.net/samuraibattles");
+          }
+        }));
+        continue;
+      }
+      community.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(l[0]) {
+        @Override public void actionPerformed(java.awt.event.ActionEvent e) { VASSAL.tools.BrowserSupport.openURL(l[1]); }
+      }));
+    }
+    mm.addToSection("Documentation.Module", community);
+    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuReportIssue")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { BugReports.reportManually(); }
+    }));
+    if (Edition.GUEST) mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(ccue.ui.GuestIntro.t((k, a) -> I18n.has(k) ? I18n.t(k, a) : null, "intro.menu")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { showGuestWelcome(null); }   // the Guest welcome again (core GuestIntro)
+    }));
+    // About where the system puts it (core ModuleAbout, standards): Vassal's own About entry on every system (the macOS
+    // application menu's; elsewhere the last item of Help, in place of About VASSAL, core v0.87.0)
+    ccue.vassal.ModuleAbout.install(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE"), () -> { if (Edition.GUEST) showGuestScreen(); else showAbout(); });
+    // the module's own Dock icon (core DockIcon, standards "The module's own Dock icon"; Mark, 8 Dec 2026): images/ue_tile.png
+    ccue.vassal.DockIcon.install();
+    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.panel.copyDebug")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+        if (game != null) java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(ccsbue.ui.GamePanel.debugText(game)), null);
+      }
+    }));
+    ccsbue.ui.GamePanel.reportIssue = BugReports::reportManually;
+    ccsbue.ui.GamePanel.debugHeader = () -> "[" + BugReports.MODULE + " " + VERSION + "]\n" + BugReports.environment();
+
+  }
+  /** Help › About (the full module): the box picture, the title line, Credits, Buy the game, Licence and Close. */
+  /** The module's picture (art/about.png: the box covers fanned, the title, the credits; tools/build_about.py), or null. */
+  java.awt.image.BufferedImage aboutPicture;
+  java.awt.image.BufferedImage aboutPicture() {
+    if (aboutPicture != null) return aboutPicture;
+    for (String f : new String[] { "images/about.png", "images/box cover.JPG" }) {   // an about picture if built, else the box cover
+      try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream(f)) { aboutPicture = javax.imageio.ImageIO.read(in); }   // closed once read
+      catch (IOException | RuntimeException ex) { aboutPicture = null; }
+      if (aboutPicture != null) break;
+    }
+    return aboutPicture;
+  }
+  /** The picture as a label, at most w wide, or the module's name if it is missing. */
+  JComponent aboutLabel(int w) {
+    java.awt.image.BufferedImage im = aboutPicture();
+    if (im == null) { JLabel t = new JLabel("Commands & Colors: Samurai Battles", SwingConstants.CENTER); t.setForeground(new Color(0xe8c870)); t.setFont(t.getFont().deriveFont(Font.BOLD, 26f)); return t; }
+    int ww = Math.min(w, im.getWidth()), h = im.getHeight() * ww / im.getWidth();
+    return new JLabel(new ImageIcon(im.getScaledInstance(ww, h, java.awt.Image.SCALE_SMOOTH)));
+  }
+  /** Help › About and the Mac's About: the slim About (core FrontDoor.about; standards "The Start Screen and About",
+   *  as CCN UE and CCA UE): the picture, the version, Credits, Buy the game, Licence and Close. The start verbs are on
+   *  the Start Screen. */
+  void showAbout() {
+    if (ccue.ui.OneWindow.front("ccsb.about")) return;   // one window of each kind (core standards)
+    java.awt.Window owner = GameModule.getGameModule().getPlayerWindow();
+    ccue.ui.FrontDoor.AboutSpec a = new ccue.ui.FrontDoor.AboutSpec();
+    a.t = I18n::t;
+    a.title = Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE");
+    a.name = "Commands & Colors: Samurai Battles";
+    a.picture = aboutPicture();
+    a.versionLine = Edition.GUEST ? I18n.t("ui.guest.title", VERSION) : I18n.t("ui.browser.version", VERSION);
+    a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuCredits"), null, this::showCredits));
+    a.buttons.add(new ccue.ui.FrontDoor.Action(I18n.t("ui.guest.buy"), null, (w, btn) -> ccsbue.ui.Boxes.show(btn)));
+    a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuLicence"), null, this::showLicence));
+    a.closeLabel = I18n.t("ui.module.close");
+    a.footerRight = ccue.vassal.ModuleAbout.vassalBadge(new Color(0x9aa4c0));   // Vassal's badge, footer right
+    JDialog d = ccue.ui.FrontDoor.about(owner, a);
+    ccue.ui.OneWindow.track("ccsb.about", d);
+  }
+  /** The Start Screen's words (core StartStrings: this module's text, else core's English). */
+  public static String st(String key, Object... args) { return ccue.ui.StartStrings.t((k, x) -> I18n.has(k) ? I18n.t(k, x) : null, key, args); }
+  /** The module's change log (CHANGELOG.txt in the module), or null. */
+  static String changelog() {
+    try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream("CHANGELOG.txt")) { return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
+    catch (IOException | RuntimeException ex) { return null; }
+  }
+  /** The Start Screen (core FrontDoor.card; standards "The Start Screen and About", as CCN UE and CCA UE): the picture,
+   *  the version, What's new, the verbs (Back to the game while one is in progress; New game, Join, Open, Learn; the
+   *  Guest: Browse scenarios, Join, Open, Learn), then About… and Quit. */
+  ccue.ui.FrontDoor.Spec frontSpec() {
+    GameModule gm = GameModule.getGameModule();
+    boolean busy = game != null && game.phase() != Game.Phase.OVER;
+    ccue.ui.FrontDoor.Spec s = new ccue.ui.FrontDoor.Spec();
+    s.t = I18n::t; s.title = st("start.title");
+    s.picture = aboutPicture(); s.name = "Commands & Colors: Samurai Battles";
+    s.pictureUrl = GMT_URL;
+    s.versionLine = Edition.GUEST ? I18n.t("ui.guest.title", VERSION) : I18n.t("ui.browser.version", VERSION);
+    s.privacy = false;   // on About (Mark, 26 Nov 2026)
+    s.whatsNewLabel = I18n.t("ui.front.whatsNew", VERSION); s.whatsNew = ccue.ui.FrontDoor.whatsNewAll(changelog(), VERSION);
+    s.busy = busy; s.busyTip = I18n.t("ui.front.startBusy");
+    if (busy) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.backToGame"), st("start.backToGameTip"), () -> show("game")).always());
+    if (Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.guest.browse"), I18n.t("ui.guest.browseTip"), this::showStart));
+    else s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.newGame"), I18n.t("ui.front.newGameTip"), this::newGame));
+    s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), Edition.GUEST ? this::guestJoin
+        : () -> Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; })));
+    s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), Edition.GUEST ? this::guestOpen : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile())));
+    if (!Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.report"), st("start.reportTip"), () -> showReportDialog(null)).always());
+    s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.learn"), I18n.t("ui.front.learnTip"), this::learn).always());
+    s.defaultVerb = 0;   // Back to the game, else New game (Guest: Browse scenarios); Enter presses it
+    if (!Edition.GUEST) s.buttons.add(ccue.ui.QuickSetup.aboutButton(I18n::t, this::openQuickSetup));
+    s.buttons.add(ccue.ui.FrontDoor.Action.staying(st("start.about"), st("start.aboutTip"), this::showAbout));
+    if (!busy) s.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.quit"), I18n.t("ui.front.quitTip"), () -> {
+      JFrame w = gm.getPlayerWindow(); w.dispatchEvent(new java.awt.event.WindowEvent(w, java.awt.event.WindowEvent.WINDOW_CLOSING)); }));
+    s.intro = true;
+    return s;
+  }
+
+  /** Help > Credits: CREDITS.txt from the module in core's rolling credits window (the "Credits" standard), headed
+   *  "Ultimate Edition for Vassal". A line that does not start with "-" is a heading; "- " starts an entry, and indented
+   *  lines carry it on. */
+  void showCredits() {
+    String text;
+    try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream("CREDITS.txt")) { text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
+    catch (IOException | RuntimeException ex) { text = ""; }
+    StringBuilder html = new StringBuilder("<h1>Commands &amp; Colors: Samurai Battles<br>Ultimate Edition for Vassal</h1>");
+    StringBuilder entry = null; boolean first = true;
+    for (String line : text.split("\\r?\\n")) {
+      if (first) { first = false; continue; }   // the file's own title line
+      String t = line.trim();
+      if (t.isEmpty() || !line.startsWith(" ")) { if (entry != null) { html.append("<p class='names'>").append(entry).append("</p>"); entry = null; } }
+      if (t.isEmpty()) continue;
+      String esc = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+      if (t.startsWith("- ")) entry = new StringBuilder(esc.substring(2));
+      else if (line.startsWith(" ") && entry != null) entry.append(' ').append(esc);
+      else html.append("<h2>").append(esc).append("</h2>");
+    }
+    if (entry != null) html.append("<p class='names'>").append(entry).append("</p>");
+    ccue.ui.ScrollingCredits.show(GameModule.getGameModule().getPlayerWindow(), I18n.t("ui.module.menuCredits"), html.toString(), I18n.t("ui.module.close"));
+  }
+  /** Help > Licence: LICENSE.txt from the module, in English (the legal text is not translated). */
+  void showLicence() {
+    String text;
+    try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream("LICENSE.txt")) { text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
+    catch (IOException | RuntimeException ex) { text = "See LICENSE.txt in the module."; }
+    JTextArea ta = new JTextArea(text, 30, 80); ta.setEditable(false); ta.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 12)); ta.setCaretPosition(0);
+    JOptionPane.showMessageDialog(GameModule.getGameModule().getPlayerWindow(), new JScrollPane(ta), I18n.t("ui.module.menuLicence"), JOptionPane.PLAIN_MESSAGE);
+  }
+
+  /** VASSAL's "Mute module sounds" and the module's own "Sound effects" setting are kept in step both ways. */
+  void syncMute(GameModule gm) {
+    try {
+      VASSAL.configure.Configurer mute = gm.getPrefs().getOption(VASSAL.build.module.GlobalOptions.SOUND_GLOBAL_MUTE);
+      if (mute == null) return;
+      boolean[] busy = { false };
+      Runnable fromVassal = () -> { if (busy[0]) return; busy[0] = true; try { boolean m = Boolean.TRUE.equals(mute.getValue()); if (ViewOptions.on(ViewOptions.Opt.SOUND) == m) ViewOptions.set(ViewOptions.Opt.SOUND, !m); } finally { busy[0] = false; } };
+      mute.addPropertyChangeListener(e -> fromVassal.run());
+      ViewOptions.addListener(() -> { if (busy[0]) return; busy[0] = true; try { boolean m = !ViewOptions.on(ViewOptions.Opt.SOUND); if (!Boolean.valueOf(m).equals(mute.getValue())) mute.setValue(m); } finally { busy[0] = false; } });
+      if (Boolean.TRUE.equals(mute.getValue())) ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
+    } catch (Exception | LinkageError e) { }
+  }
+
+  /**
+   * Straight to the scenario chooser: when the module opens, a new game is started at once instead of VASSAL's welcome
+   * wizard (setting, on by default). A player who has not yet given VASSAL a name is asked for it first.
+   */
+  void quickStart(GameModule gm) {
+    try {
+      java.lang.reflect.Field f = GameModule.class.getDeclaredField("wizardSupport"); f.setAccessible(true);
+      f.set(gm, new VASSAL.build.module.WizardSupport() {
+        @Override public void showWelcomeWizard() {
+          if (!ViewOptions.on(ViewOptions.Opt.QUICK_START)) { super.showWelcomeWizard(); return; }
+          gm.getPlayerWindow().setVisible(true);
+          if (!gm.isRealName()) try { new VASSAL.tools.UsernameAndPasswordDialog(gm.getPlayerWindow()).setVisible(true); } catch (Exception | LinkageError e) { }
+          SwingUtilities.invokeLater(() -> { if (game == null && !gm.getGameState().isGameStarted()) gm.getGameState().setup(true); });
+        }
+      });
+    } catch (Exception | LinkageError e) { /* another VASSAL version: its wizard as usual */ }
+    // With VASSAL's welcome wizard switched off (Preferences › General) the wizard code above never runs: start the new
+    // game here once the window is up, unless a saved game or log is being opened. A dialog showing at that moment (a
+    // name, a message) used to cancel this for good, so the module opened on an empty window (Mark, 12 Nov 2026): now
+    // it waits for the dialog to close (up to two minutes).
+    final long since = System.currentTimeMillis();
+    javax.swing.Timer t = new javax.swing.Timer(800, null);
+    t.addActionListener(e -> {
+      if (!gm.getPlayerWindow().isShowing()) return;   // still loading
+      if (!ViewOptions.on(ViewOptions.Opt.QUICK_START) || game != null || gm.getGameState().isGameStarted()) { t.stop(); return; }
+      if (gm.getGameFileMode() == GameModule.GameFileMode.LOADED_GAME || (gm.getGameFile() != null && !gm.getGameFile().isEmpty())) { t.stop(); return; }
+      boolean dialog = false;
+      for (java.awt.Window w : java.awt.Window.getWindows()) if (w instanceof java.awt.Dialog && w.isShowing() && ((java.awt.Dialog) w).isModal()) dialog = true;
+      if (dialog) { if (System.currentTimeMillis() - since > 120000) t.stop(); return; }   // the wizard or a name dialog is up
+      t.stop();
+      gm.getGameState().setup(true);
+    });
+    t.start();
+  }
+
+
+  /** Names the module had before (VASSAL keeps each module's preferences under its name), newest first. */
+  static final String[] OLD_NAMES = { "Commands & Colors: Samurai Battles UE", "Commands & Colors: Samurai Battles - UE" };
+  /**
+   * The module is named "Commands & Colors: Samurai Battles Ultimate Edition" (core v0.6.4 names): once, its preferences
+   * (player name and password, display settings) are carried over from the old name. As CCA UE's migratePrefs.
+   */
+  static void migratePrefs(GameModule gm) {
+    try {
+      VASSAL.preferences.Prefs prefs = gm.getPrefs();
+      File now = prefs.getFile();
+      if (now == null || now.exists() && prefs.getStoredValue("ccsbue.QUICK_START") != null) return;   // already has this module's settings
+      for (String old : OLD_NAMES) {
+        File f = new File(now.getParentFile(), VASSAL.preferences.Prefs.sanitize(old));
+        if (!f.exists() || f.equals(now)) continue;
+        Properties p = new Properties();
+        try (FileInputStream in = new FileInputStream(f)) { p.load(in); }
+        java.lang.reflect.Field sv = VASSAL.preferences.Prefs.class.getDeclaredField("storedValues"); sv.setAccessible(true);
+        Properties stored = (Properties) sv.get(prefs);
+        for (String k : p.stringPropertyNames()) {
+          VASSAL.configure.Configurer c = prefs.getOption(k);
+          if (c != null) c.setValue(p.getProperty(k)); else stored.setProperty(k, p.getProperty(k));
+        }
+        return;
+      }
+    } catch (Exception | LinkageError e) { /* the settings start afresh */ }
+  }
+
+  /** VASSAL's Retire button is hidden: the module's own side button does the same job, solo, hot-seat and online. */
+  void updateRetire() {
+    GameModule gm = GameModule.getGameModule();
+    try {
+      java.lang.reflect.Field f = PlayerRoster.class.getDeclaredField("retireButton"); f.setAccessible(true);
+      for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) {
+        Object b = f.get(r);
+        if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); gm.getToolBar().repaint(); }
+      }
+    } catch (Exception e) { /* leave it as VASSAL shows it */ }
+  }
+
+
+  // ---------------------------------------------------------------- GameComponent
+
+  @Override public void setup(boolean gameStarting) {
+    resetSecure();
+    if (gameStarting) for (Runnable r : prefsApply) r.run();   // Preferences as they now stand, for this game
+    if (battleNotesAction != null) SwingUtilities.invokeLater(() -> battleNotesAction.setEnabled(game != null));
+    if (!gameStarting) {
+      AutoLog.flush();   // the game closed: its log written at once, as CCA (the last action's background write may not have landed)
+      // its test report offered, over or not, when actions were taken in it here (Mark, 6 Dec 2026: "Wait for the close of
+      // the game or the module itself"); modal: Vassal waits for it, quitting too
+      try { if (game != null) TestReports.closed(this, AutoLog.current); } catch (RuntimeException | LinkageError e) { e.printStackTrace(); }
+      if (panel != null) panel.closeWindows();   // the game closed: its windows close with it (the log's place is remembered)
+      game = null; scenarioName = null; scenarioText = null; carried.clear(); refusedGame = false;
+      SwingUtilities.invokeLater(() -> { if (game == null) showFront(); });   // the game closed: back to the front page
+      return;
+    }
+    if (game == null) SwingUtilities.invokeLater(() -> { if (game == null) { Runnable go = () -> { if (game == null) { if (newGameNow) { newGameNow = false; showStart(); } else showFront(); } };
+      if (TestReports.noticeNeeded() && !GraphicsEnvironment.isHeadless()) TestReports.notice(GameModule.getGameModule().getPlayerWindow(), go); else go.run(); } });   // the alpha's notice first, once (Mark, 16 Nov 2026, as CCN UE)   // a new game: the front page (New game: the scenario chooser)
+  }
+
+  /** The game's state to send or save: the scenario's own text (CCSBUET), then the state line (CCSBUES, unchanged). */
+  Command state(List<String> history) {
+    Command c = new StateCmd(scenarioName, history);
+    if (scenarioText != null) c = new TextCmd(scenarioName, scenarioText, Scenarios.notes(scenarioName)).append(c);
+    List<String> judged = history;
+    if (history.isEmpty() && pendingOptions != null) {   // set out, not started: judged by the start it will have (with who presses it)
+      Set<String> o = new TreeSet<>(pendingOptions); o.add(Starter.BY + "BOTTOM:O:x");
+      judged = Collections.singletonList(Game.startAction(o).encode());
+    }
+    return new VersionCmd(VERSION, minVersion(judged)).append(c);   // #47: checked before the game is opened
+  }
+  @Override public Command getRestoreCommand() {
+    if (game == null) return new NullCommand();
+    Command c = state(game.encodedHistory());
+    if (game.historySize() == 0 && pendingOptions != null) c = c.append(new SetupCmd(scenarioName, pendingOptions));   // set out, not started: its options travel too (#30)
+    if (hostId != null) c = c.append(new TableCmd("HOST", hostId, ""));   // a joiner learns whose order the table follows (#51)
+    if (!seatNames.isEmpty()) c = c.append(new SeatsCmd(seatNames));   // the seat record travels with the game
+    return c;
+  }
+  void announceHost() { if (hostId != null && onServer()) GameModule.getGameModule().getServer().sendToOthers(new TableCmd("HOST", hostId, "")); }
+
+  // ---------------------------------------------------------------- encoding
+
+  @Override public String encode(Command c) {
+    if (c instanceof ActionCmd) return P_ACTION + ((ActionCmd) c).side + "\t" + ((ActionCmd) c).action;
+    if (c instanceof StateCmd) { StateCmd s = (StateCmd) c; return P_STATE + s.scenario + "\t" + String.join("\u0001", s.history); }
+    if (c instanceof RequestCmd) { RequestCmd r = (RequestCmd) c; return P_REQUEST + r.id + "\t" + r.kind + "\t" + r.from + "\t" + r.payload; }
+    if (c instanceof PointerCmd) { PointerCmd p = (PointerCmd) c; return P_POINTER + p.who + "\t" + p.where + "\t" + p.x + "\t" + p.y + "\t" + (p.flash ? 1 : 0) + "\t" + (p.on ? 1 : 0); }
+    if (c instanceof PointMarkCmd) { PointMarkCmd p = (PointMarkCmd) c; return P_POINTMARK + p.who + "\t" + p.where + "\t" + p.x + "\t" + p.y; }
+    if (c instanceof ReplyCmd) { ReplyCmd r = (ReplyCmd) c; return P_REPLY + r.id + "\t" + r.accepted; }
+    if (c instanceof GuestCmd) return P_GUEST + ((GuestCmd) c).id;
+    if (c instanceof LosCmd) { LosCmd l = (LosCmd) c; return P_LOS + l.who + "\t" + l.from + "\t" + l.to; }
+    if (c instanceof SeatsCmd) { List<String> e = new ArrayList<>(); for (Map.Entry<String, String> x : ((SeatsCmd) c).names.entrySet()) e.add(x.getKey() + "\u0001" + x.getValue()); return P_SEATS + String.join("\u0002", e); }
+    if (c instanceof VersionCmd) return P_VERSION + ((VersionCmd) c).made + "\t" + ((VersionCmd) c).min;
+    if (c instanceof CheckCmd) { CheckCmd k = (CheckCmd) c; return P_CHECK + k.n + "\t" + k.list + "\t" + k.state + "\t" + k.from + "\t" + k.name + "\t" + k.version; }
+    if (c instanceof TableCmd) { TableCmd t = (TableCmd) c; return P_TABLE + t.kind + "\t" + t.from + "\t" + t.payload; }
+    if (c instanceof TextCmd) { TextCmd t = (TextCmd) c; Base64.Encoder b = Base64.getEncoder(); java.nio.charset.Charset u = java.nio.charset.StandardCharsets.UTF_8;
+      return P_TEXT + t.scenario + "\t" + b.encodeToString(t.text.getBytes(u)) + (t.notes == null || t.notes.isEmpty() ? "" : "\t" + b.encodeToString(t.notes.getBytes(u))); }
+    if (c instanceof SetupCmd) { SetupCmd u = (SetupCmd) c; return P_SETUP + u.scenario + "\t" + String.join("\u0001", u.options); }
+    return null;
+  }
+
+  @Override public Command decode(String s) {
+    if (s.startsWith(P_ACTION)) { String[] p = s.substring(P_ACTION.length()).split("\t", 2); return new ActionCmd(p[0], p[1]); }
+    if (s.startsWith(P_STATE)) {
+      String[] p = s.substring(P_STATE.length()).split("\t", 2);
+      List<String> h = p.length < 2 || p[1].isEmpty() ? new ArrayList<>() : new ArrayList<>(Arrays.asList(p[1].split("\u0001")));
+      return new StateCmd(p[0], h);
+    }
+    if (s.startsWith(P_REQUEST)) { String[] p = s.substring(P_REQUEST.length()).split("\t", 4); return new RequestCmd(p[0], p[1], p[2], p.length > 3 ? p[3] : ""); }
+    if (s.startsWith(P_GUEST)) return new GuestCmd(s.substring(P_GUEST.length()));
+    if (s.startsWith(P_LOS)) { String[] p = s.substring(P_LOS.length()).split("\t", -1); return p.length < 3 ? null : new LosCmd(p[0], p[1], p[2]); }
+    if (s.startsWith(P_SEATS)) {
+      Map<String, String> m = new TreeMap<>();
+      for (String e : s.substring(P_SEATS.length()).split("\u0002")) { int i = e.indexOf('\u0001'); if (i > 0) m.put(e.substring(0, i), e.substring(i + 1)); }
+      return new SeatsCmd(m);
+    }
+    if (s.startsWith(P_VERSION)) { String[] p = s.substring(P_VERSION.length()).split("\t", 2); return new VersionCmd(p[0], p.length > 1 ? p[1] : p[0]); }
+    if (s.startsWith(P_CHECK)) { String[] p = s.substring(P_CHECK.length()).split("\t", -1); if (p.length < 6) return null;
+      try { return new CheckCmd(Integer.parseInt(p[0]), p[1], p[2], p[3], p[4], p[5]); } catch (NumberFormatException e) { return null; } }
+    if (s.startsWith(P_TABLE)) { String[] p = s.substring(P_TABLE.length()).split("\t", 3); return p.length < 2 ? null : new TableCmd(p[0], p[1], p.length > 2 ? p[2] : ""); }
+    if (s.startsWith(P_TEXT)) {
+      String[] p = s.substring(P_TEXT.length()).split("\t", 3);
+      java.nio.charset.Charset u = java.nio.charset.StandardCharsets.UTF_8; Base64.Decoder d = Base64.getDecoder();
+      try { return new TextCmd(p[0], new String(d.decode(p.length > 1 ? p[1].trim() : ""), u), p.length > 2 ? new String(d.decode(p[2].trim()), u) : null); }
+      catch (IllegalArgumentException e) { return null; }
+    }
+    if (s.startsWith(P_SETUP)) {
+      String[] p = s.substring(P_SETUP.length()).split("\t", 2);
+      Set<String> o = new TreeSet<>(); if (p.length > 1 && !p[1].isEmpty()) o.addAll(Arrays.asList(p[1].split("\u0001")));
+      return new SetupCmd(p[0], o);
+    }
+    if (s.startsWith(P_POINTER)) { String[] p = s.substring(P_POINTER.length()).split("\t", -1); if (p.length < 6) return null;
+      try { return new PointerCmd(p[0], p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[4].equals("1"), p[5].equals("1")); } catch (NumberFormatException e) { return null; } }
+    if (s.startsWith(P_POINTMARK)) { String[] p = s.substring(P_POINTMARK.length()).split("\t", -1); if (p.length < 4) return null;
+      try { return new PointMarkCmd(p[0], p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3])); } catch (NumberFormatException e) { return null; } }
+    if (s.startsWith(P_REPLY)) { String[] p = s.substring(P_REPLY.length()).split("\t", 2); return new ReplyCmd(p[0], Boolean.parseBoolean(p[1])); }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- commands
+
+  /** One player input. Executed on receiving clients and on log replay; the sender has already applied it. */
+  /** Another player's pointer (P_POINTER): shown here as a pointing finger. Never logged. */
+  public static final class PointerCmd extends Command {
+    final String who, where; final double x, y; final boolean flash, on;
+    PointerCmd(String who, String where, double x, double y, boolean flash, boolean on) { this.who = who; this.where = where; this.x = x; this.y = y; this.flash = flash; this.on = on; }
+    @Override protected void executeCommand() { if (instance != null && !instance.replayingLog()) ccsbue.ui.Pointer.show(who, where, x, y, flash, on); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  /** A pointer flash in the log (P_POINTMARK): shown while the log is stepped through, when the display option is on. */
+  public static final class PointMarkCmd extends Command {
+    final String who, where; final double x, y;
+    PointMarkCmd(String who, String where, double x, double y) { this.who = who; this.where = where; this.x = x; this.y = y; }
+    @Override protected void executeCommand() { if (instance != null && instance.replayingLog() && ccsbue.ui.ViewOptions.on(ccsbue.ui.ViewOptions.Opt.LOG_POINTERS)) ccsbue.ui.Pointer.markFromLog(who, where, x, y); }
+    @Override protected Command myUndoCommand() { return null; }
+  }
+  static String pointerName() { Object rn = GameModule.getGameModule().getPrefs().getValue(GameModule.REAL_NAME); return rn == null || rn.toString().isEmpty() ? "Player" : rn.toString(); }
+  /** The pointer (Pointer.java, from CCN/CCA UE): live to the other players online, and its flashes into the log (by email). */
+  void installPointer() {
+    ccsbue.ui.Pointer.install(new ccsbue.ui.Pointer.Link() {
+      public void send(String where, double x, double y, boolean flash, boolean on) {
+        try { VASSAL.build.module.ServerConnection sv = GameModule.getGameModule().getServer(); if (sv != null && sv.isConnected()) sv.sendToOthers(new PointerCmd(me(), where, x, y, flash, on)); } catch (RuntimeException e) { }
+      }
+      public void mark(String where, double x, double y) {
+        if (game == null || game.historySize() == 0 || replayingLog() || observer()) return;
+        try { GameModule.getGameModule().sendAndLog(new PointMarkCmd(me(), where, x, y)); } catch (RuntimeException e) { }
+      }
+      public String me() { return pointerName(); }
+    });
+  }
+  public static final class ActionCmd extends Command {
+    final String side, action;
+    ActionCmd(String side, String action) { this.side = side; this.action = action; }
+    @Override protected void executeCommand() { if (instance != null) instance.receive(this); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public String getDetails() { return action; }
+  }
+  /** Whole-game state: scenario code + action history (saves, joins, resync, undo). */
+  public static final class StateCmd extends Command {
+    final String scenario; final List<String> history;
+    StateCmd(String scenario, List<String> history) { this.scenario = scenario; this.history = history; }
+    @Override protected void executeCommand() { if (instance != null) instance.loadState(scenario, history); }
+    @Override protected Command myUndoCommand() { return null; }
+  }
+  /** Ask the opponent's client (an override's agreement, a secure roll). Sent to others only (never logged). */
+  public static final class RequestCmd extends Command {
+    final String id, kind, from, payload;
+    RequestCmd(String id, String kind, String from, String payload) { this.id = id; this.kind = kind; this.from = from; this.payload = payload; }
+    @Override protected void executeCommand() { if (instance != null) instance.onRequest(this); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  /** The scenario's own text, sent and saved just before the state line (#20). A game carrying its text replays from it
+   *  (a Community scenario, or one changed since, replays exactly as played); the Guest Module needs it to open a game. */
+  public static final class TextCmd extends Command {
+    final String scenario, text, notes;   // notes: the battle notes it was played with (from 0.1.30), or null
+    TextCmd(String scenario, String text, String notes) { this.scenario = scenario; this.text = text; this.notes = notes; }
+    @Override protected void executeCommand() { if (instance != null) { instance.carried.put(scenario, text); if (notes != null) Scenarios.carryNotes(scenario, notes); } }
+    @Override protected Command myUndoCommand() { return null; }
+  }
+  // ---------------------------------------------------------------- the seat record (standards, "Seat record")
+  /** Who took each seat, by roster side and player name: the module's own record, beside VASSAL's (which is keyed to
+   *  passwords and renamed as a game is opened), in saves and logs; older modules skip it. */
+  public static final class SeatsCmd extends Command {
+    final Map<String, String> names;
+    SeatsCmd(Map<String, String> names) { this.names = new TreeMap<>(names); }
+    @Override protected void executeCommand() { if (instance != null) { instance.seatNames.clear(); instance.seatNames.putAll(names); } }
+    @Override protected Command myUndoCommand() { return null; }
+  }
+  final Map<String, String> seatNames = new TreeMap<>();
+  /** A screen whose password matches another player's seat: it watches (named here), and takes no seat. */
+  String seatClash;
+  /** The recorded holder of the seat VASSAL's roster gives this screen (by its password), when that is another name. */
+  String recordedHolder() {
+    String side = PlayerRoster.getMySide(); if (side == null || side.equals(PlayerRoster.OBSERVER)) return null;
+    String n = seatNames.get(side); return n == null || n.equals(myName()) ? null : n;
+  }
+  String seatText(String rosterSide) { return ScenarioBrowser.sideText(toChoice(rosterSide), game == null ? null : game.scenario); }
+  /** "This game's <side> seat was taken by <name>, and your VASSAL password matches theirs. Are you <name>?" Yes: the seat
+   *  is recorded under this name (logged). No: this screen watches. Returns true when the seat is this player's. */
+  boolean askHolder(String rec) {
+    String side = PlayerRoster.getMySide();
+    int a = JOptionPane.showConfirmDialog(holder, I18n.t("ui.seat.areYou", rec, seatText(side)), I18n.t("ui.join.samePasswordTitle"), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+    if (a == JOptionPane.YES_OPTION) {
+      Map<String, String> seats = new TreeMap<>(seatNames); seats.put(side, myName());
+      Command c = new SeatsCmd(seats); c.execute(); GameModule.getGameModule().sendAndLog(c);
+      return true;
+    }
+    seatClash = rec; if (panel != null) panel.refresh(); clashNote(false);
+    return false;
+  }
+  void clashNote(boolean atTable) {
+    String side = PlayerRoster.getMySide();
+    JOptionPane.showMessageDialog(holder, I18n.t(atTable ? "ui.join.samePassword" : "ui.seat.notYours", seatClash, side == null ? "" : seatText(side)), I18n.t("ui.join.samePasswordTitle"), JOptionPane.WARNING_MESSAGE);
+  }
+  /** Joined a table: the seat VASSAL gave this screen by its password is checked against the record. A seat recorded
+   *  under another name whose holder is at the table makes this screen a watcher; one whose holder is not here asks "Are
+   *  you …?". Your own name on a seat is a rejoin, from any computer. Returns true when the seat question is settled. */
+  boolean checkSeatOnJoin() {
+    seatClash = null;
+    String rec = recordedHolder();
+    if (rec != null) {
+      boolean there = false; for (VASSAL.chat.Player p : Lobby.others()) if (rec.equals(p.getName())) there = true;
+      if (there) { seatClash = rec; if (panel != null) panel.refresh(); clashNote(true); return true; }
+      return askHolder(rec);
+    }
+    String mine = PlayerRoster.getMySide();
+    if (mine != null && !mine.equals(PlayerRoster.OBSERVER) && myName().equals(seatNames.get(mine))) return true;   // a rejoin
+    if (mine == null || mine.equals(PlayerRoster.OBSERVER)) {   // not given a seat by password: one recorded under this name, if free
+      Set<String> taken = takenChoices();
+      for (Map.Entry<String, String> e : seatNames.entrySet()) if (e.getValue().equals(myName()) && !taken.contains(toChoice(e.getKey()))) { claimSide(toChoice(e.getKey())); return true; }
+    }
+    return false;
+  }
+  /** A game opened here (a save or log, by email or later): the seat VASSAL gives this screen is checked against who
+   *  took it. Online, joining checks it. */
+  void seatOwnerSoon() {
+    if (!Lobby.others().isEmpty()) return;
+    javax.swing.Timer t = new javax.swing.Timer(1500, e -> {
+      if (game == null || seatClash != null || !Lobby.others().isEmpty()) return;
+      String rec = recordedHolder(); if (rec != null) askHolder(rec);
+    });
+    t.setRepeats(false); t.start();
+  }
+
+  // ---------------------------------------------------------------- module versions (#47)
+  /** The module a game was made with and the oldest that can play it: sent and saved just before the game (older modules
+   *  ignore it). A module older than the game's oldest refuses it in plain words instead of failing part-way. */
+  public static final class VersionCmd extends Command {
+    final String made, min;
+    VersionCmd(String made, String min) { this.made = made; this.min = min; }
+    @Override protected void executeCommand() { if (instance != null) instance.versionAhead = this; }
+    @Override protected Command myUndoCommand() { return null; }
+  }
+  /** The versions of the game about to be opened (set just before its state arrives), or null. */
+  VersionCmd versionAhead;
+  /** Where the modules are to be had. */
+  static final String DOWNLOAD_URL = "https://www.commandsandcolors.net/samuraibattles";
+  /** The oldest module that can play a game: worked out from the rule options in its start and the steps it uses
+   *  (each with the version that brought it in). */
+  static String minVersion(List<String> history) {
+    String v = "0.0.1";
+    for (String a : history) {
+      if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) {
+        if (o.startsWith("DICE:")) v = max(v, "0.0.7");
+        else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
+        else if (o.startsWith("AI:") || o.startsWith(Starter.BY)) v = max(v, "0.0.10");
+      }
+      else if (a.startsWith("NOTE")) v = max(v, "0.0.10");
+    }
+    return v;
+  }
+  static String max(String a, String b) { return newer(b, a) ? b : a; }
+  /** Opening a game: refused if it needs a newer module than this one. */
+  /** This module refused the game in front of it as too new: its state, steps and fingerprints are ignored until another
+   *  game is opened (said once, not again each time the table sends the game). */
+  boolean refusedGame;
+  boolean versionOk() {
+    VersionCmd v = versionAhead; versionAhead = null;
+    if (v == null || !newer(v.min, version())) { refusedGame = false; return true; }
+    if (refusedGame) return false;
+    refusedGame = true;
+    String msg = I18n.t("ui.version.needs", v.min, version());
+    GameModule.getGameModule().warn(msg);
+    SwingUtilities.invokeLater(() -> {
+      Object[] opts = { I18n.t("ui.version.download"), I18n.t("ui.module.close") };
+      int k = JOptionPane.showOptionDialog(holder, "<html><body style='width:380px'>" + Lobby.esc(msg) + "</body></html>", I18n.t("ui.version.title"),
+          JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, opts, opts[0]);
+      if (k == 0) VASSAL.tools.BrowserSupport.openURL(DOWNLOAD_URL);
+    });
+    return false;
+  }
+  /** At the table: a one-line note, once a player, when someone plays with another version of the module. */
+  final Set<String> versionNoted = Collections.synchronizedSet(new HashSet<>());
+  void noteVersion(String from, String name, String version) {
+    if (version == null || version.equals(version()) || !versionNoted.add(from)) return;
+    GameModule.getGameModule().warn(I18n.t("ui.version.table", name, version, version()));
+  }
+
+  // ---------------------------------------------------------------- Get the game from… (#50): a pull, not a push
+  @Override public boolean online() { return !Lobby.others().isEmpty(); }
+  @Override public void joinGame() { Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; }); }
+  /** This player's copy replaced by another's through VASSAL's synchronise: the host's (the room's owner) by default; at a
+   *  table of three or more the player picks. Nothing is sent to the table as a game action or logged as one. */
+  @Override public void getGame() {
+    List<VASSAL.chat.Player> others = Lobby.others();
+    if (others.isEmpty()) { JOptionPane.showMessageDialog(holder, I18n.t("ui.module.getGameNone"), I18n.t("ui.module.getGame"), JOptionPane.INFORMATION_MESSAGE); return; }
+    VASSAL.chat.Player host = Lobby.hostOf(others), from = host;
+    if (others.size() > 1) {
+      List<String> names = new ArrayList<>(); for (VASSAL.chat.Player p : others) names.add(p == host ? I18n.t("ui.module.getGameHost", p.getName()) : p.getName());
+      Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.getGameAsk"), I18n.t("ui.module.getGame"), JOptionPane.QUESTION_MESSAGE, null, names.toArray(), names.get(others.indexOf(host)));
+      if (pick == null) return;
+      from = others.get(names.indexOf(pick.toString()));
+    }
+    pullFrom(from);
+  }
+  void pullFrom(VASSAL.chat.Player from) { GameModule.getGameModule().warn(I18n.t("ui.module.gotGame", from.getName())); Lobby.pullFrom(from); }
+  /** Out of step with a player whose module sends no fingerprints (#50): said once for each place, Get the game offered. */
+  int outOfStepAt = -1;
+  void outOfStep(String why) {
+    GameModule.getGameModule().warn(I18n.t("ui.module.outOfStep", why));
+    if (game == null || outOfStepAt == game.historySize() || Lobby.others().isEmpty()) return;
+    outOfStepAt = game.historySize();
+    VASSAL.chat.Player host = Lobby.hostOf(Lobby.others());
+    String now = I18n.t("ui.module.getGameNow", host.getName()), later = I18n.t("ui.module.getGameLater");
+    int c = JOptionPane.showOptionDialog(holder, I18n.t("ui.module.outOfStepBody", why), I18n.t("ui.module.outOfStepTitle"), JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, new Object[] { now, later }, now);
+    if (c == 0) pullFrom(host);
+  }
+
+  // ---------------------------------------------------------------- game fingerprints and recovery (#51)
+  /** After each action sent online: the action count and the fingerprints of the action list and of the game it builds,
+   *  with the sender and his module version. Sent to the others after the action, never logged. A client without them (an
+   *  older module) is simply not checked. */
+  public static final class CheckCmd extends Command {
+    final int n; final String list, state, from, name, version;
+    CheckCmd(int n, String list, String state, String from, String name, String version) { this.n = n; this.list = list; this.state = state; this.from = from; this.name = name; this.version = version; }
+    @Override protected void executeCommand() { if (instance != null) instance.onCheck(this); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  /** The table's own messages: HOST (who hosts: the table's order is his), SYNC (a client asks the host for his copy). */
+  public static final class TableCmd extends Command {
+    final String kind, from, payload;
+    TableCmd(String kind, String from, String payload) { this.kind = kind; this.from = from; this.payload = payload; }
+    @Override protected void executeCommand() { if (instance != null) instance.onTable(this); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  final TableCheck check = new TableCheck();
+  /** The player who hosts this table (his copy is the table's order), when known; else the table falls back to the seated
+   *  player with the lowest id, which every client works out alike. */
+  String hostId;
+  String receiveFailed;
+  boolean bugReported;
+  /** Test hooks (harness): drop the incoming action that would make the history this long; salt this client's state print. */
+  int testDrop = Integer.getInteger("ccsbue.test.dropAction", 0);
+  final String testSalt = System.getProperty("ccsbue.test.stateSalt", "");
+  final boolean testNoCheck = Boolean.getBoolean("ccsbue.test.noCheck");   // test: this client neither sends nor reads fingerprints
+  /** The game's state, written out for its fingerprint: everything a player can see or the rules use. */
+  String stateDigest() {
+    Game g = game; if (g == null) return "";
+    StringBuilder b = new StringBuilder(testSalt);
+    b.append(g.turn()).append('|').append(g.active()).append('|').append(g.phase()).append('|').append(g.deckSize());
+    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hand(sd));
+    Decision d = g.decision(); b.append('|').append(d == null ? "-" : d.kind + ":" + d.side);
+    for (Piece p : g.pieces()) b.append('|').append(p.id).append(':').append(p.hex).append(':').append(p.blocks).append(p.gone ? "x" : "");
+    return b.toString();
+  }
+  void recordPrint() { if (game != null) check.recordState(game.historySize(), TableCheck.print(stateDigest())); }
+  boolean onServer() { GameModule gm = GameModule.getGameModule(); return gm.getServer() != null && gm.getServer().isConnected(); }
+  private String heartbeatSeen = ""; private long heartbeatAt;
+  /** Every 5 s: if the game has not moved since the last look (no action carried fingerprints since), send them again, at
+   *  most every 8 s, so that a parting after the last move is still found. */
+  void heartbeat() {
+    if (game == null || game.historySize() == 0 || !onServer() || observer()) return;
+    String now = game.historySize() + ":" + TableCheck.listPrint(game.encodedHistory(), game.historySize());
+    long t = System.currentTimeMillis();
+    if (now.equals(heartbeatSeen) && t - heartbeatAt >= 8000) { heartbeatAt = t; sendCheck(); }
+    if (!now.equals(heartbeatSeen)) { heartbeatSeen = now; heartbeatAt = t; }
+  }
+  void sendCheck() {
+    if (game == null || !onServer() || testNoCheck) return;
+    List<String> h = game.encodedHistory();
+    GameModule.getGameModule().getServer().sendToOthers(new CheckCmd(h.size(), TableCheck.listPrint(h, h.size()), TableCheck.print(stateDigest()), GameModule.getUserId(), myName(), version()));
+  }
+  /** The table's host: the one who hosted it if he is still here, else the seated player with the lowest id. */
+  String tableHost() {
+    PlayerRoster pr = roster(); String low = null;
+    if (pr != null) for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) {
+      if (pi.playerId.equals(hostId)) return hostId;
+      if (sideOfRoster(pi.getSide()) != null && (low == null || pi.playerId.compareTo(low) < 0)) low = pi.playerId;
+    }
+    return low != null ? low : GameModule.getUserId();
+  }
+  boolean amHost() { return GameModule.getUserId().equals(tableHost()); }
+  javax.swing.Timer behindTimer;
+  void onCheck(CheckCmd k) {
+    if (game == null || testNoCheck || refusedGame) return;
+    noteVersion(k.from, k.name, k.version);
+    TableCheck.Result r = check.compare(game.encodedHistory(), k.n, k.list, k.state);
+    switch (r) {
+      case SAME: receiveFailed = null; return;
+      case BEHIND:   // the action may still be on its way: look again shortly; still missing, a message was lost
+        if (behindTimer != null) behindTimer.stop();
+        behindTimer = new javax.swing.Timer(2500, e -> { if (game != null && game.historySize() < k.n) recover("lost", k); });
+        behindTimer.setRepeats(false); behindTimer.start();
+        return;
+      case LISTS_DIFFER:
+        if (receiveFailed != null && newer(k.version, version())) {   // an older module here cannot play what a newer one sent
+          GameModule.getGameModule().warn(I18n.t("ui.table.update", k.name, k.version, version()));
+          receiveFailed = null; return;
+        }
+        recover("crossed", k); return;
+      case STATES_DIFFER:   // a bug: reported and repaired once a session; the same difference again changes nothing more
+        if (bugReported) return;
+        bugReported = true; recover("bug", k); return;
+    }
+  }
+  static boolean newer(String a, String b) {
+    try { String[] x = a.split("\\."), y = b.split("\\."); for (int i = 0; i < Math.max(x.length, y.length); i++) {
+      int p = i < x.length ? Integer.parseInt(x[i]) : 0, q = i < y.length ? Integer.parseInt(y[i]) : 0; if (p != q) return p > q; } }
+    catch (RuntimeException e) { }
+    return false;
+  }
+  /** This client's history before it asked the host for his copy, and the steps it made itself (to say which lost the race). */
+  List<String> beforeSync; final Set<String> madeHere = Collections.synchronizedSet(new HashSet<>());
+  long lastBroadcast; String lastBroadcastPrint = "";
+  /** The table parted: the host's copy is the table's order. The host sends his; anyone else asks him for it. */
+  /** Recoveries this session, by cause (the harness reads them). */
+  final Map<String, Integer> recoveries = new TreeMap<>();
+  void recover(String why, CheckCmd k) {
+    receiveFailed = null; recoveries.merge(why, 1, Integer::sum);
+    if ("bug".equals(why)) reportDifference(k);
+    if (amHost()) { broadcastState(why); return; }
+    if (beforeSync == null) beforeSync = new ArrayList<>(game.encodedHistory());
+    GameModule.getGameModule().getServer().sendToOthers(new TableCmd("SYNC", GameModule.getUserId(), why));
+  }
+  void broadcastState(String why) {
+    if (game == null) return;
+    long now = System.currentTimeMillis();
+    String print = TableCheck.listPrint(game.encodedHistory(), game.historySize());
+    if (now - lastBroadcast < 1500 && lastBroadcastPrint.equals(print)) return;   // one answer for a burst of asks about the same copy
+    lastBroadcast = now; lastBroadcastPrint = print; recoveries.merge("sent host copy", 1, Integer::sum);
+    GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));
+    GameModule.getGameModule().warn(I18n.t("bug".equals(why) ? "ui.table.bugHost" : "ui.table.recoveredHost"));
+  }
+  void onTable(TableCmd t) {
+    if (t.kind.equals("HOST")) { hostId = t.from; return; }
+    if (t.kind.equals("SYNC") && amHost()) SwingUtilities.invokeLater(() -> broadcastState(t.payload));
+  }
+  /** After the host's copy arrived in answer to our ask: say so, and name any step of ours it does not have. */
+  void afterSync(List<String> host) {
+    if (beforeSync == null) return;
+    List<String> mine = beforeSync; beforeSync = null;
+    int lost = 0;
+    for (int i = TableCheck.agreed(host, mine); i < mine.size(); i++) if (madeHere.contains(mine.get(i)) && !host.contains(mine.get(i))) lost++;
+    recoveries.merge("synced", 1, Integer::sum); if (lost > 0) recoveries.merge("steps lost the race", lost, Integer::sum);
+    GameModule.getGameModule().warn(I18n.t(lost > 0 ? "ui.table.recoveredLost" : "ui.table.recovered", lost));
+  }
+  /** Same actions, different games: a bug. The details go to a report file for Help › Report an issue. */
+  void reportDifference(CheckCmd k) {
+    try {
+      File dir = new File(AutoLog.folder("x").getParentFile(), "Reports"); dir.mkdirs();
+      File f = new File(dir, "table difference " + new java.text.SimpleDateFormat("yyMMdd-HHmmss").format(new Date()) + ".txt");
+      StringBuilder b = new StringBuilder("CCSB UE " + VERSION + (Edition.GUEST ? " (Guest Module)" : "") + "\n");
+      b.append("After action ").append(k.n).append(": list ").append(k.list).append(" both; state here ").append(TableCheck.print(stateDigest()))
+       .append(", at ").append(k.name).append(" (CCSB UE ").append(k.version).append(") ").append(k.state).append("\n\nState here:\n").append(stateDigest()).append("\n\nActions:\n");
+      for (String a : game.encodedHistory()) b.append(a).append("\n");
+      java.nio.file.Files.write(f.toPath(), b.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      GameModule.getGameModule().warn(I18n.t("ui.table.bug", k.name, f.getAbsolutePath()));
+    } catch (IOException | RuntimeException e) { GameModule.getGameModule().warn(I18n.t("ui.table.bug", k.name, "-")); }
+  }
+
+  /** "This player uses the Guest Module" (#20): sent to the others, never logged. */
+  /** A line of sight thread from another player (P_LOS): shown on this board for a while. Never logged. */
+  public static final class LosCmd extends Command {
+    final String who, from, to;
+    LosCmd(String who, String from, String to) { this.who = who == null ? "" : who; this.from = from; this.to = to; }
+    @Override protected void executeCommand() {
+      if (instance == null || instance.panel == null || instance.replayingLog()) return;
+      try { Board.Hex a = Board.parse(from), b = Board.parse(to); SwingUtilities.invokeLater(() -> { if (instance.panel != null) instance.panel.board().losFrom(who, a, b); }); } catch (RuntimeException e) { }
+    }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  /** A line of sight thread drawn with Cmd / Ctrl held: to the other players online (core LosThread). */
+  @Override public void shareLos(Board.Hex from, Board.Hex to) {
+    if (from == null || to == null) return;
+    try { VASSAL.build.module.ServerConnection sv = GameModule.getGameModule().getServer(); if (sv != null && sv.isConnected()) sv.sendToOthers(new LosCmd(myName(), from.toString(), to.toString())); } catch (RuntimeException e) { }
+  }
+  public static final class GuestCmd extends Command {
+    final String id;
+    GuestCmd(String id) { this.id = id; }
+    @Override protected void executeCommand() { if (instance != null && instance.guests.add(id)) SwingUtilities.invokeLater(instance::startWatch); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  /** Scenario texts carried by the game being received or loaded (TextCmd), by code. */
+  final Map<String, String> carried = new HashMap<>();
+  /** The text for a scenario: the one the game carries, else this module's library (none in the Guest Module). */
+  String textFor(String code) {
+    String t = carried.get(code);
+    if (t == null && code != null && code.equals(scenarioName)) t = scenarioText;
+    return t != null ? t : Scenarios.text(code);
+  }
+  /** A battle set out and not yet started: its scenario and start options, shared so that whichever seat presses
+   *  Start (the side that moves first, #30) starts the same game. Older modules ignore it. */
+  public static final class SetupCmd extends Command {
+    final String scenario; final Set<String> options;
+    SetupCmd(String scenario, Set<String> options) { this.scenario = scenario; this.options = new TreeSet<>(options); }
+    @Override protected void executeCommand() { if (instance != null) instance.setupReceived(this); }
+    @Override protected Command myUndoCommand() { return null; }
+  }
+  public static final class ReplyCmd extends Command {
+    final String id; final boolean accepted;
+    ReplyCmd(String id, boolean accepted) { this.id = id; this.accepted = accepted; }
+    @Override protected void executeCommand() { if (instance != null) instance.onReply(this); }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+
+  // ---------------------------------------------------------------- state handling
+
+  /** The name a scenario's logs are filed under: "Akragas - 406 BC". */
+  String logName() { return game == null ? scenarioName : game.scenario.name + (game.scenario.date.isEmpty() ? "" : " - " + game.scenario.date); }
+
+  void loadState(String scen, List<String> history) {
+    if (!versionOk()) return;   // #47: a game this module is too old for
+    String text = textFor(scen);
+    if (text == null) { GameModule.getGameModule().warn(I18n.t(Edition.GUEST ? "ui.guest.noText" : "ui.module.unknownScenario", scen)); return; }
+    boolean another = false;
+    try {
+      Game ng = Game.replay(Scenario.parse(text), history);
+      if (Edition.GUEST && ccue.seat.SeatPlayers.choice(ng.options()) != null) {   // core standard "The Guest Module" (5): no computer player
+        GameModule.getGameModule().warn(I18n.t("ui.guest.computerGame")); return;
+      }
+      another = game == null || !scen.equals(scenarioName) || (game.historySize() > 0 && !history.isEmpty() && !history.get(0).equals(game.encodedHistory().get(0)));
+      if (another) { seatNames.clear(); seatClash = null; }   // another game: its own record follows, if it has one
+      game = ng;
+      scenarioName = scen; scenarioText = text;
+      check.truncate(game.historySize()); recordPrint();
+      afterSync(history);
+      if (game.historySize() > 0) pendingOptions = null;   // started (perhaps by another seat): nothing left to start
+      if (computer != null) computer.cancel();   // a choice being made for the old state is dropped
+    } catch (RuntimeException ex) {
+      GameModule.getGameModule().warn(I18n.t("ui.module.rebuildFailed", I18n.err(game, ex)));
+      return;
+    }
+    final boolean opened = another;
+    SwingUtilities.invokeLater(() -> {
+      showGame(); if (game != null && game.historySize() > 0) { AutoLog.begin(logName(), true); AutoLog.flushSoon(); }
+      if (seatOffer) { seatOffer = false; SwingUtilities.invokeLater(() -> { if (!checkSeatOnJoin()) changeSide(); restoreVassalSidePrompt(); }); }   // joined a game: take a seat
+      else if (watchNext) { watchNext = false; claimSide(ScenarioBrowser.OBSERVER); restoreVassalSidePrompt(); }               // or look on
+      else if (opened && game != null && game.historySize() > 0) seatOwnerSoon();   // a game opened here: whose seat is it?
+    });
+  }
+
+  void receive(ActionCmd c) {
+    if (refusedGame) return;
+    if (game == null) { GameModule.getGameModule().warn(I18n.t("ui.module.actionBeforeSetup")); return; }
+    if (testDrop > 0 && game.historySize() + 1 == testDrop) { testDrop = 0; return; }   // test: a message lost on the way (#51)
+    try {
+      Action a = Action.decode(c.action);
+      game.applyRecorded(a);
+      timelineAction(false);
+      checkSecured(a);
+      recordPrint();
+    } catch (RuntimeException ex) {
+      receiveFailed = I18n.err(game, ex);   // judged when the sender's fingerprints arrive (#51): crossed, lost, or an older module here
+      final String why = receiveFailed;   // no fingerprints within 4 s (a sender without them): out of step, with Get the game (#50)
+      javax.swing.Timer t = new javax.swing.Timer(4000, e -> { if (why.equals(receiveFailed)) { receiveFailed = null; outOfStep(why); } });
+      t.setRepeats(false); t.start();
+    }
+    SwingUtilities.invokeLater(() -> { if (panel != null) panel.refresh(); AutoLog.flushSoon(); ccue.vassal.UeDiscordStatus.changed(); });
+  }
+
+  /** Options chosen in the browser for a game set out and not yet started. */
+  Set<String> pendingOptions;
+  /** Setting out and starting (the Setup class, left out of the Guest Module, #20): found by name; null in the Guest. */
+  interface SetupHook { void startNew(String code, Set<String> options); void startGame(); void whereNext(String where); void saveForEmail(); }
+  final SetupHook setup = findSetup();
+  SetupHook findSetup() {
+    try { return (SetupHook) Class.forName("ccsbue.vassal.Setup").getDeclaredConstructor(CCSBUEModule.class).newInstance(this); }
+    catch (ReflectiveOperationException | LinkageError | ClassCastException e) { return null; }
+  }
+  void startNew(String code, Set<String> options) { if (setup != null) setup.startNew(code, options); }
+  /** Players already at the table get the battle as set out, with its options (#30). */
+  void shareSetup() {
+    GameModule gm = GameModule.getGameModule();
+    if (game == null || pendingOptions == null || gm.getServer() == null || !gm.getServer().isConnected()) return;
+    gm.getServer().sendToOthers(state(game.encodedHistory()).append(new SetupCmd(scenarioName, pendingOptions)));
+  }
+  void setupReceived(SetupCmd u) {
+    if (game == null || game.historySize() > 0 || !u.scenario.equals(scenarioName)) return;
+    pendingOptions = new TreeSet<>(u.options);
+    SwingUtilities.invokeLater(() -> { if (panel != null) panel.refresh(); });
+  }
+  /** Seated players (the roster), for the start rule. */
+  List<Starter.Seat> seated() {
+    List<Starter.Seat> l = new ArrayList<>(); PlayerRoster pr = roster();
+    if (pr != null) for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) {
+      Side s = sideOfRoster(pi.getSide()); if (s == null) continue;
+      l.add(new Starter.Seat(s, ScenarioBrowser.seatOf(toChoice(pi.getSide())), pi.playerId, pi.playerName, !isGuest(pi)));
+    }
+    return l;
+  }
+  /** A Guest Module at that seat (#20 will tell the others; until then every seat has the full module). */
+  boolean isGuest(PlayerRoster.PlayerInfo pi) { return guests.contains(pi.playerId) || Edition.GUEST && pi.playerId.equals(GameModule.getUserId()); }
+  /** Players at the table who use the Guest Module: each Guest Module says so every few seconds (GuestCmd, not logged). */
+  final Set<String> guests = Collections.synchronizedSet(new HashSet<>());
+  void announceGuest() {
+    GameModule gm = GameModule.getGameModule();
+    if (gm.getServer() == null || !gm.getServer().isConnected() || game == null || game.historySize() > 0) return;
+    gm.getServer().sendToOthers(new GuestCmd(GameModule.getUserId()));
+  }
+  /** The seat that presses Start now, or null if no seat has a full module. */
+  Starter.Seat starter() { return game == null ? null : Starter.pick(game.scenario.first, seated()); }
+  private String startSeen;
+  /** While a battle is set out and not started, redraw the prompt when who may press Start changes (a seat taken). */
+  void startWatch() {
+    if (game == null || game.historySize() > 0 || panel == null) { startSeen = null; return; }
+    String now = mayStart() + "|" + startHint() + "|" + (pendingOptions != null);
+    if (!now.equals(startSeen)) { startSeen = now; panel.refresh(); }
+  }
+  @Override public boolean isGuest() { return Edition.GUEST; }
+  @Override public boolean mayStart() {
+    if (game == null || observer() || Edition.GUEST) return false;
+    if (mySide() == null) return true;   // solo and hot-seat: this module presses Start, as before
+    Starter.Seat s = starter();
+    return s != null && s.id.equals(GameModule.getUserId());
+  }
+  @Override public String startHint() {
+    if (game == null || mayStart()) return null;
+    Starter.Seat s = starter();
+    if (s == null) return I18n.t("ui.panel.startNobody");
+    String army = ScenarioBrowser.army(game.scenario, s.side);
+    boolean team = tablePlayers() > 2;
+    return team ? I18n.t("ui.panel.startBySeat", s.name, army, I18n.t("ui.seat." + s.pos)) : I18n.t("ui.panel.startBy", s.name, army);
+  }
+  @Override public boolean tourWanted() { return !Edition.GUEST && scenarioName != null && Tours.wanted(scenarioName); }
+  /** "Start game" on the set-out battlefield or at the end of the tour (the full module only). */
+  @Override public void startGame() {
+    if (game == null || game.historySize() > 0) return;
+    if (setup == null) { panelFlash(I18n.t("ui.guest.cannotStart")); return; }   // #20: only a full module starts a game
+    setup.startGame();
+  }
+  boolean startManual;
+  void startWith(Action start) { game.applyRecorded(start); afterStart(); }
+  // ---------------------------------------------------------------- results recording (cc-ue-core docs/results.md)
+  /** The next log to begin is for a game started on this computer (its START was made here), not a loaded one. */
+  boolean startedHere;
+  /** Results recording lives in AutoLog (core's TimelineRecorder): these keep CCA's call sites. */
+  void timelineBegan() { startedHere = false; }
+  /** After an action was applied here: made on this computer (local) or received. */
+  void timelineAction(boolean local) { AutoLog.actionApplied(game, local); }
+  /** The seats this computer's player holds from now on. */
+  void recordSeats() { if (game != null && !observer()) AutoLog.seats(this, game.historySize()); }
+  void afterStart() {
+    startedHere = true;
+    if (startManual) { startManual = false; SwingUtilities.invokeLater(() -> {
+      for (Side s : Side.values()) if (canAct(s) && canSeeHand(s) && !game.manual(s)) try { requestOverride(new Action(Action.Type.OVERRIDE, "MANUAL", s.name(), "1", I18n.t("ui.manual.startedIn"))); } catch (IllegalArgumentException e) { }
+      if (panel != null) panel.refresh();
+    }); }
+    Tours.played(scenarioName);
+    GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));   // the opening deal travels with it
+    showGame();
+    String ln = logName();
+    SwingUtilities.invokeLater(() -> AutoLog.begin(ln, false));   // every game is logged (Documents/CCSBUE Logs)
+    if (emailNext) { emailNext = false; SwingUtilities.invokeLater(this::saveForEmail); }
+  }
+
+  // ---------------------------------------------------------------- starting up (ccnapoleonics-ue #352; built first in CCA)
+  /** The chooser comes up at once (New game) instead of the front page. */
+  boolean newGameNow;
+  /** Joined a game online: offer a seat once its state has arrived. */
+  boolean seatOffer;
+  /** By email: save the first turn once the game has started. */
+  boolean emailNext;
+  /** Joined to watch: an observer once the game's state has arrived. */
+  boolean watchNext;
+  /** VASSAL asks a player joining a game for a side, offering the roster's bare names ("Top", "Bottom"); the module
+   *  offers the seat itself instead, with the armies' names (changeSide), so VASSAL's question is skipped. */
+  void skipVassalSidePrompt() {
+    PlayerRoster pr = roster();
+    if (pr == null || sideStepOut) return;
+    try { GameModule.getGameModule().getGameState().removeGameSetupStep(pr); sideStepOut = true; }   // VASSAL's "which side?" step, until the seat is taken
+    catch (RuntimeException | LinkageError e) { /* VASSAL asks as usual */ }
+  }
+  boolean sideStepOut;
+  /** VASSAL's side step goes back once the seat is taken (other ways of joining ask as usual). */
+  void restoreVassalSidePrompt() {
+    PlayerRoster pr = roster();
+    if (pr == null || !sideStepOut) return;
+    sideStepOut = false;
+    try { GameModule.getGameModule().getGameState().addGameSetupStep(pr); } catch (RuntimeException | LinkageError e) { }
+  }
+  JPanel frontCard;
+  /** The game's page at GMT ("Buy the game"; Mark, 15 Nov 2026). */
+  static final String GMT_URL = "https://www.gmtgames.com/p-724-commands-colors-samurai-battles.aspx";
+  /** The Guest Module's front page (#20): the Start Screen (Browse scenarios, Join, Open, Learn), and the Guest
+   *  screen over it once a session. */
+  void showGuestFront() {
+    showFrontCard();
+    if (!guestScreenShown) { guestScreenShown = true; SwingUtilities.invokeLater(() -> showGuestWelcome(null)); }   // the Guest welcome, each time the module opens (core GuestIntro)
+  }
+  /**
+   * The Guest welcome (core GuestIntro v0.75.0; Mark, 3 Dec 2026: "an intro to the module for the guest users. fire it
+   * every time with an option to skip"; "a 'Get you up and running' tour ... assume transferring from Vassal v4/5"):
+   * welcome and the data note, the game window, Good to know. CCSB has one look (its blocks; no figure art yet), so the
+   * look page is left out. Shown once each time the module opens, before the Start Screen; Help › Welcome… again.
+   */
+  void showGuestWelcome(Runnable after) {
+    ccue.ui.GuestIntro.Spec s = new ccue.ui.GuestIntro.Spec();
+    s.words = (k, a) -> I18n.has(k) ? I18n.t(k, a) : null;
+    s.privacy = k -> I18n.t(k);
+    s.game = "Commands & Colors: Samurai Battles"; s.version = VERSION; s.picture = aboutPicture();
+    s.sideA = new Color(0x2f5fb0); s.sideB = new Color(0xb3261e); s.ground = new Color(0xc9c48e);
+    s.parts.addAll(ccue.ui.GuestIntro.standardWindow(s, I18n.has("intro.buttons") ? I18n.t("intro.buttons") : "Back and Reset (take back an action, or the phase), Player Aids, Battle notes (the scenario's special rules), Display… (how the battlefield looks) and More… (comments, the battlefield turned, conceding)"));
+    s.tips.addAll(ccue.ui.GuestIntro.standardTips(s, true));
+    if (after != null) s.after = after;
+    ccue.ui.GuestIntro.show(GameModule.getGameModule().getPlayerWindow(), s);
+  }
+  boolean guestScreenShown;
+  void guestJoin() { Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; }); }
+  void guestOpen() { Lobby.showOpen(holder, AutoLog.folder("x").getParentFile()); }
+  /** The Guest start screen (#20 section 0), in the style of CCN UE's About screen: the box picture on the dark blue
+   *  panel, the Guest line, How to play, Tutorial, Start game (join on the server, or open a game file), Credits, Buy the
+   *  game, Licence, Close. Modeless, fixed size, centred on the player window; also Help › About the Guest Module. */
+  void showGuestScreen() {
+    GameModule gm = GameModule.getGameModule();
+    java.awt.Window owner = gm.getPlayerWindow();
+    JDialog dlg = new JDialog(owner, I18n.t("ui.guest.aboutTitle"), java.awt.Dialog.ModalityType.MODELESS);
+    JPanel p = new JPanel(new BorderLayout()); p.setBackground(new Color(16, 28, 64)); p.setBorder(BorderFactory.createEmptyBorder(12, 12, 8, 12));
+    p.add(aboutLabel(900), BorderLayout.CENTER);   // the module's picture, as the start screen (cc-ue-issues #23)
+    Color fg = new Color(0xf2ead8);
+    JPanel south = new JPanel(); south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS)); south.setOpaque(false);
+    JLabel line = new JLabel("<html><div style='text-align:center;width:520px'>" + Lobby.esc(I18n.t("ui.guest.line")) + "</div></html>", SwingConstants.CENTER);
+    line.setForeground(fg); line.setAlignmentX(0.5f); line.setBorder(BorderFactory.createEmptyBorder(8, 0, 6, 0)); south.add(line);
+    JPanel row1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 4)); row1.setOpaque(false);
+    JButton video = new ccue.ui.ReadableButton(I18n.t("ui.guest.howToPlay")); video.addActionListener(e -> VASSAL.tools.BrowserSupport.openURL(HOW_TO_PLAY_URL));
+    JButton tut = new ccue.ui.ReadableButton(I18n.t("ui.guest.tutorial")); tut.setToolTipText(I18n.t("ui.guest.tutorialTip")); tut.addActionListener(e -> learn());
+    JButton start = new ccue.ui.ReadableButton(I18n.t("ui.guest.startGame")); start.setFont(start.getFont().deriveFont(Font.BOLD));
+    JRadioButton onServer = new JRadioButton(I18n.t("ui.guest.joinServer"), true), fromFile = new JRadioButton(I18n.t("ui.guest.openFile"));
+    ButtonGroup g = new ButtonGroup(); g.add(onServer); g.add(fromFile);
+    for (JRadioButton r : new JRadioButton[] { onServer, fromFile }) { r.setOpaque(false); r.setForeground(fg); }
+    start.addActionListener(e -> { dlg.dispose(); if (onServer.isSelected()) guestJoin(); else guestOpen(); });
+    JButton browse = new ccue.ui.ReadableButton(I18n.t("ui.guest.browse")); browse.setToolTipText(I18n.t("ui.guest.browseTip")); browse.addActionListener(e -> { dlg.dispose(); showStart(); });
+    row1.add(video); row1.add(tut); row1.add(browse); row1.add(start); row1.add(onServer); row1.add(fromFile);
+    south.add(row1);
+    JPanel row2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 4)); row2.setOpaque(false);
+    java.util.function.BiConsumer<String, Runnable> btn = (t, r) -> { JButton b = new ccue.ui.ReadableButton(t); b.addActionListener(e -> r.run()); row2.add(b); };
+    btn.accept(I18n.t("ui.module.menuCredits"), this::showCredits);
+    btn.accept(I18n.t("ui.guest.buy"), () -> ccsbue.ui.Boxes.show(dlg));
+    btn.accept(I18n.t("ui.module.menuLicence"), this::showLicence);
+    btn.accept(I18n.t("ui.module.close"), dlg::dispose);
+    south.add(row2);
+    p.add(south, BorderLayout.SOUTH);
+    dlg.setContentPane(p); dlg.setResizable(false); dlg.pack(); dlg.setLocationRelativeTo(owner);
+    dlg.getRootPane().setDefaultButton(start);
+    dlg.setVisible(true);
+  }
+  /** The Start Screen in the module's own window (core FrontDoor.card, as CCN UE and CCA UE). */
+  void showFront() {
+    TestReports.startUp();   // a game Vassal closed under last time: its report offered (once a session)
+    if (Edition.GUEST) { showGuestFront(); return; }
+    showFrontCard();
+  }
+  void showFrontCard() {
+    if (frontCard != null) holder.remove(frontCard);
+    frontCard = ccue.ui.FrontDoor.card(frontSpec(), null);
+    holder.add(frontCard, "front");
+    show("front");
+    maximiseOnce();
+    JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
+    if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
+    if (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall)) { newInstall = false; SwingUtilities.invokeLater(this::openQuickSetup); }   // a new install: the Quick setup first, the Start Screen behind it (the Guest has its welcome instead; Quick setup… stays on its Start Screen)
+  }
+
+  // ---------------------------------------------------------------- Quick setup and play levels (core QuickSetupGame; core standards "Play levels are core")
+  static ccue.vassal.QuickSetupLink quickSetup;
+  /** No settings of this module stored when it opened: the Quick setup comes first. */
+  boolean newInstall;
+  java.util.function.Consumer<String> saveDoubleClick = m -> { };
+  static void savePrefs() { try { GameModule.getGameModule().getPrefs().save(); } catch (IOException ignored) { } }
+  CcsbQuickSetup quickSetupGame() {
+    GameModule gm = GameModule.getGameModule();
+    return new CcsbQuickSetup(() -> quickSetup.stored(),
+        () -> { Object v = gm.getPrefs().getValue("ccsbue.START_CHOICE"); return v == null ? "" : v.toString(); },
+        v -> gm.getPrefs().setValue("ccsbue.START_CHOICE", v),
+        (o, v) -> gm.getPrefs().setValue("ccsbue." + o.name(), v),
+        m -> saveDoubleClick.accept(m), Edition.GUEST, ccue.seat.SeatPlayers.available());
+  }
+  void openQuickSetup() {
+    if (quickSetup == null || ccue.ui.OneWindow.front("ccsb.quicksetup")) return;
+    JDialog d = quickSetup.open(GameModule.getGameModule().getPlayerWindow(), quickSetupGame(), I18n::t, aboutPicture(), p -> { savePrefs(); if (frontCard != null && frontCard.isShowing()) showFrontCard(); });
+    if (d != null) ccue.ui.OneWindow.track("ccsb.quicksetup", d);
+  }
+  /** New game: the scenario chooser (a fresh game when one is open). */
+  void newGame() {
+    if (Edition.GUEST) { if (game == null) showStart(); else panelFlash(I18n.t("ui.guest.cannotStart")); return; }
+    if (game == null && GameModule.getGameModule().getGameState().isGameStarted()) { showStart(); return; }
+    newGameNow = true; GameModule.getGameModule().getGameState().setup(true);
+    SwingUtilities.invokeLater(() -> { if (newGameNow && game == null) { newGameNow = false; showStart(); } });
+  }
+  /** Learn: the How-to-play video, the rules FAQ and the player aids. */
+  void learn() {
+    Object[] opts = { I18n.t("ui.front.video"), I18n.t("ui.front.faq"), I18n.t("ui.panel.playerAids"), I18n.t("ui.module.close") };
+    int k = JOptionPane.showOptionDialog(holder, "<html><body style='width:360px'>" + I18n.t("ui.front.learnText") + "</body></html>", I18n.t("ui.front.learn"),
+        JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, opts, opts[0]);
+    if (k == 0) VASSAL.tools.BrowserSupport.openURL(HOW_TO_PLAY_URL);
+    else if (k == 1) VASSAL.tools.BrowserSupport.openURL("https://www.commandsandcolors.net/samuraibattles/the-game.html");
+    else if (k == 2) PlayerAids.show(GameModule.getGameModule().getPlayerWindow());
+  }
+  /** The How-to-play video; until the videos are published, the game's page on commandsandcolors.net. */
+  static final String HOW_TO_PLAY_URL = "https://www.commandsandcolors.net/samuraibattles";
+  /** After the battle is set out: online, host it in one step; by email, start it and save the first turn. */
+  void whereNext(String where) { if (setup != null) setup.whereNext(where); }
+  /** The waiting room's list: each player in the game and the seat he has taken. */
+  String seatsText() {
+    StringBuilder sb = new StringBuilder();
+    PlayerRoster pr = roster();
+    if (pr != null) for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) {
+      String c = toChoice(pi.getSide());
+      sb.append("• ").append(Lobby.esc(pi.playerName)).append(": ").append(Lobby.esc(ScenarioBrowser.sideText(c, game == null ? null : game.scenario))).append("<br>");
+    }
+    return sb.length() == 0 ? I18n.t("ui.lobby.nobody") : sb.toString();
+  }
+  void saveForEmail() { if (setup != null) setup.saveForEmail(); }
+
+  // ---------------------------------------------------------------- UI
+
+  void show(String card) { SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed); ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint(); }
+
+  ScenarioBrowser browser;
+  void showStart() {
+    if (Edition.GUEST && game != null) { showGuestFront(); return; }   // #20: browsing is for the start page, not over a game
+    if (startCard != null) holder.remove(startCard);
+    startCard = new JPanel(new GridBagLayout());
+    startCard.setBackground(new Color(0x2b2a33));
+    ScenarioBrowser[] ref = new ScenarioBrowser[1];
+    ScenarioBrowser b = new ScenarioBrowser(Scenarios.all().values(), currentChoice(), takenChoices(), VERSION,
+        (code, side) -> { claimSide(side); startNew(code, ref[0].chosenOptions()); whereNext(ref[0].where()); });
+    ref[0] = b; browser = b;
+    if (Edition.GUEST) b.browseOnly(this::showGuestFront);   // Browse scenarios (Mark, 14 Nov 2026): read, never start
+    GridBagConstraints bc = new GridBagConstraints(); bc.gridy = 0; bc.anchor = GridBagConstraints.WEST; bc.insets = new Insets(8, 10, 0, 10);
+    startCard.add(ccue.ui.FrontDoor.backButton(st("start.back"), st("start.backTip"), this::showFront), bc);   // ‹ Start Screen (core standards, "The Start Screen and About")
+    GridBagConstraints gc = new GridBagConstraints(); gc.gridy = 1; gc.fill = GridBagConstraints.BOTH; gc.weightx = gc.weighty = 1; gc.insets = new Insets(6, 10, 10, 10);
+    b.setPreferredSize(new Dimension(960, 640));
+    startCard.add(b, gc);
+    holder.add(startCard, "start");
+    show("start");
+    maximiseOnce();
+  }
+  void maximiseOnce() {
+    if (windowSized) return;
+    windowSized = true;
+    JFrame w = GameModule.getGameModule().getPlayerWindow();
+    if ((w.getExtendedState() & Frame.MAXIMIZED_BOTH) == 0) w.setExtendedState(w.getExtendedState() | Frame.MAXIMIZED_BOTH);
+  }
+  boolean windowSized;
+
+  // ---------------------------------------------------------------- sides (VASSAL player roster)
+
+  PlayerRoster roster() { List<PlayerRoster> l = GameModule.getGameModule().getComponentsOf(PlayerRoster.class); return l.isEmpty() ? null : l.get(0); }
+  /** Roster sides: "Top" / "Bottom" (an army, or its Overall Commander in team play) and the Field General seats
+   *  "Top Left", "Top Center", "Top Right", "Top Left+Right" (and Bottom...), the same strings as the side choices. */
+  static String toRoster(String choice) {
+    if (choice.startsWith(ScenarioBrowser.TOP) || choice.startsWith(ScenarioBrowser.BOTTOM)) return choice;
+    switch (choice) { case ScenarioBrowser.SOLO: return PlayerRoster.SOLO; default: return PlayerRoster.OBSERVER; }
+  }
+  static String toChoice(String rosterSide) {
+    if (rosterSide == null) return null;
+    for (String b : new String[] { ROSTER_TOP, ROSTER_BOTTOM }) for (char p : ScenarioBrowser.SEAT_POS.toCharArray()) {
+      String c = ScenarioBrowser.seatChoice(b, p); if (rosterSide.equalsIgnoreCase(c)) return c;
+    }
+    if (rosterSide.equals(PlayerRoster.OBSERVER)) return ScenarioBrowser.OBSERVER;
+    return ScenarioBrowser.SOLO;
+  }
+  String currentChoice() { return toChoice(PlayerRoster.getMySide()); }
+  Set<String> takenChoices() {
+    Set<String> t = new HashSet<>(); PlayerRoster pr = roster(); if (pr == null) return t;
+    String me = GameModule.getUserId();
+    for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) if (!me.equals(pi.playerId) && pi.getSide() != null) {
+      String c = toChoice(pi.getSide()); if (c.startsWith(ScenarioBrowser.TOP) || c.startsWith(ScenarioBrowser.BOTTOM)) t.add(c);
+    }
+    return t;
+  }
+  /** Take a side in the player roster (sent to the other players and logged). */
+  void claimSide(String choice) {
+    PlayerRoster pr = roster(); if (pr == null || choice == null || seatClash != null) return;
+    if (choice.equals(currentChoice())) return;
+    GameModule gm = GameModule.getGameModule();
+    String uid = GameModule.getUserId();
+    Object rn = gm.getPrefs().getValue(GameModule.REAL_NAME);
+    String name = rn == null ? "Player" : rn.toString();
+    Command c = new PlayerRoster.Remove(pr, uid);
+    c = c.append(new PlayerRoster.Add(pr, uid, name, toRoster(choice)));
+    // the seat record: who took the seat, by name (VASSAL's roster names change as a game is opened)
+    Map<String, String> seats = new TreeMap<>(seatNames);
+    String was = PlayerRoster.getMySide(); if (was != null && name.equals(seats.get(was))) seats.remove(was);
+    if (!ScenarioBrowser.OBSERVER.equals(choice) && !ScenarioBrowser.SOLO.equals(choice)) seats.put(toRoster(choice), name);
+    if (!seats.equals(seatNames)) c = c.append(new SeatsCmd(seats));
+    c.execute();
+    gm.sendAndLog(c);
+    recordSeats();   // results recording: the side taken
+  }
+  /** Players at the table: the game's, or before the start the set-out options' (PLAYERS:n, Epic only), so that joiners
+   *  can take a Field General's seat before the start (#20 pilot: seats were Top/Bottom only until Start). */
+  int tablePlayers() {
+    if (game == null) return 2;
+    if (game.historySize() > 0 || pendingOptions == null || !game.board.isEpic()) return Seats.players(game);
+    for (String o : pendingOptions) if (o.startsWith("PLAYERS:")) try { int n = Integer.parseInt(o.substring(8)); if (n == 4 || n == 6 || n == 8) return n; } catch (NumberFormatException e) { }
+    return 2;
+  }
+  @Override public void changeSide() {
+    if (seatClash != null) { clashNote(!Lobby.others().isEmpty()); return; }
+    Set<String> taken = takenChoices(); String cur = currentChoice();
+    List<String> opts = new ArrayList<>();
+    String posns = Seats.positions(tablePlayers());
+    for (String b : new String[] { ScenarioBrowser.TOP, ScenarioBrowser.BOTTOM }) for (char p : posns.toCharArray()) { String o = ScenarioBrowser.seatChoice(b, p); if (!taken.contains(o)) opts.add(o); }
+    for (String o : new String[] { ScenarioBrowser.SOLO, ScenarioBrowser.OBSERVER }) opts.add(o);
+    List<String> labels = new ArrayList<>();
+    for (String o : opts) labels.add(ScenarioBrowser.sideText(o, game == null ? null : game.scenario));
+    String initial = labels.get(cur != null && opts.contains(cur) ? opts.indexOf(cur) : 0);
+    Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.playAs"), I18n.t("ui.panel.changeSide"), JOptionPane.QUESTION_MESSAGE, null, labels.toArray(), initial);
+    if (pick == null) return;
+    claimSide(opts.get(labels.indexOf(pick.toString())));
+    if (panel != null) { Side m = mySide(); panel.board().setFlipped(m == Side.TOP); panel.refresh(); }
+  }
+  @Override public boolean isHotSeat() { return mySide() == null && !observer(); }
+  @Override public boolean isObserver() { return observer(); }
+  // ---------------------------------------------------------------- Record video (FilmRecorder, GameFilm)
+  private FilmRecorder filmRec; private Game filmRecGame;
+  @Override public FilmRecorder recorder() {
+    if (game == null || game.historySize() == 0 || scenarioName == null) return null;
+    if (filmRecGame != game) {   // once per game object (a new one after an undo or a reload): the note file is the same
+      File f = FilmRecorder.fileFor(AutoLog.folder(logName()), scenarioName, game.encodedHistory().subList(0, 1));
+      if (filmRec == null || !filmRec.fileEquals(f)) filmRec = new FilmRecorder(f);
+      filmRecGame = game;
+    }
+    return filmRec;
+  }
+  private Process filming;
+  @Override public boolean canMakeVideo() { return GameFilm.available(); }
+  /** Record video's Make the video: the recorded stretches of the game in hand. */
+  @Override public void makeVideo() {
+    FilmRecorder fr = recorder(); if (fr == null || game == null) return;
+    final int size = game.historySize(); final String spec = fr.spec(size);
+    try {
+      File tmp = File.createTempFile("ccsbue-film", ".game");
+      java.nio.file.Files.write(tmp.toPath(), (P_STATE + scenarioName + "\t" + String.join("\u0001", game.encodedHistory())).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      film(tmp, spec, fr.steps(size), logName(), true);
+    } catch (IOException e) { JOptionPane.showMessageDialog(panel, I18n.t("ui.film.failed", e.getMessage())); }
+  }
+  /** Make a video from a game log (Tools menu, More…): any CCSB UE .vlog or .vsav, the whole game. */
+  @Override public void videoFromLog() {
+    if (!GameFilm.available()) { JOptionPane.showMessageDialog(GameModule.getGameModule().getPlayerWindow(), I18n.t("ui.film.noFfmpeg"), I18n.t("ui.film.title"), JOptionPane.INFORMATION_MESSAGE); return; }
+    File from = AutoLog.current != null && AutoLog.current.exists() ? AutoLog.current.getParentFile() : AutoLog.folder("x").getParentFile();   // the game in hand's log (Mark, 12 Nov 2026)
+    File f = ccue.ui.FilePicker.openOne(GameModule.getGameModule().getPlayerWindow(), I18n.t("ui.film.fromLog"), from, I18n.t("ui.film.logFiles"), "vlog", "vsav");   // core FilePicker: the Mac's own panel on a Mac
+    if (f == null) return;
+    String name = (f.getParentFile() == null ? "" : f.getParentFile().getName() + " ") + f.getName().replaceAll("\\.(vlog|vsav)$", "");
+    film(f, "", 0, name, false);
+  }
+  /** Runs GameFilm in a JVM of its own (the game stays responsive; art and scenarios from this module's file), with a
+   *  progress window and a Stop button; the video goes to <logs>/<scenario>/Videos. */
+  void film(File gameFile, String spec, int steps, String name, boolean deleteAfter) {
+    java.awt.Component owner = panel != null && panel.isShowing() ? panel : GameModule.getGameModule().getPlayerWindow();
+    if (filming != null && filming.isAlive()) { JOptionPane.showMessageDialog(owner, I18n.t("ui.film.busy"), I18n.t("ui.film.title"), JOptionPane.INFORMATION_MESSAGE); return; }
+    File dir = new File(AutoLog.folder(name.replaceAll(" Game \\d+$", "")), "Videos"); dir.mkdirs();
+    File base = new File(dir, name.replaceAll("[\\\\/:*?\"<>|]", "-") + " " + new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm").format(new java.util.Date()));
+    String vmod = GameModule.getGameModule().getDataArchive().getName();
+    List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(),
+        "-Xmx1500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dsegments=" + spec,
+        "-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccsbue.ui.GameFilm", gameFile.getPath(), base.getPath()));
+    JProgressBar bar = new JProgressBar(0, Math.max(1, steps)); bar.setStringPainted(true); bar.setString(I18n.t("ui.film.making", 0, steps));
+    JButton stop = new ccue.ui.ReadableButton(I18n.t("ui.film.cancel"));
+    JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(owner), I18n.t("ui.film.title"), java.awt.Dialog.ModalityType.MODELESS); dlg.getRootPane().putClientProperty("ccsbue.keep", true);
+    JPanel pp = new JPanel(new BorderLayout(8, 8)); pp.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+    bar.setPreferredSize(new Dimension(360, 24)); pp.add(bar, BorderLayout.CENTER); pp.add(stop, BorderLayout.EAST);
+    dlg.setContentPane(pp); dlg.pack(); dlg.setLocationRelativeTo(owner); dlg.setVisible(true);
+    Thread t = new Thread(() -> {
+      String video = null, error = null;
+      try {
+        filming = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        stop.addActionListener(e -> filming.destroy());
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(filming.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+          String l;
+          while ((l = r.readLine()) != null) {
+            if (l.startsWith("PROGRESS ")) { String[] p = l.split(" "); int d = Integer.parseInt(p[1]), n = Integer.parseInt(p[2]);
+              SwingUtilities.invokeLater(() -> { bar.setMaximum(Math.max(1, n)); bar.setValue(d); bar.setString(I18n.t("ui.film.making", d, n)); }); }
+            else if (l.startsWith("VIDEO ")) video = l.substring(6).replaceAll(" \\d+ s$", "");
+            else if (l.startsWith("ERROR ")) error = l.substring(6);
+            else if (l.contains("Exception") && error == null) error = l;
+          }
+        }
+        filming.waitFor();
+      } catch (Exception e) { error = String.valueOf(e.getMessage()); }
+      finally { if (deleteAfter) gameFile.delete(); }
+      final String v = video, err = error;
+      SwingUtilities.invokeLater(() -> {
+        dlg.dispose();
+        if (v == null) { if (err != null) JOptionPane.showMessageDialog(owner, I18n.t("ui.film.failed", err), I18n.t("ui.film.title"), JOptionPane.WARNING_MESSAGE); return; }
+        File vf = new File(v);
+        Object[] opts = { I18n.t("ui.film.show"), I18n.t("ui.bug.close") };
+        int ch = JOptionPane.showOptionDialog(owner, I18n.t("ui.film.done", vf.getName()), I18n.t("ui.film.title"),
+            JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opts, opts[0]);
+        if (ch == 0) try { java.awt.Desktop.getDesktop().open(vf.getParentFile()); } catch (Exception ex) { /* the path is in the message */ }
+      });
+    }, "CCSBUE video"); t.setDaemon(true); t.start();
+  }
+
+  // ---------------------------------------------------------------- Report a game (core ReportDialog; ccsbue.ui.GameReport)
+  /** Report a game: the open game, one log, several logs of one game joined in play order, or a match. */
+  void showReportDialog(ccue.ui.ReportDialog.Source pre) {
+    if (ccue.ui.OneWindow.front("ccsb.report")) return;   // a report is being made: its window comes to the front
+    ccue.ui.ReportDialog.Spec s = new ccue.ui.ReportDialog.Spec();
+    s.t = (k, x) -> I18n.has(k) ? I18n.t(k, x) : null;
+    s.openGame = game == null ? null : logName();
+    s.folder = AutoLog.current != null && AutoLog.current.getParentFile() != null ? AutoLog.current.getParentFile() : AutoLog.folder("x").getParentFile();
+    s.videoOffered = true;   // without ffmpeg the report is made and the video left out (said in the result)
+    s.source = pre != null ? pre : game != null ? ccue.ui.ReportDialog.Source.OPEN : ccue.ui.ReportDialog.Source.ONE;
+    s.make = this::makeReport;
+    ccue.ui.ReportDialog.show(GameModule.getGameModule().getPlayerWindow(), s);
+  }
+  void makeReport(ccue.ui.ReportDialog.Request r) {
+    String level = r.level.name().toLowerCase(Locale.ROOT);
+    try {
+      switch (r.source) {
+        case OPEN: {
+          if (game == null) return;
+          File tmp = File.createTempFile("ccsbue-report", ".game");
+          java.nio.file.Files.write(tmp.toPath(), (P_STATE + scenarioName + "\t" + String.join("\u0001", game.encodedHistory())).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          runReport(tmp, AutoLog.current, logName(), level, r.video, null, "TOP=" + playerName(Side.TOP) + "|BOTTOM=" + playerName(Side.BOTTOM), null, true); return;
+        }
+        case MATCH: case ONE: {
+          File f = r.game.toFile(); File ret = r.source == ccue.ui.ReportDialog.Source.MATCH && r.returnGame != null ? r.returnGame.toFile() : null;
+          runReport(f, f, f.getName().replaceAll("\\.(vlog|vsav)$", ""), level, r.video, ret, null, null, false); return;
+        }
+        case CHAIN: {
+          File first = r.logs.get(0).toFile();
+          String base = first.getName().replaceAll("\\.(vlog|vsav)$", "") + " " + I18n.t("ui.greport.joinedName");
+          if (r.saveJoined) {   // the joined log beside the first, to replay the whole game in one file
+            File j = new File(first.getAbsoluteFile().getParentFile(), base + ".vlog");
+            for (int n = 2; j.exists(); n++) j = new File(first.getAbsoluteFile().getParentFile(), base + " (" + n + ").vlog");
+            java.nio.file.Files.copy(r.game, j.toPath());
+            runReport(j, j, j.getName().replaceAll("\\.vlog$", ""), level, r.video, null, null, null, false);
+          } else runReport(r.game.toFile(), r.game.toFile(), base, level, r.video, null, null, first.getAbsoluteFile().getParentFile(), false);
+          return;
+        }
+      }
+    } catch (IOException e) { JOptionPane.showMessageDialog(GameModule.getGameModule().getPlayerWindow(), I18n.t("ui.greport.failed", e.getMessage())); }
+  }
+  /** GameReport in a JVM of its own, with a progress window and a Stop button; the report set goes to a folder of its own
+   *  under the log's folder ("Reports"), its text onto the clipboard. */
+  void runReport(File gameFile, File log, String name, String level, boolean video, File ret, String players, File into, boolean deleteAfter) {
+    java.awt.Component owner = panel != null && panel.isShowing() ? panel : GameModule.getGameModule().getPlayerWindow();
+    if (filming != null && filming.isAlive()) { JOptionPane.showMessageDialog(owner, I18n.t("ui.greport.busy"), I18n.t("ui.greport.title"), JOptionPane.INFORMATION_MESSAGE); if (deleteAfter) gameFile.delete(); return; }
+    File logDir = into != null ? into : log != null && log.getAbsoluteFile().getParentFile() != null ? log.getAbsoluteFile().getParentFile() : AutoLog.folder(name.replaceAll(" Game \\d+$", ""));
+    String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm").format(new java.util.Date());
+    File dir = new File(new File(logDir, "Reports"), (name + " " + level + " " + stamp).replaceAll("[\\\\/:*?\"<>|]", "-"));
+    String vmod = GameModule.getGameModule().getDataArchive().getName();
+    List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(),
+        "-Xmx1500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dreport=" + level, "-Dvideo=" + (video && GameFilm.available() ? "full" : "none"), "-Dversion=" + VERSION));
+    if (players != null) cmd.add("-Dplayers=" + players);
+    if (log != null && log.isFile()) cmd.add("-Dvlog=" + log.getPath());
+    if (ret != null) cmd.add("-Dreturn=" + ret.getPath());
+    cmd.addAll(Arrays.asList("-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccsbue.ui.GameReport", gameFile.getPath(), dir.getPath()));
+    JProgressBar bar = new JProgressBar(0, 1); bar.setStringPainted(true); bar.setIndeterminate(true);
+    JButton stop = new ccue.ui.ReadableButton(I18n.t("ui.film.cancel"));
+    JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(owner), I18n.t("ui.greport.title"), java.awt.Dialog.ModalityType.MODELESS);
+    ccue.ui.OneWindow.track("ccsb.report", dlg); dlg.getRootPane().putClientProperty("ccsbue.keep", true);
+    JPanel pp = new JPanel(new BorderLayout(8, 8)); pp.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+    bar.setPreferredSize(new Dimension(360, 24)); pp.add(bar, BorderLayout.CENTER); pp.add(stop, BorderLayout.EAST);
+    JLabel where = new JLabel("<html><div style='width:420px'>" + I18n.t("ui.greport.where", dir.getPath()).replace("&", "&amp;").replace("<", "&lt;") + "</div></html>");
+    where.setFont(where.getFont().deriveFont(11.5f)); pp.add(where, BorderLayout.SOUTH);
+    dlg.setContentPane(pp); dlg.pack(); dlg.setLocationRelativeTo(owner); dlg.setVisible(true);
+    boolean noFfmpeg = video && !GameFilm.available();
+    Thread t = new Thread(() -> {
+      String folder = null, error = null, report = null, page = null, vid = null;
+      try {
+        filming = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        stop.addActionListener(e -> filming.destroy());
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(filming.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+          String l;
+          while ((l = r.readLine()) != null) {
+            if (l.startsWith("PROGRESS ") || l.startsWith("VPROGRESS ")) { String[] p = l.split(" "); int d = Integer.parseInt(p[1]), n = Integer.parseInt(p[2]); String key = l.startsWith("V") ? "ui.greport.makingVideo" : "ui.greport.making";
+              SwingUtilities.invokeLater(() -> { bar.setIndeterminate(false); bar.setMaximum(Math.max(1, n)); bar.setValue(d); bar.setString(I18n.t(key, d, n)); }); }
+            else if (l.startsWith("FOLDER ")) folder = l.substring(7);
+            else if (l.startsWith("REPORT ")) report = l.substring(7);
+            else if (l.startsWith("PAGE ")) page = l.substring(5);
+            else if (l.startsWith("VIDEO ")) vid = l.substring(6);
+            else if (l.startsWith("ERROR ")) error = l.substring(6);
+            else if (l.contains("Exception") && error == null) error = l;
+          }
+        }
+        filming.waitFor();
+      } catch (Exception e) { error = String.valueOf(e.getMessage()); }
+      finally { if (deleteAfter) gameFile.delete(); }
+      final String fo = folder, err = error, rep = report, pg = page;
+      SwingUtilities.invokeLater(() -> {
+        dlg.dispose();
+        if (fo == null || rep == null) { if (err != null) JOptionPane.showMessageDialog(owner, I18n.t("ui.greport.failed", err), I18n.t("ui.greport.title"), JOptionPane.WARNING_MESSAGE); return; }
+        String msg = I18n.t("ui.greport.done", new File(fo).getName());
+        try {
+          String text = new String(java.nio.file.Files.readAllBytes(new File(rep).toPath()), java.nio.charset.StandardCharsets.UTF_8);
+          java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(text), null);
+          msg += "\n" + I18n.t("ui.greport.copied");
+        } catch (Exception | Error ignored) { }
+        if (noFfmpeg) msg += "\n" + I18n.t("ui.film.noFfmpeg");
+        Object[] opts = { I18n.t("ui.greport.openPage"), I18n.t("ui.greport.open"), I18n.t("ui.greport.close") };
+        int ch = JOptionPane.showOptionDialog(owner, msg, I18n.t("ui.greport.title"), JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opts, opts[0]);
+        try { if (ch == 0 && pg != null) java.awt.Desktop.getDesktop().open(new File(pg)); else if (ch == 1) java.awt.Desktop.getDesktop().open(new File(fo)); } catch (Exception ex) { /* the path is in the message */ }
+      });
+    }, "CCSBUE report"); t.setDaemon(true); t.start();
+  }
+
+  // ---------------------------------------------------------------- Discord status (core UeDiscordStatus, as CCN UE and CCA UE)
+  /** The Discord asset key of this module's box art in the shared "Vassal" Discord application (Mark uploads it as "ccsb"). */
+  static final String DISCORD_ASSET = "ccsb";
+  /** "Playing Vassal", then "C&C Samurai Battles · Nagashino (1575)" and "vs VarRobot · Turn 6 · Oda 3 – 2 Takeda" (the battle
+   *  and score from the level "The game and the battle" up; the other players' names only at "Everything"), set in the
+   *  module's Preferences tab. */
+  void startDiscord() {
+    ccue.vassal.UeDiscordStatus.Config c = new ccue.vassal.UeDiscordStatus.Config();
+    c.name = "C&C Samurai Battles";
+    c.discordAsset = DISCORD_ASSET;
+    c.libraryProject = null;
+    c.moduleUrl = ccue.vassal.UeDiscordStatus.releasesPage("ccsb");   // Get the module: the Guest's releases page
+    c.prefsTab = PREFS_TAB;
+    c.strings = I18n::t;
+    c.game = new ccue.vassal.UeDiscordStatus.Game() {
+      boolean inBattle() { return game != null && panel != null && panel.isShowing(); }
+      @Override public String scenario() {
+        if (!inBattle()) return null;
+        Scenario sc = game.scenario;
+        String name = sc == null || sc.name == null || sc.name.isEmpty() ? scenarioName : sc.name;
+        String date = sc == null || sc.date == null ? "" : sc.date.trim();
+        return name == null ? null : !date.isEmpty() && !name.contains(date) ? name + " (" + date + ")" : name;
+      }
+      @Override public String progress() {
+        if (!inBattle()) return null;
+        Game g = game;
+        return I18n.t("ui.discord.turn", g.turnLabel()) + " · " + I18n.t("ui.discord.score", I18n.side(g, Side.TOP), g.banners(Side.TOP), g.banners(Side.BOTTOM), I18n.side(g, Side.BOTTOM));
+      }
+      @Override public String bot() { return inBattle() && ccue.seat.SeatPlayers.choice(game.options()) != null ? "VarRobot" : null; }
+      @Override public boolean reviewing() { return replayingLog(); }
+    };
+    ccue.vassal.UeDiscordStatus.start(c);
+  }
+
+  @Override public void openDiceAudit(String g) { VASSAL.tools.BrowserSupport.openURL(DiceService.auditUrl(g)); }
+  @Override public String sideLabel() { String c = currentChoice(); return ScenarioBrowser.sideText(c == null ? ScenarioBrowser.SOLO : c, game == null ? null : game.scenario); }
+
+  void showGame() {
+    if (battleNotesAction != null) battleNotesAction.setEnabled(game != null);
+    if (game == null) return;
+    if (panel == null) { panel = new GamePanel(this); holder.add(panel, "game"); installPointer(); }
+    Side mine = mySide();
+    panel.board().setFlipped(mine == Side.TOP);
+    panel.refresh();
+    show("game");
+    maximiseOnce();
+  }
+
+  // ---------------------------------------------------------------- Controller
+
+  @Override public Game game() { return game; }
+
+  /** The engine side this client plays, or null for solo/hot-seat (both) or observer. */
+  Side mySide() {
+    return sideOfRoster(PlayerRoster.getMySide());
+  }
+  static Side sideOfRoster(String s) {
+    String c = toChoice(s);
+    if (c == null) return null;
+    if (c.startsWith(ROSTER_TOP)) return Side.TOP;
+    if (c.startsWith(ROSTER_BOTTOM)) return Side.BOTTOM;
+    return null;
+  }
+
+  // ---------------------------------------------------------------- Epic team play (Seats)
+  /** The name shown in games (seats, logs, rooms): the Quick setup's "Name to show in games", else VASSAL's name (never changed). */
+  String myName() {
+    String n = quickSetup == null ? "" : quickSetup.displayName();
+    if (n != null && !n.isEmpty()) return n;
+    Object rn = GameModule.getGameModule().getPrefs().getValue(GameModule.REAL_NAME); return rn == null ? "Player" : rn.toString();
+  }
+  /** The position a roster player sits in now: his roster seat, or the seat he has taken (hot seat). */
+  char sittingIn(Side s, String name, String rosterSide) {
+    String hot = game == null ? null : game.hotSeats().get(s.name() + "|" + name);
+    return hot != null ? hot.charAt(0) : ScenarioBrowser.seatOf(toChoice(rosterSide));
+  }
+  /** Positions at a side's table with nobody sitting in them. */
+  String emptyPositions(Side s) {
+    int n = Seats.players(game); StringBuilder e = new StringBuilder();
+    Set<Character> sat = new HashSet<>();
+    PlayerRoster pr = roster();
+    if (pr != null) for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) if (sideOfRoster(pi.getSide()) == s) sat.add(sittingIn(s, pi.playerName, pi.getSide()));
+    if (mySide() == s) sat.add(position(s));
+    for (char p : Seats.positions(n).toCharArray()) if (!sat.contains(p)) e.append(p);
+    return e.toString();
+  }
+  @Override public char position(Side s) {
+    if (game == null || observer()) return 0;
+    Side m = mySide();
+    if (m == null) return 'O';
+    if (m != s) return 0;
+    return sittingIn(s, myName(), PlayerRoster.getMySide());
+  }
+  @Override public String seats(Side s) {
+    if (game == null || !canAct(s)) return "";
+    int n = Seats.players(game);
+    if (n <= 2 || mySide() == null) return Seats.ALL;
+    return Seats.effective(n, position(s), emptyPositions(s));
+  }
+  @Override public void seats() { hotSeat(); }
+  /** More... > Seats (as CCN UE 0.1.55): take an empty seat at your army's table, or go back to your own (logged for everyone). */
+  void hotSeat() {
+    Side m = mySide();
+    if (game == null || m == null || Seats.players(game) <= 2) { panelFlash(I18n.t("ui.module.seatsTeamOnly")); return; }
+    char own = ScenarioBrowser.seatOf(toChoice(PlayerRoster.getMySide())), now = position(m);
+    List<Character> opts = new ArrayList<>(); List<String> labels = new ArrayList<>();
+    if (now != own) { opts.add(own); labels.add(I18n.t("ui.module.seatBack", I18n.t("ui.seat." + own))); }
+    for (char p : emptyPositions(m).toCharArray()) if (p != own) { opts.add(p); labels.add(I18n.t("ui.seat." + p)); }
+    if (opts.isEmpty()) { panelFlash(I18n.t("ui.module.seatsNone")); return; }
+    Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.seatsAsk", I18n.t("ui.seat." + now)), I18n.t("ui.module.seats"), JOptionPane.QUESTION_MESSAGE, null, labels.toArray(), labels.get(0));
+    if (pick == null) return;
+    char to = opts.get(labels.indexOf(pick.toString()));
+    try { act(new Action(Action.Type.NOTE, "SEAT", m.name(), myName(), String.valueOf(own), String.valueOf(to))); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); }
+  }
+  /** Secure dice in team play: one client a side answers roll requests and publishes the chain commitment — the
+   *  Overall Commander's, else the first Field General present (Center, Left, Right, Left and Right). */
+  boolean amResponder() {
+    Side m = mySide(); if (m == null) return false;
+    PlayerRoster pr = roster(); if (pr == null) return true;
+    String best = null; int bestRank = 99;
+    for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) if (sideOfRoster(pi.getSide()) == m) {
+      int rank = "OCLRF".indexOf(ScenarioBrowser.seatOf(toChoice(pi.getSide())));
+      if (rank < bestRank || (rank == bestRank && pi.playerId.compareTo(best) < 0)) { bestRank = rank; best = pi.playerId; }
+    }
+    return best == null || best.equals(GameModule.getUserId());
+  }
+  static String rosterName(Side s) { return s == Side.TOP ? ROSTER_TOP : ROSTER_BOTTOM; }
+  boolean observer() {
+    String s = PlayerRoster.getMySide();
+    return s != null && mySide() == null && !s.toLowerCase(Locale.ROOT).startsWith("solo") && !s.toLowerCase(Locale.ROOT).startsWith("referee") && !s.toLowerCase(Locale.ROOT).startsWith("moderator");
+  }
+
+  @Override public boolean canAct(Side s) {
+    if (game == null || s == null || observer() || seatClash != null) return false;
+    Side m = mySide();
+    return m == null || m == s;
+  }
+  @Override public Side viewSide() {
+    Side m = mySide();
+    if (m != null) return m;
+    Decision d = game.decision();
+    return d != null && d.side != null ? d.side : game.active();
+  }
+  @Override public String playerName(Side s) {
+    String any = null;
+    for (PlayerRoster pr : GameModule.getGameModule().getComponentsOf(PlayerRoster.class))
+      for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) {
+        if (rosterName(s).equalsIgnoreCase(pi.getSide())) return pi.playerName;
+        if (any == null && sideOfRoster(pi.getSide()) == s) any = pi.playerName;
+      }
+    return any;
+  }
+
+  @Override public void act(Action a) {
+    Decision d = game.decision();
+    boolean concede = a.type == Action.Type.CONCEDE && canAct(Side.valueOf(a.arg(0))) && canSeeHand(Side.valueOf(a.arg(0)));
+    boolean note = a.type == Action.Type.NOTE && a.args.size() > 1 && canAct(Side.valueOf(a.arg(1))) && (!"VISIT".equals(a.arg(0)) || canSeeHand(Side.valueOf(a.arg(1))));
+    if (a.type != Action.Type.OVERRIDE && !concede && !note && (d == null || !canActOn(d))) throw new IllegalArgumentException(I18n.t("ui.module.notYourDecision"));
+    if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
+    // a game with secure dice from the UE dice service (email and offline play): the service makes the seed
+    if (game.diceGame() != null && needsRandom(a)) {
+      Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
+      serviceRoll(Action.decode(a.core()), null); return;
+    }
+    // online against a connected opponent: an action that rolls or draws is agreed with the opponent's client
+    if (securePlay() && needsRandom(a)) {
+      Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));
+      requestRoll(Action.decode(a.core())); return;
+    }
+    actLocal(a);
+  }
+  /** Waiting for the dice service. */
+  boolean serviceBusy;
+  /** The highest dice-service number this client has been given (numbers used by undone actions stay used). */
+  int serviceHigh;
+  /** Ask the dice service for this action's seed (in the background), then apply it as usual. start: the options of a
+   *  game being started (the opening deal), or null. If the service cannot be reached, the player may roll here instead. */
+  void serviceRoll(Action x, Set<String> start) {
+    String gid = start != null ? null : game.diceGame();
+    if (start != null) for (String o : start) if (o.startsWith("DICE:")) gid = o.substring(5);
+    final String g = gid; final int seq = start != null ? 1 : Math.max(game.nextServiceSeq(), serviceHigh + 1); final String hash = Fair.actionHash(x.core());
+    serviceBusy = true; panelFlash(I18n.t("ui.module.serviceWaiting"));
+    new Thread(() -> {
+      DiceService.Roll r = null; Exception err = null;
+      for (int attempt = 0; attempt < 2 && r == null; attempt++) {   // a network failure is tried once more
+        try { r = DiceService.roll(g, seq, hash); err = null; }
+        catch (DiceService.Refused e) { err = e; break; }
+        catch (Exception e) { err = e; }
+      }
+      final DiceService.Roll res = r; final Exception fail = err;
+      SwingUtilities.invokeLater(() -> {
+        serviceBusy = false;
+        if (res != null) {
+          serviceHigh = Math.max(serviceHigh, res.n);
+          x.withSeed('S', res.seed, res.n + ":" + res.sig);
+          try { if (start != null) startWith(x); else actLocal(x); return; }
+          catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); return; }
+        }
+        // capacity limits and network trouble: the player may roll here (unsecured); a refused number is a fault to report
+        boolean fault = fail instanceof DiceService.Refused && !((DiceService.Refused) fail).capacity() && ((DiceService.Refused) fail).status == 409;
+        String why = fail == null ? "" : (fail instanceof DiceService.Refused ? ((DiceService.Refused) fail).status + ": " : "") + fail.getMessage();
+        int ok = JOptionPane.showConfirmDialog(holder, I18n.t(fault ? "ui.module.serviceRefused" : "ui.module.serviceDown", why), I18n.t("ui.module.secureTitle"), JOptionPane.YES_NO_OPTION, fault ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE);
+        if (ok != JOptionPane.YES_OPTION) return;
+        Action local = Action.decode(x.core());
+        try { if (start != null) startWith(local); else actLocal(local); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); }
+      });
+    }, "ccsbue-dice").start();
+  }
+
+  /** Apply here and send to everyone (randomness, if any, made by this client: unsecured). */
+  void actLocal(Action a) {
+    Decision d = game.decision();
+    game.apply(a);   // throws if illegal; on success a carries its recorded dice and draws
+    madeHere.add(a.encode());
+    timelineAction(true);
+    if (a.type == Action.Type.NOTE && "SEAT".equals(a.arg(0))) recordSeats();   // a hot seat taken or left
+    GameModule.getGameModule().sendAndLog(new ActionCmd(d == null || d.side == null ? "" : d.side.name(), a.encode()));
+    recordPrint(); sendCheck();
+    AutoLog.flushSoon(); SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed);
+    TestReports.acted(this);   // played here: its report is offered at its close or after a crash (Mark, 6 Dec 2026)
+    if (panel != null) { if (SwingUtilities.isEventDispatchThread()) panel.refresh(); else SwingUtilities.invokeLater(panel::refresh); }
+  }
+
+  boolean opponentPresent() {
+    Side m = mySide();
+    if (m == null || GameModule.getGameModule().getServer() == null || !GameModule.getGameModule().getServer().isConnected()) return false;
+    for (PlayerRoster pr : GameModule.getGameModule().getComponentsOf(PlayerRoster.class))
+      for (PlayerRoster.PlayerInfo pi : pr.getPlayers()) if (sideOfRoster(pi.getSide()) == m.other()) return true;
+    return false;
+  }
+
+  private String undoSeenAt, undoSeen;
+  /** #30: Undo is greyed at a seat that did not take the last step, the hover saying whose it was (worked out once per step). */
+  @Override public String undoHint() {
+    if (game == null || observer() || mySide() == null || game.historySize() <= 1) return null;   // solo and hot-seat: always this player's
+    String key = game.historySize() + "|" + PlayerRoster.getMySide() + "|" + seats(mySide());
+    if (key.equals(undoSeenAt)) return undoSeen;
+    List<String> h = game.encodedHistory();
+    Decision bd = Game.replay(game.scenario, new ArrayList<>(h.subList(0, h.size() - 1))).decision();
+    undoSeen = bd == null || bd.side == null || canActOn(bd) ? null : I18n.t("ui.panel.undoTheirs", ScenarioBrowser.army(game.scenario, bd.side));
+    undoSeenAt = key;
+    return undoSeen;
+  }
+  @Override public void requestUndo() {
+    if (game == null || game.historySize() <= 1) return;
+    if (game.lastStepRevealed()) { panelFlash(I18n.t("ui.module.undoRevealed")); return; }
+    List<String> h = game.encodedHistory();
+    List<String> back = new ArrayList<>(h.subList(0, h.size() - 1));
+    Decision bd = Game.replay(game.scenario, back).decision();
+    if (bd == null || bd.side == null || !canActOn(bd)) { panelFlash(I18n.t("ui.module.undoOwnOnly")); return; }
+    loadState(scenarioName, back);
+    GameModule.getGameModule().sendAndLog(state(back));
+    GameModule.getGameModule().warn(I18n.t("ui.module.undone"));
+  }
+
+  @Override public void requestOverride(Action a) {
+    if (!opponentPresent()) { act(a); return; }
+    Game copy = Game.replay(game.scenario, game.encodedHistory());   // legal? (throws if not)
+    copy.apply(Action.decode(a.encode()));
+    String id = REQ + "-" + (++requestSeq);
+    pendingOverrides.put(id, a);
+    GameModule.getGameModule().getServer().sendToOthers(new RequestCmd(id, "OVERRIDE", mySide().name(), a.encode()));
+    panelFlash(I18n.t("ui.module.overrideProposed"));
+  }
+
+  void onRequest(RequestCmd r) {
+    if (game == null || mySide() == null || mySide().name().equals(r.from)) return;
+    if (r.kind.equals("COMMITQ")) { if (amResponder()) sendCommit(); return; }
+    if (r.kind.equals("COMMIT")) {   // the opponent's commitment: keep it, and send ours if they do not have it yet
+      boolean fresh = !r.payload.equals(peerCommit);
+      peerCommit = r.payload; peerMax = r.payload;
+      if (fresh && amResponder()) sendCommit();
+      if (!awaitingCommit.isEmpty()) { List<Action> w = new ArrayList<>(awaitingCommit); awaitingCommit.clear(); SwingUtilities.invokeLater(() -> { for (Action a : w) requestRoll(a); }); }
+      return;
+    }
+    if (r.kind.equals("ROLL")) { if (amResponder()) SwingUtilities.invokeLater(() -> answerRoll(r)); return; }
+    if (r.kind.equals("RESTART")) { if (amResponder()) SwingUtilities.invokeLater(() -> flow.answerRestart(r)); return; }
+    if (!amResponder()) return;   // team play: the Overall Commander answers for his army
+    SwingUtilities.invokeLater(() -> {
+      String who = I18n.side(game, Side.valueOf(r.from));
+      int ok = JOptionPane.showConfirmDialog(holder, I18n.t("ui.module.askOverride", who, describeOverride(r.payload)), I18n.t("ui.module.requestTitle"), JOptionPane.YES_NO_OPTION);
+      GameModule.getGameModule().getServer().sendToOthers(new ReplyCmd(r.id, ok == JOptionPane.YES_OPTION));
+    });
+  }
+  String describeOverride(String enc) {
+    Action a = Action.decode(enc);
+    if ("MANUAL".equals(a.arg(0)) && game != null) return I18n.t("ui.manual.ask", I18n.side(game, Side.valueOf(a.arg(1))), a.args.size() > 3 ? a.arg(3) : "");   // #32
+    return I18n.t("ui.module.overrideDetail", String.join(" ", a.args.subList(0, Math.max(0, a.args.size() - 1))), a.args.isEmpty() ? "" : a.args.get(a.args.size() - 1));
+  }
+  void onReply(ReplyCmd r) {
+    if (flow.onReply(r)) return;
+    if (rollPending.containsKey(r.id)) {   // the opponent's client could not answer (e.g. it restarted): ask again with its new commitment
+      Action a = rollPending.remove(r.id); rollValue.remove(r.id); String pin = rollPin.remove(r.id);
+      SwingUtilities.invokeLater(() -> {
+        if (peerCommit != null && !peerCommit.equals(pin)) requestRoll(a);
+        else { peerCommit = null; awaitingCommit.add(a); }
+      });
+      return;
+    }
+    if (!pendingOverrides.containsKey(r.id)) return;
+    Action a = pendingOverrides.remove(r.id);
+    SwingUtilities.invokeLater(() -> {
+      if (!r.accepted) { panelFlash(I18n.t("ui.module.declined")); return; }
+      try { act(Action.decode(a.encode())); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); }
+      if (panel != null) panel.refresh();
+    });
+  }
+  void panelFlash(String s) { GameModule.getGameModule().warn(I18n.t("ui.module.flash", s)); }
+
+  // ---------------------------------------------------------------- the computer opponent (cc-ue-core v0.7.0 computer seat)
+  /** Runs the computer's seat; null until set up. */
+  ComputerSeatTimerRef computer;
+  /** A thin holder so the rest of the module needs no generics. */
+  static final class ComputerSeatTimerRef {
+    final ccue.ui.ComputerSeatTimer<Game, Action> timer;
+    ComputerSeatTimerRef(ccue.ui.ComputerSeatTimer<Game, Action> t) { timer = t; }
+    void cancel() { timer.cancel(); }
+    boolean thinking() { return timer.thinking(); }
+  }
+  /** The pace preference (Slow, Normal, Fast), set from the step bar too. */
+  VASSAL.configure.StringEnumConfigurer aiPacePref; String[] aiPaces;
+  /** Stepping through the computer's turn (core v0.82.0 BotStepBar): Pause, Next move, Auto and the pace. */
+  final ccue.ui.BotStepBar.Host botStepHost = new ccue.ui.BotStepBar.Host() {
+    public String botName() { return "VarRobot"; }
+    public boolean botToPlay() { return computer != null && game != null && !replayingLog() && computerSeatNow(game) != null; }
+    public boolean thinking() { return computer != null && computer.thinking(); }
+    public boolean holding() { return computer != null && computer.timer.loop().holding(); }
+    public void setPace(int i) { if (aiPacePref != null && i >= 0 && i < aiPaces.length) aiPacePref.setValue(aiPaces[i]); }
+    public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+  };
+  @Override public ccue.ui.BotStepBar.Host botSteps() { return computer == null ? null : botStepHost; }
+  /** The seat the computer is playing in this game, kept between choices. */
+  ccue.seat.SeatPlayer.Seat<Game, Action> computerSeat; Game computerSeatFor; String computerSeatLevel;
+  boolean computerUnavailableSaid;
+  void computerSeatSetUp(GameModule gm) {
+    try { Class.forName("ccsbue.vassal.ComputerPlayers").getDeclaredMethod("registerBuiltIn", String.class).invoke(null, VERSION); }   // the Guest Module carries no computer players (Mark, 16 Nov 2026)
+    catch (ReflectiveOperationException | LinkageError e) { /* the Guest: no Opponent choice */ }
+    if (!ccue.seat.SeatPlayers.available()) return;
+    { // Preferences: the computer's pace, and whether it says why it made each choice
+      String[] paces = { I18n.t("ui.prefs.aiPace.slow"), I18n.t("ui.prefs.aiPace.normal"), I18n.t("ui.prefs.aiPace.fast") };
+      VASSAL.configure.StringEnumConfigurer pc = new VASSAL.configure.StringEnumConfigurer("ccsbue.AI_PACE", I18n.t("ui.prefs.aiPace"), paces);
+      pc.setValue(paces[1]);
+      gm.getPrefs().addOption(PREFS_TAB, pc);
+      aiPacePref = pc; aiPaces = paces;
+      Runnable ap = () -> { int i = Arrays.asList(paces).indexOf(pc.getValueString()); ccue.seat.SeatPlayers.paceMs = ccue.seat.SeatPlayers.PACE_MS[i < 0 ? 1 : i]; };
+      ap.run(); pc.addPropertyChangeListener(e -> ap.run());
+      VASSAL.configure.BooleanConfigurer why = new VASSAL.configure.BooleanConfigurer("ccsbue.AI_WHY", I18n.t("ui.prefs.aiWhy"), Boolean.FALSE);
+      gm.getPrefs().addOption(PREFS_TAB, why);
+      ccue.seat.SeatPlayers.sayWhy = () -> Boolean.TRUE.equals(why.booleanValue());
+    }
+    ccue.ui.ComputerSeatTimer<Game, Action> t = new ccue.ui.ComputerSeatTimer<>(new ccue.seat.ComputerSeat.Host<Game, Action>() {
+      public Game game() { return game; }
+      public ccue.seat.SeatPlayer.Seat<Game, Action> seatFor(Game g) { return computerSeatNow(g); }
+      public List<String> history(Game g) { return g.encodedHistory(); }
+      public Game copy(Game g, List<String> h) { return Game.replay(g.scenario, h); }
+      public void apply(Action a) { computerAct(a); }
+      public boolean busy() { return panel != null && panel.board().busy(); }
+      public boolean revealed(Game g, Action a) { return g.lastStepRevealed() || a.type == Action.Type.PLAY_CARD; }
+      public void changed() { if (panel != null) panel.refresh(); }
+      public void said(String reason) { GameModule.getGameModule().warn(I18n.t("ui.ai.why", I18n.t("ui.ai.level." + computerSeatLevel), reason)); }
+      public void failed(Throwable x) { panelFlash(I18n.t("ui.ai.failed", String.valueOf(x))); }
+    }, "ccsbue-ai");
+    computer = new ComputerSeatTimerRef(t);
+    t.start();
+  }
+  /** The computer's seat when the decision in hand is its to answer here, else null. It plays only the side named in the
+   *  game's start option, only on the computer of the person playing the other side, never while a person holds that
+   *  side, and never while a start, roll or request is still being settled. */
+  ccue.seat.SeatPlayer.Seat<Game, Action> computerSeatNow(Game g) {
+    if (g != null && g.anyManual() && !g.option("AI_MANUAL_OK")) {   // #32: the computer never plays a side in Manual; it plays its own (Mark, 16 Nov 2026: it stalled while the person's army was in Manual)
+      ccue.seat.SeatPlayers.Choice c0 = ccue.seat.SeatPlayers.choice(g.options());
+      Side ai0 = null; try { ai0 = c0 == null ? null : Side.valueOf(c0.side); } catch (RuntimeException e) { }
+      if (ai0 == null || g.manual(ai0)) return null;
+    }
+    if (g == null || pendingOptions != null || serviceBusy || !rollPending.isEmpty() || !awaitingCommit.isEmpty() || observer()) return null;
+    ccue.seat.SeatPlayers.Choice c = ccue.seat.SeatPlayers.choice(g.options());
+    if (c == null) return null;
+    Side ai; try { ai = Side.valueOf(c.side); } catch (RuntimeException e) { return null; }
+    Decision d = g.decision();
+    if (d == null || d.side != ai || d.kind == Decision.Kind.GAME_OVER || g.phase() == Game.Phase.OVER) return null;
+    if (mySide() != ai.other() || opponentPresent()) return null;   // a person holds the computer's side: never play for him
+    if (computerSeatFor != g || computerSeat == null || !c.level.equals(computerSeatLevel)) {
+      ccue.seat.SeatPlayer<Game, Action> p = c.player();
+      if (p == null) {   // the game was started with a computer player this module does not have
+        if (!computerUnavailableSaid) { computerUnavailableSaid = true; panelFlash(I18n.t("ui.ai.unavailable", c.playerId.isEmpty() ? c.level : c.playerId)); }
+        return null;
+      }
+      if (computerSeatFor != g) ccue.seat.BotSteps.SHARED.reset();   // a new game: the computer plays on (Auto)
+      computerSeat = p.seat(c.level); computerSeatFor = g; computerSeatLevel = c.level;
+    }
+    return computerSeat;
+  }
+  /** The computer's choice, applied here as a player's own action: with secure dice its roll comes from the service. */
+  void computerAct(Action a) {
+    if (game.diceGame() != null && needsRandom(a)) {
+      Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
+      serviceRoll(Action.decode(a.core()), null); return;
+    }
+    actLocal(a);
+  }
+}

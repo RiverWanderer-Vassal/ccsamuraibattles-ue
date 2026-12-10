@@ -1,0 +1,24 @@
+# Commands & Colors: Samurai Battles Ultimate Edition
+
+A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
+
+- `engine/` — `ccsbue.engine`: pure-Java rules engine (no VASSAL dependency). A game = scenario + encoded actions carrying their own dice/draws, so saves, logs, online play and undo are replay.
+- `engine/src/ccsbue/scenarios/` — the 52 scenarios converted from Mark's v2.0a06 module (`tools/scen/ccsb_to_ue.py`), with `catalogue.tsv` and `links.tsv` (commandsandcolors.net pages).
+- `engine/test/` — `Soak` (random games on every scenario, invariants incl. the 30 H&F tokens, replay), `ScriptedRules` (forced-dice rule checks) and `RetreatPlanTest` (point-and-click retreats: every lit end hex, played out on a copy, ends there; args: games per scenario, scenario files).
+- `vassal/` — `ccsbue.ui` (Swing view) and `ccsbue.vassal` (VASSAL GameComponent/CommandEncoder).
+- `tools/` — `scen/ccsb_to_ue.py` (scenario converter), `build_art.py` (art/ from the v2 module, files copied unchanged), `build_community_art.py` (the reskinned Dragon deck and the Naginata/No-Dachi blocks from commandsandcolors.net), `package.sh` (vmod + git bundle), `dev_build.sh`.
+- `core/` — cc-ue-core at the pinned release (`core/SYNCED_FROM.txt`), copied by `tools/sync-core.sh <tag>`; never edited here. Built into the module and the tests.
+- `module/` — buildFile, moduledata, CHANGELOG, CREDITS.
+- `harness/` — `CCSBHarness` (real VASSAL 3.8.1 under Xvfb (`tools/vassal-lib.sh`): browser, start, play, save, reload, screenshots), `ccsbue/ui/ClickPlay` (a game played only through the interface's clicks and buttons), `ccsbue/ui/UiSoak` (every ready scenario played with the screen redrawn), `ccsbue/ui/Shot` (screenshots).
+
+Build: `python3 -I tools/build_art.py <v2 module dir> art`, `python3 -I tools/build_community_art.py <SB-event-cards-yuki.pdf> <site images/units dir> art`, then then copy the rule books into `art/` (`rules_base.pdf`, `rules_cdg_solo.pdf`, `rules_cdg_playsheet.pdf`: GMT's rule book and the CDG solo rules and play sheet, from iCloud `CCUE/CCSB/src/rules/`; Help › Rules, full builds only), then `tools/package.sh 0.0.x` → `build/CCSamuraiBattlesUltimate.vmod` and `build/ccsbue-src.bundle`. Notes: `docs/handover.md`.
+
+Rules source: GMT 2020 rule book, Reference Card and Terrain Effects Chart. Art is GMT Games' (and, for the optional deck and the two community units, the commandsandcolors.net community's) and is not stored here; it is built into the module from local sources.
+
+## Licence
+The code is licensed under the GNU Lesser General Public License, version 2.1 ([LICENSE](LICENSE)), as Vassal itself. The licence does not cover GMT Games' art, rules, scenarios or text, or other people's material: they belong to their owners (see `module/LICENSE.txt`). The art is not in this repository, and the scenarios are not either: `tools/get-scenarios.sh` fetches them from the owner's private art repository into the git-ignored `engine/src/ccsbue/scenarios/` (the build and the tests do it when it is empty), so only the owner's account can build the module.
+
+<!-- >>> cc-ue-core workflow (synced by cc-ue-core tools/align-repo.sh) -->
+## Workflow
+This repo follows the UE git workflow in `RiverWanderer-Vassal/cc-ue-core` `docs/workflow.md` (a branch and pull request per build or fix, squash-merged; tag `vX.Y.Z` and a GitHub Release per build) and the repo standard in `docs/repo-standard.md` there. Shared services: Fair Play (`docs/fair-play.md`), issue reporting (`docs/reporting.md`).
+<!-- <<< cc-ue-core workflow -->
