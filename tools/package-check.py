@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 # Copy of cc-ue-core tools/package-check.py (v0.10.1): change it in core.
 """Checks a packaged .vmod before release (cc-ue-core docs/repo-standard.md; seeding audit of 16 Nov 2026).
 
