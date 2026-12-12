@@ -20,6 +20,9 @@ Vassal module produced under GMT Games' Fan Creation Policy (gmtgames.com/t-lice
 All original game content for Commands & Colors: Samurai Battles is copyright and TM GMT Games, LLC, and may be used only under that policy.  
 An unofficial community project; not an official GMT Games release.
 
+### Reusing this module
+Anyone considering reusing material from this module, its source or its files must know that the GMT Games content in it (the art, card text, scenario set-ups, rules wording, names and anything else that comes from Commands & Colors: Samurai Battles or its expansions) may be reused only under GMT Games' Fan Creation Policy (https://www.gmtgames.com/t-licensing.aspx), whatever licence covers the module's code. Neither code licence grants any right in GMT Games' content. Questions about it go to GMT Games (licensing@gmtgames.com).
+
 The code is under two licences ([LICENSE](LICENSE) says which files each covers):
 - **The game's own code and data** (rules engine, computer opponents, Vassal interface, tests, build and tools; package `ccsbue`): the [Fan Module Source Licence 1.0](LICENSE-FAN-MODULE.md). Source-available, not open source: use, study and modify it only to play Commands & Colors: Samurai Battles in Vassal or CyberBoard, within GMT Games' Fan Creation Policy, free of charge; no ports to other platforms (by AI or otherwise), no reuse for other games, no commercial use. These files carry `SPDX-License-Identifier: LicenseRef-Fan-Module-1.0`.
 - **The shared UE core** (`core/`, packages `ccue.*`, and the other files in [core-files.txt](core-files.txt)): the GNU Lesser General Public License 2.1 ([LICENSE-LGPL-2.1.txt](LICENSE-LGPL-2.1.txt)), as Vassal itself.
