@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.vassal;
 import ccue.vassal.DiceService;
 import ccue.engine.Side;
@@ -51,7 +52,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.25";
+  public static final String VERSION = "0.0.26";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
@@ -469,12 +470,14 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuPlayerAids")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { PlayerAids.show(GameModule.getGameModule().getPlayerWindow()); }
     }));
-    // Help › Rules (core RuleBooks, v0.59.0; standards "Every module has its rule books"): GMT's rule book and the CDG
-    // solo rules and play sheet, opened in the computer's PDF viewer; the Guest carries none and opens GMT's rules online
+    // Help › Rules (core RuleBooks): GMT's own published copies of the rule book and the CDG Solo System's rules and
+    // playsheets (gmtgames.com), opened in the browser. The module carries no GMT rule book: GMT's Fan Creation Policy
+    // allows box and component art with attribution, not "lengthy passages from our rules, charts or playbooks" (Mark,
+    // 12 Dec 2026)
     VASSAL.tools.menu.MenuProxy rules = new ccue.vassal.RuleBooks("ccsbue", I18n::t)
-        .add("ui.rules.base", "rules_base.pdf", "https://www.commandsandcolors.net/samuraibattles/the-game/rules-gmt.html")
-        .add("ui.rules.cdgSolo", "rules_cdg_solo.pdf")
-        .add("ui.rules.cdgSheet", "rules_cdg_playsheet.pdf")
+        .add("ui.rules.base", "-", RULES_URL)
+        .add("ui.rules.cdgSolo", "-", CDG_RULES_URL)
+        .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
         .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
     if (rules != null) mm.addToSection("Documentation.Module", rules);
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.colours.menu")) {
@@ -544,6 +547,22 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** Help › About and the Mac's About: the slim About (core FrontDoor.about; standards "The Start Screen and About",
    *  as CCN UE and CCA UE): the picture, the version, Credits, Buy the game, Licence and Close. The start verbs are on
    *  the Start Screen. */
+  /** GMT's published rule book and CDG Solo System (Pack 1) rules and playsheets (gmtgames.com, read 12 Dec 2026). */
+  static final String RULES_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/CC_SamuraiBattles/CC_SamuraiBattles_Rule+Book_FINAL_lowres.pdf",
+      CDG_RULES_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf",
+      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf";
+  /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
+   *  off), LICENSE.txt and the README. */
+  public static final String[] GMT_NOTICE = {
+      "Vassal module produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx).",
+      "All original game content for Commands & Colors: Samurai Battles is copyright and TM GMT Games, LLC, and may be used only under that policy.",
+      "An unofficial community project; not an official GMT Games release." };
+  /** The notice for an HTML label (About's line, which wraps). */
+  static String gmtNoticeHtml() {
+    StringBuilder b = new StringBuilder();
+    for (String l : GMT_NOTICE) { if (b.length() > 0) b.append("<br>"); b.append(l.replace("&", "&amp;").replace("<", "&lt;")); }
+    return b.toString();
+  }
   void showAbout() {
     if (ccue.ui.OneWindow.front("ccsb.about")) return;   // one window of each kind (core standards)
     java.awt.Window owner = GameModule.getGameModule().getPlayerWindow();
@@ -553,6 +572,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     a.name = "Commands & Colors: Samurai Battles";
     a.picture = aboutPicture();
     a.versionLine = Edition.GUEST ? I18n.t("ui.guest.title", VERSION) : I18n.t("ui.browser.version", VERSION);
+    a.line = gmtNoticeHtml();   // GMT's Fan Creation Policy notice, wrapped (Mark, 12 Dec 2026)
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuCredits"), null, this::showCredits));
     a.buttons.add(new ccue.ui.FrontDoor.Action(I18n.t("ui.guest.buy"), null, (w, btn) -> ccsbue.ui.Boxes.show(btn)));
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuLicence"), null, this::showLicence));

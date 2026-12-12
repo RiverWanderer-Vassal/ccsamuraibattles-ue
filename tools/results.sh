@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 # Results tools (cc-ue-core docs/results.md): compile the core summariser, this game's engine and its hooks
 # (results/src/ccsbue/results/CCSBResults.java), then run either the random-play proof or the summariser.
 #   tools/results.sh soak <games per scenario>               random games on every scenario, summarised and checked

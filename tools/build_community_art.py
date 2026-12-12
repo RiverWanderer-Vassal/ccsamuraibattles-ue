@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Add the community art from commandsandcolors.net to art/: the reskinned Dragon card deck (view option "Dragon cards:
 community reskinned deck") and the Samurai Naginata and No-Dachi unit blocks.
 

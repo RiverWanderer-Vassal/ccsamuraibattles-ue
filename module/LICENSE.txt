@@ -1,70 +1,99 @@
 Commands & Colors: Samurai Battles UE: licence
 
+Vassal module produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx).
+All original game content for Commands & Colors: Samurai Battles is copyright and TM GMT Games, LLC, and may be used only under that policy.
+An unofficial community project; not an official GMT Games release.
+
+REUSING THIS MODULE
+
+Anyone considering reusing material from this module, its source or its files
+must know that the GMT Games content in it (the art, card text, scenario
+set-ups, rules wording, names and anything else that comes from Commands &
+Colors: Samurai Battles or its expansions) may be reused only under GMT Games'
+Fan Creation Policy (https://www.gmtgames.com/t-licensing.aspx), whatever
+licence covers the module's code. Neither code licence grants any right in GMT
+Games' content. Questions about it go to GMT Games (licensing@gmtgames.com).
+
 This module combines three kinds of material, each under its own terms.
 
 
-1. THE GAME: GMT GAMES' TERMS
+1. THE GAME: GMT GAMES' FAN CREATION POLICY
 
-Commands & Colors: Samurai Battles is designed by Richard Borg and published by
-GMT Games, LLC (P.O. Box 1308, Hanford, CA 93232, www.GMTGames.com).
+Commands & Colors: Samurai Battles is designed by Richard Borg and published
+by GMT Games, LLC (www.GMTGames.com).
 
-The game's rules, card text (including translations of it), the scenario
-set-ups from GMT's publications, and all GMT Games artwork in this module
-(board, terrain tiles, unit and leader labels, cards, dice faces, reference
-sheets and Terrain Chart, and images made from them) are (c) GMT Games, LLC.
-All rights, copyrights and trademarks in them remain vested in GMT Games, LLC
-and/or the original game artists.
+All original game content for Commands & Colors: Samurai Battles in this
+module is copyright and TM GMT Games, LLC: the GMT Games artwork (board,
+terrain tiles, unit and leader labels, cards, dice faces, reference cards and
+charts, box and banner art, and images made from them), the card text and its
+translations, and the scenario set-ups from GMT's publications. All rights in
+them remain with GMT Games, LLC and the original game artists.
 
-They are used under GMT Games' terms for electronic versions of its games
-(see "What are the requirements for using/playing electronic versions of GMT
-Games?" at https://www.gmtgames.com/t-faq.aspx):
-  - To use this module to play a game legally, at least one of the players
-    must own a copy of Commands & Colors: Samurai Battles (and of any expansion
-    whose content is played).
-  - Use is personal and non-commercial only. Any other use of GMT Games'
-    material requires express permission from GMT Games, LLC.
+They are used under GMT Games' Fan Creation Policy
+(https://www.gmtgames.com/t-licensing.aspx), which allows Vassal modules to
+use GMT's box and component art with attribution, so long as the module is
+free and is not passed off as official. This module is free and is never sold.
+It is an unofficial community project, not an official GMT Games release, and
+is not endorsed by GMT Games or Richard Borg.
+
+GMT's rule books, playbooks and player aid sheets are not included: Help >
+Rules opens GMT's own published copies (the Living Rules on gmtgames.com). GMT
+Games asks that at least one player own a copy of the game (and of any
+expansion whose content is played).
+
+"Commands & Colors" and "Commands & Colors: Samurai Battles" are trademarks of
+their owners and are used only to identify the game.
 
 Sections 2 and 3 do not cover this material.
 
-"Commands & Colors" and "Commands & Colors: Samurai Battles" are trademarks of their
-owners and are used only to identify the game. This module is unofficial: it
-is not a GMT Games product and is not endorsed by GMT Games or Richard Borg.
-
 Community scenarios are (c) their designers, who are credited with each
 scenario. They are included under the community practice that a published
-scenario may be used, adapted and included in VASSAL modules by anyone, with
+scenario may be used, adapted and included in Vassal modules by anyone, with
 credit to its designer. Adapted versions and alternative special rules are
 marked as such. A designer who wants a scenario changed or removed can ask,
 and it will be.
 
 
-2. THE PROGRAM CODE AND MARK BENSON'S OWN MATERIAL: GNU LGPL 2.1
+2. THE PROGRAM CODE: TWO LICENCES
 
-The rules engine, the VASSAL integration and the build tools (the compiled
-ccsbue/ classes and the source code), together with Mark Benson's own
-interface text and its translations and documentation, are Copyright (C)
-2026 Mark Benson and are licensed under the GNU Lesser General Public
-License, version 2.1 (the LICENSE file of the source repository; the same
-licence as VASSAL itself, https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
+The game's own code and data (the compiled ccsbue/ classes: rules engine,
+computer opponents, Vassal integration and interface; their source code; and
+Mark Benson's own interface text, its translations, icons and documentation)
+are Copyright (C) 2026 Mark Benson and are licensed under the Fan Module
+Source Licence 1.0 (LICENSE-FAN-MODULE.md, in this module and in the source):
+use only to play Commands & Colors: Samurai Battles in Vassal or CyberBoard,
+within GMT Games' Fan Creation Policy, free of charge; no ports to other
+platforms (by AI or otherwise), no reuse for other games, no commercial use.
 
-This licence covers the code only. It does not cover section 1 (GMT Games'
-rules, scenarios, text and art) or section 3 (art, sounds and other material
-from other sources). That material is not in the public source repository
-and is not licensed by it.
+The shared Commands & Colors UE core (the compiled ccue/ classes and their
+source) is licensed under the GNU Lesser General Public License, version 2.1
+(LICENSE-LGPL-2.1.txt, in this module and in the source), the same licence as
+Vassal itself. The source is at
+https://github.com/RiverWanderer-Vassal/ccsamuraibattles-ue, whose LICENSE
+says which files each licence covers.
+
+Versions published before 0.0.26 (12 December 2026) were published under the
+LGPL 2.1 as a whole, and copies taken then keep that licence.
+
+Neither licence covers section 1 (GMT Games' material) or section 3 (material
+from other sources). That material is not in the public source repository and
+is not licensed by it.
 
 The built module file is a different thing from the code. It contains GMT
-Games' material (section 1) and other material (section 3), which this
-licence does not cover, so it is published only on its page in the VASSAL
-Game Library at vassalengine.org. If you own a copy of the game, point other
-players to that page instead of passing the file on.
+Games' material (section 1) and other material (section 3), which this licence
+does not cover, so it is published only on its page in the Vassal Game Library
+at vassalengine.org. If you own a copy of the game, point other players to
+that page instead of passing the file on.
 
-VASSAL is separate software, licensed under the GNU LGPL 2.1 by its
-developers (https://vassalengine.org).
+Vassal is separate software, licensed under the GNU LGPL 2.1 by its developers
+(https://vassalengine.org).
+
+This licence text is a plain-English draft, not legal advice.
 
 
 3. OTHER MATERIAL
 
-  - Sounds: from the CCSB v2 VASSAL module (see CREDITS.txt).
+  - Sounds: from the CCSB v2 Vassal module (see CREDITS.txt).
   - The optional reskinned Dragon card deck and the Samurai Naginata and No-Dachi
     unit blocks: (c) their creators in the commandsandcolors.net community, used
     with credit (see CREDITS.txt).

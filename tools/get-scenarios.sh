@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 # The scenario set-ups and notes are GMT Games' publisher material, so they are not in this public repository: they live in
 # the private art repo (RiverWanderer-Vassal/art-gmt, cc-samurai-battles/scenarios). This fetches them (a shallow, sparse clone into
 # ${VASSAL_ART_CACHE:-~/.cache/vassal-module-art}/art-gmt, never under iCloud, Dropbox or Documents; run again to update),
