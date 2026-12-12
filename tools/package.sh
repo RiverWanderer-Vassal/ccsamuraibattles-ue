@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 # Build build/CCSamuraiBattlesUltimate.vmod: engine + UI + VASSAL classes, scenarios, i18n, art (as built by build_art.py,
 # copied unchanged; sounds in sounds/), buildFile, moduledata, CHANGELOG, CREDITS; no source in the module (core
 # docs/repo-standard.md); the full source as a git bundle beside it. The package is checked by tools/package-check.py.
@@ -35,11 +36,14 @@ fi
 # Screen's image and the buildFile's aboutImage; drawn from the box cover when art/ has none, so no build needs a manual step
 [ -f "$ROOT/art/ue_tile.png" ] || python3 "$ROOT/tools/build_ue_tile.py" "$ROOT/art/box cover.JPG" "$ROOT/art/ue_tile.png" || { echo "art/ue_tile.png missing and could not be drawn from art/box cover.JPG"; exit 1; }
 for f in $ROOT/art/*; do [ -n "$GUEST" ] && [[ "${f,,}" == *.pdf ]] && continue; case "${f,,}" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; *) cp "$f" $ROOT/build/vmod/images/ ;; esac; done   # sounds as they are, never re-encoded
+# no GMT rule book in the module (GMT's Fan Creation Policy; Mark, 12 Dec 2026): Help › Rules opens GMT's published copies
+find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" $ROOT/module/buildFile.xml > $ROOT/build/vmod/buildFile.xml
 sed "s/@VERSION@/$VER/; s/@DATE@/$(date +%s)000/" $ROOT/module/moduledata > $ROOT/build/vmod/moduledata
 [ -n "$GUEST" ] && sed -i 's|<description>[^<]*</description>|<description>Ultimate Edition - Guest</description>|' $ROOT/build/vmod/moduledata
 rm -f $ROOT/build/$OUT
-(cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images sounds ccsbue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt)
+# the full licence texts travel with every copy of the module (LICENSE-FAN-MODULE.md, section 1.4; Mark, 12 Dec 2026)
+(cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt $ROOT/LICENSE-FAN-MODULE.md $ROOT/LICENSE-LGPL-2.1.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images sounds ccsbue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt LICENSE-FAN-MODULE.md LICENSE-LGPL-2.1.txt)
 ls -la $ROOT/build/$OUT
 python3 -I $ROOT/tools/package-check.py $ROOT/build/$OUT || { rm -f $ROOT/build/$OUT; exit 1; }
 # Load it as a player would (VASSAL's own class loader, nothing on the classpath): the edition must be the one built.

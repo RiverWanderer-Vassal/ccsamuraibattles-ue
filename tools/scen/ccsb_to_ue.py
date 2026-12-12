@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Convert the scenarios of Mark's Commands & Colors: Samurai Battles VASSAL module (v2.0a06, "V2b") into CCSB UE
 scenario text files.
 

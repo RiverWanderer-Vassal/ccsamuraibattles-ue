@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.ui;
 import ccsbue.engine.*; import ccue.results.GameLog; import java.nio.file.*; import java.util.*;
 /** Replays every CCSB UE log or save given (each step through the engine as recorded) and reports any refused: old games

@@ -1,5 +1,19 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.26 (12 Dec 2026) - GMT Games' Fan Creation Policy: notice, rule books as links, licences
+- GMT notice, as GMT's Fan Creation Policy asks, in Help › About (wrapped), the licence and the README: "Vassal module
+  produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx)." "All original game content for
+  Commands & Colors: Samurai Battles is copyright and TM GMT Games, LLC, and may be used only under that policy." "An unofficial
+  community project; not an official GMT Games release." (Mark, 12 Dec 2026)
+- The rule book and the CDG Solo System's rules and playsheet are no longer in the module: Help › Rules opens GMT's
+  own published copies (gmtgames.com) in the browser. The box and component art, and the reference charts in Player
+  Aids, stay.
+- Licences: the game's own code (rules engine, computer opponents, interface, help, tools) is now under the Fan Module
+  Source Licence 1.0: play Commands & Colors: Samurai Battles in Vassal or CyberBoard only, within GMT's policy, free of charge;
+  no ports to other platforms and no commercial use. The shared UE core stays LGPL 2.1. Both texts are in the module
+  (LICENSE-FAN-MODULE.md, LICENSE-LGPL-2.1.txt) and Help › About › Licence says which covers what. Nothing in play
+  changes.
+
 0.0.25 (8 Dec 2026) - the log names the unit a leader is ordered with
 - When a Leadership card orders an attached leader, his unit is ordered with him, and the log now names both
   ("<leader> is ordered with <unit>.") where it named only the leader (Mark, 8 Dec 2026, from the Varrobot v Yukibot

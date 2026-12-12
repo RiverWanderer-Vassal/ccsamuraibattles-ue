@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.engine;
 
 /** Core enums and unit data, from the Commands & Colors: Samurai Battles rule book (GMT 2020) and Reference Card. */

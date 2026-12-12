@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Build the module's art folder from Mark's CCSB v2.0a06 VASSAL module (GMT's art, used under GMT's VASSAL permission).
 
 python3 -I tools/build_art.py <v2 module unpacked dir> <out dir (art/)>

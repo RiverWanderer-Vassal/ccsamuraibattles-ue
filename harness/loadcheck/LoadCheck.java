@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 import VASSAL.build.GameModule;
 import java.io.*;
 import java.lang.reflect.*;
