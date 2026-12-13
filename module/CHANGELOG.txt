@@ -1,5 +1,8 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.30 (13 Dec 2026) - Licence: plain heading
+- Licence: the heading reads "Commands & Colors: Samurai Battles - Ultimate Edition" (Mark, 13 Dec 2026).
+
 0.0.29 (13 Dec 2026) - About: shorter heading
 - About: the heading reads simply "A Vassal module for Richard Borg's Commands & Colors: Samurai Battles." (Mark, 13 Dec 2026).
 
