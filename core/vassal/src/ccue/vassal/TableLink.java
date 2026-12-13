@@ -166,8 +166,7 @@ public final class TableLink implements CommandEncoder, GameComponent {
     try {
       GameModule gm = GameModule.getGameModule();
       for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) gm.getGameState().removeGameSetupStep(r);
-      java.lang.reflect.Field f = PlayerRoster.class.getDeclaredField("retireButton"); f.setAccessible(true);
-      for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) { Object b = f.get(r); if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); } }
+      for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) { Object b = VassalHooks.retireButton(r); if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); } }
     } catch (Exception e) { /* VASSAL shows them */ }
   }
 

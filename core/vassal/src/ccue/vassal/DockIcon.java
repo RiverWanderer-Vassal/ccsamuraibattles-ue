@@ -25,9 +25,8 @@ import java.io.InputStream;
  * Stock VASSAL never sets the Dock icon, so the module sets it once, and again when the build has finished. A Dock badge
  * (CCN's "Your move" count) is kept: setting the icon does not clear it. A decoration only: nothing here ever stops the
  * module loading.</p>
- * <p>Not done here: the name the Dock shows on hover ("java" for a Player). That is the executable's name, fixed
- * before the module loads; only VASSAL can change it (Mark's branch starts each Player through a link named after the
- * module).</p>
+ * <p>The name the Dock shows on hover ("java" for a Player) is the executable's name: {@link DockName} restarts the
+ * Player through a link named after the module.</p>
  */
 public final class DockIcon {
   private DockIcon() { }

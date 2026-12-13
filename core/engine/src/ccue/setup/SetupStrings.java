@@ -27,6 +27,7 @@ public final class SetupStrings {
       { "setup.me.head", "Who are you?" },
       { "setup.me.name", "Name to show in games" },
       { "setup.me.nameNote", "From your Vassal name; Vassal''s own setting is not changed." },
+      { "setup.me.nameFromDiscord", "From your Discord sign-in, the same on every computer. Sign out to use a name of your own." },
       { "setup.me.more", "Add my other names (optional)…" },
       { "setup.me.less", "Hide my other names" },
       { "setup.me.ccnNet", "commandsandcolors.net name" },

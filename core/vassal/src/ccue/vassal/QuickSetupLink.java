@@ -21,15 +21,18 @@ import javax.swing.JDialog;
  * <ul>
  *   <li>{@code <prefix>.QUICK_SETUP}: the last answers (hidden). Empty until the setup has been answered or skipped once.</li>
  *   <li>The names, also on the game's System tab (Mark, 22 Nov 2026: "they will need to be in Vassal prefs"):
- *       {@code <prefix>.NAME_IN_GAMES}, {@code .ID_CCNNET}, {@code .ID_BGG}, {@code .ID_VASSAL_FORUM}, {@code .ID_DISCORD}.
- *       Public user names, kept on this computer. Never VASSAL's getUserId(), which is the player's password.</li>
+ *       {@code <prefix>.NAME_IN_GAMES}, {@code .ID_CCNNET}, {@code .ID_BGG} and {@code .ID_VASSAL_FORUM}.
+ *       Public user names, kept on this computer. Never VASSAL's getUserId(), which is the player's password.
+ *       Signed in with Discord, the name to show in games is the account's Discord name: the field shows it greyed and the
+ *       player's own name waits underneath for when they sign out; the Discord name field went in v0.90.0 (sign-in knows
+ *       it; Mark, 8 Dec 2026). {@code .ID_DISCORD} is no longer registered, and an old value is left alone.</li>
  * </ul>
  * The preferences file is written on a background thread (nothing slow on the event thread).
  */
 public final class QuickSetupLink {
   public static final String[][] NAME_PREFS = {
     { "displayName", "NAME_IN_GAMES", "setup.me.name" }, { "ccnNet", "ID_CCNNET", "setup.me.ccnNet" }, { "bgg", "ID_BGG", "setup.me.bgg" },
-    { "vassalForum", "ID_VASSAL_FORUM", "setup.me.vassalForum" }, { "discord", "ID_DISCORD", "setup.me.discord" } };
+    { "vassalForum", "ID_VASSAL_FORUM", "setup.me.vassalForum" } };
   static final ExecutorService SAVER = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "ccue-quicksetup-save"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
 
   final String prefix; final Strings strings; final Prefs prefs;
@@ -42,8 +45,36 @@ public final class QuickSetupLink {
     QuickSetupLink l = new QuickSetupLink(prefix, strings, prefs);
     if (prefs.getOption(l.key("QUICK_SETUP")) == null) prefs.addOption(null, new StringConfigurer(l.key("QUICK_SETUP"), null, ""));
     for (String[] n : NAME_PREFS)
-      if (prefs.getOption(l.key(n[1])) == null) prefs.addOption(systemTab, new StringConfigurer(l.key(n[1]), l.t(n[2]), ""));
+      if (prefs.getOption(l.key(n[1])) == null)
+        prefs.addOption(systemTab, "displayName".equals(n[0]) ? new NameConfigurer(l.key(n[1]), l.t(n[2]), l.t("setup.me.nameFromDiscord")) : new StringConfigurer(l.key(n[1]), l.t(n[2]), ""));
     return l;
+  }
+
+  /** The account's name when signed in with Discord, else null. */
+  static String accountName() {
+    try { String n = AccountIdentity.get().name(); return n == null || n.isEmpty() ? null : n; } catch (RuntimeException e) { return null; }
+  }
+
+  /** "Name to show in games" on the System tab: the player's own name, or, signed in with Discord, the account's name
+   *  greyed (the stored value is never touched, so it is back when they sign out). Follows sign-in and sign-out live. */
+  static final class NameConfigurer extends StringConfigurer {
+    final String lockedTip; javax.swing.JPanel wrap; java.awt.Component own; javax.swing.JTextField locked;
+    NameConfigurer(String key, String name, String lockedTip) { super(key, name, ""); this.lockedTip = lockedTip; }
+    @Override public java.awt.Component getControls() {
+      if (wrap == null) {
+        own = super.getControls();
+        locked = new javax.swing.JTextField(12); locked.setName("setup.field.displayName.locked"); locked.setEditable(false); locked.setFocusable(false); locked.setToolTipText(lockedTip);
+        wrap = new javax.swing.JPanel(new java.awt.BorderLayout()); wrap.setOpaque(false);
+        try { AccountIdentity.get().onChange.add(() -> javax.swing.SwingUtilities.invokeLater(this::follow)); } catch (RuntimeException e) { /* no account store */ }
+        follow();
+      }
+      return wrap;
+    }
+    void follow() {
+      String a = accountName(); java.awt.Component want = a == null ? own : locked;
+      if (a != null) locked.setText(a);
+      if (wrap.getComponentCount() == 0 || wrap.getComponent(0) != want) { wrap.removeAll(); wrap.add(want, java.awt.BorderLayout.CENTER); wrap.revalidate(); wrap.repaint(); }
+    }
   }
 
   String key(String k) { return prefix + "." + k; }
@@ -72,8 +103,10 @@ public final class QuickSetupLink {
     SAVER.execute(() -> { try { prefs.save(); } catch (Exception e) { /* written again when VASSAL closes */ } });
   }
 
-  /** The name to show in games: the module's own setting, else VASSAL's name (read only). */
+  /** The name to show in games: the Discord account's name when signed in, else the module's own setting, else
+   *  VASSAL's name (read only). */
   public String displayName() {
+    String a = accountName(); if (a != null) return a;
     String n = value("NAME_IN_GAMES");
     if (!n.isEmpty()) return n;
     Object v = prefs.getValue(GameModule.REAL_NAME);
@@ -105,5 +138,6 @@ public final class QuickSetupLink {
     public boolean offersOpponent() { return game.offersOpponent(); }
     public boolean offersComputer() { return game.offersComputer(); }
     public boolean offersResults() { return game.offersResults(); }
+    public String accountName() { return QuickSetupLink.accountName(); }
   }
 }

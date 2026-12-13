@@ -71,7 +71,7 @@ public final class QuickSetup extends JPanel {
     super(new BorderLayout());
     this.game = game; this.strings = strings; this.privacyT = privacyT;
     before = game.current().copy(); p = before.copy();
-    moreNames = !p.ccnNet.isEmpty() || !p.bgg.isEmpty() || !p.vassalForum.isEmpty() || !p.discord.isEmpty();
+    moreNames = !p.ccnNet.isEmpty() || !p.bgg.isEmpty() || !p.vassalForum.isEmpty();
     pages.add("welcome"); pages.add("me"); pages.add("experience"); pages.add("style"); if (p.style != Profile.Style.TABLE) pages.add("automation"); pages.add("help"); pages.add("show"); pages.add("units");
     if (game.offersScreen()) pages.add("screen");
     if (game.offersOpponent()) pages.add("opponent");
@@ -297,15 +297,19 @@ public final class QuickSetup extends JPanel {
 
   void me(JPanel c) {
     c.add(questionStep()); c.add(head(t("setup.me.head")));
-    JPanel f = form(); row(f, "setup.me.name", "displayName", p.displayName); c.add(f);
-    c.add(text(t("setup.me.nameNote"), MUTED));
+    String account = game.accountName();
+    JPanel f = form(); row(f, "setup.me.name", "displayName", account != null ? account : p.displayName); c.add(f);
+    if (account != null) {   // signed in with Discord: that name is shown in games; the player's own stays stored for later
+      for (Component x : f.getComponents()) if (x instanceof JTextField) { ((JTextField) x).setEditable(false); x.setFocusable(false); x.setBackground(new Color(0xd9d5cc)); }   // readable, never setEnabled(false)
+      c.add(text(t("setup.me.nameFromDiscord"), MUTED));
+    } else c.add(text(t("setup.me.nameNote"), MUTED));
     JButton more = new ReadableButton(t(moreNames ? "setup.me.less" : "setup.me.more")); more.setName("setup.me.more"); more.setAlignmentX(LEFT_ALIGNMENT);
     more.addActionListener(e -> { moreNames = !moreNames; go(page); });
     c.add(more); c.add(Box.createVerticalStrut(8));
     if (moreNames) {
       JPanel g = form();
       row(g, "setup.me.ccnNet", "ccnNet", p.ccnNet); row(g, "setup.me.bgg", "bgg", p.bgg);
-      row(g, "setup.me.vassalForum", "vassalForum", p.vassalForum); row(g, "setup.me.discord", "discord", p.discord);
+      row(g, "setup.me.vassalForum", "vassalForum", p.vassalForum);
       c.add(g); c.add(text(t("setup.me.idsNote"), MUTED));
     }
   }

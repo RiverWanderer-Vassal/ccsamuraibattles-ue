@@ -101,8 +101,8 @@ public final class Feedback {
       { "ui.feedback.sent", "Thank you. Your feedback is issue {0} on the tracker:\n{1}" },
       { "ui.feedback.openIssue", "Open the issue" },
       { "ui.feedback.close", "Close" },
-      { "ui.feedback.failed", "Your feedback could not be sent ({0}).\nYour text is on the clipboard: you can send it on GitHub instead (an account is needed there)." },
-      { "ui.feedback.github", "Open on GitHub" },
+      { "ui.feedback.notSent", "Your feedback could not be sent ({0}).\nYour text is also on the clipboard. Press Try again when you are back online." },
+      { "ui.feedback.retry", "Try again" },
       { "ui.feedback.area.tutorial", "Tutorial" },
       { "ui.feedback.area.catalogue", "Scenarios and maps" },
       { "ui.feedback.kind.unclear", "Something is unclear" },
@@ -256,12 +256,12 @@ public final class Feedback {
         }
       } catch (ReportRelay.Failed x) { err = x.status == 0 ? x.getMessage() : x.status + ": " + x.getMessage(); }
       final ReportRelay.Result r = res; final String why = err;
-      SwingUtilities.invokeLater(() -> done(owner, area, where, kind, text, r, why));
+      SwingUtilities.invokeLater(() -> done(owner, area, where, kind, text, r, why, () -> send(owner, area, where, kind, text, email, shot)));
     }, "feedback relay");
     th.setDaemon(true); th.start();
   }
 
-  static void done(Window owner, String area, String where, String kind, String text, ReportRelay.Result r, String why) {
+  static void done(Window owner, String area, String where, String kind, String text, ReportRelay.Result r, String why, Runnable retry) {
     if (r != null) {
       String url = r.url != null ? r.url : IssueReporter.REPO + "/issues/" + r.issue;
       String[] o = { t("ui.feedback.openIssue"), t("ui.feedback.close") };
@@ -270,22 +270,13 @@ public final class Feedback {
       if (c == 0) VASSAL.tools.BrowserSupport.openURL(url);
       return;
     }
+    // only the module sends (Mark, 13 Dec 2026): no GitHub form; the text goes on the clipboard and Try again resends
     String body = asRequest(fields(area, where, kind, text)).get("request");
     try { java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(body), null); } catch (RuntimeException | LinkageError ignored) { }
-    String[] o = { t("ui.feedback.github"), t("ui.feedback.close") };
-    int c = JOptionPane.showOptionDialog(owner, t("ui.feedback.failed", why), t("ui.feedback.title"),
+    String[] o = { t("ui.feedback.retry"), t("ui.feedback.close") };
+    int c = JOptionPane.showOptionDialog(owner, t("ui.feedback.notSent", why), t("ui.feedback.title"),
       JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, o, o[0]);
-    if (c == 0) VASSAL.tools.BrowserSupport.openURL(githubUrl(area, kind, text, body));
-  }
-
-  /** The request form on GitHub, filled in (the email stays out: the tracker is public). */
-  static String githubUrl(String area, String kind, String text, String body) {
-    String b = body.length() > 4000 ? body.substring(0, 4000) + "…" : body;
-    return IssueReporter.REPO + "/issues/new?template=" + IssueReporter.enc(IssueReporter.REQUEST_FORM)
-      + "&title=" + IssueReporter.enc(title(area, kind, text))
-      + (host == null ? "" : "&module=" + IssueReporter.enc(host.fullName()))
-      + "&request=" + IssueReporter.enc(b)
-      + (host == null ? "" : "&environment=" + IssueReporter.enc(host.environment()));
+    if (c == 0 && retry != null) retry.run();
   }
 
   /** The window's picture for the relay: PNG, or JPEG when the PNG is over the relay's 2 MB. */

@@ -344,6 +344,17 @@ public final class RoomLink {
     public static String rename(String serviceUrl, String secret, String name) throws Exception {
       Map<String, Object> b = body(secret); b.put("name", name); return (String) obj(service(serviceUrl, "/players/name", b)).get("name");
     }
+    /** The account's player identity seed (service 0.6.7): the same on every computer signed in as the player. */
+    public static byte[] identitySeed(String serviceUrl, String secret) throws Exception {
+      Object seed = obj(service(serviceUrl, "/players/identity", body(secret))).get("seed");
+      if (!(seed instanceof String) || !((String) seed).matches("[0-9a-f]{64}")) throw new IllegalStateException("no identity seed");
+      String h = (String) seed; byte[] b = new byte[32]; for (int i = 0; i < 32; i++) b[i] = (byte) Integer.parseInt(h.substring(2 * i, 2 * i + 2), 16);
+      return b;
+    }
+    /** Links the identity made from the seed (its secret) to the account this computer is signed in as. */
+    public static void adopt(String serviceUrl, String secret, String newSecret) throws Exception {
+      Map<String, Object> b = body(secret); b.put("newSecret", newSecret); service(serviceUrl, "/players/adopt", b);
+    }
     /** The exact name of the player with this name or Discord username; refused (404) when there is none. */
     public static String find(String serviceUrl, String secret, String name) throws Exception {
       Map<String, Object> b = body(secret); b.put("name", name); return (String) obj(service(serviceUrl, "/players/find", b)).get("name");

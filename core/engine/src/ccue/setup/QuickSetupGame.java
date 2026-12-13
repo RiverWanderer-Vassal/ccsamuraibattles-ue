@@ -29,4 +29,7 @@ public interface QuickSetupGame {
   default boolean offersComputer() { return true; }
   /** Whether game results are sent yet (the tick shows only once the service runs). */
   default boolean offersResults() { return false; }
+  /** The player's Discord account name when signed in (it is then the name shown in games, and the page shows it
+   *  greyed instead of the name field); null when not signed in. */
+  default String accountName() { return null; }
 }

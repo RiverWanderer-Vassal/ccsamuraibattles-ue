@@ -1,5 +1,17 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.27 (13 Dec 2026) - reports only from the module, with only its own files
+- Reports now go only from the module (Mark, 13 Dec 2026: "don't allow anonymous, arbitrary attachments"). Help › Report
+  an issue… sends through the report service, no GitHub account needed; there is no "Open on GitHub" any more, and the
+  browser's GitHub forms are gone from the tracker. Only the module's own files go with a report: this game's log, a
+  saved game of it now and the debug details (one zip), and a picture of the window. The "Other files / Add…" choice is
+  gone. If the service can't be reached, the report is kept and Try again sends it.
+- Feedback from the tutorial and the scenario browser: the same, with Try again instead of the GitHub form.
+- Test reports leave out files of other kinds that share the game's name (its film, Report.html, pictures).
+- Core v0.93.0 (from v0.87.0): also brings the steady battlefield while the computer steps (v0.92.0), Discord
+  sign-in as the player's identity with the Discord name preference dropped (v0.90.0), the module's name in the Dock
+  (v0.89.0) and the one door to Vassal's internals (v0.91.0).
+
 0.0.26 (12 Dec 2026) - GMT Games' Fan Creation Policy: notice, rule books as links, licences
 - GMT notice, as GMT's Fan Creation Policy asks, in Help › About (wrapped), the licence and the README: "Vassal module
   produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx)." "All original game content for

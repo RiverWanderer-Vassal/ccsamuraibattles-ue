@@ -54,8 +54,17 @@ public final class TestReport {
     return scrub(new String(b, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
   }
 
-  /** The game's files: those in folder whose names start with base (its log's name), within ZIP_LIMIT in all, plus extra
-   *  entries (e.g. "debug details.txt"), all scrubbed; a file named "… test report.zip" never goes. */
+  /** The only kinds of file a report's zip holds (Mark, 13 Dec 2026: only files the module makes; the relay,
+   *  fairplay-service src/filecheck.js, accepts no others): Vassal game files and the module's own text files. */
+  public static final java.util.Set<String> ZIP_TYPES = java.util.Set.of("vlog", "vsav", "txt", "times", "seats", "undo", "why", "md");
+  public static boolean zipType(String name) {
+    int dot = name.lastIndexOf('.');
+    return dot > 0 && ZIP_TYPES.contains(name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT));
+  }
+
+  /** The game's files: those in folder whose names start with base (its log's name) and are of a {@link #ZIP_TYPES}
+   *  kind (so not the game's film, Report.html or pictures), within ZIP_LIMIT in all, plus extra entries (e.g. "debug
+   *  details.txt"), all scrubbed; a file named "… test report.zip" never goes. */
   public static byte[] zip(File folder, String base, Map<String, byte[]> extra) throws java.io.IOException {
     ByteArrayOutputStream b = new ByteArrayOutputStream();
     long total = 0;
@@ -64,7 +73,7 @@ public final class TestReport {
       if (in != null) {
         Arrays.sort(in);
         for (File f : in) {
-          if (!f.isFile() || !f.getName().startsWith(base) || f.getName().endsWith(" test report.zip")) continue;
+          if (!f.isFile() || !f.getName().startsWith(base) || !zipType(f.getName())) continue;
           if (total + f.length() > ZIP_LIMIT) continue;
           z.putNextEntry(new ZipEntry(f.getName())); z.write(scrub(f.getName(), Files.readAllBytes(f.toPath()))); z.closeEntry();
           total += f.length();

@@ -136,7 +136,7 @@ final class BugReports implements BugHandler {
     else if (choice == 1) Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(IssueReporter.details(HOST, thrown, context)), null);
   }
 
-  /** Help › Report an issue (GitHub)…: the same report, with no error attached. */
+  /** Help › Report an issue…: the same report, with no error attached (sent through the relay only: core v0.93.0). */
   static void reportManually() { IssueReporter.open(HOST, null, null); }
 
   /** This module, as the shared reporter (IssueReporter, a common-core file) sees it. */
