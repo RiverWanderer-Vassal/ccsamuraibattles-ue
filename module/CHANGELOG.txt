@@ -1,5 +1,10 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.28 (13 Dec 2026) - About and Privacy tidied
+- About: the picture keeps only the art, title and version; the small credit lines baked into it are gone (Mark,
+  12 Dec 2026: "the top text is unreadable"). Below it, readable text: what the module is, "Produced under GMT Games'
+  Fan Creation Policy" with the policy as a clickable link, GMT's copyright line, and one "Unofficial" line.
+
 0.0.27 (13 Dec 2026) - reports only from the module, with only its own files
 - Reports now go only from the module (Mark, 13 Dec 2026: "don't allow anonymous, arbitrary attachments"). Help › Report
   an issue… sends through the report service, no GitHub account needed; there is no "Open on GitHub" any more, and the

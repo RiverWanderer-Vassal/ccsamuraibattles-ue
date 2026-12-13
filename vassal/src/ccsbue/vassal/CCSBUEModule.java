@@ -557,11 +557,15 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       "Vassal module produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx).",
       "All original game content for Commands & Colors: Samurai Battles is copyright and TM GMT Games, LLC, and may be used only under that policy.",
       "An unofficial community project; not an official GMT Games release." };
-  /** The notice for an HTML label (About's line, which wraps). */
+  /** About's last line in place of the notice's third (Mark, 12 Dec 2026: "let's not keep repeating 'unofficial'"; the
+   *  About picture's old wording, "nice and succinct"). LICENSE.txt and the README keep the notice's three lines. */
+  static final String ABOUT_UNOFFICIAL = "Unofficial: not a GMT product, and not endorsed by GMT Games or Richard Borg.";
+  /** GMT's notice as About shows it (an HTML line, which wraps; Mark, 12 Dec 2026): "Produced under GMT Games' Fan
+   *  Creation Policy", the policy's name a link ({@link ccsbue.ui.AboutLinks}), the copyright line, and
+   *  {@link #ABOUT_UNOFFICIAL}. */
   static String gmtNoticeHtml() {
-    StringBuilder b = new StringBuilder();
-    for (String l : GMT_NOTICE) { if (b.length() > 0) b.append("<br>"); b.append(l.replace("&", "&amp;").replace("<", "&lt;")); }
-    return b.toString();
+    return "Produced under GMT Games' " + ccsbue.ui.AboutLinks.POLICY_LINK + ".<br>"
+        + GMT_NOTICE[1].replace("&", "&amp;").replace("<", "&lt;") + "<br>" + ABOUT_UNOFFICIAL;
   }
   void showAbout() {
     if (ccue.ui.OneWindow.front("ccsb.about")) return;   // one window of each kind (core standards)
@@ -572,13 +576,15 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     a.name = "Commands & Colors: Samurai Battles";
     a.picture = aboutPicture();
     a.versionLine = Edition.GUEST ? I18n.t("ui.guest.title", VERSION) : I18n.t("ui.browser.version", VERSION);
-    a.line = gmtNoticeHtml();   // GMT's Fan Creation Policy notice, wrapped (Mark, 12 Dec 2026)
+    // what the module is, then GMT's notice, once each, all readable under the picture (Mark, 12 Dec 2026)
+    a.line = I18n.t("about.line") + "<br><br>" + gmtNoticeHtml();
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuCredits"), null, this::showCredits));
     a.buttons.add(new ccue.ui.FrontDoor.Action(I18n.t("ui.guest.buy"), null, (w, btn) -> ccsbue.ui.Boxes.show(btn)));
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuLicence"), null, this::showLicence));
     a.closeLabel = I18n.t("ui.module.close");
     a.footerRight = ccue.vassal.ModuleAbout.vassalBadge(new Color(0x9aa4c0));   // Vassal's badge, footer right
     JDialog d = ccue.ui.FrontDoor.about(owner, a);
+    ccsbue.ui.AboutLinks.apply(d);   // the policy's name clickable
     ccue.ui.OneWindow.track("ccsb.about", d);
   }
   /** The Start Screen's words (core StartStrings: this module's text, else core's English). */
