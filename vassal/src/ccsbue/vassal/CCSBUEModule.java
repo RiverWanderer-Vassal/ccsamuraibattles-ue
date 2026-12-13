@@ -52,7 +52,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.28";
+  public static final String VERSION = "0.0.29";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
