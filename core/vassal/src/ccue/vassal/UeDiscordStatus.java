@@ -11,7 +11,6 @@ import VASSAL.chat.ChatServerConnection;
 import VASSAL.chat.Player;
 import VASSAL.chat.Room;
 import VASSAL.command.Command;
-import VASSAL.configure.StringEnumConfigurer;
 
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -106,7 +105,7 @@ public final class UeDiscordStatus implements GameComponent {
     public String moduleUrl;
     /** The C&C Discord hub (or a Find a game post): adds Find a game. */
     public String findGameUrl = FIND_A_GAME;
-    /** The game's Preferences tab for "Show on my Discord status" (null: the preference is kept, not shown). */
+    /** Unused since v0.90.0 (the "Show on my Discord status" choice went; Mark, 8 Dec 2026). Kept so games still compile. */
     public String prefsTab;
     /** The game's translations (I18n::t); English below is used where they have no text. */
     public Strings strings;
@@ -142,7 +141,7 @@ public final class UeDiscordStatus implements GameComponent {
 
   private final Config config;
   private final GameModule module;
-  private StringEnumConfigurer pref;
+  private String stored;
   private String[] labels;
   private DiscordPresence presence;
   private final long moduleStart = System.currentTimeMillis() / 1000;
@@ -185,12 +184,10 @@ public final class UeDiscordStatus implements GameComponent {
     this.module = gm;
     labels = new String[LEVELS.length];
     for (int i = 0; i < LEVELS.length; i++) labels[i] = t(config.strings, "discord.level." + LEVELS[i]);
-    if (gm.getPrefs().getOption(PREF_KEY) == null) {
-      pref = new StringEnumConfigurer(PREF_KEY, t(config.strings, "discord.pref"), labels);
-      gm.getPrefs().addOption(config.prefsTab, pref);
-      if (pref.getValueString() == null || pref.getValueString().isEmpty()) pref.setValue(labels[2]);
-      pref.addPropertyChangeListener(e -> refresh(false));
-    }
+    // No "Show on my Discord status" choice any more (Mark, 8 Dec 2026: "drop this option - just playing status and
+    // scenario name"): the status is always the game, the scenario and Solo / Online. A player who had chosen Nothing
+    // keeps it (read from the stored preferences, never written).
+    try { stored = gm.getPrefs().getStoredValue(PREF_KEY); } catch (RuntimeException e) { stored = null; }
     gm.getGameState().addGameComponent(this);
     JFrame frame = gm.getPlayerWindow();
     if (frame != null) frame.addWindowListener(new WindowAdapter() {
@@ -207,10 +204,9 @@ public final class UeDiscordStatus implements GameComponent {
   @Override public Command getRestoreCommand() { return null; }
 
   /** The stored level as one of LEVELS (a label in any language, or the level itself). */
-  String level() {
-    String v = pref == null ? null : pref.getValueString();
-    return levelOf(v, labels);
-  }
+  String level() { return fixedLevel(levelOf(stored, labels)); }
+  /** Nothing stays Nothing; every other choice is now the one status (game, scenario, Solo / Online). */
+  static String fixedLevel(String chosen) { return LEVEL_NOTHING.equals(chosen) ? LEVEL_NOTHING : LEVEL_BATTLE; }
 
   static String levelOf(String v, String[] labels) {
     if (v == null || v.isEmpty()) return LEVEL_BATTLE;
@@ -248,7 +244,7 @@ public final class UeDiscordStatus implements GameComponent {
     f.findGameUrl = config.findGameUrl;
     Game g = config.game;
     f.scenario = g == null ? null : g.scenario();
-    f.progress = g == null ? null : g.progress();
+    f.progress = null;   // no turn or score: just the playing status and the scenario (Mark, 8 Dec 2026)
     f.bot = g == null ? null : g.bot();
     f.battleAsset = g == null || f.scenario == null ? null : g.picture();
     f.battleAssetText = f.battleAsset == null ? null : g.pictureText();

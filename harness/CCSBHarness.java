@@ -135,9 +135,9 @@ public class CCSBHarness {
     }
   }
   static void collect(File d, List<File> out) { File[] k = d.listFiles(); if (k == null) return; for (File f : k) if (f.isDirectory()) collect(f, out); else out.add(f); }
-  /** Help › Report an issue (GitHub)…: the dialog, then the files it prepares (zip with log and save, screenshot) and the form URL. */
+  /** Help › Report an issue…: the dialog (no GitHub button, no Add…), then a report sent to a stand-in relay: its zip (log, save, debug details) and picture (core v0.93.0). */
   static void reportTest(GameModule gm, String out) throws Exception {
-    Class<?> br = Class.forName("ccsbue.vassal.BugReports"), ir = Class.forName("ccsbue.vassal.IssueReporter");
+    Class<?> br = Class.forName("ccsbue.vassal.BugReports"), ir = Class.forName("ccue.vassal.IssueReporter");
     java.lang.reflect.Field hf = br.getDeclaredField("HOST"); hf.setAccessible(true); Object host = hf.get(null);
     java.lang.reflect.Field ls = VASSAL.build.module.GameState.class.getDeclaredField("lastSave"); ls.setAccessible(true);
     Object lastBefore = ls.get(gm.getGameState());
@@ -150,14 +150,35 @@ public class CCSBHarness {
       BufferedImage im = new BufferedImage(dlg.getWidth(), dlg.getHeight(), BufferedImage.TYPE_INT_RGB);
       final Window d2 = dlg; SwingUtilities.invokeAndWait(() -> { Graphics2D g = im.createGraphics(); d2.paint(g); g.dispose(); });
       ImageIO.write(im, "png", new File(out + "/7_report_dialog.png"));
+      List<JButton> rb = new ArrayList<>(); buttons(((javax.swing.JDialog) d2).getContentPane(), rb);
+      StringBuilder rs = new StringBuilder(); for (JButton b : rb) rs.append("[").append(b.getText()).append("] ");
+      log.println("REPORT BUTTONS " + rs + "; GitHub or Add… offered: " + rs.toString().matches("(?s).*(GitHub|Add…).*"));
       SwingUtilities.invokeAndWait(d2::dispose);
     }
-    java.lang.reflect.Method prep = null; for (java.lang.reflect.Method mm : ir.getDeclaredMethods()) if (mm.getName().equals("prepare")) prep = mm;
-    prep.setAccessible(true);
+    // a stand-in relay: the report goes there, as it would to the fairplay service
+    List<String> sent = java.util.Collections.synchronizedList(new ArrayList<>());
+    com.sun.net.httpserver.HttpServer relay = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+    relay.createContext("/", ex -> {
+      byte[] body = ex.getRequestBody().readAllBytes(); String path = ex.getRequestURI().getPath(), reply; int port = ex.getLocalAddress().getPort();
+      if (path.equals("/reports")) {
+        java.util.regex.Matcher mm = java.util.regex.Pattern.compile("\"name\":\"([^\"]+)\"").matcher(new String(body, java.nio.charset.StandardCharsets.UTF_8));
+        StringBuilder up = new StringBuilder();
+        while (mm.find()) up.append(up.length() == 0 ? "" : ",").append("{\"name\":\"").append(mm.group(1)).append("\",\"url\":\"http://127.0.0.1:").append(port).append("/reports/r/files/").append(mm.group(1).replace(" ", "%20")).append("\"}");
+        reply = "{\"reportId\":\"r\",\"uploadToken\":\"t\",\"uploads\":[" + up + "]}";
+      } else { if (path.contains("/files/")) sent.add(path.substring(path.lastIndexOf('/') + 1).replace("%20", " ") + " " + body.length); reply = path.endsWith("/submit") ? "{\"issue\":1,\"url\":\"https://example.invalid/1\"}" : "{}"; }
+      byte[] o = reply.getBytes(java.nio.charset.StandardCharsets.UTF_8); ex.sendResponseHeaders(path.equals("/reports") ? 201 : 200, o.length); ex.getResponseBody().write(o); ex.close();
+    });
+    relay.start(); String relayWas = System.getProperty("ccue.reportRelay");
+    System.setProperty("ccue.reportRelay", "http://127.0.0.1:" + relay.getAddress().getPort());
+    java.lang.reflect.Method snd = null; for (java.lang.reflect.Method mm : ir.getDeclaredMethods()) if (mm.getName().equals("send") && mm.getParameterCount() == 11) snd = mm;
+    snd.setAccessible(true);
     java.lang.reflect.Method cap = ir.getDeclaredMethod("capture", Window.class); cap.setAccessible(true);
     java.lang.reflect.Method glog = host.getClass().getMethod("gameLog"); glog.setAccessible(true);
-    final java.lang.reflect.Method fp = prep;
-    SwingUtilities.invokeAndWait(() -> { try { fp.invoke(null, host, false, null, null, glog.invoke(host), true, cap.invoke(null, gm.getPlayerWindow()), new ArrayList<File>()); } catch (Exception e) { e.printStackTrace(log); } });
+    final java.lang.reflect.Method fs = snd; final Runnable fell = () -> log.println("REPORT RELAY failed");
+    SwingUtilities.invokeAndWait(() -> { try { fs.invoke(null, host, false, null, "harness", "", "Harness report", "", glog.invoke(host), true, cap.invoke(null, gm.getPlayerWindow()), fell); } catch (Exception e) { e.printStackTrace(log); } });
+    for (int i = 0; i < 60 && sent.size() < 2; i++) Thread.sleep(250);
+    log.println("REPORT RELAY files " + sent);
+    relay.stop(0); if (relayWas == null) System.clearProperty("ccue.reportRelay"); else System.setProperty("ccue.reportRelay", relayWas);
     File rep = new File(System.getProperty("user.home"), "Documents/CCSBUE Logs/Reports");
     List<String> lf = new ArrayList<>(); listFiles(rep, lf); log.println("REPORT FILES " + lf);
     File[] dirs = rep.listFiles(); if (dirs != null) Arrays.sort(dirs); File last = dirs == null || dirs.length == 0 ? null : dirs[dirs.length - 1];
@@ -173,12 +194,9 @@ public class CCSBHarness {
         }
       }
     }
-    java.lang.reflect.Method pu = ir.getDeclaredMethod("problemUrl", host.getClass().getInterfaces()[0], Throwable.class, String.class, String.class); pu.setAccessible(true);
-    String url = (String) pu.invoke(null, host, new IllegalStateException("test"), "harness", "files");
-    log.println("URL length " + url.length() + ": " + url.substring(0, Math.min(200, url.length())));
     // debug details (CCN UE 0.1.69): in the form (or a clipboard note), in the folder, and the actions replay the game
     File dt = last == null ? null : new File(last, "Debug details.txt");
-    log.println("DEBUG field in URL: " + url.contains("&debug=") + "; Debug details.txt: " + (dt != null && dt.isFile() ? dt.length() + " bytes" : "missing"));
+    log.println("Debug details.txt: " + (dt != null && dt.isFile() ? dt.length() + " bytes" : "missing"));
     if (dt != null && dt.isFile()) {
       List<String> lines = java.nio.file.Files.readAllLines(dt.toPath()); List<String> acts = new ArrayList<>(); boolean on = false;
       for (String l : lines) { if (on && !l.isEmpty()) acts.add(l); if (l.startsWith("Actions (")) on = true; }

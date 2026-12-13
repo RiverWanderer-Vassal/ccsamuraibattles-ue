@@ -13,6 +13,9 @@ import javax.swing.*;
  * buttons on the bot's turn" with a speed setting): what the computer is doing, then Pause, Next move and Auto, then the
  * pace (Slow, Normal, Fast, the game's existing pace preference). Shown only while the computer has a step to make, or
  * while it is paused. Words wrap, never cut (core standard). Every button a {@link ReadableButton}.
+ * <p>It keeps its room while hidden (v0.92.0; Mark, 11 Dec 2026, CCN: the battlefield shrank and grew back each time the bar
+ * came and went, "even worse when I mouse over the new auto etc buttons"): the words and buttons go, the bar's height
+ * stays, so nothing around it moves. {@link #setKeepRoom(boolean) setKeepRoom(false)} hides it altogether as before.
  *
  * <pre>
  *   BotStepBar bar = new BotStepBar(BotSteps.SHARED, new BotStepBar.Host() { ... });
@@ -64,6 +67,11 @@ public final class BotStepBar extends JPanel {
   private final BotSteps steps;
   private final Host host;
   private final JLabel words = new JLabel();
+  private final JPanel bts = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
+  /** Keep the bar's room while hidden (the default), so the battlefield never moves for it. */
+  private boolean keepRoom = true;
+  /** Are the words and buttons showing? */
+  private boolean shown;
   private final ReadableButton pause, next, auto;
   private final ReadableButton.Toggle[] pace = new ReadableButton.Toggle[3];
   private final JLabel speed = new JLabel();
@@ -76,7 +84,7 @@ public final class BotStepBar extends JPanel {
     setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
     words.setFont(words.getFont().deriveFont(Font.BOLD));
     add(words, BorderLayout.CENTER);
-    JPanel bts = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0)); bts.setOpaque(false);
+    bts.setOpaque(false);
     pause = button(Glyph.PAUSE, () -> this.steps.pause());
     next = button(Glyph.NEXT, () -> this.steps.next());
     auto = button(Glyph.PLAY, () -> this.steps.auto());
@@ -134,8 +142,23 @@ public final class BotStepBar extends JPanel {
     int now = Math.max(0, Math.min(2, host.pace()));
     for (int i = 0; i < 3; i++) { pace[i].setText(t(pk[i])); pace[i].setToolTipText(t("ui.botSteps.speedTip", bot)); pace[i].setSelected(i == now); }
     boolean show = wanted();
-    if (isVisible() != show) setVisible(show);
+    shown = show;
+    if (words.isVisible() != show) { words.setVisible(show); bts.setVisible(show); }
+    boolean vis = show || keepRoom;
+    if (isVisible() != vis) setVisible(vis);
     revalidate(); repaint();
+  }
+
+  /** Whether the bar keeps its room while hidden (default true): the words and buttons go, its height stays. */
+  public void setKeepRoom(boolean keep) { keepRoom = keep; refresh(); }
+  /** Are the words and buttons showing (the computer has a step to make, or is paused)? */
+  public boolean shown() { return shown; }
+
+  /** The same height shown or hidden: the buttons' row (or the words, when they wrap to more), with the edges. */
+  @Override public Dimension getPreferredSize() {
+    if (shown || !keepRoom) return super.getPreferredSize();
+    Insets in = getInsets(); Dimension b = bts.getPreferredSize(), w = words.getPreferredSize();
+    return new Dimension(in.left + in.right + w.width + 10 + b.width, in.top + in.bottom + Math.max(b.height, w.height));
   }
 
   /** Stop listening (the game closed). */

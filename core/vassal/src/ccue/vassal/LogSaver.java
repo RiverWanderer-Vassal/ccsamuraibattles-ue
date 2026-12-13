@@ -196,7 +196,12 @@ public final class LogSaver {
   }
 
   private static Object get(BasicLogger bl, String name) throws Exception { return field(name).get(bl); }
-  private static Field field(String name) throws NoSuchFieldException { Field f = BasicLogger.class.getDeclaredField(name); f.setAccessible(true); return f; }
+  /** BasicLogger's {@code name} through core's one door to Vassal's internals (VassalHooks, docs/vassal-compat.md). */
+  private static Field field(String name) throws NoSuchFieldException {
+    Field f = VassalHooks.field("VASSAL.build.module.BasicLogger", name);
+    if (f == null) throw new NoSuchFieldException(name);
+    return f;
+  }
   private static void enable(BasicLogger bl, String name, boolean on) {
     try { Object a = get(bl, name); if (a instanceof Action) ((Action) a).setEnabled(on); } catch (Exception ignored) { }
   }
