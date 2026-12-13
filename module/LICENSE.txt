@@ -72,13 +72,6 @@ Vassal itself. The source is at
 https://github.com/RiverWanderer-Vassal/ccsamuraibattles-ue, whose LICENSE
 says which files each licence covers.
 
-Versions published before 0.0.26 (12 December 2026) were published under the
-LGPL 2.1 as a whole, and copies taken then keep that licence.
-
-Neither licence covers section 1 (GMT Games' material) or section 3 (material
-from other sources). That material is not in the public source repository and
-is not licensed by it.
-
 The built module file is a different thing from the code. It contains GMT
 Games' material (section 1) and other material (section 3), which this licence
 does not cover, so it is published only on its page in the Vassal Game Library

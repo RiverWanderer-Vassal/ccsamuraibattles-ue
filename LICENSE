@@ -19,9 +19,6 @@ This repository holds code only (no GMT art, rule books, scenario set-ups or car
    CyberBoard, within GMT Games' Fan Creation Policy, free of charge; no ports to other platforms and no commercial
    use. Game source files carry the header "SPDX-License-Identifier: LicenseRef-Fan-Module-1.0".
 
-Versions published before 0.0.26 (2026-12-12) were published under LGPL 2.1 as a whole, and copies taken then keep
-that licence.
-
 Reusing this module
 -------------------
 Anyone considering reusing material from this module, its source or its files must know that the GMT Games content
