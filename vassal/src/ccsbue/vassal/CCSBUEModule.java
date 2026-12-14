@@ -52,7 +52,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.29";
+  public static final String VERSION = "0.0.30";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
@@ -328,7 +328,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       VASSAL.configure.StringConfigurer du = new VASSAL.configure.StringConfigurer("ccsbue.DICE_URL", I18n.t("ui.module.diceUrl"), DiceService.HOME);
       gm.getPrefs().addOption(PREFS_TAB, du);
       prefsApply.add(() -> { if (System.getProperty("ccsbue.diceUrl") == null && du.getValueString() != null && !du.getValueString().trim().isEmpty()) DiceService.url = du.getValueString().trim(); });
-      prefsApply.add(ccue.vassal.FairPlaySignIn::checkAtStart);   // signed in with Discord? new games then tell Fair Play who started them (core v0.94.0)
+      prefsApply.add(ccue.vassal.FairPlaySignIn::checkAtStart);   // signed in with Discord? new games then tell Fair Play who started them (core v0.95.0)
     }
     { // hover delay: VASSAL's own module-wide setting (General tab), registered here since the battlefield is the module's own
       String label, tab; try { label = VASSAL.i18n.Resources.getString("CounterDetailViewer.delay_prompt"); tab = VASSAL.i18n.Resources.getString("Prefs.general_tab"); }
@@ -427,7 +427,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       for (int i = 0; i < tools.getItemCount(); i++) if (tools.getItem(i) != null && st("start.title").equals(tools.getItem(i).getText())) return;
       List<JMenuItem> mine = new ArrayList<>();
       JMenuItem start = new JMenuItem(st("start.title")); start.setToolTipText(ccue.ui.BrowserLook.tip(st("start.toolbarTip"))); start.addActionListener(e -> showFront()); mine.add(start);
-      // Tools › Sign in with Discord… (Mark, 13 Dec 2026: "add discord sign in to all"; core FairPlaySignIn, v0.94.0)
+      // Tools › Sign in with Discord… (Mark, 13 Dec 2026: "add discord sign in to all"; core FairPlaySignIn, v0.95.0)
       JMenuItem signIn = new JMenuItem(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menu")); signIn.setToolTipText(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menuTip"));
       signIn.addActionListener(e -> ccue.vassal.FairPlaySignIn.window(GameModule.getGameModule().getPlayerWindow(), I18n::t, null)); mine.add(signIn);
       if (!Edition.GUEST) { JMenuItem it = new JMenuItem(st("start.report") + "…"); it.setToolTipText(ccue.ui.BrowserLook.tip(st("start.reportTip"))); it.addActionListener(e -> showReportDialog(null)); mine.add(it); }
@@ -2048,7 +2048,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         // capacity limits and network trouble: the player may roll here (unsecured); a refused number is a fault to report
         boolean fault = fail instanceof DiceService.Refused && !((DiceService.Refused) fail).capacity() && ((DiceService.Refused) fail).status == 409;
         String why = fail == null ? "" : (fail instanceof DiceService.Refused ? ((DiceService.Refused) fail).status + ": " : "") + fail.getMessage();
-        // banned (core v0.94.0): said plainly once in the chat, and rolled here, marked not secured; no question
+        // banned (core v0.95.0): said plainly once in the chat, and rolled here, marked not secured; no question
         int ok = ccue.vassal.FairPlaySignIn.refused(fail, holder, I18n::t, null) ? JOptionPane.YES_OPTION : JOptionPane.showConfirmDialog(holder, I18n.t(fault ? "ui.module.serviceRefused" : "ui.module.serviceDown", why), I18n.t("ui.module.secureTitle"), JOptionPane.YES_NO_OPTION, fault ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE);
         if (ok != JOptionPane.YES_OPTION) return;
         Action local = Action.decode(x.core());

@@ -58,7 +58,7 @@ final class Setup implements CCSBUEModule.SetupHook {
         SwingUtilities.invokeLater(() -> {
           m.serviceBusy = false;
           if (id == null) {
-            // sign-in needed (offered once a session) or banned (said plainly): the game starts without Fair Play dice (core v0.94.0)
+            // sign-in needed (offered once a session) or banned (said plainly): the game starts without Fair Play dice (core v0.95.0)
             if (ccue.vassal.FairPlaySignIn.signIn(fail) || ccue.vassal.FairPlaySignIn.banned(fail)) {
               m.panelFlash(ccue.vassal.FairPlaySignIn.why(I18n::t, fail));
               beginGame(g, o);

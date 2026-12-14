@@ -1,11 +1,14 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
-0.0.30 (14 Dec 2026) - Fair Play with Discord sign-in
+0.0.31 (14 Dec 2026) - Fair Play with Discord sign-in
 - Fair Play dice need a Discord sign-in (Mark, 13 Dec 2026: "add discord sign in to all"). Tools › Sign in with Discord…
   links this computer to your Discord account; new games then tell the Fair Play service who started them. Not signed in, a
   new game starts at once with dice rolled here (marked not secured) and the module offers the sign-in once a session.
 - A player banned from Fair Play is told so plainly, once, in the chat; the game goes on with dice rolled here.
-- A day's share of Fair Play dice used up counts like the service being busy, not a fault (core v0.94.0).
+- A day's share of Fair Play dice used up counts like the service being busy, not a fault (core v0.95.0).
+
+0.0.30 (13 Dec 2026) - Licence: plain heading
+- Licence: the heading reads "Commands & Colors: Samurai Battles - Ultimate Edition" (Mark, 13 Dec 2026).
 
 0.0.29 (13 Dec 2026) - About: shorter heading
 - About: the heading reads simply "A Vassal module for Richard Borg's Commands & Colors: Samurai Battles." (Mark, 13 Dec 2026).
