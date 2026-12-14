@@ -61,10 +61,17 @@ public final class TestReport {
     int dot = name.lastIndexOf('.');
     return dot > 0 && ZIP_TYPES.contains(name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT));
   }
+  /** A classic (v4) copy of the game's log, such as CCN's "<game>_v4.vlog": the same game in the old module's format, of
+   *  no use to a report (Mark, 13 Dec 2026: "there is not a need to attach the v4 log"), and often the zip's largest file. */
+  public static boolean v4Copy(String name) {
+    return name.toLowerCase(java.util.Locale.ROOT).endsWith("_v4.vlog");
+  }
+  /** A file a report's zip holds: one of the {@link #ZIP_TYPES}, and not a {@link #v4Copy}. */
+  public static boolean reportFile(String name) { return zipType(name) && !v4Copy(name); }
 
   /** The game's files: those in folder whose names start with base (its log's name) and are of a {@link #ZIP_TYPES}
-   *  kind (so not the game's film, Report.html or pictures), within ZIP_LIMIT in all, plus extra entries (e.g. "debug
-   *  details.txt"), all scrubbed; a file named "… test report.zip" never goes. */
+   *  kind and not a v4 copy (so not the game's film, Report.html, pictures or _v4.vlog), within ZIP_LIMIT in all, plus
+   *  extra entries of those kinds (e.g. "debug details.txt"), all scrubbed; a file named "… test report.zip" never goes. */
   public static byte[] zip(File folder, String base, Map<String, byte[]> extra) throws java.io.IOException {
     ByteArrayOutputStream b = new ByteArrayOutputStream();
     long total = 0;
@@ -73,13 +80,13 @@ public final class TestReport {
       if (in != null) {
         Arrays.sort(in);
         for (File f : in) {
-          if (!f.isFile() || !f.getName().startsWith(base) || !zipType(f.getName())) continue;
+          if (!f.isFile() || !f.getName().startsWith(base) || !reportFile(f.getName())) continue;
           if (total + f.length() > ZIP_LIMIT) continue;
           z.putNextEntry(new ZipEntry(f.getName())); z.write(scrub(f.getName(), Files.readAllBytes(f.toPath()))); z.closeEntry();
           total += f.length();
         }
       }
-      if (extra != null) for (Map.Entry<String, byte[]> e : extra.entrySet()) { z.putNextEntry(new ZipEntry(e.getKey())); z.write(scrub(e.getKey(), e.getValue())); z.closeEntry(); }
+      if (extra != null) for (Map.Entry<String, byte[]> e : extra.entrySet()) { if (!reportFile(e.getKey())) continue; z.putNextEntry(new ZipEntry(e.getKey())); z.write(scrub(e.getKey(), e.getValue())); z.closeEntry(); }
     }
     return b.toByteArray();
   }

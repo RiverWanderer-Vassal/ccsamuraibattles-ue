@@ -287,7 +287,7 @@ public final class TestReportPrompt {
       if (in != null) {
         java.util.Arrays.sort(in);
         for (File f : in) {
-          if (!f.isFile() || !f.getName().startsWith(base) || f.getName().endsWith(" test report.zip")) continue;
+          if (!f.isFile() || !f.getName().startsWith(base) || !TestReport.reportFile(f.getName())) continue;
           if (total + f.length() > TestReport.ZIP_LIMIT) continue;
           try { d.files.put(f.getName(), Files.readAllBytes(f.toPath())); total += f.length(); } catch (Exception ignored) { }
         }
