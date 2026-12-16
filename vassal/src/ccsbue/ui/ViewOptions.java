@@ -9,8 +9,9 @@ public final class ViewOptions {
   public enum Opt {
     QUICK_START(true),
     FIGURES(false),
-    /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). */
-    BATTLE_CLOSEUP(true),
+    /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). Off by default
+     *  and never switched on by the Quick setup: by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand"). */
+    BATTLE_CLOSEUP(false),
     STRENGTH(true),
     ORDER_HINTS(true),
     DICE_PREVIEW(true),

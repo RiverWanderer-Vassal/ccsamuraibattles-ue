@@ -1,5 +1,12 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.32 (16 Dec 2026) - Zoom and figures only by hand
+- The Battle close-up (combat zoom) is now off on a new install and no Quick setup level turns it on (Mark,
+  16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"). Switch it on yourself in
+  the Display menu or Preferences; if you had already chosen it, your choice is kept. Figures appear only when you pick
+  them (Display › Pieces, or Units: Figures in the Quick setup). The Quick setup's Show levels (Cinematic, Standard,
+  Brisk, None) now set only the dice, animation and moves, and their descriptions no longer mention close-ups.
+
 0.0.31 (14 Dec 2026) - Fair Play with Discord sign-in
 - Fair Play dice need a Discord sign-in (Mark, 13 Dec 2026: "add discord sign in to all"). Tools › Sign in with Discord…
   links this computer to your Discord account; new games then tell the Fair Play service who started them. Not signed in, a

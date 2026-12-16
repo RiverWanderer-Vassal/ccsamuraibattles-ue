@@ -39,7 +39,8 @@ final class CcsbQuickSetup implements QuickSetupGame {
         : "ALWAYS".equals(dc) ? (was == Profile.Automation.FULL ? Profile.Automation.FULL : Profile.Automation.ASSISTED)
         : Profile.Automation.STANDARD;
     p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
-    p.show = on(Opt.BATTLE_CLOSEUP) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
+    // the battle close-up plays no part: switched on by hand only (Mark, 16 Dec 2026)
+    p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
         : on(Opt.ANIMATION) ? Profile.Show.BRISK : Profile.Show.NONE;
     p.sound = on(Opt.SOUND) ? Profile.Sound.ON : Profile.Sound.OFF;
     p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : Profile.Units.BLOCKS;
@@ -73,13 +74,13 @@ final class CcsbQuickSetup implements QuickSetupGame {
     set(Opt.CARD_ZOOM, !clean);
     // Show
     Profile.Show s = p.show;
-    boolean closeUp = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
-    set(Opt.BATTLE_CLOSEUP, closeUp);
-    set(Opt.DICE_ON_BOARD, closeUp);
+    // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")
+    boolean shown = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
+    set(Opt.DICE_ON_BOARD, shown);
     set(Opt.RING_DICE, s == Profile.Show.CINEMATIC);
     set(Opt.ANIMATION, !none);
     set(Opt.COMBAT_WINDOW, !none);
-    set(Opt.MOVE_ANIM, closeUp);
+    set(Opt.MOVE_ANIM, shown);
     // Sound (no Key moments level yet)
     set(Opt.SOUND, p.sound != Profile.Sound.OFF);
     // Units
