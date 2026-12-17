@@ -673,8 +673,8 @@ public final class BoardCanvas extends JComponent {
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
     for (CombatAnim a : anims) a.paint(g, R);
     paintCombatWindow(g);
-    if (panel != null && !film) paintLosThreads(g);
     if (panel != null && !film) { landing.update(g()); landing.paint(g, g()); }
+    if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
     g.dispose();
     Graphics2D sg = (Graphics2D) g0.create();   // pinned aids at screen scale, always readable
     sg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
