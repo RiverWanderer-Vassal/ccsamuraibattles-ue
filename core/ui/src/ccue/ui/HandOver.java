@@ -40,7 +40,8 @@ public final class HandOver {
     String sideName(String side);
     /** The army colour for the cover's tint; null for the default dark green. */
     default Color sideColour(String side) { return null; }
-    /** Is the board still showing the last step (dice, moves, hits)? The cover waits for it. */
+    /** Is the board still showing the last step (dice, moves, hits)? The cover waits for it. Answer it from the game's one
+     *  "shown" signal (core v0.96.0: {@code ccue.show.Shown.busy()}), never from a board flag of its own (finding 15). */
     default boolean busy() { return false; }
     /** The windows to cover; by default every showing window of the program. */
     default List<Window> windows() { return showingWindows(); }

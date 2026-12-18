@@ -35,7 +35,9 @@ public final class ComputerSeat<G, A> {
     G copy(G g, List<String> history);
     /** Apply the computer's choice here and send it to everyone, as a player's own action. Throws if it is refused. */
     void apply(A a);
-    /** The board is still showing something (a roll and its hits): the computer waits for it, up to {@link #HOLD_MAX_MS}. */
+    /** The board is still showing something (a roll and its hits): the computer waits for it, up to {@link #HOLD_MAX_MS}.
+     *  Answer it from the game's one "shown" signal (core v0.96.0: {@code ccue.show.Shown.busy()}, which counts the steps
+     *  still waiting in its {@code StepQueue}), never from a board flag of its own (review "Cause before effect", finding 15). */
     default boolean busy() { return false; }
     /** The step just applied showed dice or a card: the pause after it is doubled. */
     default boolean revealed(G g, A a) { return false; }

@@ -37,8 +37,14 @@ public final class Text {
     base = lang.equals("en") ? null : EN.props;
   }
   private static void load(Properties p, String res) {
-    try (InputStream in = resourceLoader.apply(res)) { if (in != null) p.load(new InputStreamReader(in, StandardCharsets.UTF_8)); }
+    try (InputStream in = resourceLoader.apply(res)) { if (in != null) { p.load(new InputStreamReader(in, StandardCharsets.UTF_8)); settings(p); } }
     catch (Exception ignored) { }
+  }
+  /** Vassal's Preferences are called Settings in the Mac app menu from macOS 13 (core standard, v0.99.1): player text says what this computer shows. */
+  private static void settings(Properties p) {
+    String name = ccue.setup.Settings.name();
+    if (name.equals("Preferences")) return;
+    for (String k : p.stringPropertyNames()) { String v = p.getProperty(k); if (v.contains("Preferences")) p.setProperty(k, v.replace("Preferences", name)); }
   }
   /** Use another source for the built-in bundles (e.g. the VASSAL module archive) and reload them. */
   public static synchronized void setResourceLoader(Function<String, InputStream> loader) {

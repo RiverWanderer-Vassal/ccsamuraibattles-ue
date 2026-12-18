@@ -13,7 +13,8 @@ import java.awt.image.BufferedImage;
 import java.io.InputStream;
 
 /**
- * The module's own icon in the macOS Dock while the module is open (docs/standards.md, "The module's own Dock icon";
+ * The module's own icon in the macOS Dock while the module is open (and on Windows and Linux its windows' icons, which
+ * those systems show in the taskbar or dock: {@link #installWindowIcons}) (docs/standards.md, "The module's own Dock icon";
  * Mark, 8 Dec 2026, the engine project's handover "standard About and Mac Dock icon, done inside modules", from his
  * VASSAL branch "module-dock-icon"). Every UE module ships a square tile, {@code images/ue_tile.png} (the legacy About
  * Screen's image and the buildFile's {@code aboutImage}), drawn by the game's {@code tools/build_ue_tile.py}; it is shown
@@ -62,7 +63,9 @@ public final class DockIcon {
 
   /** As {@link #install()}, with the tile given. Does nothing for a null tile. */
   public static void install(BufferedImage tile) {
-    if (tile == null || !mac() || engineSetsDockIcon() || java.awt.GraphicsEnvironment.isHeadless()) return;
+    if (tile == null || java.awt.GraphicsEnvironment.isHeadless()) return;
+    if (!mac()) { installWindowIcons(tile); return; }
+    if (engineSetsDockIcon()) return;
     dockIcon = render(tile, SIZE, INSET, vassalLogo());
     apply();
     javax.swing.SwingUtilities.invokeLater(DockIcon::apply);   // again once the build that is running now has finished
@@ -83,6 +86,75 @@ public final class DockIcon {
       }
       catch (RuntimeException | LinkageError e) { /* VASSAL's icon stays */ }
     }
+  }
+
+  /**
+   * The sizes Windows and Linux ask a window's icon for (title bar, taskbar, Alt-Tab, docks), at 100% to 200% scaling;
+   * the system picks the nearest, so it never rescales one big picture into a blur.
+   */
+  static final int[] WINDOW_SIZES = {16, 20, 24, 32, 40, 48, 64, 96, 128, 256};
+  /** Below this Vassal's badge is a smudge of a few pixels: the smaller icons go without it. */
+  static final int WINDOW_BADGE_MIN = 32;
+  private static volatile java.util.List<Image> windowIcons;
+  private static volatile boolean windowWatch;
+
+  /**
+   * Windows and Linux (Mark, 18 Dec 2026: "Make the vassal icons (Mac Doc) and Vassal+ tools cross-platform"): those
+   * systems take the taskbar's, the dock's, Alt-Tab's and the title bar's icon from each window, not from a Dock call.
+   * So the module's tile, cropped to the tile's edge (no Apple grid margin) and badged from {@link #WINDOW_BADGE_MIN} px,
+   * is set on the Player window and on every frame or dialog opened after it. Each module has its own Player, so every
+   * window there is the module's. Never throws.
+   */
+  static void installWindowIcons(BufferedImage tile) {
+    try {
+      windowIcons = windowIcons(tile, vassalLogo());
+      javax.swing.SwingUtilities.invokeLater(() -> {
+        try {
+          for (java.awt.Window w : java.awt.Window.getWindows()) applyWindow(w);
+          if (!windowWatch) {
+            windowWatch = true;
+            java.awt.Toolkit.getDefaultToolkit().addAWTEventListener(e -> {
+              if (e.getID() == java.awt.event.WindowEvent.WINDOW_OPENED && e.getSource() instanceof java.awt.Window) applyWindow((java.awt.Window) e.getSource());
+            }, java.awt.AWTEvent.WINDOW_EVENT_MASK);
+          }
+        }
+        catch (RuntimeException | LinkageError e) { /* Vassal's icons stay */ }
+      });
+    }
+    catch (RuntimeException | LinkageError e) { /* Vassal's icons stay */ }
+  }
+
+  private static void applyWindow(java.awt.Window w) {
+    java.util.List<Image> icons = windowIcons;
+    if (icons == null || !(w instanceof java.awt.Frame || w instanceof java.awt.Dialog) || icons.equals(w.getIconImages())) return;
+    w.setIconImages(icons);
+    dockSet = true;
+  }
+
+  /** The window icons at each of {@link #WINDOW_SIZES}, drawn once at 512 px and halved down (sharper than one step). */
+  public static java.util.List<Image> windowIcons(BufferedImage tile, BufferedImage logo) {
+    BufferedImage badged = render(tile, SIZE, 0, logo), plain = render(tile, SIZE, 0, null);
+    java.util.List<Image> out = new java.util.ArrayList<>();
+    for (int s : WINDOW_SIZES) out.add(scaled(s >= WINDOW_BADGE_MIN && logo != null ? badged : plain, s));
+    return java.util.Collections.unmodifiableList(out);
+  }
+
+  static BufferedImage scaled(BufferedImage src, int size) {
+    BufferedImage cur = src;
+    while (cur.getWidth() / 2 >= size) cur = resized(cur, cur.getWidth() / 2);
+    return cur.getWidth() == size ? cur : resized(cur, size);
+  }
+
+  private static BufferedImage resized(BufferedImage src, int size) {
+    BufferedImage out = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = out.createGraphics();
+    try {
+      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+      g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+      g.drawImage(src, 0, 0, size, size, null);
+    }
+    finally { g.dispose(); }
+    return out;
   }
 
   static boolean mac() { return System.getProperty("os.name", "").toLowerCase().startsWith("mac"); }
