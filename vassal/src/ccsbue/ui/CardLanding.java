@@ -40,7 +40,7 @@ final class CardLanding {
 
   CardLanding(BoardCanvas bc) { this.bc = bc; timer = new javax.swing.Timer(25, e -> tick()); }
   void tick() {
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     plays.removeIf(p -> p.offAt > 0 && now - p.offAt > OFF_MS);
     boolean moving = false; for (Play p : plays) if (p.offAt > 0 || now < p.t0 + FLY_MS) moving = true;
     if (!moving) timer.stop();
@@ -57,7 +57,7 @@ final class CardLanding {
     boolean other = !java.util.Objects.equals(key, seenKey);
     boolean jump = seenLog < 0 || other || n < seenLog || h < seenHist || h - seenHist > 3;
     if (jump) { if (n < seenLog || h < seenHist || other) plays.clear(); seenKey = key; seenLog = n; seenHist = h; return; }
-    long now = System.currentTimeMillis(); int k = 0;
+    long now = ccue.show.Clock.now(); int k = 0;
     for (int i = seenLog; i < n; i++) {
       Msg m = lm.get(i); Object[] a = m.args;
       if (a.length < 2 || !(a[0] instanceof Side) || !(a[1] instanceof Card)) continue;
@@ -101,7 +101,7 @@ final class CardLanding {
 
   void paint(Graphics2D g, Game gm) {
     if (gm == null) return;
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     double w = BoardCanvas.R * 4;
     // cards over the same place stand side by side
     java.util.Map<String, List<Play>> groups = new java.util.LinkedHashMap<>();
@@ -183,7 +183,7 @@ final class CardLanding {
   void sendOff(Play p) {
     if (p.offAt > 0) return;
     if (!anim()) { plays.remove(p); return; }
-    p.offAt = System.currentTimeMillis(); timer.start();
+    p.offAt = ccue.show.Clock.now(); timer.start();
   }
   boolean pressed() { return pressed != null; }
   boolean moved() { return moved; }

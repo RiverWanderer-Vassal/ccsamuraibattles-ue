@@ -105,13 +105,21 @@ public final class Sounds {
   /** When the last sound already scheduled starts (ms clock): moves from a turn-based game's server wait for it, so a
    *  turn's sounds never ring before the hits of the fight before it (as CCN UE). */
   static volatile long pendingUntil;
-  public static boolean pending() { return System.currentTimeMillis() < pendingUntil; }
+  public static boolean pending() { return ccue.show.Clock.now() < pendingUntil; }
+  /** While a film is made (core FilmRun): every sound heard, {film time (Long), name, gain dB (Float)}, for its sound
+   *  track; nothing is played aloud. */
+  public static volatile List<Object[]> heardInFilm;
   public static void play(String name, int delayMs) {
-    pendingUntil = Math.max(pendingUntil, System.currentTimeMillis() + Math.max(0, delayMs) + 150);
+    pendingUntil = Math.max(pendingUntil, ccue.show.Clock.now() + Math.max(0, delayMs) + 150);
+    if (heardInFilm != null) { ccue.show.Clock.later(delayMs, () -> start(name)); return; }   // on the film clock
     if (delayMs <= 0) { start(name); return; }
     javax.swing.Timer t = new javax.swing.Timer(delayMs, e -> start(name)); t.setRepeats(false); t.start();
   }
+  /** The sound's file as the module carries it (the film's sound track reads it), or null. */
+  public static byte[] data(String name) { return bytes(name); }
   private static void start(String name) {
+    List<Object[]> film = heardInFilm;
+    if (film != null) { if (bytes(name) != null) synchronized (film) { film.add(new Object[] { ccue.show.Clock.now(), name, 0f }); } return; }
     byte[] b = bytes(name); if (b == null) return;
     new Thread(() -> {
       try (AudioInputStream in = AudioSystem.getAudioInputStream(new ByteArrayInputStream(b))) {

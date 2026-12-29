@@ -202,7 +202,7 @@ public final class GameReport {
 
   /** GameFilm in a JVM of its own, the whole game, into the report's folder; its progress passed on. */
   static String film(File gameFile, File dir) throws Exception {
-    List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(), "-Xmx1500m", "-Djava.awt.headless=true"));
+    List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(), "-Xmx2500m", "-Djava.awt.headless=true"));
     for (String k : new String[] { "ccsbue.vmod", "ccsbue.art", "ccsbue.ffmpeg" }) if (System.getProperty(k) != null) cmd.add("-D" + k + "=" + System.getProperty(k));
     cmd.addAll(Arrays.asList("-cp", System.getProperty("java.class.path"), "ccsbue.ui.GameFilm", gameFile.getPath(), new File(dir, VIDEO).getPath()));
     Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();

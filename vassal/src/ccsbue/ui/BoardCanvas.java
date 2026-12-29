@@ -133,7 +133,7 @@ public final class BoardCanvas extends JComponent {
   final Map<Integer, Object[]> moving = new HashMap<>();
   static final int HEX_MS = 230;
   final javax.swing.Timer moveTimer = new javax.swing.Timer(30, e -> {
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     moving.values().removeIf(m -> now - (Long) m[1] > (long) HEX_MS * (((List<?>) m[0]).size() - 1));
     forced.values().removeIf(m -> now > (Long) m[1]);
     if (moving.isEmpty() && forced.isEmpty()) ((javax.swing.Timer) e.getSource()).stop();
@@ -146,7 +146,7 @@ public final class BoardCanvas extends JComponent {
   final List<Object[]> losses = new ArrayList<>();
   static final int LOSS_MS = 1100;
   final javax.swing.Timer lossTimer = new javax.swing.Timer(30, e -> {
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     losses.removeIf(o -> now - (Long) o[3] > LOSS_MS + 400);
     if (losses.isEmpty()) ((javax.swing.Timer) e.getSource()).stop();
     repaint();
@@ -164,7 +164,7 @@ public final class BoardCanvas extends JComponent {
           double sc = fig != null ? figHeight(p) / fig.getHeight() : BLOCK;   // figures: the lost group, at its board size
           for (int k = 0; k < was - now; k++) {
             double ox = (k - (was - now - 1) / 2.0) * R * 0.35;
-            losses.add(new Object[] { im, c.getX() + ox, c.getY() + R * 0.1, System.currentTimeMillis() + k * 180L, sc });
+            losses.add(new Object[] { im, c.getX() + ox, c.getY() + R * 0.1, ccue.show.Clock.now() + k * 180L, sc });
           }
           lossTimer.start();
         }
@@ -173,7 +173,7 @@ public final class BoardCanvas extends JComponent {
     }
   }
   void paintLosses(Graphics2D g0) {
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     for (Object[] o : losses) {
       double t = (now - (Long) o[3]) / (double) LOSS_MS; if (t < 0) continue;
       t = Math.min(1, t);
@@ -195,7 +195,7 @@ public final class BoardCanvas extends JComponent {
     noteLosses(gm, small);
     Map<Integer, List<Hex>> forcedNow = small ? forcedRetreats(gm, lastPosHistory, lastLogSize) : Collections.emptyMap();
     if (small && ViewOptions.on(Opt.MOVE_ANIM)) {
-      long now = System.currentTimeMillis();
+      long now = ccue.show.Clock.now();
       for (Piece p : gm.pieces()) {
         Hex was = lastPos.get(p.id);
         if (p.gone || p.hex == null || was == null || was.equals(p.hex)) continue;
@@ -278,7 +278,7 @@ public final class BoardCanvas extends JComponent {
     Object[] m = moving.get(id); if (m == null) return null;
     @SuppressWarnings("unchecked") List<Point2D> pts = (List<Point2D>) m[0];
     if (pts.size() < 2) return null;
-    double t = (System.currentTimeMillis() - (Long) m[1]) / (double) HEX_MS;
+    double t = (ccue.show.Clock.now() - (Long) m[1]) / (double) HEX_MS;
     if (t < 0) return pts.get(0);   // announced first (a forced retreat): it waits on its hex
     int i = Math.min(pts.size() - 2, (int) t); if (i < 0) return pts.get(0);
     double f = Math.min(1, t - i);
@@ -287,6 +287,18 @@ public final class BoardCanvas extends JComponent {
     return new Point2D.Double(a.getX() + (b.getX() - a.getX()) * f, a.getY() + (b.getY() - a.getY()) * f);
   }
 
+  /** A film (core FilmRun) moves the animations on itself, on the film clock: what the timers do, done at the clock's
+   *  time (the timers stay stopped). True while anything still moves. */
+  public boolean filmTick() {
+    long now = ccue.show.Clock.now();
+    moving.values().removeIf(m -> now - (Long) m[1] > (long) HEX_MS * (((List<?>) m[0]).size() - 1));
+    forced.values().removeIf(m -> now > (Long) m[1]);
+    losses.removeIf(o -> now - (Long) o[3] > LOSS_MS + 400);
+    anims.removeIf(CombatAnim::done);
+    if (camera.active()) { camera.timer().stop(); camera.tick(); }
+    for (javax.swing.Timer t : new javax.swing.Timer[] { animTimer, moveTimer, lossTimer, diceTimer }) t.stop();
+    return busy() || camera.active() || diceMoving();
+  }
   /** Delayed combat animations still to start. */
   int pendingAnims;
   /** Something is still being animated (moves, combat volleys, lost blocks): the battlefield must not be turned yet. */
@@ -305,11 +317,11 @@ public final class BoardCanvas extends JComponent {
         if (was && camera.zoomingIn()) delay = CU_IN;
       }
       if (delay == 0) anims.add(a);
-      else { pendingAnims++; javax.swing.Timer t = new javax.swing.Timer((int) delay, ev -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); t.setRepeats(false); t.start(); }
+      else { pendingAnims++; ccue.show.Clock.later((int) delay, () -> { pendingAnims--; anims.add(a.again()); if (!ccue.show.Clock.filming()) animTimer.start(); }); }
       delay += 900;
     }
     rollsSeen = n;
-    camera.holdUntil(System.currentTimeMillis() + delay + CombatAnim.DUR + CU_HOLD);
+    camera.holdUntil(ccue.show.Clock.now() + delay + CombatAnim.DUR + CU_HOLD);
     if (!anims.isEmpty()) animTimer.start();
   }
 
@@ -735,7 +747,7 @@ public final class BoardCanvas extends JComponent {
   /** Other players' shared threads, by who drew them; each fades after LosThread.SHOWN_MS. */
   final Map<String, LosThread<Hex>> losShared = new LinkedHashMap<>();
   final javax.swing.Timer losTimer = new javax.swing.Timer(250, e -> {
-    long now = System.currentTimeMillis(); losShared.values().removeIf(t -> now - t.at > LosThread.SHOWN_MS);
+    long now = ccue.show.Clock.now(); losShared.values().removeIf(t -> now - t.at > LosThread.SHOWN_MS);
     if (losShared.isEmpty()) ((javax.swing.Timer) e.getSource()).stop(); repaint();
   });
   public void setLosMode(boolean on) {
@@ -762,7 +774,7 @@ public final class BoardCanvas extends JComponent {
     repaint();
   }
   void paintLosThreads(Graphics2D g) {
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     for (LosThread<Hex> t : new ArrayList<>(losShared.values())) paintLosThread(g, t, Math.min(1f, (LosThread.SHOWN_MS - (now - t.at)) / 1500f));
     if (los != null) paintLosThread(g, los, 1f);
   }
@@ -1130,7 +1142,7 @@ public final class BoardCanvas extends JComponent {
   }
   /** A forced retreat before it moves: the unit ringed and its one way drawn. */
   void paintForced(Graphics2D g) {
-    long now = System.currentTimeMillis();
+    long now = ccue.show.Clock.now();
     for (Object[] f : forced.values()) {
       if (now > (Long) f[1]) continue;
       @SuppressWarnings("unchecked") List<Hex> way = (List<Hex>) f[0];
@@ -1556,6 +1568,9 @@ public final class BoardCanvas extends JComponent {
   /** When each roll was first shown (roll index -> ms), for the throw; a roll already on show when the game was drawn
    *  (a load, a replay) lies at rest. */
   private final Map<Integer, Long> thrownAt = new HashMap<>(); private Game thrownGame;
+  /** The thrown dice were still rolling when last drawn (a film holds its step until they settle). */
+  boolean diceStillMoving;
+  boolean diceMoving() { return diceStillMoving; }
   private final javax.swing.Timer diceTimer = new javax.swing.Timer(33, e -> repaint());
   /**
    * The battle's dice thrown onto the battlefield instead of the combat window (Mark, 12 Nov 2026; CCN UE #189): each
@@ -1567,8 +1582,8 @@ public final class BoardCanvas extends JComponent {
   void paintBoardDice(Graphics2D g, Game gm, List<Game.Roll> show, int from) {
     if (show.isEmpty()) return;
     if (gm != thrownGame) { thrownGame = gm; thrownAt.clear(); for (int i = 0; i < gm.rolls.size(); i++) thrownAt.put(i, 0L); }
-    long now = System.currentTimeMillis();
-    boolean rings = ViewOptions.on(Opt.RING_DICE), anim = ViewOptions.on(Opt.ANIMATION) && !film;
+    long now = ccue.show.Clock.now();
+    boolean rings = ViewOptions.on(Opt.RING_DICE), anim = ViewOptions.on(Opt.ANIMATION) && (!film || ccue.show.Clock.filming());   // a film on its own clock shows the throw
     double unitsPerMm = ccue.ui.Dice3D.unitsPerMm(R * SQ3, ccue.ui.Dice3D.GMT_HEX_MM);
     double dieU = DICE.edge(unitsPerMm), gap = dieU * (rings ? 0.62 : 0.32), jit = rings ? 0.12 : 0.6;
     Rectangle2D all = null; boolean moving = false; long prevEnd = 0;
@@ -1646,7 +1661,8 @@ public final class BoardCanvas extends JComponent {
       if (all == null) all = box; else all.add(box);
     }
     cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
-    if (moving) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
+    diceStillMoving = moving;
+    if (moving && !ccue.show.Clock.filming()) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
   }
   /** The combat window: every roll of the current battle (attack, battle back, leader checks…), stacked beside the target. */
   /** The combat window's place (board units) while painted, a position the player dragged it to, and the rolls it was closed at. */
