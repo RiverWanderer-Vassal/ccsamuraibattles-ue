@@ -12,13 +12,13 @@ import javax.swing.*;
  */
 public final class BoardColours {
   private BoardColours() { }
-  public static final Color ORDERED = new Color(0x3d7be0), MOVED = new Color(0x8cc2f5), BATTLE = new Color(0xe0850a),
-      BATTLE_MOVED = new Color(0xf2b448), ATTACKING = new Color(0xffe23c), TARGET = new Color(0xe02828), FINISHED = new Color(0x9a9a9a),
-      CAME_FROM = new Color(0x6fa8e8);
-  /** Each state, its colour, whether it is dotted, and its words (keys under ui.colours.*). */
+  /** The start hex of a moved unit (this game's own; the unit states are core's {@code ccue.ui.UnitStates}). */
+  public static final Color CAME_FROM = new Color(0x6fa8e8);
+  /** Each state shown in Help › Board colours (core UnitStates; the last, this game's start hex) and its words (keys
+   *  under ui.colours.*). */
   static final Object[][] ALL = {
-    { ORDERED, false, "ordered" }, { MOVED, false, "moved" }, { BATTLE, false, "battle" }, { BATTLE_MOVED, false, "battleMoved" },
-    { ATTACKING, false, "attacking" }, { TARGET, true, "target" }, { FINISHED, false, "finished" }, { CAME_FROM, true, "cameFrom" } };
+    { ccue.ui.UnitStates.State.ORDERED, "ordered" }, { ccue.ui.UnitStates.State.MOVED, "moved" },
+    { ccue.ui.UnitStates.State.ATTACKING, "attacking" }, { ccue.ui.UnitStates.State.TARGET, "target" }, { ccue.ui.UnitStates.State.DONE, "finished" }, { null, "cameFrom" } };
 
   /** The outline on a hex (its path at the hex's edge), fading inwards; dotted for a target or a start hex. */
   static void outline(Graphics2D g, java.util.function.DoubleFunction<Path2D> hex, Color c, boolean dotted) {
@@ -42,18 +42,20 @@ public final class BoardColours {
     GridBagConstraints c = new GridBagConstraints(); c.anchor = GridBagConstraints.WEST; c.insets = new Insets(4, 4, 4, 10);
     int row = 0;
     for (Object[] s : ALL) {
-      Color col = (Color) s[0]; boolean dot = (Boolean) s[1];
+      ccue.ui.UnitStates.State st = (ccue.ui.UnitStates.State) s[0];
       JComponent sw = new JComponent() {
         @Override protected void paintComponent(Graphics g0) {
           Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
           g.setColor(new Color(0xd8c48a)); g.fillRect(0, 0, getWidth(), getHeight());
           double cx = getWidth() / 2.0, cy = getHeight() / 2.0, r = 20;
-          outline(g, in -> hexPath(cx, cy, r - in / 3), col, dot); g.dispose();
+          if (st != null) ccue.ui.UnitStates.paint(g, hexPath(cx, cy, r), st, false, false, r);
+          else outline(g, in -> hexPath(cx, cy, r - in / 3), CAME_FROM, true);
+          g.dispose();
         }
       };
       sw.setPreferredSize(new Dimension(56, 46));
       c.gridx = 0; c.gridy = row; p.add(sw, c);
-      c.gridx = 1; p.add(new JLabel("<html><b>" + I18n.t("ui.colours." + s[2]) + "</b><br>" + I18n.t("ui.colours." + s[2] + ".tip") + "</html>"), c);
+      c.gridx = 1; p.add(new JLabel("<html><b>" + I18n.t("ui.colours." + s[1]) + "</b><br>" + I18n.t("ui.colours." + s[1] + ".tip") + "</html>"), c);
       row++;
     }
     JButton close = new ccue.ui.ReadableButton(I18n.t("ui.module.close")); close.addActionListener(e -> d.dispose());

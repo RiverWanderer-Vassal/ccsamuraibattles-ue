@@ -312,6 +312,20 @@ public final class Game {
   boolean objectiveBanner;
   public String endReason() { return endReason; }
   /** The temporary objective banners held now (they are not in the banner log). */
+  /**
+   * An ordered piece of the active side with no legal action left this turn, given the board as it is now (core
+   * UnitStates "done goes grey at once"; Mark, 29 Dec 2026): it may not move now, and a unit has no target to battle.
+   * The board lights it again as soon as it has one (a unit moved out of its line of sight).
+   */
+  public boolean isSpent(Piece p) {
+    if (p.gone || p.hex == null || p.side != active || !(p.ordered || p.detached)) return false;
+    if (phase != Phase.MOVE && phase != Phase.MOVE2 && phase != Phase.COMBAT) return false;
+    Decision d = decision();
+    if (phase != Phase.COMBAT && d != null && d.kind == Decision.Kind.MOVE && d.pieces.contains(p.id)) return false;   // may still move
+    if (p.isLeader() || phase == Phase.MOVE2) return true;
+    if (phase == Phase.COMBAT && d != null && d.kind == Decision.Kind.COMBAT) return !d.pieces.contains(p.id);
+    return Combat.targets(this, p).isEmpty();
+  }
   /** The temporary objective banners held now, by objective: {objective index, banners}. */
   public List<int[]> heldObjectives(Side s) { List<int[]> r = new ArrayList<>(); for (Map.Entry<String, Integer> e : objectiveHeld.entrySet()) if (e.getKey().endsWith(":" + s) && e.getValue() > 0) r.add(new int[] { Integer.parseInt(e.getKey().substring(0, e.getKey().indexOf(':'))), e.getValue() }); return r; }
   public int heldObjectiveBanners(Side s) { int n = 0; for (Map.Entry<String, Integer> e : objectiveHeld.entrySet()) if (e.getKey().endsWith(":" + s)) n += e.getValue(); return n; }

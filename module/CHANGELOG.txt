@@ -1,5 +1,13 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.52 (29 Dec 2026) - A unit with nothing left to do goes grey at once; the Rules OFF strip
+- An ordered unit's outline goes grey as soon as it has nothing left it may do this turn (it cannot move, and has no
+  enemy to battle), not at the end of the turn. It lights again if it gains one. In the battle phase the units that
+  may still battle keep the blue of ordered and moved units (Help › Board colours shows them all).
+- While a side plays in Manual, a red edge runs round the battlefield with a red strip at its top: "RULES OFF", with
+  the reason given. Click the strip to turn the rules back on.
+- Built on the shared Ultimate Edition core v0.131.0.
+
 0.0.51 (29 Dec 2026) - Dice tray window, What I've changed, banner track
 - The dice tray in a window of its own: the dice button under the battlefield's buttons opens it, and it keeps the last
   roll until the next one, wherever you put it.
