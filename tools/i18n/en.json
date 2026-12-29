@@ -1606,6 +1606,8 @@
  "ui.opt.COMBAT_WINDOW": "Combat window (dice faces)",
  "ui.opt.DICE_ON_BOARD": "Dice thrown onto the battlefield (instead of the combat window)",
  "ui.opt.DICE_PREVIEW": "Dice counts on combat targets",
+ "ui.opt.EDGE_BANNERS": "Victory Banners along the board edge (a block for each, hover for details)",
+ "ui.opt.EDGE_BANNER_STRENGTH": "The strength of each block",
  "ui.opt.FIGURES": "Show figures instead of blocks",
  "ui.opt.HEX_COORDS": "Hex coordinates on the board (A1 is the bottom left hex)",
  "ui.opt.LEADER_NAMES": "Leader names",

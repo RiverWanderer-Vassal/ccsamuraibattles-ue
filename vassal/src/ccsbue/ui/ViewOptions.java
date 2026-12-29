@@ -33,6 +33,11 @@ public final class ViewOptions {
     LEADER_NAMES(true),
     AUTO_LOG(true),
     PLACE_LABELS(true),
+    /** Victory Banners along the board's edge (core EdgeBanners, v0.134.0; core standard, from CCN UE): each side's
+     *  banners won lie beyond its home row, the block of each unit or leader, objectives as their tile; hover for details,
+     *  click for the side's Banner track. */
+    EDGE_BANNERS(true),
+    EDGE_BANNER_STRENGTH(true),
     HEX_COORDS(false),
     TOOLTIPS(true),
     CARD_ZOOM(true),
@@ -97,7 +102,7 @@ public final class ViewOptions {
   /** Sub-options and the option they hang under: shown under it with the └ mark, greyed while it is off. Where the dice
    *  go and their rings need the dice shown at all (the combat window). */
   public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
-  static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); }
+  static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); PARENT.put(Opt.EDGE_BANNER_STRENGTH, Opt.EDGE_BANNERS); }
   /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
   public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }

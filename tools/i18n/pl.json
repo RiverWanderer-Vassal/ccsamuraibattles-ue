@@ -1606,6 +1606,8 @@
  "ui.opt.COMBAT_WINDOW": "Okno walki (ścianki kości)",
  "ui.opt.DICE_ON_BOARD": "Kości rzucane na pole bitwy (zamiast okna walki)",
  "ui.opt.DICE_PREVIEW": "Liczba kości na celach walki",
+ "ui.opt.EDGE_BANNERS": "Sztandary Zwycięstwa wzdłuż krawędzi planszy (blok dla każdego, najedź po szczegóły)",
+ "ui.opt.EDGE_BANNER_STRENGTH": "Siła każdego bloku",
  "ui.opt.FIGURES": "Pokazuj figurki zamiast bloków",
  "ui.opt.HEX_COORDS": "Współrzędne heksów na planszy (A1 to heks w lewym dolnym rogu)",
  "ui.opt.LEADER_NAMES": "Nazwiska dowódców",

@@ -1606,6 +1606,8 @@
  "ui.opt.COMBAT_WINDOW": "Finestra di combattimento (facce dei dadi)",
  "ui.opt.DICE_ON_BOARD": "Dadi lanciati sul campo (al posto della finestra di combattimento)",
  "ui.opt.DICE_PREVIEW": "Numero di dadi sui bersagli",
+ "ui.opt.EDGE_BANNERS": "Stendardi della Vittoria lungo il bordo del tabellone (un blocco ciascuno, passa il mouse per i dettagli)",
+ "ui.opt.EDGE_BANNER_STRENGTH": "La forza di ogni blocco",
  "ui.opt.FIGURES": "Mostra figure invece dei blocchi",
  "ui.opt.HEX_COORDS": "Coordinate degli esagoni sul tabellone (A1 è l'esagono in basso a sinistra)",
  "ui.opt.LEADER_NAMES": "Nomi dei Generali",

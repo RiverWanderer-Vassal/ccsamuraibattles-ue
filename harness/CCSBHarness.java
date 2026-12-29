@@ -52,6 +52,7 @@ public class CCSBHarness {
     snap(gm, out + "/2_set_out.png");
     if (Boolean.getBoolean("scrubCheck")) { scrubCheck(gm, m); return; }
     if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
+    if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
       ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.BATTLE_CLOSEUP, true); ccsbue.ui.ViewOptions.setCloseUpStyle(System.getProperty("closeup")); });
     SwingUtilities.invokeAndWait(() -> m.startGame());
@@ -350,6 +351,30 @@ public class CCSBHarness {
     if (!whys.isEmpty()) for (String l : java.nio.file.Files.readAllLines(whys.get(0).toPath()).subList(0, Math.min(3, (int) lines))) log.println("BOT why: " + l);
     log.println("RESULT BOT " + (total - mine > 0 && lines > 0 ? "OK" : "FAIL"));
   }
+
+  /** -DedgeCheck=true: Victory Banners along the board's edge (core EdgeBanners, v0.134.0): random play until both sides
+   *  hold banners; a shot flat and tilted, and every banner won has its place and hover. */
+  static void edgeCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "edge"); GameModule.getGameModule().setUserId("edge"); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    for (int i = 0; i < 2000 && m.game().phase() != Game.Phase.OVER && (m.game().banners(Side.TOP) < 2 || m.game().banners(Side.BOTTOM) < 3); i++)
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+    idle(); Thread.sleep(2500); idle();
+    ccsbue.ui.BoardCanvas bc = (ccsbue.ui.BoardCanvas) find(gm.getPlayerWindow(), ccsbue.ui.BoardCanvas.class);
+    snap(gm, out + "/8_edge_banners.png");
+    int won = m.game().banners(Side.TOP) + m.game().banners(Side.BOTTOM);
+    int[] n = new int[1]; SwingUtilities.invokeAndWait(() -> n[0] = bc.edgeBannerCount());
+    log.println("EDGE banners won " + m.game().banners(Side.TOP) + "+" + m.game().banners(Side.BOTTOM) + " drawn " + n[0] + " phase " + m.game().phase());
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, true); idle(); Thread.sleep(1500); idle();
+    snap(gm, out + "/8b_edge_tilted.png");
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, false);
+    log.println("RESULT EDGE " + (won > 0 && n[0] >= won ? "OK" : "FAIL"));
+    Runtime.getRuntime().halt(0);
+  }
+  static Component find(Container c, Class<?> k) { for (Component x : c.getComponents()) { if (k.isInstance(x)) return x; if (x instanceof Container) { Component f = find((Container) x, k); if (f != null) return f; } } return null; }
 
   static boolean landingOk, changedOk;
   static void scrubCheck(GameModule gm, CCSBUEModule m) throws Exception {
