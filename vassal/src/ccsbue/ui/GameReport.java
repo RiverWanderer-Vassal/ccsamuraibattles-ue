@@ -43,7 +43,7 @@ public final class GameReport {
   static final class One { Scenario sc; List<String> hist; File log; Game end; String[] who = { "", "" }; }
 
   static One load(File f, File log, String players) throws IOException {
-    GameLog gl = GameLog.read(f.toPath(), "CCSBUES", "CCSBUEA");
+    LogRead gl = LogRead.read(f.toPath());   // older logs: a lost Back read from its lone version line
     if (gl == null) throw new IOException("no CCSB UE game in " + f);
     String text = Scenarios.text(gl.scenarioRef);
     if (text == null) throw new IOException("unknown scenario " + gl.scenarioRef);

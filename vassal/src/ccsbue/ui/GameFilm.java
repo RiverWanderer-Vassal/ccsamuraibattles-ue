@@ -364,7 +364,7 @@ public final class GameFilm {
     if (System.getProperty("ccsbue.vmod") != null) useModule(new File(System.getProperty("ccsbue.vmod")));
     else Standalone.setArt(System.getProperty("ccsbue.art", "art"));
     readPlayers(System.getProperty("players"));
-    GameLog log = GameLog.read(Paths.get(a[0]), "CCSBUES", "CCSBUEA");
+    LogRead log = LogRead.read(Paths.get(a[0]));   // older logs: a lost Back read from its lone version line
     if (log == null) { System.out.println("ERROR no CCSB UE game in " + a[0]); System.exit(2); }
     String text = Scenarios.text(log.scenarioRef);
     if (text == null) { System.out.println("ERROR unknown scenario " + log.scenarioRef); System.exit(2); }
