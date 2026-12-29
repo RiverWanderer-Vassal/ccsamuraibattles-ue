@@ -37,6 +37,10 @@ public final class ViewOptions {
     ARROWS(true),
     /** Movement signs (core MoveSigns): Stop and No Battle on the hexes a picked unit may reach. */
     MOVE_SIGNS(true),
+    /** Clicks move on to the next step (core PlayFlow, v0.143.0; from CCN): with every order given, a click on an ordered
+     *  unit starts movement and picks it up; in movement, a click on an enemy ends movement and battles it, once no
+     *  ordered unit still to move would lose its move (those are outlined first; a second click goes on anyway). */
+    CLICK_THROUGH(true),
     MOVE_ANIM(true),
     SOLO_SHOW_HANDS(false),
     /** Pass and play (core HandOver; Mark, 6 Dec 2026): two people, both sides, one computer; each side's cards hidden

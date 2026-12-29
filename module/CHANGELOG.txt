@@ -1,5 +1,19 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.58 (29 Dec 2026) - Touch move, Random side, hand corrections, End turn before the draw, clicks that move on
+- New games: once a turn's fighting is over, its player presses End turn (draw) before the Command card is drawn, so a
+  slip can still be taken back until then. Games started with earlier versions go on as before.
+- Touch move: a new tick box in the battle browser. With it on, nothing can be taken back (Undo and Reset are off), as
+  at the table. The log says so at the start.
+- Random side: "Play as" has a Random side choice; the side is drawn when the battle starts.
+- More > Hand corrections: draw a Command card for either side, or discard a card at random from a hand, to put right a
+  hand that went wrong. Each is written in the log. In a game with online dice against someone elsewhere, a correction to
+  your own hand is made by your opponent; not with hidden hands.
+- Clicks move on to the next step (Display, on by default): with every order given, a click on an ordered unit starts
+  movement with it picked up; in movement, a click on an enemy ends movement and battles it. If an ordered unit has not
+  moved yet and could not battle from where it stands, it is outlined first; click the enemy again to battle anyway.
+- Built on the shared Ultimate Edition core v0.143.0.
+
 0.0.57 (29 Dec 2026) - Dice already seen are not thrown again
 - After a resync, a copy of the game from the other player or an undo with no dice, the dice you have already seen are
   not thrown again.

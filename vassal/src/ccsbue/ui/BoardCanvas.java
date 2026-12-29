@@ -100,6 +100,9 @@ public final class BoardCanvas extends JComponent {
   }
   public void sendOffAllForTest() { landing.sendOffAll(); }
   public Point2D toScreenForTest(double x, double y) { return toScreen(x, y); }
+  /** A single click on a hex, as the player's (tests). */
+  public void clickForTest(Hex h) { click(h, new MouseEvent(this, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(), 0, 1, 1, 1, false, MouseEvent.BUTTON1)); }
+  public Integer selectedForTest() { return selected; }
   double scale = 1, ox, oy;
   final Map<Integer, Hex> turnStart = new HashMap<>();
   int turnSeen = -1;
@@ -1230,6 +1233,7 @@ public final class BoardCanvas extends JComponent {
       if (s.hex != null) { g.setColor(new Color(255, 230, 90, 220)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 10, 6 }, 0)); g.draw(hexPath(centre(s.hex), R - 5)); }
     }
     if (hover != null) { g.setColor(new Color(255, 255, 255, 120)); g.setStroke(new BasicStroke(3f)); g.draw(hexPath(centre(hover), R - 2)); }
+    paintStillToMove(g);
   }
 
   // ---------------------------------------------------------------- point-and-click retreats (core v0.67.0)
@@ -2119,6 +2123,7 @@ public final class BoardCanvas extends JComponent {
           else return;
         }
         if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return; }
+        if (orderedClick(gm, d, p)) return;
         toggleOrder(p); return;
       }
       case MOVE: {
@@ -2133,6 +2138,7 @@ public final class BoardCanvas extends JComponent {
           if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id) && !g().destinations(g().piece(id)).isEmpty()) selected = id;
           repaint(); return;
         }
+        if (enemyClick(gm, d, h, e)) return;   // an enemy: movement ends and the battle starts (core PlayFlow)
         if (selected != null && (u == null || !d.pieces.contains(u.id)) && (l == null || !d.pieces.contains(l.id))) {   // a picked unit, a hex it may not reach: why not (core RulesNote)
           String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.MOVE, h);
           if (rn != null) { panel.flash(rn); return; }
@@ -2175,6 +2181,64 @@ public final class BoardCanvas extends JComponent {
       }
       default:
     }
+  }
+
+  // ---------------------------------------------------------------- clicks move on to the next step (core PlayFlow)
+
+  /** The order phase with every order given: a click on an ordered unit ends ordering and picks the unit up to move. */
+  boolean orderedClick(Game gm, Decision d, Piece p) {
+    if (!ViewOptions.on(Opt.CLICK_THROUGH) || !d.pieces.isEmpty() || !p.ordered || !c.canFinish(d)) return false;
+    act(new Action(Action.Type.ORDERS_DONE));
+    Decision nd = g().decision();
+    if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(p.id) && c.canActOn(nd)) selected = p.id;
+    repaint(); panel.refresh(); return true;
+  }
+  /** Units outlined as still to move, and the enemy clicked (a second click on it within STILL_MS battles anyway). */
+  List<Integer> stillToMove = new ArrayList<>(); Hex stillEnemy; long stillAt;
+  static final long STILL_MS = 8000;
+  /** Movement, an enemy clicked: when an ordered unit could battle it once movement ends, movement ends and the attack
+   *  is made as the same click would in the battle step. The ordered units that have not moved and could not battle from
+   *  where they stand are outlined first (core PlayFlow.enemyClick); a second click on the enemy goes on anyway. */
+  boolean enemyClick(Game gm, Decision d, Hex h, MouseEvent e) {
+    if (!ViewOptions.on(Opt.CLICK_THROUGH) || e == null || !c.canFinish(d) || gm.hiddenHands()) return false;
+    Piece en = gm.unitAt(h); if (en == null) en = gm.leaderAt(h);
+    if (en == null || en.side == d.side) return false;
+    Game t;
+    try { t = Game.replay(gm.scenario, gm.encodedHistory()); t.apply(new Action(Action.Type.MOVES_DONE)); }
+    catch (RuntimeException ex) { return false; }
+    if (t.lastStepRevealed()) return false;   // ending movement would show dice or cards: the player ends it by the button
+    Decision td = t.decision();
+    if (td == null || td.kind != Kind.COMBAT || !c.canActOn(td)) return false;
+    List<Integer> att = new ArrayList<>();
+    for (int id : td.pieces) { Piece a = t.piece(id); if (a != null && !a.isLeader() && t.targets(a).contains(h)) att.add(id); }
+    if (att.isEmpty()) { panel.flash(I18n.t("ui.board.noneCanBattle", I18n.piece(gm, en))); return true; }
+    List<Integer> still = new ArrayList<>();
+    for (int id : d.pieces) {
+      Piece q = gm.piece(id), tq = t.piece(id);
+      if (q == null || q.isLeader() || q.moved > 0 || tq == null || !t.targets(tq).isEmpty()) continue;
+      still.add(id);
+    }
+    boolean again = h.equals(stillEnemy) && System.currentTimeMillis() - stillAt < STILL_MS;
+    if (ccue.engine.PlayFlow.enemyClick(still.size(), again) == ccue.engine.PlayFlow.OUTLINE) {   // core PlayFlow
+      stillToMove = still; stillAt = System.currentTimeMillis(); stillEnemy = h;
+      List<String> names = new ArrayList<>(); for (int id : still) names.add(I18n.piece(gm, gm.piece(id)));
+      panel.flash(I18n.t("ui.board.stillToMove", String.join(", ", names), I18n.t(still.size() == 1 ? "ui.board.stillHas" : "ui.board.stillHave"), I18n.piece(gm, en)));
+      repaint(); return true;
+    }
+    stillToMove = new ArrayList<>(); stillEnemy = null; selected = null;
+    act(new Action(Action.Type.MOVES_DONE));
+    Decision nd = g().decision();
+    if (nd == null || nd.kind != Kind.COMBAT) { repaint(); return true; }   // a window first: the player goes on from there
+    if (att.size() == 1 && nd.pieces.contains(att.get(0))) { attack(att.get(0), h); return true; }
+    panel.flash(I18n.t("ui.board.pickWhich", I18n.piece(g(), en)));
+    repaint(); panel.refresh(); return true;
+  }
+  void paintStillToMove(Graphics2D g) {
+    if (stillToMove.isEmpty()) return;
+    Game gm = g(); Decision d = gm.decision();
+    if (d == null || d.kind != Kind.MOVE || System.currentTimeMillis() - stillAt > STILL_MS) { stillToMove = new ArrayList<>(); return; }
+    g.setColor(new Color(255, 200, 30, 230)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 9, 6 }, 0));
+    for (int id : stillToMove) { Piece p = gm.piece(id); if (p != null && p.hex != null && p.moved == 0) g.draw(hexPath(centre(p.hex), R - 4)); }
   }
 
   /**

@@ -99,6 +99,7 @@ public class CCSBHarness {
     int done = 0; boolean battleShot = false; int[] trail = new int[3];
     java.lang.reflect.Field pf0 = CCSBUEModule.class.getDeclaredField("panel"); pf0.setAccessible(true);
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
+      clickThrough(m, pf0);
       SwingUtilities.invokeAndWait(() -> {
         Action act = rp.choose(m.game());
         try { m.act(act); } catch (IllegalArgumentException e) { log.println("REJECTED " + act + ": " + e.getMessage()); }
@@ -222,7 +223,8 @@ public class CCSBHarness {
       logHist = gl != null && gl.history.equals(m.game().encodedHistory()) && lr != null && lr.history.equals(m.game().encodedHistory()) && lr.dropped == 0;
       log.println("LOGHISTORY " + newest.getName() + " file " + (gl == null ? "none" : gl.history.size() + " undos " + gl.undos) + " game " + m.game().historySize() + " equal=" + logHist);
     } else log.println("LOGHISTORY no log file");
-    log.println(same && logSame && !trailBad && logHist && undoTook ? "RESULT OK" : "RESULT MISMATCH");
+    log.println("CLICKTHROUGH order " + ctOrder + " battle " + ctBattle);
+    log.println(same && logSame && !trailBad && logHist && undoTook && ctOrder && ctBattle ? "RESULT OK" : "RESULT MISMATCH");
     log.println("DONE");
     Runtime.getRuntime().halt(0);
   }
@@ -393,7 +395,36 @@ public class CCSBHarness {
   }
   static Component find(Container c, Class<?> k) { for (Component x : c.getComponents()) { if (k.isInstance(x)) return x; if (x instanceof Container) { Component f = find((Container) x, k); if (f != null) return f; } } return null; }
 
-  static boolean landingOk, changedOk;
+  static boolean landingOk, changedOk, ctOrder, ctBattle;
+  /** Clicks move on to the next step (core PlayFlow): with every order given, a click on an ordered unit starts
+   *  movement with it picked up; in movement with every ordered unit moved or able to battle, a click on an enemy that
+   *  one could battle ends movement and battles it. Each tried once, when the game offers the case. */
+  static void clickThrough(CCSBUEModule m, java.lang.reflect.Field pf) throws Exception {
+    if (ctOrder && ctBattle) return;
+    SwingUtilities.invokeAndWait(() -> { try {
+      ccsbue.ui.BoardCanvas bc = ((ccsbue.ui.GamePanel) pf.get(m)).board();
+      Game g = m.game(); Decision d = g.decision(); if (d == null) return;
+      if (!ctOrder && d.kind == Decision.Kind.ORDER && d.pieces.isEmpty()) {
+        for (ccsbue.engine.Piece p : g.pieces()) if (p.side == d.side && !p.gone && p.ordered && !p.isLeader() && p.hex != null && g.leaderAt(p.hex) == null) {
+          bc.clickForTest(p.hex); Decision nd = m.game().decision();
+          ctOrder = nd != null && nd.kind == Decision.Kind.MOVE && Integer.valueOf(p.id).equals(bc.selectedForTest());
+          System.out.println("CT order click " + p.id + " -> " + nd + " selected " + bc.selectedForTest()); return;
+        }
+      }
+      if (!ctBattle && d.kind == Decision.Kind.MOVE) {
+        for (int id : d.pieces) { ccsbue.engine.Piece q = g.piece(id); if (q != null && !q.isLeader() && q.moved == 0) return; }   // wait until all have moved
+        Game t = Game.replay(g.scenario, g.encodedHistory()); t.apply(new Action(Action.Type.MOVES_DONE));
+        Decision td = t.decision(); if (td == null || td.kind != Decision.Kind.COMBAT || t.lastStepRevealed()) return;
+        for (int id : td.pieces) { ccsbue.engine.Piece a = t.piece(id); if (a == null || a.isLeader()) continue;
+          for (ccsbue.engine.Board.Hex h : t.targets(a)) {
+            int before = g.historySize(); bc.clickForTest(h);
+            List<String> hist = m.game().encodedHistory();
+            ctBattle = hist.size() >= before + 2 && hist.get(before).startsWith("MOVES_DONE") && hist.subList(before, hist.size()).stream().anyMatch(x -> x.startsWith("ATTACK"));
+            System.out.println("CT battle click " + h + " -> " + hist.subList(before, hist.size())); return;
+          } }
+      }
+    } catch (Exception e) { e.printStackTrace(); } });
+  }
   static void scrubCheck(GameModule gm, CCSBUEModule m) throws Exception {
     String pw = "pw" + Long.toHexString(System.nanoTime());
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", pw); VASSAL.build.GameModule.getGameModule().setUserId(pw); });
