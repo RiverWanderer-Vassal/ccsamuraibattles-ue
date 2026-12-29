@@ -135,6 +135,8 @@ public final class IssueReporter {
       { "ui.bug.autoReported", "The module hit an error and reported it itself: issue {0}, {1}. Play on, or undo the last step if something looks wrong." },
     };
     for (String[] e : s) EN.put(e[0], e[1]);
+    EN.put("ui.report.kindTranslation", "Translation");
+    for (String[] e : TranslationReport.EN) EN.put(e[0], e[1]);
   }
   /** The module's word for key, else English. */
   static String t(Host host, String key, Object... args) {
@@ -169,9 +171,11 @@ public final class IssueReporter {
 
     JRadioButton problem = new JRadioButton(t(host, "ui.report.kindProblem"), !asRequest);
     JRadioButton request = new JRadioButton(t(host, "ui.report.kindRequest"), asRequest);
-    ButtonGroup kind = new ButtonGroup(); kind.add(problem); kind.add(request);
-    if (thrown != null) request.setEnabled(false);
+    JRadioButton translation = new JRadioButton(t(host, "ui.report.kindTranslation"), false);   // TranslationReport (Mark, 20 Dec 2026)
+    ButtonGroup kind = new ButtonGroup(); kind.add(problem); kind.add(request); kind.add(translation);
+    if (thrown != null) { request.setEnabled(false); translation.setEnabled(false); }
     p.add(left(problem)); p.add(left(request));
+    if (!"en".equals(TranslationReport.language())) p.add(left(translation));   // English is the definitive text (Mark, 22 Dec 2026)
     p.add(Box.createVerticalStrut(8));
     p.add(left(new JLabel("<html><div style='width:430px'>" + t(host, "ui.report.introSend") + "</div></html>")));
     p.add(Box.createVerticalStrut(4));
@@ -184,11 +188,18 @@ public final class IssueReporter {
     JLabel whatLabel = new JLabel(t(host, asRequest ? "ui.report.requestText" : "ui.report.whatHappened")), stepsLabel = new JLabel(t(host, "ui.report.steps"));
     JScrollPane stepsPane = new JScrollPane(steps);
     stepsLabel.setVisible(!asRequest); stepsPane.setVisible(!asRequest);
-    p.add(left(new JLabel(t(host, "ui.report.titleLabel")))); p.add(left(title));
+    String lang = TranslationReport.language();
+    TranslationReport.Boxes tr = new TranslationReport.Boxes(k -> t(host, k), lang);
+    tr.panel.setVisible(false); p.add(left(tr.panel));
+    JLabel titleLabel = new JLabel(t(host, "ui.report.titleLabel"));
+    p.add(left(titleLabel)); p.add(left(title));
     p.add(Box.createVerticalStrut(4)); p.add(left(whatLabel)); p.add(left(new JScrollPane(what)));
     p.add(Box.createVerticalStrut(4)); p.add(left(stepsLabel)); p.add(left(stepsPane));
-    java.awt.event.ItemListener kl = e -> { boolean req = request.isSelected(); whatLabel.setText(t(host, req ? "ui.report.requestText" : "ui.report.whatHappened")); stepsLabel.setVisible(!req); stepsPane.setVisible(!req); d.pack(); };
-    problem.addItemListener(kl); request.addItemListener(kl);
+    java.awt.event.ItemListener kl = e -> {
+      boolean tl = translation.isSelected(), req = request.isSelected() || tl;
+      whatLabel.setText(t(host, tl ? "ui.translate.note" : req ? "ui.report.requestText" : "ui.report.whatHappened")); stepsLabel.setVisible(!req); stepsPane.setVisible(!req);
+      tr.panel.setVisible(tl); titleLabel.setVisible(!tl); title.setVisible(!tl); d.pack(); };
+    problem.addItemListener(kl); request.addItemListener(kl); translation.addItemListener(kl);
     p.add(Box.createVerticalStrut(12));
 
     // only files the module makes (Mark, 13 Dec 2026): no Add… for the player's own files
@@ -207,6 +218,13 @@ public final class IssueReporter {
     JButton cancel = new ccue.ui.ReadableButton(t(host, "ui.report.cancel"));
     buttons.add(copy); buttons.add(cancel); buttons.add(send);
     send.addActionListener(e -> {
+      if (translation.isSelected()) {   // the words shown and suggested, as a request the tracker's check reads
+        if (!tr.filled()) { JOptionPane.showMessageDialog(d, t(host, "ui.translate.needBoth"), t(host, "ui.report.title"), JOptionPane.INFORMATION_MESSAGE); tr.shown.requestFocusInWindow(); return; }
+        d.dispose();
+        send(host, true, null, context, "Translation (" + TranslationReport.titlePart(lang, tr.shown.getText()) + ")",
+          TranslationReport.block(lang, tr.shown.getText(), tr.suggested.getText(), what.getText()), "", cLog.isSelected() ? log : null, false, cShot.isSelected() ? shot : null);
+        return;
+      }
       if (what.getText().trim().isEmpty()) { JOptionPane.showMessageDialog(d, t(host, "ui.report.needText"), t(host, "ui.report.title"), JOptionPane.INFORMATION_MESSAGE); what.requestFocusInWindow(); return; }
       d.dispose();
       String tt = title.getText().trim(); if (tt.equals(titleStart.trim())) tt = titleStart.isEmpty() ? "" : titleStart.trim() + " " + firstLine(what.getText().trim(), 70);

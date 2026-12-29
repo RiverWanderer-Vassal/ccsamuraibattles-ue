@@ -99,7 +99,7 @@ public final class Magnifier {
   }
   public static JComponent card(BufferedImage im, int w) {
     int h = im.getHeight() * w / im.getWidth();
-    return frame(new JLabel(new ImageIcon(im.getScaledInstance(w, h, Image.SCALE_SMOOTH))));
+    return frame(new JLabel(SharpIcon.of(im, w, h)));   // sharp on a scaled screen
   }
   /** Large sticker(s) beside an HTML description. */
   public static JComponent piece(BufferedImage unit, BufferedImage leader, String html) {

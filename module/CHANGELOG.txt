@@ -1,5 +1,28 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.33 (29 Dec 2026) - Up to date with the shared core
+- Quick setup's "How much should the module do for you?" has three answers: Hands on, Standard and Full auto (Assisted
+  is gone; a saved Assisted reads as Full auto). At Full auto a double-click on a unit still ends the phase, but asks
+  first when what follows (dice or a card draw) cannot be taken back (core v0.101.0; Mark, 19 Dec 2026).
+- "How much show?": None is gone and Brisk is the light one: dice roll in the tray, results appear at once with no
+  combat animation, and each unit is placed straight on its new hex; the results window stays (core v0.101.0).
+- When the game stops for your answer (an answer to a close combat, flags and retreats, a lone Leader's retreat, gaining
+  ground, a bonus attack, a Leader check, a Dragon card window in the other side's turn, or a card to play when the turn
+  comes over to you), the question strip's edge pulses gold, then stays gold until you answer. Three pulses in your first
+  5 games, one after. Settings › "Draw my eye to the game's questions": strongly in my first games (the default), always
+  strongly, or no (core v0.112.0; Mark, 22 Dec 2026).
+- Making a video shows "Making Video for Vassal: <game>" with what is being done and about how long is left written
+  above the bar, and Stop beside it (core v0.100.0).
+- The line of sight (line, shades, crosses, end marks and label) is drawn uppermost on the battlefield, above pieces,
+  dice and animations (Mark, 17 Dec 2026, core ruling; first build with it).
+- On macOS 13 and later the module's text says Settings, as the Mac does, not Preferences (core v0.99.1).
+- Help › Privacy… opens on "Privacy in short", with a Full details button (core v0.115.0). Help › Report an issue… can
+  report a wrong translation with the words shown and the suggested ones (core v0.109.0). Pictures shown smaller than
+  their art are sharp on scaled (Retina) screens (core v0.113.0). Sign in with Discord says it comes from this module
+  (core v0.116.0).
+- Under the hood: core v0.118.0 (from v0.99.1). The build now refuses to run if the module's copy of the shared core
+  differs from the core release it names (Mark, 29 Dec 2026).
+
 0.0.32 (16 Dec 2026) - Zoom and figures only by hand
 - The Battle close-up (combat zoom) is now off on a new install and no Quick setup level turns it on (Mark,
   16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"). Switch it on yourself in

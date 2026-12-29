@@ -132,7 +132,7 @@ public final class FrontDoor {
     p.setBorder(BorderFactory.createEmptyBorder(18, 24, 8, 24));
     if (s.picture != null) {
       double f = 0.5 * Math.min(1, fit(s.picture.getWidth(), s.picture.getHeight()));
-      JLabel l = new JLabel(new ImageIcon(s.picture.getScaledInstance((int) Math.round(s.picture.getWidth() * f), (int) Math.round(s.picture.getHeight() * f), Image.SCALE_SMOOTH)));
+      JLabel l = new JLabel(SharpIcon.of(s.picture, (int) Math.round(s.picture.getWidth() * f), (int) Math.round(s.picture.getHeight() * f)));   // sharp on a scaled screen
       if (s.pictureAreas != null) link(l, s.pictureAreas, f, null, null);
       JPanel r = row(0, 0); r.add(l); p.add(r);
     } else if (s.name != null) {
@@ -271,7 +271,7 @@ public final class FrontDoor {
     }
     BufferedImage im = s.picture; double f = fit(im.getWidth(), im.getHeight());
     JLabel l = f >= 1 ? new JLabel(new ImageIcon(im))
-        : new JLabel(new ImageIcon(im.getScaledInstance((int) Math.round(im.getWidth() * f), (int) Math.round(im.getHeight() * f), Image.SCALE_SMOOTH)));
+        : new JLabel(SharpIcon.of(im, (int) Math.round(im.getWidth() * f), (int) Math.round(im.getHeight() * f)));   // sharp on a scaled screen
     if (s.pictureAreas != null) link(l, s.pictureAreas, f >= 1 ? 1 : f, null, null); else link(l, s.pictureUrl, s.pictureTip);
     return l;
   }

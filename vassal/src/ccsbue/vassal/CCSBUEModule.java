@@ -52,7 +52,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.32";
+  public static final String VERSION = "0.0.33";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
@@ -321,6 +321,15 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
     }
     ViewOptions.setSaver(null);   // in-game choices never write back
+    // ---- The game's question is hard to miss (core v0.112.0 PromptAttention; Mark, 22 Dec 2026): the prompt strip's gold
+    // edge while the game waits for this screen's answer, strongly in the first games / always / never
+    { final String[] ak = { "FIRST_GAMES", "ALWAYS", "NEVER" }; final String[] an = new String[3];
+      for (int i = 0; i < 3; i++) an[i] = I18n.t("ui.attention." + ak[i]);
+      VASSAL.configure.StringEnumConfigurer ac = new VASSAL.configure.StringEnumConfigurer("ccsbue.PROMPT_ATTENTION", I18n.t("ui.attention.pref"), an);
+      ac.setValue(an[0]); gm.getPrefs().addOption(UI_TAB, ac);
+      Runnable ap = () -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, Arrays.asList(an).indexOf(ac.getValueString()))]));
+      ap.run(); ac.addPropertyChangeListener(e -> ap.run());
+    }
     Tours.register(gm);
     ccsbue.ui.GamePanel.debugHeader = () -> BugReports.environment();   // the debug details start with the module and computer
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
@@ -1705,23 +1714,21 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(),
         "-Xmx1500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dsegments=" + spec,
         "-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccsbue.ui.GameFilm", gameFile.getPath(), base.getPath()));
-    JProgressBar bar = new JProgressBar(0, Math.max(1, steps)); bar.setStringPainted(true); bar.setString(I18n.t("ui.film.making", 0, steps));
-    JButton stop = new ccue.ui.ReadableButton(I18n.t("ui.film.cancel"));
-    JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(owner), I18n.t("ui.film.title"), java.awt.Dialog.ModalityType.MODELESS); dlg.getRootPane().putClientProperty("ccsbue.keep", true);
-    JPanel pp = new JPanel(new BorderLayout(8, 8)); pp.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-    bar.setPreferredSize(new Dimension(360, 24)); pp.add(bar, BorderLayout.CENTER); pp.add(stop, BorderLayout.EAST);
-    dlg.setContentPane(pp); dlg.pack(); dlg.setLocationRelativeTo(owner); dlg.setVisible(true);
+    // core v0.100.0 FilmProgress: "Making Video for Vassal: <battle>", the caption above the bar, Stop beside it
+    final Process[] running = { null };
+    ccue.film.FilmProgress fp = new ccue.film.FilmProgress(SwingUtilities.getWindowAncestor(owner), name, (k, x) -> I18n.has(k) ? I18n.t(k, x) : null,
+        () -> { if (running[0] != null) running[0].destroy(); });
+    fp.window().getRootPane().putClientProperty("ccsbue.keep", true);
+    fp.show();
     Thread t = new Thread(() -> {
       String video = null, error = null;
       try {
-        filming = new ProcessBuilder(cmd).redirectErrorStream(true).start();
-        stop.addActionListener(e -> filming.destroy());
+        filming = new ProcessBuilder(cmd).redirectErrorStream(true).start(); running[0] = filming;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(filming.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
           String l;
           while ((l = r.readLine()) != null) {
-            if (l.startsWith("PROGRESS ")) { String[] p = l.split(" "); int d = Integer.parseInt(p[1]), n = Integer.parseInt(p[2]);
-              SwingUtilities.invokeLater(() -> { bar.setMaximum(Math.max(1, n)); bar.setValue(d); bar.setString(I18n.t("ui.film.making", d, n)); }); }
-            else if (l.startsWith("VIDEO ")) video = l.substring(6).replaceAll(" \\d+ s$", "");
+            if (fp.feed(l)) continue;   // PROGRESS, STAGE, TURN: the progress window's
+            if (l.startsWith("VIDEO ")) video = l.substring(6).replaceAll(" \\d+ s$", "");
             else if (l.startsWith("ERROR ")) error = l.substring(6);
             else if (l.contains("Exception") && error == null) error = l;
           }
@@ -1730,8 +1737,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       } catch (Exception e) { error = String.valueOf(e.getMessage()); }
       finally { if (deleteAfter) gameFile.delete(); }
       final String v = video, err = error;
+      fp.close();
       SwingUtilities.invokeLater(() -> {
-        dlg.dispose();
         if (v == null) { if (err != null) JOptionPane.showMessageDialog(owner, I18n.t("ui.film.failed", err), I18n.t("ui.film.title"), JOptionPane.WARNING_MESSAGE); return; }
         File vf = new File(v);
         Object[] opts = { I18n.t("ui.film.show"), I18n.t("ui.bug.close") };

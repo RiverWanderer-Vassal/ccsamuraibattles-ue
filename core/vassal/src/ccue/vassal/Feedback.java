@@ -70,8 +70,10 @@ public final class Feedback {
 
   /** Where the feedback comes from: its id (sent, and a label on the tracker) and its categories, the last the default. */
   public static final String TUTORIAL = "tutorial", CATALOGUE = "catalogue";
-  public static final String[] TUTORIAL_KINDS = { "unclear", "mistake", "stuck", "display", "pace", "idea", "other" };
-  public static final String[] CATALOGUE_KINDS = { "map", "setup", "notes", "missing", "display", "idea", "other" };
+  public static final String[] TUTORIAL_KINDS = { "unclear", "mistake", "stuck", "display", "pace", "translation", "idea", "other" };
+  public static final String[] CATALOGUE_KINDS = { "map", "setup", "notes", "missing", "display", "translation", "idea", "other" };
+  /** The category of a wrong translation ({@link TranslationReport}; Mark, 20 Dec 2026). */
+  public static final String TRANSLATION = "translation";
   public static String[] kinds(String area) { return CATALOGUE.equals(area) ? CATALOGUE_KINDS : TUTORIAL_KINDS; }
 
   static Host host;
@@ -116,8 +118,10 @@ public final class Feedback {
       { "ui.feedback.kind.display", "The display" },
       { "ui.feedback.kind.idea", "An idea" },
       { "ui.feedback.kind.other", "Something else" },
+      { "ui.feedback.kind.translation", "Translation" },
     };
     for (String[] e : s) EN.put(e[0], e[1]);
+    for (String[] e : TranslationReport.EN) EN.put(e[0], e[1]);
   }
 
   /** The game's text for a key, or the English. */
@@ -161,7 +165,9 @@ public final class Feedback {
   /** The feedback window (modal; event thread). */
   public static void open(Window owner, String area, String where) {
     BufferedImage shot = IssueReporter.capture(owner);   // before the window covers anything
-    String[] kinds = kinds(area);
+    // Translation only for a module shown in another language: English is the definitive text, so a mistake in it goes
+    // under the other categories (Mark, 22 Dec 2026: "English is definitive, so presumably we aren't capturing english errors here ?")
+    String[] kinds = java.util.Arrays.stream(kinds(area)).filter(k -> !TRANSLATION.equals(k) || !"en".equals(TranslationReport.language())).toArray(String[]::new);
     JDialog d = new JDialog(owner, t("ui.feedback.title"), java.awt.Dialog.ModalityType.APPLICATION_MODAL);
     JPanel p = new JPanel(new GridBagLayout());
     p.setBorder(BorderFactory.createEmptyBorder(12, 14, 8, 14));
@@ -175,7 +181,12 @@ public final class Feedback {
     for (String k : kinds) kind.addItem(t("ui.feedback.kind." + k));
     kind.setSelectedIndex(kinds.length - 1);
     c.gridx = 1; c.weightx = 1; c.insets = new Insets(0, 0, 6, 0); p.add(kind, c);
-    c.gridx = 0; c.gridy++; c.gridwidth = 2; p.add(new JLabel(t("ui.feedback.text")), c);
+    // a wrong translation: the words shown and the words suggested (TranslationReport), under the category
+    String lang = TranslationReport.language();
+    TranslationReport.Boxes tr = new TranslationReport.Boxes(k -> t(k), lang);
+    c.gridx = 0; c.gridy++; c.gridwidth = 2; c.insets = new Insets(2, 0, 6, 0); p.add(tr.panel, c); tr.panel.setVisible(false);
+    JLabel textLabel = new JLabel(t("ui.feedback.text"));
+    c.gridy++; c.insets = new Insets(0, 0, 6, 0); p.add(textLabel, c);
     JTextArea text = new JTextArea(6, 40); text.setLineWrap(true); text.setWrapStyleWord(true);
     c.gridy++; c.fill = GridBagConstraints.BOTH; c.weighty = 1; p.add(new JScrollPane(text), c);
     c.gridy++; c.fill = GridBagConstraints.HORIZONTAL; c.weighty = 0; c.gridwidth = 1; c.weightx = 0; c.insets = new Insets(6, 0, 2, 8);
@@ -194,12 +205,20 @@ public final class Feedback {
     cancel.addActionListener(e -> d.dispose());
     send.addActionListener(e -> {
       String said = text.getText().trim();
+      boolean tl = TRANSLATION.equals(kinds[Math.max(0, kind.getSelectedIndex())]);
+      if (tl && !tr.filled()) { JOptionPane.showMessageDialog(d, t("ui.translate.needBoth"), t("ui.feedback.title"), JOptionPane.WARNING_MESSAGE); return; }
+      if (tl) said = TranslationReport.block(lang, tr.shown.getText(), tr.suggested.getText(), said);
       if (said.isEmpty()) { JOptionPane.showMessageDialog(d, t("ui.feedback.empty"), t("ui.feedback.title"), JOptionPane.WARNING_MESSAGE); return; }
       if (!emailOk(email.getText())) { JOptionPane.showMessageDialog(d, t("ui.feedback.badEmail"), t("ui.feedback.title"), JOptionPane.WARNING_MESSAGE); return; }
       rememberEmail(email.getText());
       String k = kinds[Math.max(0, kind.getSelectedIndex())];
       d.dispose();
       send(owner, area, where, k, said, email.getText().trim(), pic.isSelected() ? shot : null);
+    });
+    kind.addActionListener(e -> {
+      boolean tl = TRANSLATION.equals(kinds[Math.max(0, kind.getSelectedIndex())]);
+      tr.panel.setVisible(tl); textLabel.setText(t(tl ? "ui.translate.note" : "ui.feedback.text")); text.setRows(tl ? 3 : 6);
+      d.pack(); d.setMinimumSize(new Dimension(480, d.getHeight()));
     });
     d.getContentPane().add(p, BorderLayout.CENTER); d.getContentPane().add(buttons, BorderLayout.SOUTH);
     d.addWindowListener(new java.awt.event.WindowAdapter() { @Override public void windowOpened(java.awt.event.WindowEvent e) { text.requestFocusInWindow(); } });
@@ -212,9 +231,16 @@ public final class Feedback {
   /** The issue's title: "[CCN UE 0.1.230] Tutorial feedback (Something is unclear): first line of the text". */
   static String title(String area, String kind, String text) {
     String v = host == null ? "" : host.shortName() + " " + host.version();
-    return "[" + v + "] " + en("ui.feedback.area." + area) + " feedback (" + en("ui.feedback.kind." + kind) + "): " + firstLine(text, 80);
+    String what = TRANSLATION.equals(kind) && text.startsWith(TranslationReport.MARK) ? translationTitle(text) : firstLine(text, 80);
+    return "[" + v + "] " + en("ui.feedback.area." + area) + " feedback (" + en("ui.feedback.kind." + kind) + "): " + what;
   }
 
+  /** "de: “the words shown”" from a translation block. */
+  static String translationTitle(String block) {
+    java.util.regex.Matcher l = java.util.regex.Pattern.compile("\\*\\*Language:\\*\\* (\\S+)").matcher(block);
+    java.util.regex.Matcher w = java.util.regex.Pattern.compile("\\*\\*Shown now:\\*\\*\\n`{3,}text\\n([\\s\\S]*?)\\n`{3,}").matcher(block);
+    return TranslationReport.titlePart(l.find() ? l.group(1) : "?", w.find() ? w.group(1) : "");
+  }
   /** The relay's fields for kind {@code feedback} (fairplay-service FEEDBACK_FIELDS). */
   static Map<String, String> fields(String area, String where, String kind, String text) {
     Map<String, String> f = ReportRelay.fields();

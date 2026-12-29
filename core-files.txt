@@ -10,3 +10,4 @@ tools/sync-core.sh
 tools/jdk-check.sh
 tools/release_guide.py
 tools/release_guide_core.md
+tools/core-drift-check.sh

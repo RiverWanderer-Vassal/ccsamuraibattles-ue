@@ -304,6 +304,13 @@ public final class RoomLink {
     public static Notes me(String serviceUrl, String secret) throws Exception { return of(obj(service(serviceUrl, "/players/me", body(secret)))); }
     /** The Discord sign-in page to open in the browser; Discord sends the player back to the service, which links them. */
     public static String linkUrl(String serviceUrl, String secret) throws Exception { return String.valueOf(obj(service(serviceUrl, "/players/link", body(secret))).get("url")); }
+    /** As {@link #linkUrl(String, String)}, saying which module the sign-in starts from (service 0.6.59): its "Join the
+     *  Discord server" link then leads to that module's own invite, which gives the module's role on the server. */
+    public static String linkUrl(String serviceUrl, String secret, String module) throws Exception {
+      Map<String, Object> b = body(secret);
+      if (module != null && !module.isEmpty()) b.put("module", module);
+      return String.valueOf(obj(service(serviceUrl, "/players/link", b)).get("url"));
+    }
     public static Notes unlink(String serviceUrl, String secret) throws Exception { return of(obj(service(serviceUrl, "/players/unlink", body(secret)))); }
     /** The mode a new game uses: "dm", "channel" or "none". */
     public static Notes defaultMode(String serviceUrl, String secret, String mode) throws Exception {
