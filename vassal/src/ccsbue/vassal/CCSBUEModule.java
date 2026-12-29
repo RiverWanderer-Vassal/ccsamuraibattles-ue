@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.55";
+  public static final String VERSION = "0.0.56";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -477,6 +477,14 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       VASSAL.configure.BooleanConfigurer pc = (VASSAL.configure.BooleanConfigurer) up;
       subOf(child, () -> Boolean.TRUE.equals(pc.booleanValue()), pc);
     }
+    // ---- the answers' side in the question strip (core standard "Answer buttons on the left or right", v0.140.0; from
+    // CCN, Mark 22 Dec 2026: "a left hand mode that reverses the order to put the buttons from the left"): right by default
+    { final String[] sn = { I18n.t("ui.answers.RIGHT"), I18n.t("ui.answers.LEFT") };
+      VASSAL.configure.StringEnumConfigurer sc = new VASSAL.configure.StringEnumConfigurer("ccsbue.ANSWERS_SIDE", I18n.t("ui.answers.pref"), sn);
+      sc.setValue(sn[0]); gm.getPrefs().addOption(UI_TAB, sc); restorable.add(new Object[] { sc, sn[0] });
+      Runnable ap = () -> ccsbue.ui.GamePanel.setAnswersLeft(Arrays.asList(sn).indexOf(sc.getValueString()) == 1);
+      ap.run(); prefsApply.add(ap); sc.addPropertyChangeListener(e -> ap.run());
+    }
     // ---- Graphics (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers"; Mark, 17 Dec 2026: "not just
     // allow - actually turn off and grey out the option to switch it on"): Automatic (light on a computer measured as
     // slow) / Full / Light; the heavy options greyed with the reason while light, the saved choices kept
@@ -640,6 +648,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       else for (JMenuItem it : mine) tools.insert(it, at++);
       final JMenu tm = tools;
       hideVassalTools(tm);
+      // Window: every open window by name, to bring one back from behind the board (core WindowMenu, v0.140.0; standard "Window menu")
+      { String help = null; try { help = VASSAL.i18n.Resources.getString("General.help"); } catch (RuntimeException e) { }
+        boolean has = false; for (int i = 0; i < mb.getMenuCount(); i++) if (mb.getMenu(i) != null && I18n.t("ui.window.menu").equals(mb.getMenu(i).getText())) has = true;
+        if (!has) ccue.vassal.WindowMenu.install(mb, I18n.t("ui.window.menu"), I18n.t("ui.window.none"), help); }
       tm.addMenuListener(new javax.swing.event.MenuListener() {
         @Override public void menuSelected(javax.swing.event.MenuEvent e) { hideVassalTools(tm); }
         @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }

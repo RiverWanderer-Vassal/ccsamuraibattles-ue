@@ -23,6 +23,10 @@ public final class ViewOptions {
     BATTLE_CLOSEUP(false),
     STRENGTH(true),
     ORDER_HINTS(true),
+    /** Choices beside the unit (core ChoiceBubble, v0.140.0; standard, from CCN #130): for a decision about one unit (a
+     *  reaction, flags to ignore, taking ground, a bonus attack, a leader check) its buttons go in a bubble beside it on
+     *  the battlefield. Off by default, as CCN. */
+    CHOICE_BUBBLE(false),
     DICE_PREVIEW(true),
     /** Click to Roll (Mark, 7 Dec 2026; core RollPreview v0.82.0): before an attack is sent, the dice and the symbols that
      *  hit are shown by the target, with Roll and Cancel. The player's own: nothing changes in the game. On at Hands on. */
@@ -129,8 +133,8 @@ public final class ViewOptions {
   /** The player's own Pieces choice. */
   public static ccue.ui.PieceLook.Style piecesRaw() { return raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
   public static void setPieces(ccue.ui.PieceLook.Style st) { set(Opt.FIGURES, st == ccue.ui.PieceLook.Style.FIGURES); set(Opt.LABELS, st == ccue.ui.PieceLook.Style.LABELS); }
-  public static ccue.ui.PieceLook.Hover hover() { return !raw(Opt.TOOLTIPS) ? ccue.ui.PieceLook.Hover.NONE : raw(Opt.HOVER_SUMMARY) ? ccue.ui.PieceLook.Hover.SUMMARY : ccue.ui.PieceLook.Hover.FULL; }
-  public static void setHover(ccue.ui.PieceLook.Hover h) { set(Opt.TOOLTIPS, h != ccue.ui.PieceLook.Hover.NONE); set(Opt.HOVER_SUMMARY, h == ccue.ui.PieceLook.Hover.SUMMARY); }
+  public static ccue.ui.HoverLevel hover() { return ccue.ui.HoverLevel.of(raw(Opt.TOOLTIPS), raw(Opt.TOOLTIPS) && raw(Opt.HOVER_SUMMARY)); }   // core HoverLevel, v0.139.0
+  public static void setHover(ccue.ui.HoverLevel h) { set(Opt.TOOLTIPS, h != ccue.ui.HoverLevel.NONE); set(Opt.HOVER_SUMMARY, h == ccue.ui.HoverLevel.SUMMARY); }
   /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
   public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }

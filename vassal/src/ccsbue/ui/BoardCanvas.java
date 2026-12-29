@@ -851,6 +851,7 @@ public final class BoardCanvas extends JComponent {
       dg.translate(ox, oy); dg.scale(scale, scale); paintCombatWindow(dg); dg.dispose();
     }
     paintScreen(g0);
+    if (panel != null && !film) panel.positionBubble();   // the choices bubble follows a zoom or a pan (core ChoiceBubble)
   }
   void paintFlat(Graphics2D g) {
     paintBoard(g);
@@ -2055,7 +2056,7 @@ public final class BoardCanvas extends JComponent {
     Game gm = g();
     Piece u = gm.unitAt(hover), l = gm.leaderAt(hover);
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
-    if (ViewOptions.hover() == ccue.ui.PieceLook.Hover.SUMMARY) {   // Hover over pieces: Summary, the unit and its strength only (core PieceLook.Hover)
+    if (ViewOptions.hover() == ccue.ui.HoverLevel.SUMMARY) {   // Hover over pieces: Summary, the unit and its strength only (core PieceLook.Hover)
       if (u == null && l == null) return;
       StringBuilder sb = new StringBuilder("<html>");
       if (u != null) sb.append("<b>").append(I18n.piece(gm, u)).append("</b> &nbsp;").append(I18n.t("ui.board.hover.minBlocks", u.blocks));

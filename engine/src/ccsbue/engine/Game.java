@@ -328,6 +328,27 @@ public final class Game {
   }
   /** The temporary objective banners held now, by objective: {objective index, banners}. */
   public List<int[]> heldObjectives(Side s) { List<int[]> r = new ArrayList<>(); for (Map.Entry<String, Integer> e : objectiveHeld.entrySet()) if (e.getKey().endsWith(":" + s) && e.getValue() > 0) r.add(new int[] { Integer.parseInt(e.getKey().substring(0, e.getKey().indexOf(':'))), e.getValue() }); return r; }
+  /** The objectives a side may score on the map that the side bar shows as icons (core ObjectiveIcons, v0.139.0): their
+   *  indexes, in scenario order (held each turn: temp, majority; or scored once per hex: perm). */
+  public List<Integer> mapObjectives(Side s) {
+    List<Integer> r = new ArrayList<>();
+    for (int i = 0; i < scenario.objectives.size(); i++) { Scenario.Objective o = scenario.objectives.get(i);
+      if ((o.side == null || o.side == s) && ("temp".equals(o.mode) || "majority".equals(o.mode) || "perm".equals(o.mode)) && !Objectives.zone(this, o).isEmpty()) r.add(i); }
+    return r;
+  }
+  /** An objective's hexes. */
+  public List<Hex> objectiveHexes(int i) { return new ArrayList<>(Objectives.zone(this, scenario.objectives.get(i))); }
+  /** May the side score this objective yet (its from= turn reached)? */
+  public boolean objectiveLive(int i, Side s) { return sideTurns.getOrDefault(s, 0) + 1 >= scenario.objectives.get(i).from; }
+  /** The banners an objective gives the side now: held (temp, majority), or for perm those its units stand on that are
+   *  still to score. */
+  public int objectiveNow(int i, Side s) {
+    Scenario.Objective o = scenario.objectives.get(i);
+    if (!"perm".equals(o.mode)) return Objectives.held(this, i, s);
+    int n = 0;
+    for (Hex h : Objectives.zone(this, o)) { Piece u = unitAt(h); if (u != null && u.side == s && (o.kind == null || u.kind == o.kind) && !scored.contains("obj" + i + ":" + h)) n += o.banners; }
+    return n;
+  }
   public int heldObjectiveBanners(Side s) { int n = 0; for (Map.Entry<String, Integer> e : objectiveHeld.entrySet()) if (e.getKey().endsWith(":" + s)) n += e.getValue(); return n; }
   public List<Roll> rolls() { return Collections.unmodifiableList(rolls); }
   public List<Msg> bannerLog(Side s) { return Collections.unmodifiableList(bannerLog.get(s)); }

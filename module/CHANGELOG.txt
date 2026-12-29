@@ -1,5 +1,16 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.56 (29 Dec 2026) - Objective icons on the side bars; choices beside the unit; Window menu
+- Beside each side's Victory Banners, its side bar now shows an icon for each objective it can score: the objective's
+  terrain on a hex in the army's colour while it scores (grey when not), an hourglass for a temporary banner, how many
+  hexes count, and the banners it gives now. Hover over one for a short line on it.
+- New option "Choices beside the unit" (Display, off to begin with): for a decision about one unit (its reaction to a
+  Close Combat, flags to ignore, gaining ground, a bonus attack, a leader check) the buttons sit in a bubble beside the
+  unit on the battlefield, while the question stays in the strip.
+- New setting "Answer buttons in the question strip": on the right as before, or on the left for left-handed players.
+- A Window menu lists every open window, to bring one back from behind the battlefield.
+- Built on the shared Ultimate Edition core v0.140.0.
+
 0.0.55 (29 Dec 2026) - Pieces: Blocks, Figures or Labels; hover Full, Summary or None
 - Display and the settings now have one Pieces choice: Blocks, Figures, or Labels. Labels shows each unit as one
   counter, as in the classic modules: its picture in a frame of the army's colour, the unit type's letters on a tag

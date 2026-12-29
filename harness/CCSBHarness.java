@@ -377,6 +377,17 @@ public class CCSBHarness {
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.BLOCKS);
+    // choices beside the unit and the answers on the left (core v0.140.0); the Window menu
+    { boolean[] menu = new boolean[1]; SwingUtilities.invokeAndWait(() -> { JMenuBar mb = gm.getPlayerWindow().getJMenuBar(); for (int i = 0; i < mb.getMenuCount(); i++) if (mb.getMenu(i) != null && "Window".equals(mb.getMenu(i).getText())) menu[0] = true; });
+      log.println("WINDOW MENU " + menu[0]); }
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccsbue.ui.GamePanel.setAnswersLeft(true); idle();
+    java.util.Set<String> kinds = new java.util.HashSet<>(java.util.Arrays.asList("RESPOND", "IGNORE_FLAGS", "ADVANCE", "BONUS_ATTACK"));
+    for (int i = 0; i < 400 && m.game().phase() != Game.Phase.OVER && (m.game().decision() == null || !kinds.contains(m.game().decision().kind.name())); i++)
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+    idle(); Thread.sleep(1500); idle();
+    snap(gm, out + "/10_bubble.png");
+    boolean[] bub = new boolean[1]; SwingUtilities.invokeAndWait(() -> bub[0] = bc.getComponentCount() > 0 && bc.getComponent(0).isShowing());
+    log.println("BUBBLE decision " + (m.game().decision() == null ? null : m.game().decision().kind) + " on board " + bub[0]);
     log.println("RESULT EDGE " + (won > 0 && n[0] >= won ? "OK" : "FAIL"));
     Runtime.getRuntime().halt(0);
   }
