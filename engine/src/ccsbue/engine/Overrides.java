@@ -63,6 +63,22 @@ final class Overrides {
       case "TAKEDISC": { Side s = Side.valueOf(a.arg(1)); Card c = Card.valueOf(a.arg(2)); g.need(g.discard.remove(c), "err.override"); g.hands.get(s).add(c); g.log("log.manualTake", s, c); break; }
       case "DISCARDC": { Side s = Side.valueOf(a.arg(1)); Card c = Card.valueOf(a.arg(2)); g.need(g.hands.get(s).remove(c), "err.override"); g.discard.add(c); g.log("log.manualDiscard", s, c); break; }
       case "DISCARDR": { Side s = Side.valueOf(a.arg(1)); java.util.List<Card> h = g.hands.get(s); g.need(!h.isEmpty() && !g.hiddenHands(), "err.override");   /* hidden hands: a correction never has a hidden card shown */ Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.manualDiscardRandom", s, c); break; }
+      case "NOTE": {   // why the corrections after it were needed, nothing changed (a classic game imported): OVERRIDE|NOTE|why|id
+        g.overrides--;
+        String why = a.arg(1); Piece p = a.arg(2) == null || a.arg(2).equals("-") ? null : g.piece(Integer.parseInt(a.arg(2)));
+        Msg rule;
+        if (why == null || !why.startsWith("why.")) rule = Msg.of("note.classicUnknown");
+        else { String[] f = why.split(":"); Object[] n = new Object[f.length - 1]; for (int i = 1; i < f.length; i++) n[i - 1] = Integer.parseInt(f[i]); rule = Msg.of(f[0], n); }
+        if (p == null) g.log("log.classicNoteAll"); else g.log("log.classicNote", rule, Msg.p(p));
+        break;
+      }
+      case "SWAPC": {   // a Command card put in a hand in place of another, which goes back to the deck: OVERRIDE|SWAPC|side|out|in
+        Side s = Side.valueOf(a.arg(1)); Card out = Card.valueOf(a.arg(2)), in = Card.valueOf(a.arg(3));
+        g.need(!g.hiddenHands() && g.hands.get(s).contains(out) && (g.deck.contains(in) || g.discard.contains(in)), "err.override");
+        if (!g.deck.remove(in)) g.discard.remove(in);
+        g.hands.get(s).remove(out); g.hands.get(s).add(in); g.deck.add(out);
+        g.log("log.overrideSwapCard", s, out, in); break;
+      }
       default: throw g.err("err.override");
     }
   }

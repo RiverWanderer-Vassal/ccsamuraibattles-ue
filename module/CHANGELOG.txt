@@ -1,5 +1,13 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.48 (29 Dec 2026) - Games from the classic module
+- Tools › Import a game from the classic module…: opens a log or save of the classic Samurai Battles module (1.3x and
+  1.4x) and plays it through this module's rules, so it can be watched, reported and filmed like any game here. The
+  battle is found by its set-up; every card, move, attack, roll and draw is taken from the classic log. The classic
+  module checked no rules, so where a classic player broke one (a unit moved too far, battled out of range or twice),
+  the battle log says "Rules note:" with the rule, and the piece is put where the classic player put it. A turn that
+  still ended otherwise ends with corrections, so the board always follows the classic game.
+
 0.0.47 (29 Dec 2026) - Ten languages; buttons that show their whole label
 - The module now speaks Danish, Dutch, French, German, Italian, Japanese, Korean, Polish, Simplified Chinese and
   Spanish (follows your language setting).

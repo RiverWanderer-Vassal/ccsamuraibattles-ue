@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.47";
+  public static final String VERSION = "0.0.48";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -581,6 +581,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       claim.setVisible(false);
       if (!Edition.GUEST) { JMenuItem it = new JMenuItem(st("start.report") + "…"); it.setToolTipText(ccue.ui.BrowserLook.tip(st("start.reportTip"))); it.addActionListener(e -> showReportDialog(null)); mine.add(it); }
       if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.film.fromLog")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.film.fromLogTip"))); it.addActionListener(e -> videoFromLog()); mine.add(it); }
+      if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.classic.menu")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.classic.menuTip"))); it.addActionListener(e -> importClassic()); mine.add(it); }
       int at = -1;
       for (int i = tools.getMenuComponentCount() - 1; i >= 0; i--) if (tools.getMenuComponent(i) instanceof JSeparator) { at = i + 1; break; }
       if (at < 0) { tools.addSeparator(); for (JMenuItem it : mine) tools.add(it); }
@@ -994,7 +995,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       SwingUtilities.invokeLater(() -> { if (game == null) showFront(); });   // the game closed: back to the front page
       return;
     }
-    if (game == null) SwingUtilities.invokeLater(() -> { if (game == null) { Runnable go = () -> { if (game == null) { if (newGameNow) { newGameNow = false; showStart(); } else showFront(); } };
+    if (game == null) SwingUtilities.invokeLater(() -> { if (game == null) { Runnable go = () -> { if (game == null) { if (importNow != null) { Runnable r = importNow; importNow = null; r.run(); } else if (newGameNow) { newGameNow = false; showStart(); } else showFront(); } };
       if (TestReports.noticeNeeded() && !GraphicsEnvironment.isHeadless()) TestReports.notice(GameModule.getGameModule().getPlayerWindow(), go); else go.run(); } });   // the alpha's notice first, once (Mark, 16 Nov 2026, as CCN UE)   // a new game: the front page (New game: the scenario chooser)
   }
 
@@ -1664,6 +1665,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   // ---------------------------------------------------------------- starting up (ccnapoleonics-ue #352; built first in CCA)
   /** The chooser comes up at once (New game) instead of the front page. */
   boolean newGameNow;
+  /** A classic game imported, to open once the new game is set up (Tools › Import a game from the classic module…). */
+  Runnable importNow;
   /** Joined a game online: offer a seat once its state has arrived. */
   boolean seatOffer;
   /** By email: save the first turn once the game has started. */
@@ -1794,6 +1797,50 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (game == null && GameModule.getGameModule().getGameState().isGameStarted()) { showStart(); return; }
     newGameNow = true; GameModule.getGameModule().getGameState().setup(true);
     SwingUtilities.invokeLater(() -> { if (newGameNow && game == null) { newGameNow = false; showStart(); } });
+  }
+  // ---------------------------------------------------------------- classic games (core standards, "Classic logs import and film")
+  /** Tools › Import a game from the classic module…: a log or save of the classic Samurai Battles module played through
+   *  this module's rules (ccsbue.legacy.ClassicImport), then opened as a game of this module: logged like any game, so
+   *  it can be watched, reported and filmed. Where the classic game broke a rule, its battle log says which. */
+  void importClassic() {
+    java.awt.Window w = GameModule.getGameModule().getPlayerWindow();
+    File from = AutoLog.current != null && AutoLog.current.exists() ? AutoLog.current.getParentFile() : null;
+    File f = ccue.ui.FilePicker.openOne(w, I18n.t("ui.classic.title"), from, I18n.t("ui.classic.files"), "vlog", "vsav");
+    if (f == null) return;
+    Thread t = new Thread(() -> {
+      try {
+        ccsbue.legacy.ClassicImport.Done d = ccsbue.legacy.ClassicImport.run(f);
+        SwingUtilities.invokeLater(() -> openImported(d));
+      } catch (ccsbue.legacy.ClassicImport.NotClassic e) {
+        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(w, I18n.t("ui.classic.notClassic"), I18n.t("ui.classic.title"), JOptionPane.INFORMATION_MESSAGE));
+      } catch (ccsbue.legacy.ClassicImport.NoScenario e) {
+        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(w, I18n.t("ui.classic.noScenario"), I18n.t("ui.classic.title"), JOptionPane.INFORMATION_MESSAGE));
+      } catch (Exception | LinkageError e) {
+        e.printStackTrace();
+        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(w, I18n.t("ui.classic.failed", String.valueOf(e.getMessage())), I18n.t("ui.classic.title"), JOptionPane.WARNING_MESSAGE));
+      }
+    }, "ccsb-classic-import");
+    t.setDaemon(true); t.start();
+  }
+  /** Opens an imported classic game as a new game here (a game in hand is closed first, as New game does). */
+  void openImported(ccsbue.legacy.ClassicImport.Done d) {
+    Runnable open = () -> {
+      String text = Scenarios.text(d.ref); if (text == null) return;
+      scenarioName = d.ref; scenarioText = text; carried.clear(); pendingOptions = null;
+      try { game = Game.replay(Scenario.parse(text), d.history); }
+      catch (RuntimeException ex) { GameModule.getGameModule().warn(I18n.t("ui.classic.failed", I18n.err(game, ex))); game = null; return; }
+      if (panel != null) panel.resetTour();
+      showGame();
+      sendAndLogEach(state(game.encodedHistory()));
+      String ln = logName();
+      SwingUtilities.invokeLater(() -> AutoLog.begin(ln, false));
+      ccsbue.engine.ClassicReplay.Result r = d.result;
+      String msg = I18n.t("ui.classic.done", game.scenario.name, r.turns, r.correctedTurns) + (r.endedEarly ? "\n\n" + I18n.t("ui.classic.endedEarly") : "");
+      SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(GameModule.getGameModule().getPlayerWindow(), msg, I18n.t("ui.classic.title"), JOptionPane.INFORMATION_MESSAGE));
+    };
+    if (game == null && GameModule.getGameModule().getGameState().isGameStarted()) { open.run(); return; }
+    importNow = open; GameModule.getGameModule().getGameState().setup(true);
+    SwingUtilities.invokeLater(() -> { if (importNow != null && game == null) { Runnable r = importNow; importNow = null; r.run(); } });
   }
   /** Learn: the How-to-play video, the rules FAQ and the player aids. */
   void learn() {

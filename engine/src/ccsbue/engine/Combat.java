@@ -964,7 +964,7 @@ final class Combat {
     g.removeNoBanner(l, "log.seppuku");
     g.gainHonor(s, 5);
     g.discardRandomCommand(s);
-    Dragon d = g.drawDragon();
+    Dragon d = g.drawDragon(s.other());
     if (d != null) { g.dragonHands.get(s.other()).add(d); g.log("log.drawsDragon", s.other()); }
   }
 }

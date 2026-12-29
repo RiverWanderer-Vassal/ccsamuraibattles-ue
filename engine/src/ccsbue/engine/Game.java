@@ -541,7 +541,7 @@ public final class Game {
         int m = f.getModifiers();
         if (Modifier.isStatic(m)) continue;
         String n = f.getName();
-        if (n.equals("scenario") || n.equals("board") || n.equals("rng") || n.equals("current") || n.equals("logListener")) continue;
+        if (n.equals("scenario") || n.equals("board") || n.equals("rng") || n.equals("current") || n.equals("logListener") || n.equals("steer")) continue;
         f.setAccessible(true);
         Object v = f.get(g);
         if (!Modifier.isFinal(m)) { f.set(this, v); continue; }
@@ -560,11 +560,31 @@ public final class Game {
     if (hh != null) hh.keep(oldHh);   // hidden hands: this computer's key and side stay
   }
 
-  int rand(int n) {
-    int v;
+  /** Steers the dice and draws of fresh actions (a classic game imported: each roll and draw as its log has it). Each
+   *  method returns the wished index, or -1 to leave it to chance; a wished value is recorded in the action like any
+   *  roll, so the game replays the same without the steer. Never set in a game played at the table. */
+  public interface Steer {
+    /** A roll of n dice starts (each die then asks die()). */
+    default void rollStarts(int n) {}
+    /** A die: its index in Types.Face.DIE. */
+    int die();
+    /** A Command card drawn by side s: its index in the deck. */
+    int card(Side s, List<Card> deck);
+    /** A Dragon card drawn by side s: its index in the Dragon deck. */
+    int dragon(Side s, List<Dragon> deck);
+  }
+  /** Not saved: the steer of an import (ClassicReplay), or null. */
+  public transient Steer steer;
+
+  int rand(int n) { return rand(n, null); }
+  /** A random number below n; wish: asked only for a fresh value, the value a steer wants (or -1 for chance). */
+  int rand(int n, java.util.function.IntSupplier wish) {
+    int v, w;
     if (current != null && current.rollCursor < current.rolls.size()) {
       v = current.rolls.get(current.rollCursor++);
       if (v < 0 || v >= n) throw new IllegalArgumentException("Recorded random value out of range");
+    } else if (wish != null && current != null && current.seed == null && !options.contains(SEEDED) && (w = wish.getAsInt()) >= 0 && w < n) {
+      v = w; current.rolls.add(v); current.rollCursor++;
     } else if (current != null && (current.seed != null || options.contains(SEEDED))) {
       if (current.seed == null) { byte[] b = new byte[32]; for (int i = 0; i < 32; i++) b[i] = (byte) rng.nextInt(256); current.withSeed('L', Fair.hex(b), null); }
       current.drew = true;
@@ -575,8 +595,8 @@ public final class Game {
     }
     return v;
   }
-  Face rollDie() { return Face.DIE[rand(6)]; }
-  List<Face> rollDice(int n) { List<Face> l = new ArrayList<>(); for (int i = 0; i < n; i++) l.add(rollDie()); return l; }
+  Face rollDie() { return Face.DIE[rand(6, steer == null ? null : steer::die)]; }
+  List<Face> rollDice(int n) { if (steer != null) steer.rollStarts(n); List<Face> l = new ArrayList<>(); for (int i = 0; i < n; i++) l.add(rollDie()); return l; }
   Roll showRoll(Side s, Msg title, List<Face> f, int target) { Roll r = new Roll(s, title, f, target); rolls.add(r); return r; }
 
   void log(String key, Object... args) { log(new Msg(key, args)); }
@@ -660,7 +680,7 @@ public final class Game {
     for (Side s : Side.values()) {
       int n = scenario.cards.get(s);
       for (int i = 0; i < n; i++) hands.get(s).add(drawCard(s, n - i));
-      for (int i = 0; i < scenario.dragons.get(s); i++) { Dragon d = drawDragon(); if (d != null) dragonHands.get(s).add(d); }
+      for (int i = 0; i < scenario.dragons.get(s); i++) { Dragon d = drawDragon(s); if (d != null) dragonHands.get(s).add(d); }
       int h = Math.min(scenario.honor.get(s), pool); pool -= h; honor.put(s, h);
     }
     if (scenario.date.isEmpty()) log("log.scenarioName", Msg.k("@scen.name")); else log("log.scenario", Msg.k("@scen.name"), Msg.k("@scen.date"));
@@ -703,12 +723,12 @@ public final class Game {
       deck.remove(deck.size() - 1);
       return c;
     }
-    return deck.remove(rand(deck.size()));
+    return deck.remove(rand(deck.size(), steer == null ? null : () -> steer.card(s, Collections.unmodifiableList(deck))));
   }
-  Dragon drawDragon() {
+  Dragon drawDragon(Side s) {
     if (dragonDeck.isEmpty()) { dragonDeck.addAll(dragonDiscard); dragonDiscard.clear(); if (!dragonDeck.isEmpty()) log("log.dragonDeckExhausted"); }
     if (dragonDeck.isEmpty()) return null;
-    return dragonDeck.remove(rand(dragonDeck.size()));
+    return dragonDeck.remove(rand(dragonDeck.size(), steer == null ? null : () -> steer.dragon(s, Collections.unmodifiableList(dragonDeck))));
   }
 
   // ---- Honor & Fortune
@@ -986,7 +1006,7 @@ public final class Game {
         }
         case 4: {
           if (a.type != Action.Type.RESPOND) return false;
-          if ("DRAGON".equals(a.arg(0))) { Dragon d = drawDragon(); if (d != null) { dragonHands.get(active).add(d); log("log.drawsDragon", active); } else log("log.noDragon", active); }
+          if ("DRAGON".equals(a.arg(0))) { Dragon d = drawDragon(active); if (d != null) { dragonHands.get(active).add(d); log("log.drawsDragon", active); } else log("log.noDragon", active); }
           else if ("HONOR".equals(a.arg(0))) gainHonor(active, 2);
           else return false;
           return true;
