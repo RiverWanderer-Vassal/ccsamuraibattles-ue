@@ -1606,6 +1606,8 @@
  "ui.opt.COMBAT_WINDOW": "Gevechtsvenster (dobbelsteenzijden)",
  "ui.opt.DICE_ON_BOARD": "Dobbelstenen op het slagveld gegooid (in plaats van het gevechtsvenster)",
  "ui.opt.DICE_PREVIEW": "Aantal dobbelstenen op gevechtsdoelen",
+ "ui.opt.EDGE_BANNERS": "Overwinningsbanieren langs de bordrand (een blok per banier, wijs aan voor details)",
+ "ui.opt.EDGE_BANNER_STRENGTH": "De sterkte van elk blok",
  "ui.opt.FIGURES": "Figuren tonen in plaats van blokken",
  "ui.opt.HEX_COORDS": "Hexcoördinaten op het bord (A1 is de hex linksonder)",
  "ui.opt.LEADER_NAMES": "Namen van aanvoerders",

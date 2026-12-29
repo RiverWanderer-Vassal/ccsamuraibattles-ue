@@ -1,5 +1,13 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.54 (29 Dec 2026) - Victory Banners along the board edge
+- Each side's Victory Banners now lie along its edge of the battlefield, as in Napoleonics: the block of each unit or
+  leader taken (with its strength when it fell), an objective's tile with a bright banner (an hourglass while it is held
+  only for now), and grey banners in the places still to win. Hover over one to see what it was won for; click it for
+  that side's Banner track. The army's name moves to a small plate at the left end of its edge.
+- Display has the new option, on to begin with, and under it "The strength of each block".
+- Built on the shared Ultimate Edition core v0.134.0.
+
 0.0.53 (29 Dec 2026) - Dice kept clear of the fight; flags ignored when the retreat is blocked
 - Dice thrown onto the battlefield land as in every Ultimate Edition module: never near the middle of a hex in the
   fight, never two in one such hex (in two groups if need be), all in view, and their caption never over a unit in the

@@ -1606,6 +1606,8 @@
  "ui.opt.COMBAT_WINDOW": "Fenêtre de combat (faces des dés)",
  "ui.opt.DICE_ON_BOARD": "Dés lancés sur le champ de bataille (au lieu de la fenêtre de combat)",
  "ui.opt.DICE_PREVIEW": "Nombre de dés sur les cibles de combat",
+ "ui.opt.EDGE_BANNERS": "Bannières de victoire le long du bord du plateau (un bloc pour chacune, survol pour les détails)",
+ "ui.opt.EDGE_BANNER_STRENGTH": "La force de chaque bloc",
  "ui.opt.FIGURES": "Afficher des figurines au lieu des blocs",
  "ui.opt.HEX_COORDS": "Coordonnées des hex sur le plateau (A1 est l'hex en bas à gauche)",
  "ui.opt.LEADER_NAMES": "Noms des chefs",

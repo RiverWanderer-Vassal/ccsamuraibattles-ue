@@ -478,6 +478,8 @@ public final class BoardCanvas extends JComponent {
         setToolTipText(bt);
         if (bt != null) { if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; }
         if (shelfHover(e.getPoint())) return;
+        int eb = overlayAt(e.getPoint()) ? -1 : edgeBannerAt(e.getPoint());   // a banner along the edge: what it was won for
+        if (eb >= 0) { setToolTipText(GamePanel.tipHtml(edgeTips.get(eb))); if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; }
         Hex h = overlayAt(e.getPoint()) ? null : hexAt(e.getPoint());   // no hover card under an overlay
         setToolTipText(ruleNoteAt(h));   // a picked unit over a hex the rules refuse it: why not (core RulesNote)
         if (!Objects.equals(h, hover)) { hover = h; Magnifier.hide(); hoverTimer.setInitialDelay(ViewOptions.hoverDelay()); hoverTimer.restart(); repaint(); }
@@ -496,6 +498,7 @@ public final class BoardCanvas extends JComponent {
         if (SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e))) return;   // pan
         if (SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) { contextMenu(e, h); return; }
         if (SwingUtilities.isLeftMouseButton(e) && zoomClick(e.getPoint())) { pressAt = null; return; }
+        if (SwingUtilities.isLeftMouseButton(e) && panel != null && edgeBannerAt(e.getPoint()) >= 0) { pressAt = null; BannerTrack.toggle(BoardCanvas.this, panel, edgeSides.get(edgeBannerAt(e.getPoint()))); return; }   // a banner along the edge: the side's track
         if (SwingUtilities.isLeftMouseButton(e) && rulesStrip != null && rulesStrip.contains(e.getPoint()) && manualSideHere() != null) { pressAt = null; Side ms = manualSideHere(); SwingUtilities.invokeLater(() -> panel.backToRules(ms)); return; }   // the padlock: the rules back on
         if (losMode && SwingUtilities.isLeftMouseButton(e)) {   // the line of sight thread: from the hex pressed to the hex released on
           pressAt = null; losDragging = true; los = h == null ? null : new LosThread<>(h); losModifiers(e); repaint(); return;
@@ -870,6 +873,7 @@ public final class BoardCanvas extends JComponent {
   }
   void paintFlat(Graphics2D g) {
     paintBoard(g);
+    paintEdgeBanners(g);
     paintHighlights(g);
     paintCoords(g);
     paintStates(g);
@@ -951,7 +955,7 @@ public final class BoardCanvas extends JComponent {
     long sig = 1;
     for (Hex h : b.allHexes()) sig = sig * 31 + b.terrain(h).ordinal();
     return Arrays.asList(gm, b, gm.scenario, sig, flipped, boardArt(), boardW(), boardH(),
-        sideColor(Side.TOP).getRGB(), sideColor(Side.BOTTOM).getRGB(), I18n.side(gm, Side.TOP), I18n.side(gm, Side.BOTTOM));
+        sideColor(Side.TOP).getRGB(), sideColor(Side.BOTTOM).getRGB(), I18n.side(gm, Side.TOP), I18n.side(gm, Side.BOTTOM), edgeBannersOn());
   }
   /**
    * The battlefield tilted, as seen from the player's chair (core TiltView; CCA UE and CCN UE): g is in tilt units. The
@@ -965,6 +969,7 @@ public final class BoardCanvas extends JComponent {
     tilt.paintBoard(g, layerKey(), this::paintBoard, -R, -R, boardW() + R, boardH() + R, view, this::repaint);
     ProjectingGraphics pg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
     try {
+      paintEdgeBanners(pg);   // lying on the table's edge
       paintHighlights(pg);
       paintCoords(pg);
       paintStates(pg);
@@ -1014,7 +1019,8 @@ public final class BoardCanvas extends JComponent {
     for (Side sd : Side.values()) {   // side bands, named for the army whose baseline they border
       boolean top = (sd == Side.TOP) != flipped;
       double y = top ? 0 : boardH() - BAND;
-      ccue.ui.EdgeBands.band(g, new Rectangle2D.Double(0, y, boardW(), BAND), I18n.side(gm, sd), sideColor(sd));   // core v0.127.0
+      boolean plate = edgeBannersOn();   // the banners along the edge take the middle: the name on a plate at the left end (as CCN UE)
+      ccue.ui.EdgeBands.band(g, new Rectangle2D.Double(0, y, boardW(), BAND), plate ? null : I18n.side(gm, sd), sideColor(sd));   // core v0.127.0
     }
     BufferedImage art = boardArt();
     if (art != null) {
@@ -1033,6 +1039,125 @@ public final class BoardCanvas extends JComponent {
       if (b.terrain(h) == Terrain.CLEAR && sc.terrain.containsKey(h) && sc.terrain.get(h) != Terrain.CLEAR) continue;   // a captured command tent, a razed village
       tile(g, h, e.getValue()[0], Integer.parseInt(e.getValue()[1]));
     }
+  }
+  // ---------------------------------------------------------------- Victory Banners along the board's edge
+
+  /** The banners drawn along the edges just now: their cells (board units), hovers and sides, for the hover and the click. */
+  final List<Rectangle2D> edgeRects = new ArrayList<>(); final List<String> edgeTips = new ArrayList<>(); final List<Side> edgeSides = new ArrayList<>();
+  /** The band's name plates, while the banners are along the edge (the name moves to the plate at the band's left end). */
+  boolean edgeBannersOn() { Game gm = g(); return gm != null && ViewOptions.on(Opt.EDGE_BANNERS) && !film; }
+  /**
+   * Victory Banners along the board's edge (core standard, core {@code ccue.ui.EdgeBanners}, v0.134.0; from CCN UE): each
+   * side's banners won lie in the margin beyond its home row of hexes, one in each notch after a hex, in the order won: an
+   * eliminated unit's block at its battlefield size with its strength when eliminated, a lost leader's block, an
+   * objective's tile with a bright banner (an hourglass while held for the moment), a plain banner for anything else; grey
+   * banners in the places still to fill. Hover for details; a click opens the side's Banner track.
+   */
+  void paintEdgeBanners(Graphics2D g) {
+    edgeRects.clear(); edgeTips.clear(); edgeSides.clear();
+    Game gm = g(); if (!edgeBannersOn()) return;
+    double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+    for (Hex h : gm.board.allHexes()) { double y = centre(h).getY(); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+    List<Double> topX = new ArrayList<>(), botX = new ArrayList<>();
+    for (Hex h : gm.board.allHexes()) { Point2D c = centre(h); if (Math.abs(c.getY() - minY) < 1) topX.add(c.getX()); if (Math.abs(c.getY() - maxY) < 1) botX.add(c.getX()); }
+    Collections.sort(topX); Collections.sort(botX);
+    Graphics2D g2 = (Graphics2D) g.create();
+    try {
+      g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+      g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      for (Side sd : Side.values()) {
+        boolean bottom = (sd == Side.BOTTOM) != flipped;
+        List<Double> ax = bottom ? botX : topX;
+        double apex = bottom ? maxY + R / 2 : minY - R / 2, edge = bottom ? boardH() : 0;   // the notches' line; the table's edge
+        List<Msg> log = gm.bannerLog(sd); List<int[]> info = gm.bannerInfo(sd);
+        List<Object[]> marks = new ArrayList<>();   // {piece or null, strength, objective index or -1, temporary, tip}
+        for (int i = 0; i < log.size(); i++) {
+          Msg m = log.get(i); int[] in = i < info.size() ? info.get(i) : null;
+          Piece p = "banner.piece".equals(m.key) && m.args.length > 0 && m.args[0] instanceof Msg.P ? gm.piece(((Msg.P) m.args[0]).id) : null;
+          String under = in != null && in[0] > 0 ? " \u2014 " + I18n.t("ui.track.turn", (in[0] + 1) / 2) : "";
+          if (p != null) marks.add(new Object[] { p, in == null ? 0 : in[1], -1, false,
+              (p.isLeader() ? I18n.t("ui.track.leader", I18n.piece(gm, p)) : I18n.t("ui.track.unit", I18n.piece(gm, p), in == null ? 0 : in[1])) + under });
+          else marks.add(new Object[] { null, 0, -1, false, I18n.r(gm, m) + under });
+        }
+        int permanent = gm.banners(sd) - gm.heldObjectiveBanners(sd);
+        while (marks.size() < permanent) marks.add(new Object[] { null, 0, -1, false, I18n.t("ui.track.banner") });
+        for (int[] h : gm.heldObjectives(sd)) for (int k = 0; k < h[1]; k++)
+          marks.add(new Object[] { null, 0, h[0], true, I18n.t("ui.track.held", BannerTrack.objectiveName(gm, h[0])) });
+        int count = Math.max(gm.bannersNeeded(sd), marks.size());
+        ccue.ui.EdgeBanners.Layout lay = ccue.ui.EdgeBanners.layout(ax, apex, edge, count, R);
+        { // the army's name on a plate in the space before the first banner (as CCN UE): as large as the margin allows
+          double tip = bottom ? maxY + R : minY - R, pad = R * 0.12, yc = (tip + edge) / 2;
+          double room = (lay != null ? lay.slots.get(0) - lay.size / 2 - (lay.layers - 1) * lay.dx : ax.isEmpty() ? boardW() / 4 : ax.get(0)) - 2 * pad;
+          double h = Math.min(Math.abs(edge - tip) * 0.74, R * 0.5); String name = I18n.side(gm, sd);
+          while (h > 10 && plateWidth(name, h) > room) h -= 0.5;
+          ccue.ui.EdgeBands.plate(g2, pad, yc, h, name, sideColor(sd), false);
+        }
+        if (lay == null) continue;
+        BufferedImage vb = bannerImage(gm, sd);
+        if (vb != null) {   // the places still to fill: a grey banner in each
+          BufferedImage gv = greyBanner(vb);
+          double ps = lay.size * 0.62, pw = vb.getWidth() >= vb.getHeight() ? ps : ps * vb.getWidth() / vb.getHeight(), ph = pw * vb.getHeight() / vb.getWidth();
+          Composite c0 = g2.getComposite(); g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.8f));
+          for (int i = marks.size(); i < gm.bannersNeeded(sd); i++) { double[] ce = lay.centre(i); g2.drawImage(gv, (int) Math.round(ce[0] - pw / 2), (int) Math.round(ce[1] - ph / 2), (int) Math.round(pw), (int) Math.round(ph), null); }
+          g2.setComposite(c0);
+        }
+        Font f = lay.badgeFont();
+        for (int i = 0; i < marks.size(); i++) {
+          Object[] mk = marks.get(i); Piece p = (Piece) mk[0]; int obj = (Integer) mk[2];
+          Rectangle2D r = lay.cell(i), hit = r;
+          if (p != null) {   // the block at its size on the battlefield, held to the margin, standing on the cell's foot
+            BufferedImage im = art(p);
+            if (im != null) {
+              double sc = Math.min(BLOCK, lay.gap * 0.9 / im.getHeight());   // one block at its true size (leaders too)
+              double w = im.getWidth() * sc, h = im.getHeight() * sc, ix = r.getCenterX() - w / 2, iy = r.getMaxY() - h;
+              g2.drawImage(im, (int) Math.round(ix), (int) Math.round(iy), (int) Math.round(w), (int) Math.round(h), null);
+              hit = new Rectangle2D.Double(ix, iy, w, h);
+              if (!p.isLeader() && (Integer) mk[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) ccue.ui.BannerTrack.badge(g2, String.valueOf(mk[1]), hit.getBounds(), f);
+            }
+          } else if (obj >= 0) ccue.ui.EdgeBanners.objective(g2, objectiveTile(gm, obj), vb, r, (Boolean) mk[3]);
+          else if (vb != null) {
+            double sc = Math.min(lay.size / vb.getWidth(), lay.size / vb.getHeight()) * 0.62, w = vb.getWidth() * sc, h = vb.getHeight() * sc;
+            g2.drawImage(vb, (int) Math.round(r.getCenterX() - w / 2), (int) Math.round(r.getCenterY() - h / 2), (int) Math.round(w), (int) Math.round(h), null);
+          }
+          edgeRects.add(hit); edgeTips.add((String) mk[4]); edgeSides.add(sd);
+        }
+      }
+    } finally { g2.dispose(); }
+  }
+  /** An objective's terrain tile (its first hex's), for its banner along the edge; null when it has none. */
+  BufferedImage objectiveTile(Game gm, int i) {
+    if (i < 0 || i >= gm.scenario.objectives.size()) return null;
+    for (Hex h : gm.scenario.objectives.get(i).hexes) {
+      String[] t = gm.scenario.tiles.get(h); if (t == null) continue;
+      BufferedImage im = Art.get(t[0]); if (im == null) im = Art.get(t[0].replace('_', ' '));
+      if (im != null) return im;
+    }
+    return null;
+  }
+  private static final Map<BufferedImage, BufferedImage> GREY = new WeakHashMap<>();
+  static BufferedImage greyBanner(BufferedImage im) {
+    return GREY.computeIfAbsent(im, a -> {
+      BufferedImage out = new BufferedImage(a.getWidth(), a.getHeight(), BufferedImage.TYPE_INT_ARGB);
+      for (int y = 0; y < a.getHeight(); y++) for (int x = 0; x < a.getWidth(); x++) {
+        int c = a.getRGB(x, y), al = c >>> 24, l = (int) (0.3 * ((c >> 16) & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255));
+        l = 150 + l / 3; out.setRGB(x, y, (al << 24) | (l << 16) | (l << 8) | l);
+      }
+      return out;
+    });
+  }
+  static double plateWidth(String name, double h) {
+    BufferedImage im = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB); Graphics2D g = im.createGraphics();
+    try { g.setFont(new Font("Serif", Font.BOLD, Math.max(9, (int) Math.round(h * 0.66)))); return g.getFontMetrics().stringWidth(name.toUpperCase(Locale.ROOT)) + h * 0.9; }
+    finally { g.dispose(); }
+  }
+  /** For tests: the banners drawn along the edges at the last paint. */
+  public int edgeBannerCount() { return edgeRects.size(); }
+  /** The banner along the edge under a point on this canvas: its index, or -1. */
+  int edgeBannerAt(Point pt) {
+    if (edgeRects.isEmpty() || tilting()) return -1;
+    Point2D b = toBoard(pt.x, pt.y);
+    for (int i = edgeRects.size() - 1; i >= 0; i--) if (edgeRects.get(i).contains(b)) return i;
+    return -1;
   }
   /** A terrain tile (130 × 150, pointy-topped) on a hex, turned k × 60° clockwise (half a turn more on a turned board). */
   void tile(Graphics2D g, Hex h, String file, int k) {
