@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.69";
+  public static final String VERSION = "0.0.70";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -2160,7 +2160,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   // ---------------------------------------------------------------- UI
 
-  void show(String card) { SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed); ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint(); }
+  void show(String card) { ccue.ui.ChatPlace.offBoard = !"game".equals(card);   // core v0.158.0: Window › Chat greyed off the battlefield
+    SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed); ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint(); }
 
   ScenarioBrowser browser;
   void showStart() {

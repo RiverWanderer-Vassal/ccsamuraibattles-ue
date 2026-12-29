@@ -19,8 +19,11 @@ public final class PlayerAids {
   /** One printed sheet, whole, in core's viewer (v0.156.0, standard "Player aids are whole sheets"): opens with the whole
    *  sheet in view, wheel zoom at the pointer, drag, double-click fits; Zoom out, Zoom in, Whole sheet, Full width. */
   static Component page(String img) {
-    BufferedImage im = Art.get(img); if (im == null) return null;
-    return new ccue.ui.AidViewer(new Dimension(im.getWidth(), im.getHeight()), () -> im, (k, a) -> I18n.t(k, a));
+    for (String name : img.split("\\|")) {   // "sharp|fallback": the 300 dpi GMT sheet (0.0.70) where the module has it, else the old chart
+      Dimension d = Art.size(name); if (d == null) continue;
+      return new ccue.ui.AidViewer(d, () -> Art.fresh(name), (k, a) -> I18n.t(k, a));
+    }
+    return null;
   }
   /** Several printed pages as sub-tabs (those present). */
   /** Pages with their own tab names (null when none of the images is in the module). */
@@ -53,9 +56,9 @@ public final class PlayerAids {
     frame = new JFrame(I18n.t("ui.aids.title"));
     JTabbedPane tabs = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
     if (cur != null) { JScrollPane sp = new JScrollPane(BattleNotes.pane(cur.scenario, cur)); sp.getVerticalScrollBar().setUnitIncrement(20); tabs.addTab(I18n.t("ui.panel.battleNotes"), sp); }
-    add(tabs, I18n.t("ui.aids.reference"), pages("ChartUnit1Base950.png", "ChartUnit2Base950.png"));
-    add(tabs, I18n.t("ui.aids.terrain"), page("ChartTerrainBase950.png"));
-    add(tabs, I18n.t("ui.aids.dice"), page("ChartDiceBase950.png"));
+    add(tabs, I18n.t("ui.aids.reference"), pages("ChartUnit1.jpg|ChartUnit1Base950.png", "ChartUnit2.jpg|ChartUnit2Base950.png"));
+    add(tabs, I18n.t("ui.aids.terrain"), page("ChartTerrain.jpg|ChartTerrainBase950.png"));
+    add(tabs, I18n.t("ui.aids.dice"), page("ChartDice.jpg|ChartDiceBase950.png"));
     if (tabs.getTabCount() == 0) tabs.addTab(I18n.t("ui.aids.tab"), new JLabel(I18n.t("ui.aids.missing"), SwingConstants.CENTER));
     int at = lastTab == null ? -1 : tabs.indexOfTab(lastTab);   // opens on the last page used (keyboard standard)
     if (at >= 0) tabs.setSelectedIndex(at);

@@ -438,6 +438,60 @@ public class CCSBHarness {
     SwingUtilities.invokeAndWait(() -> h.press(ccue.ui.MapButtons.Kind.WINDOW)); idle();
     log.println("MAP window opened " + win + " closed " + !ccue.ui.BattlefieldWindow.isOpen());
     log.println(ok && entries > 3 && text.contains(sel.code) && win && !ccue.ui.BattlefieldWindow.isOpen() ? "RESULT OK map" : "RESULT FAIL map");
+    toursCheck(gm, sb, out);
+  }
+  /** The browser's hover cards on the preview, its four map tours (lit hexes, card, text), and the sharp player aids. */
+  static void toursCheck(GameModule gm, ccsbue.ui.ScenarioBrowser sb, String out) throws Exception {
+    java.lang.reflect.Field pv = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("preview"); pv.setAccessible(true);
+    Object fi = pv.get(sb); Class<?> fc = fi.getClass();
+    java.lang.reflect.Field prf = fc.getDeclaredField("probe"); prf.setAccessible(true);
+    ccsbue.ui.BoardCanvas probe = (ccsbue.ui.BoardCanvas) prf.get(fi);
+    // hover: find a pane point over a unit (the picture's point mapped back), move there, show the card
+    boolean card = false;
+    if (probe != null) {
+      java.lang.reflect.Method ti = fc.getDeclaredMethod("toImage", int.class, int.class); ti.setAccessible(true);
+      java.lang.reflect.Method pa = fc.getDeclaredMethod("probeAt", Point.class); pa.setAccessible(true);
+      java.lang.reflect.Method sc = fc.getDeclaredMethod("showCard"); sc.setAccessible(true);
+      java.lang.reflect.Field lm = fc.getDeclaredField("lastMouse"); lm.setAccessible(true);
+      java.lang.reflect.Field hh = fc.getDeclaredField("hoverHex"); hh.setAccessible(true);
+      java.lang.reflect.Field mk = ccsbue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
+      JComponent pane = (JComponent) fi; Point hit = null;
+      for (int y = 20; y < pane.getHeight() - 20 && hit == null; y += 6) for (int x = 20; x < pane.getWidth() - 60 && hit == null; x += 6) {
+        Point ip = (Point) ti.invoke(fi, x, y); Board.Hex h = probe.previewHexAt(ip);
+        if (h != null && probe.previewCard(h) instanceof JComponent && !(probe.previewCard(h) instanceof JLabel)) hit = new Point(x, y);
+      }
+      if (hit != null) { final Point fh = hit;
+        SwingUtilities.invokeAndWait(() -> { try { lm.set(fi, fh); pa.invoke(fi, fh); sc.invoke(fi); } catch (Exception e) { e.printStackTrace(log); } });
+        Thread.sleep(400); card = mk.get(null) != null;
+        log.println("TOURS hover at " + hit + " hex " + hh.get(fi) + " card shown " + card);
+        BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 810)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/t_hover.png"));
+        SwingUtilities.invokeAndWait(ccsbue.ui.Magnifier::hide);
+      } else log.println("TOURS hover: no unit found on the preview");
+    }
+    java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);
+    java.lang.reflect.Method go = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("tourGo", int.class); go.setAccessible(true);
+    java.lang.reflect.Field ss = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("tourSteps"); ss.setAccessible(true);
+    boolean tours = true;
+    for (int mode = 0; mode < 4; mode++) { final int m0 = mode;
+      SwingUtilities.invokeAndWait(() -> { try { st.invoke(sb, m0); } catch (Exception e) { e.printStackTrace(log); } }); idle(); Thread.sleep(500);
+      @SuppressWarnings("unchecked") List<ccsbue.ui.Tour.Step> steps = (List<ccsbue.ui.Tour.Step>) ss.get(sb);
+      int lit = steps.isEmpty() ? 0 : steps.get(0).lit.size();
+      snap(gm, out + "/t_" + ccsbue.ui.Tour.NAMES[mode] + "_1.png");
+      if (steps.size() > 1) { SwingUtilities.invokeAndWait(() -> { try { go.invoke(sb, 1); } catch (Exception e) { e.printStackTrace(log); } }); idle(); Thread.sleep(300); snap(gm, out + "/t_" + ccsbue.ui.Tour.NAMES[mode] + "_2.png"); }
+      log.println("TOURS " + ccsbue.ui.Tour.NAMES[mode] + ": " + steps.size() + " steps, first lights " + lit + " | " + (steps.isEmpty() ? "" : steps.get(0).text.replaceAll("<[^>]+>", "")));
+      tours &= !steps.isEmpty() && (mode == 3 || lit > 0);
+    }
+    java.lang.reflect.Method et = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("endTour"); et.setAccessible(true);
+    SwingUtilities.invokeAndWait(() -> { try { et.invoke(sb); } catch (Exception e) { e.printStackTrace(log); } }); idle();
+    // the player aids: the sharp sheets in the viewer
+    SwingUtilities.invokeAndWait(() -> ccsbue.ui.PlayerAids.show(gm.getPlayerWindow())); Thread.sleep(1500);
+    java.awt.Dimension d = ccsbue.ui.Art.size("ChartUnit1.jpg");
+    BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 1000)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/t_aids.png"));
+    log.println("TOURS aids sheet " + d);
+    JMenuBar mb = gm.getPlayerWindow().getJMenuBar(); String win = "";
+    for (int i = 0; mb != null && i < mb.getMenuCount(); i++) { JMenu mm = mb.getMenu(i); if (mm != null && mm.getText().startsWith("Window")) { mm.getPopupMenu(); for (Component c : mm.getMenuComponents()) if (c instanceof JMenuItem) { win += ((JMenuItem) c).getText() + (((JMenuItem) c).isEnabled() ? "" : "(off)") + "; "; } } }
+    log.println("TOURS window menu: " + win);
+    log.println(card && tours && d != null && d.width == 3300 ? "RESULT OK tours" : "RESULT FAIL tours");
   }
   static void tourCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);

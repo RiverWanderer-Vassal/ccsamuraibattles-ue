@@ -27,6 +27,22 @@ public final class Art {
     } catch (Exception e) { return null; }
   }
 
+  /** A picture read afresh and not kept (a big player aid sheet: only while its viewer shows it), or null. */
+  public static BufferedImage fresh(String name) {
+    try (InputStream in = loader.apply(name)) { return in == null ? null : ImageIO.read(in); } catch (Exception e) { return null; }
+  }
+  /** A picture's size without reading its pixels, or null when it is not in the module. */
+  public static java.awt.Dimension size(String name) {
+    try (InputStream in = loader.apply(name)) {
+      if (in == null) return null;
+      try (javax.imageio.stream.ImageInputStream ii = ImageIO.createImageInputStream(in)) {
+        java.util.Iterator<javax.imageio.ImageReader> rs = ImageIO.getImageReaders(ii); if (!rs.hasNext()) return null;
+        javax.imageio.ImageReader r = rs.next();
+        try { r.setInput(ii); return new java.awt.Dimension(r.getWidth(0), r.getHeight(0)); } finally { r.dispose(); }
+      }
+    } catch (Exception e) { return null; }
+  }
+
   public static BufferedImage get(String name) {
     BufferedImage b = cache.get(name);
     if (b != null) return b == MISSING ? null : b;
