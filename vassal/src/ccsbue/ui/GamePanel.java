@@ -334,6 +334,10 @@ public final class GamePanel extends JPanel {
     JButton display = new ccue.ui.ReadableButton(I18n.t("ui.panel.display")); display.setMargin(new Insets(2, 3, 2, 3));
     display.addActionListener(e -> {
       JPopupMenu m = new JPopupMenu();
+      if (changedSettings != null) {   // What I've changed: the settings away from their defaults, each with Reset (core v0.128.0)
+        JMenuItem ch = new JMenuItem(I18n.t("ui.changed.menu")); ch.setToolTipText(I18n.t("ui.changed.menuTip"));
+        ch.addActionListener(ev -> changedSettings.accept(display)); m.add(ch); m.addSeparator();
+      }
       displayItems(m);
       JMenu dbl = new JMenu(I18n.t("ui.dblclick")); dbl.setToolTipText(I18n.t("ui.dblclickTip"));
       ButtonGroup dg = new ButtonGroup();
@@ -359,6 +363,11 @@ public final class GamePanel extends JPanel {
    *  window (core BattlefieldWindow; standards "The battlefield in a window of its own", as CCA UE). */
   final JPanel centreSlot = new JPanel(new BorderLayout());
   /** The battlefield (with its prompt) into a window of its own, or back (the map's window button, F6). */
+  /** The dice tray in its own window (core DiceTrayWindow). */
+  final DiceTrayWindow diceTray = new DiceTrayWindow(this);
+  /** Opens What I've changed (set by the module). */
+  public static java.util.function.Consumer<Component> changedSettings;
+  public void toggleDiceTray() { diceTray.toggle(); board.repaint(); }
   public void toggleBattleWindow() {
     if (ccue.ui.BattlefieldWindow.isOpen()) { ccue.ui.BattlefieldWindow.close(true); return; }
     ccue.ui.BattlefieldWindow.setWanted(true);
@@ -558,7 +567,7 @@ public final class GamePanel extends JPanel {
     placeHands();
   }
   /** The game closed: close its windows without changing where the player keeps them. */
-  public void closeWindows() { BannerTrack.closeAll();
+  public void closeWindows() { BannerTrack.closeAll(); diceTray.close();
     if (logWin != null) { JDialog w = logWin; putLogBack(); w.dispose(); }
     if (handWin != null) { JDialog w = handWin; w.remove(hand); handWin = null; w.dispose(); placed = null; placeHands(); }
   }
@@ -606,7 +615,7 @@ public final class GamePanel extends JPanel {
     }
     if (botBar != null) botBar.refresh();
     if (ccue.ui.RollPreview.up() && g.historySize() != board.previewAt) ccue.ui.RollPreview.close();   // the game moved on: the preview goes
-    Sounds.update(g); board.animateNewRolls(); board.animateMoves(); BannerTrack.refreshAll(); c.afterRefresh();
+    Sounds.update(g); board.animateNewRolls(); board.animateMoves(); BannerTrack.refreshAll(); diceTray.update(); c.afterRefresh();
     if (!tourShown && g.historySize() == 0 && c.tourWanted()) { tourShown = true; tourStep = 0; }   // set out for its tour, not yet started
     if (g.historySize() > 0 && wasSetOut) tourStep = -1;   // started (from the tour or not): the tour has done its job
     wasSetOut = g.historySize() == 0;

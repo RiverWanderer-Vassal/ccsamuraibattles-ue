@@ -312,6 +312,8 @@ public final class Game {
   boolean objectiveBanner;
   public String endReason() { return endReason; }
   /** The temporary objective banners held now (they are not in the banner log). */
+  /** The temporary objective banners held now, by objective: {objective index, banners}. */
+  public List<int[]> heldObjectives(Side s) { List<int[]> r = new ArrayList<>(); for (Map.Entry<String, Integer> e : objectiveHeld.entrySet()) if (e.getKey().endsWith(":" + s) && e.getValue() > 0) r.add(new int[] { Integer.parseInt(e.getKey().substring(0, e.getKey().indexOf(':'))), e.getValue() }); return r; }
   public int heldObjectiveBanners(Side s) { int n = 0; for (Map.Entry<String, Integer> e : objectiveHeld.entrySet()) if (e.getKey().endsWith(":" + s)) n += e.getValue(); return n; }
   public List<Roll> rolls() { return Collections.unmodifiableList(rolls); }
   public List<Msg> bannerLog(Side s) { return Collections.unmodifiableList(bannerLog.get(s)); }

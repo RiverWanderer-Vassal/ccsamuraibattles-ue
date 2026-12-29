@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.50";
+  public static final String VERSION = "0.0.51";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -355,6 +355,18 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
    * and nothing in a game writes back to them (in-game choices are for that game only).
    */
   final List<Runnable> prefsApply = new ArrayList<>();
+  /** Every setting of this module shown in Preferences, with its default: (configurer, default) pairs, for What I've
+   *  changed (core ChangedSettings, v0.128.0). Vassal's own settings are left alone. */
+  final List<Object[]> restorable = new ArrayList<>();
+  final ccue.vassal.ChangedSettings.Host changedHost = new ccue.vassal.ChangedSettings.Host() {
+    public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+    public String where(String key) {
+      for (ViewOptions.Opt o : GAME_OPTS) if (key.startsWith("ccsbue." + o.name())) return PREFS_TAB;
+      return key.equals("ccsbue.DICE_URL") ? PREFS_TAB : UI_TAB;
+    }
+    public String name(VASSAL.configure.Configurer c) { String n = c.getName(); return n == null ? null : n.replace(PREF_SUB_MARK, "").trim().replaceAll(":$", ""); }
+    public String prefix() { return "ccsbue."; }
+  };
 
   @Override public void addTo(Buildable parent) {
     instance = this;
@@ -397,6 +409,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ScreenLayoutsCcsb.install(this, gm);   // a layout for each set of screens (core ScreenLayouts; standard "A layout for each set of screens")
     ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
     newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
+    // What I've changed (core ChangedSettings, v0.128.0): first on the display tab, and in the Display… menu
+    gm.getPrefs().addOption(UI_TAB, new ccue.vassal.ChangedSettings.Row(gm, changedHost, restorable, prefsApply));
+    ccsbue.ui.GamePanel.changedSettings = from -> ccue.vassal.ChangedSettings.show(gm, changedHost, restorable, prefsApply, from);
     // File > Preferences > "CCSB UE: Display" and "CCSB UE: Game set-up" (persisted by VASSAL); starting values only
     java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
@@ -411,14 +426,14 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
         pick.addPropertyChangeListener(e -> { boolean v = onT.equals(pick.getValueString()); stored.setValue(v); ViewOptions.setQuiet(o, v); });
         stored.addPropertyChangeListener(e -> { boolean v = Boolean.TRUE.equals(stored.booleanValue()); ViewOptions.setQuiet(o, v); String t = v ? onT : offT; if (!t.equals(pick.getValueString())) pick.setValue(t); });
-        optCfgs.put(o, pick);
+        optCfgs.put(o, pick); restorable.add(new Object[] { pick, o.def ? onT : offT });
         continue;
       }
       // a sub-option under its parent with the branch mark (core standard of 14 Dec 2026)
       VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + o.text(), o.def);
       gm.getPrefs().addOption(GAME_OPTS.contains(o) ? PREFS_TAB : UI_TAB, cfg);
       prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
-      optCfgs.put(o, cfg);
+      optCfgs.put(o, cfg); restorable.add(new Object[] { cfg, o.def });
     }
     for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) {   // greyed while the parent is off
       VASSAL.configure.Configurer child = optCfgs.get(e.getKey()), up = optCfgs.get(e.getValue());
@@ -432,7 +447,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     { final String[] gk = { "AUTO", "FULL", "LIGHT" }; final String[] gn = new String[3];
       for (int i = 0; i < 3; i++) gn[i] = I18n.t("ui.light." + gk[i]);
       VASSAL.configure.StringEnumConfigurer gc = new VASSAL.configure.StringEnumConfigurer("ccsbue.GRAPHICS", I18n.t("ui.light.pref"), gn);
-      gc.setValue(gn[0]); gm.getPrefs().addOption(UI_TAB, gc);
+      gc.setValue(gn[0]); gm.getPrefs().addOption(UI_TAB, gc); restorable.add(new Object[] { gc, gn[0] });
       Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, Arrays.asList(gn).indexOf(gc.getValueString()))]));
       ap.run(); gc.addPropertyChangeListener(e -> ap.run());
       // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
@@ -454,7 +469,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     { final String[] ak = { "FIRST_GAMES", "ALWAYS", "NEVER" }; final String[] an = new String[3];
       for (int i = 0; i < 3; i++) an[i] = I18n.t("ui.attention." + ak[i]);
       VASSAL.configure.StringEnumConfigurer ac = new VASSAL.configure.StringEnumConfigurer("ccsbue.PROMPT_ATTENTION", I18n.t("ui.attention.pref"), an);
-      ac.setValue(an[0]); gm.getPrefs().addOption(UI_TAB, ac);
+      ac.setValue(an[0]); gm.getPrefs().addOption(UI_TAB, ac); restorable.add(new Object[] { ac, an[0] });
+      prefsApply.add(() -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, Arrays.asList(an).indexOf(ac.getValueString()))])));
       Runnable ap = () -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, Arrays.asList(an).indexOf(ac.getValueString()))]));
       ap.run(); ac.addPropertyChangeListener(e -> ap.run());
     }
@@ -482,7 +498,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.dblclick." + modes[i]);
       VASSAL.configure.StringEnumConfigurer dc = new VASSAL.configure.StringEnumConfigurer("ccsbue.DOUBLE_CLICK", I18n.t("ui.dblclick"), labels);
       dc.setValue(labels[2]);
-      gm.getPrefs().addOption(UI_TAB, dc);
+      gm.getPrefs().addOption(UI_TAB, dc); restorable.add(new Object[] { dc, labels[2] });
       prefsApply.add(() -> { String v = dc.getValueString(); for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ViewOptions.setDoubleClick(modes[i], false); });
       ViewOptions.setDoubleClickSaver(null);
       saveDoubleClick = m -> { for (int i = 0; i < modes.length; i++) if (modes[i].equals(m)) { dc.setValue(labels[i]); savePrefs(); } };
