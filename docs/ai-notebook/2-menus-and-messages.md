@@ -742,8 +742,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## setup.opponent
 
-- The computer (VarRobot) [setup.opponent.COMPUTER]
-- New games open with VarRobot on the other side. [setup.opponent.COMPUTER.text]
+- The computer (Varrobot) [setup.opponent.COMPUTER]
+- New games open with Varrobot on the other side. [setup.opponent.COMPUTER.text]
 - A person by email [setup.opponent.EMAIL]
 - New games open on By email. [setup.opponent.EMAIL.text]
 - A person online [setup.opponent.ONLINE]
@@ -885,7 +885,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - At the table [table.players]
 - {0} change(s) at the end of the turn [table.queued]
 - Ready [table.ready]
-- VarRobot plays {0} [table.robotFor]
+- Varrobot plays {0} [table.robotFor]
 - Who holds {0}? [table.seatOn]
 - Start [table.start]
 - Starts when every army has a CiC, everyone seated is Ready and everyone runs the same version. [table.startTip]
@@ -914,8 +914,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is Ready [table.event.ready]
 - {0} is not Ready [table.event.ready.off]
 - {0} was refused: {1} [table.event.refused]
-- VarRobot plays {0} [table.event.robot]
-- VarRobot no longer plays {0} [table.event.robot.off]
+- Varrobot plays {0} [table.event.robot]
+- Varrobot no longer plays {0} [table.event.robot.off]
 - {0} holds {1} [table.event.seated]
 - The game started [table.event.started]
 - {0} took {1} [table.event.took]
@@ -968,7 +968,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.ai
 
 - The computer could not choose: {0}. It will try again. [ui.ai.failed]
-- Computer: VarRobot (Standard) [ui.ai.level.STANDARD]
+- Computer: Varrobot (Standard) [ui.ai.level.STANDARD]
 - This game was started against a computer player ({0}) that this module does not have: play its side yourself, or open the game in a module that has it. [ui.ai.unavailable]
 - {0}: {1} [ui.ai.why]
 
@@ -1023,6 +1023,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Terrain Effects Chart [ui.aids.terrain]
 - Player Aids — Commands & Colors: Samurai Battles [ui.aids.title]
 
+## ui.aidview
+
+- Wheel to zoom at the pointer, drag to move, double-click for the whole sheet. [ui.aidview.hint]
+- Zoom in [ui.aidview.in]
+- Zoom out [ui.aidview.out]
+- Whole sheet [ui.aidview.whole]
+- Full width [ui.aidview.width]
+
 ## ui.alpha
 
 - To play in English: open the module's {0}, choose General › Language, pick English, then restart Vassal. Please write problem reports in English. [ui.alpha.langHow]
@@ -1051,6 +1059,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Yes, strongly in my first games [ui.attention.FIRST_GAMES]
 - No [ui.attention.NEVER]
 - Draw my eye to the game's questions [ui.attention.pref]
+
+## ui.battleWin
+
+- Put the battlefield back in the main window [ui.battleWin.backTip]
+- The battlefield in a window of its own (F6 switches windows) [ui.battleWin.openTip]
 
 ## ui.board
 
@@ -1110,6 +1123,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.browser
 
+- Flat view: the battlefield seen from above [ui.browser.btn.flat]
+- Back to the map [ui.browser.btn.listOff]
+- Game pieces: the list of what to set out, counted by type [ui.browser.btn.listOn]
+- Save this list as a text file… [ui.browser.btn.savePieces]
+- Save the Game pieces list as a text file (show the list first) [ui.browser.btn.savePiecesOff]
+- Show the units and Leaders again [ui.browser.btn.showPieces]
+- Swap the view: the other side's army at the bottom [ui.browser.btn.swap]
+- Terrain only: hide the units and Leaders [ui.browser.btn.terrainOnly]
+- Tilted 3D view: the battlefield as seen from your chair at the table, the blocks standing up [ui.browser.btn.tilt]
 - Armies [ui.browser.by.army]
 - Game box / designer [ui.browser.by.collection]
 - Year [ui.browser.by.year]
@@ -1128,7 +1150,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Options [ui.browser.grp.options]
 - Players [ui.browser.grp.players]
 - Hidden hands [ui.browser.hiddenHands]
-- The Command cards are dealt online, so neither computer holds the other player's hand: your opponent's cards are only backs until they are played. Needs online dice; untick for a casual game. Not used against VarRobot. The Dragon cards are not hidden this way. [ui.browser.hiddenHandsTip]
+- The Command cards are dealt online, so neither computer holds the other player's hand: your opponent's cards are only backs until they are played. Needs online dice; untick for a casual game. Not used against Varrobot. The Dragon cards are not hidden this way. [ui.browser.hiddenHandsTip]
 - Historical command [ui.browser.historical]
 - Optional Epic Ancients II rule: the Overall Commander briefs his Field Generals once before play; after that he speaks to them only briefly, and only on Army Command turns. [ui.browser.historicalTip]
 - Length: [ui.browser.len]
@@ -1549,14 +1571,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Play a Command card. Your turn starts with one card from your hand. Most cards order units in one section (Left Flank, Center or Right Flank); the card says how many. Click a card, or drag it onto the battlefield. [ui.first.hint.PLAY_CARD]
 - Your answer. Read the question above the battlefield and pick a button; each button's tooltip explains it. [ui.first.hint.RESPOND]
 - Retreat. Each flag moves your unit one hex back toward your own side of the battlefield. Pick one of the lit hexes. A unit that cannot retreat loses a block for each hex it cannot move. [ui.first.hint.RETREAT]
-- VarRobot's turn. Watch its card, moves and battles; the log beside the battlefield says what happened. Your turn starts when it is done. [ui.first.hint.WAIT]
-- Hints in my first battle against VarRobot [ui.first.hints]
+- Varrobot's turn. Watch its card, moves and battles; the log beside the battlefield says what happened. Your turn starts when it is done. [ui.first.hint.WAIT]
+- Hints in my first battle against Varrobot [ui.first.hints]
 - Hints [ui.first.hintsTitle]
-- Your first battle against VarRobot, the computer opponent: a small, even battle from the base game, with a hint for each step of your turn. [ui.first.intro]
+- Your first battle against Varrobot, the computer opponent: a small, even battle from the base game, with a hint for each step of your turn. [ui.first.intro]
 - Don't show Start here again [ui.first.never]
 - first to {0} banners [ui.first.scenario]
 - Fight your first battle [ui.first.step3]
-- Pick a battle. You get a side at random against VarRobot. [ui.first.step3Text]
+- Pick a battle. You get a side at random against Varrobot. [ui.first.step3Text]
 - No more hints [ui.first.stop]
 - suggested for you [ui.first.suggested]
 - Your first battle [ui.first.title]
@@ -2153,6 +2175,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - H&F {0} · Dragon {1} [ui.panel.honorDragons]
 - Ignore {0|one:# flag|other:# flags} [ui.panel.ignoreFlags]
 - IN PLAY [ui.panel.inPlay]
+- Inspire again: +{0|one:# die|other:# dice} (1 Honor & Fortune) [ui.panel.inspireMore]
+- Inspire: +{0|one:# die|other:# dice} (1 Honor & Fortune) [ui.panel.inspirePlus]
 - Keep {0} [ui.panel.keepCard]
 - Keep them [ui.panel.keepDragons]
 - {0|one:# unit can still battle|other:# units can still battle} [ui.panel.leftBattle]
@@ -2197,6 +2221,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Off the battlefield [ui.panel.retreatOff]
 - Roll the dice [ui.panel.rollDice]
 - Roll the leader check [ui.panel.rollLeaderCheck]
+- Roll {0|one:# die|other:# dice} [ui.panel.rollN]
+- Roll {0|one:# die|other:# dice} ({1|one:# die|other:# dice} from Inspire) [ui.panel.rollNInspired]
 - Finished [ui.panel.seatReady]
 - Tell your Overall Commander you have finished this step; he moves the game on. [ui.panel.seatReadyTip]
 - the selected unit [ui.panel.selectedUnit]
@@ -2241,6 +2267,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Blocks [ui.pieces.BLOCKS]
 - Figures [ui.pieces.FIGURES]
 - Labels (one counter for each unit) [ui.pieces.LABELS]
+- {0} × {1} [ui.pieces.count]
+- game pieces [ui.pieces.fileName]
+- Leaders ({0}) [ui.pieces.leaders]
+- {0} Leaders ({1}) [ui.pieces.leadersOf]
+- The list could not be saved: {0} [ui.pieces.saveFailed]
+- Save the game pieces list [ui.pieces.saveTitle]
+- Terrain ({0} tiles) [ui.pieces.terrain]
+- Commands & Colors: Samurai Battles — game pieces [ui.pieces.textTitle]
+- Units ({0}) [ui.pieces.units]
 
 ## ui.placeNames
 
@@ -2525,6 +2560,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.tour
 
 - Commander: {0}. [ui.tour.commander]
+- The river can be crossed only at its fords and bridges. [ui.tour.crossings]
 - Scenario tour before a game [ui.tour.mode]
 - Always [ui.tour.mode.ALWAYS]
 - The first time I play the scenario [ui.tour.mode.FIRST]
