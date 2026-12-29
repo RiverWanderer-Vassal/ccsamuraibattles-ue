@@ -339,6 +339,15 @@ public final class BoardCanvas extends JComponent {
     return im;
   }
 
+  /** The hover's rules note: the picked unit over a hex the rules refuse it (cached while the pointer stays); else null. */
+  final ccue.engine.RulesNote.Hover<Game, Piece, Hex> ruleHover = new ccue.engine.RulesNote.Hover<>(RuleNotes.SOURCE);
+  String ruleNoteAt(Hex h) {
+    Game gm = g(); if (gm == null || h == null || selected == null || panel == null || film) return null;
+    Decision d = gm.decision(); if (d == null || !c.canActOn(d)) return null;
+    Piece p = gm.piece(selected);
+    return p == null ? null : ruleHover.at(gm, p, RuleNotes.kindNow(gm), h, gm.historySize());
+  }
+
   BoardCanvas(GamePanel panel, Controller c) {
     this.panel = panel; this.c = c;
     setOpaque(true);
@@ -351,6 +360,7 @@ public final class BoardCanvas extends JComponent {
         if (bt != null) { if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; }
         if (shelfHover(e.getPoint())) return;
         Hex h = overlayAt(e.getPoint()) ? null : hexAt(e.getPoint());   // no hover card under an overlay
+        setToolTipText(ruleNoteAt(h));   // a picked unit over a hex the rules refuse it: why not (core RulesNote)
         if (!Objects.equals(h, hover)) { hover = h; Magnifier.hide(); hoverTimer.setInitialDelay(ViewOptions.hoverDelay()); hoverTimer.restart(); repaint(); }
       }
       @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
@@ -674,6 +684,7 @@ public final class BoardCanvas extends JComponent {
     paintStates(g);
     if (ViewOptions.on(Opt.ARROWS)) paintCameFrom(g);
     paintPieces(g);
+    if (ViewOptions.on(Opt.MOVE_SIGNS)) paintMoveSigns(g);
     paintLosses(g);
     paintLabels(g);
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
@@ -922,6 +933,22 @@ public final class BoardCanvas extends JComponent {
   /** Where a unit came from (standards, Mark 9 Nov 2026): pointing at a unit or Leader that has moved this turn shows,
    *  in the movement and combat phases, the hex it started the turn on (a faint dotted blue outline) and a faint
    *  dotted line from there to where it is. */
+  /** Movement signs (core standards, MoveSigns; Mark, 20 Nov 2026): while a picked unit's reachable hexes show, each
+   *  carries at its upper right a Stop sign where the terrain stops its movement and a No Battle sign where it could not
+   *  battle after moving there, as its move would work it out (nothing changed). */
+  void paintMoveSigns(Graphics2D g) {
+    Decision d = g().decision();
+    if (d == null || d.kind != Kind.MOVE || selected == null || !c.canActOn(d) || (panel != null && !panel.tourHexes().isEmpty())) return;
+    Piece p = g().piece(selected);
+    for (Map.Entry<Hex, Integer> e : g().destinations(p).entrySet()) {
+      if (e.getValue() == 0) continue;
+      boolean[] s = g().moveSigns(p, e.getKey(), e.getValue());
+      if (!s[0] && !s[1]) continue;
+      Point2D ct = centre(e.getKey());
+      ccue.ui.MoveSigns.paint(g, ct.getX(), ct.getY(), R, s[0], s[1]);
+    }
+  }
+
   void paintCameFrom(Graphics2D g) {
     Game gm = g();
     if (gm.historySize() == 0 || hover == null) return;
@@ -1632,6 +1659,10 @@ public final class BoardCanvas extends JComponent {
           if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id) && !g().destinations(g().piece(id)).isEmpty()) selected = id;
           repaint(); return;
         }
+        if (selected != null && (u == null || !d.pieces.contains(u.id)) && (l == null || !d.pieces.contains(l.id))) {   // a picked unit, a hex it may not reach: why not (core RulesNote)
+          String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.MOVE, h);
+          if (rn != null) { panel.flash(rn); return; }
+        }
         Integer pick = null;
         if (leaderClick && (d.pieces.contains(l.id) || gm.canUnorder(l))) pick = l.id;
         else if (u != null && (d.pieces.contains(u.id) || gm.canUnorder(u))) pick = u.id;
@@ -1641,6 +1672,10 @@ public final class BoardCanvas extends JComponent {
       }
       case COMBAT: {
         if (selected != null && gm.targets(gm.piece(selected)).contains(h)) { attack(selected, h); return; }
+        if (selected != null && u != null && u.side != gm.piece(selected).side) {   // an enemy it may not attack: why not (core RulesNote)
+          String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.ATTACK, h);
+          if (rn != null) { panel.flash(rn); return; }
+        }
         selected = (u != null && (d.pieces.contains(u.id) || gm.canUnorder(u)) && !Objects.equals(selected, u.id)) ? u.id : null;   // an ordered unit may be picked to take its order back
         if (selected != null && !c.canActPiece(d, u)) { panel.flash(I18n.t("ui.panel.notYourSection")); selected = null; }
         repaint(); panel.refresh(); return;

@@ -184,6 +184,31 @@ final class Moves {
     for (int i = 0; i < x.banners && g.phase != Phase.OVER; i++) g.gainBanner(p.side, Msg.of("banner.exit", Msg.p(p)));
   }
 
+  /** The rule that bars a picked piece's move to a hex, as a rule key for a rules note ("why.far:2"), or null when it
+   *  may go there or no reason is known (core RulesNote). */
+  static String whyNot(Game g, Piece p, Hex to) {
+    if (p == null || p.hex == null || to == null || to.equals(p.hex) || destinations(g, p).containsKey(to)) return null;
+    if (!g.board.onBoard(to)) return null;
+    if (g.board.impassable(to)) return "why.terrain";
+    Piece u = g.unitAt(to);
+    if (!p.isLeader() && u != null) return "why.occupied";
+    if (p.isLeader() && u != null && u.side != p.side) return "why.enemyHex";
+    int max = allowance(g, p);
+    if (Board.distance(p.hex, to) > max) return "why.far:" + max;
+    return p.isLeader() ? null : "why.blocked";
+  }
+  /** Movement signs (core standards, MoveSigns; Mark, 20 Nov 2026): {stop, noBattle} for moving {@code p} to {@code to},
+   *  one of its destinations {@code n} hexes away: the terrain stops its movement there; it could not battle after
+   *  moving there. Read as {@link #move} reads it; nothing changed. A Leader never battles, so never a No Battle sign. */
+  static boolean[] signs(Game g, Piece p, Hex to, int n) {
+    boolean stop = n > 0 && !p.through && stops(g, p, to);
+    if (p.isLeader()) return new boolean[] { stop, false };
+    Terrain t = g.board.terrain(to);
+    boolean bar = p.noBattle || n > battleAllowance(g, p)
+        || n > 0 && (t == Terrain.BUILDING || t == Terrain.RAVINE || t == Terrain.CASTLE || (t == Terrain.FENCE || t == Terrain.PALISADE) && p.kind.cavalry());
+    return new boolean[] { stop, bar };
+  }
+
   static List<Hex> entryHexes(Game g, Piece p) { return new ArrayList<>(); }
 
   static void move(Game g, Piece p, Hex to) {

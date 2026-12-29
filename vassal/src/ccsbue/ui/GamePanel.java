@@ -97,6 +97,7 @@ public final class GamePanel extends JPanel {
     super(new BorderLayout());
     this.c = c;
     board = new BoardCanvas(this, c);
+    ccue.engine.RulesNote.prefix = I18n.t("ui.rulesNote.prefix");   // core rules notes in the game's words
     // the pointer goes by the battlefield (Pointer.java, from CCN/CCA UE)
     Pointer.board = new Pointer.Board() {
       public JComponent component() { return board; }
@@ -159,6 +160,7 @@ public final class GamePanel extends JPanel {
     });
     placeHands();
     ViewOptions.addListener(() -> SwingUtilities.invokeLater(this::refresh));
+    new javax.swing.Timer(1000, e -> { if (c.game() != null && c.clockText(Side.TOP) != null) { c.afterClockTick(); leftBar.repaint(); rightBar.repaint(); } }).start();   // the clocks tick
     new javax.swing.Timer(400, e -> { if (flashText != null && System.currentTimeMillis() > flashUntil) { flashText = null; if (c.game() != null) refreshPrompt(); } }).start();
   }
 
@@ -216,11 +218,17 @@ public final class GamePanel extends JPanel {
       am.put("ccsbueUndo", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (!FrontDoor.suppressed(undo)) undo.doClick(); } });
       im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), "ccsbueComment");   // a comment on the last action (test reports; Mark, 16 Nov 2026)
       am.put("ccsbueComment", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (comment != null) comment.run(); } });
-      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0), "ccsbueBattleWindow");   // the battlefield in its own window, or back (as CCA UE)
-      am.put("ccsbueBattleWindow", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { Window w = SwingUtilities.getWindowAncestor(GamePanel.this); if (ccue.ui.BattlefieldWindow.isOpen()) ccue.ui.BattlefieldWindow.swap(w); else toggleBattleWindow(); } });
-      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "ccsbueAids");
-      am.put("ccsbueAids", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (board.losMode) { board.setLosMode(false); return; } if (selectedCard != null) { selectedCard = null; refresh(); return; } PlayerAids.show(GamePanel.this); } });
     }
+    // Function keys wherever the focus is (core KeyRouter, standards "Function keys work wherever the focus is"; Mark,
+    // 20 Nov 2026; as CCA): F1 the player aids (again: closed), F4 the chat's typing line, F6 the battlefield in its own
+    // window (open: the other window to the front), F12 the phase's finish button; Esc from the game's own windows: line
+    // of sight off, a picked card put back, else the player aids.
+    fnKeys = new ccue.ui.KeyRouter(this, () -> c.game() != null, GamePanel::gameWindow)
+        .bind(KeyEvent.VK_F1, ccue.ui.KeyRouter.Scope.MODULE, () -> PlayerAids.toggle(this))
+        .bind(KeyEvent.VK_F6, ccue.ui.KeyRouter.Scope.MODULE, () -> { Window w = SwingUtilities.getWindowAncestor(this); if (ccue.ui.BattlefieldWindow.isOpen()) ccue.ui.BattlefieldWindow.swap(w); else toggleBattleWindow(); })
+        .bind(KeyEvent.VK_F12, ccue.ui.KeyRouter.Scope.MODULE, this::finishKey)
+        .bind(KeyEvent.VK_F4, ccue.ui.KeyRouter.Scope.MODULE, ccue.ui.ChatPlace::focus)
+        .bind(KeyEvent.VK_ESCAPE, ccue.ui.KeyRouter.Scope.GAME, () -> { if (board.losMode) { board.setLosMode(false); return; } if (selectedCard != null) { selectedCard = null; refresh(); return; } PlayerAids.show(GamePanel.this); });
     flip.addActionListener(e -> { if (c.isObserver()) { board.flipped = !board.flipped; refresh(); } });
     banner.addActionListener(e -> bannerOverride());
     concede.addActionListener(e -> concede());
@@ -293,6 +301,7 @@ public final class GamePanel extends JPanel {
         JMenuItem gg = new JMenuItem(I18n.t("ui.module.getGame")); gg.setToolTipText(I18n.t("ui.module.getGameTip")); gg.setEnabled(c.online()); gg.addActionListener(ev -> c.getGame()); m.add(gg);
         JMenuItem jg = new JMenuItem(I18n.t("ui.module.joinGame")); jg.setToolTipText(I18n.t("ui.module.joinGameTip")); jg.addActionListener(ev -> c.joinGame()); m.add(jg);
       }
+      if (gm != null && gm.historySize() > 0) { JMenuItem di = new JMenuItem(I18n.t("ui.dice.menu")); di.addActionListener(ev -> diceRecord()); m.add(di); }   // core standards "Dice record"
       if (gm != null && gm.diceGame() != null) { JMenuItem au = new JMenuItem(I18n.t("ui.panel.diceAudit")); au.addActionListener(ev -> c.openDiceAudit(gm.diceGame())); m.add(au); }
       m.show(more, 0, -m.getPreferredSize().height);
     });
@@ -639,6 +648,19 @@ public final class GamePanel extends JPanel {
     refresh();
   }
 
+  ccue.ui.KeyRouter fnKeys;
+  static boolean gameWindow(Window active, Window main) { return ccue.ui.BattlefieldWindow.isActive() || ccue.ui.KeyRouter.ownedBy(active, main); }
+  /** F12: the phase's finish button, when one shows. */
+  void finishKey() {
+    String done = I18n.t("ui.panel.doneOrdering", "\u0000"); done = done.substring(0, Math.max(0, done.indexOf('\u0000')));
+    for (Component x : promptLine.getComponents()) {
+      if (!(x instanceof JButton) || !x.isVisible()) continue;
+      String t = ccue.ui.PromptKit.text((JButton) x);
+      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || !done.isEmpty() && t.startsWith(done)) { ((JButton) x).doClick(); return; }
+    }
+  }
+  @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); }
+  @Override public void removeNotify() { if (fnKeys != null) fnKeys.stop(); if (handOver != null) handOver.dispose(); super.removeNotify(); }
   /** A message in the prompt bar for a few seconds, without the error beep. */
   public void note(String s) { flashText = s; flashUntil = System.currentTimeMillis() + 5000; if (c.game() != null) refreshPrompt(); }
   /** The host's header for the debug details (VASSAL: module, VASSAL, Java and OS versions). */
@@ -678,6 +700,59 @@ public final class GamePanel extends JPanel {
   Object lastHighlight; int lastHistory = -1;
   /** Each log line's place in the pane: {offset, message index} (for the bands). */
   final List<int[]> logSpans = new ArrayList<>();
+  static final SimpleAttributeSet ROLL_STYLE = new SimpleAttributeSet(), INDEX_STYLE = new SimpleAttributeSet();
+  static {
+    StyleConstants.setBold(ROLL_STYLE, true); StyleConstants.setForeground(ROLL_STYLE, new Color(0x1a4a1a)); StyleConstants.setFontSize(ROLL_STYLE, 11);
+    StyleConstants.setForeground(INDEX_STYLE, new Color(0x8a8070)); StyleConstants.setFontSize(INDEX_STYLE, 10);
+  }
+  /** Shows battle log line i (the Dice record's rows): scrolled to and highlighted for a moment. */
+  public void showLogLine(int i) {
+    for (int k = 0; k < logSpans.size(); k++) {
+      if (logSpans.get(k)[1] != i) continue;
+      int from = logSpans.get(k)[0], to = k + 1 < logSpans.size() ? logSpans.get(k + 1)[0] : log.getDocument().getLength();
+      try {
+        java.awt.geom.Rectangle2D r = log.modelToView2D(from);
+        if (r != null) log.scrollRectToVisible(r.getBounds());
+        Object h = log.getHighlighter().addHighlight(from, Math.max(from, to - 1), new javax.swing.text.DefaultHighlighter.DefaultHighlightPainter(new Color(0xbfe0ff)));
+        javax.swing.Timer t = new javax.swing.Timer(2500, e -> log.getHighlighter().removeHighlight(h)); t.setRepeats(false); t.start();
+      } catch (BadLocationException ignored) { }
+      return;
+    }
+  }
+  /** The Dice record (core DiceRecord; standards "Dice record"): one row for every action that rolled or drew. */
+  public void diceRecord() {
+    Game g = c.game(); if (g == null) return;
+    String dg = g.diceGame();
+    ccue.ui.DiceRecord.open(SwingUtilities.getWindowAncestor(this), DICE_KEY, I18n::t, () -> diceRows(c.game()), this::showLogLine,
+        dg == null ? null : () -> c.openDiceAudit(dg));
+  }
+  static final String DICE_KEY = "ccsb.diceRecord";
+  /** The Dice record's rows, from the history and the log, numbers used by undone actions as rows of their own. */
+  static List<ccue.ui.DiceRecord.Row> diceRows(Game g) {
+    List<ccue.ui.DiceRecord.Row> out = new ArrayList<>(); if (g == null) return out;
+    List<Msg> lm = g.logMsgs();
+    Map<Integer, List<Integer>> lines = new HashMap<>();
+    for (int i = 0; i < lm.size(); i++) if (!lm.get(i).key.equals("log.turn")) lines.computeIfAbsent(g.logStep(i), k -> new ArrayList<>()).add(i);
+    for (int step = 0; step < g.historySize(); step++) {
+      char how = g.randomAt(step); if (how == ' ') continue;
+      List<Integer> ls = lines.getOrDefault(step, Collections.emptyList());
+      int line = ls.isEmpty() ? -1 : ls.get(0);
+      StringBuilder what = new StringBuilder();
+      for (int j : ls) if (g.logMark(j) != ' ' || hasDice(lm.get(j))) { if (what.length() > 0) what.append("  \u00b7  "); what.append(plainLine(g, lm.get(j))); }
+      if (what.length() == 0 && step == 0) what.append(I18n.t("ui.dice.deal"));   // the start: the deck shuffled, the hands dealt
+      if (what.length() == 0) for (int j : ls) { if (what.length() > 0) what.append("  \u00b7  "); what.append(plainLine(g, lm.get(j))); }
+      if (what.length() == 0) { what.append(I18n.t("ui.dice.hiddenDraw")); for (int i = 0; i < lm.size() && g.logStep(i) <= step; i++) if (g.logStep(i) >= 0) line = i; }
+      int n = g.serviceNAt(step);
+      ccue.ui.DiceRecord.Status st = how == 'L' ? ccue.ui.DiceRecord.Status.LOCAL : n > 0 ? ccue.ui.DiceRecord.Status.SERVICE : ccue.ui.DiceRecord.Status.BOTH;
+      Side s = g.stepActor(step);
+      out.add(new ccue.ui.DiceRecord.Row(n, n, line, st, s == null ? "" : I18n.side(g, s), g.stepIndex(step), what.toString()));
+    }
+    return ccue.ui.DiceRecord.withGaps(out, I18n::t);
+  }
+  static String plainLine(Game g, Msg m) {
+    ccsbue.engine.Text.PLAIN.set(Boolean.TRUE);
+    try { return I18n.r(g, m).replaceAll("[\u0001-\u0004]", ""); } finally { ccsbue.engine.Text.PLAIN.set(Boolean.FALSE); }
+  }
   final LogBands logBands = new LogBands(log);
   static final javax.swing.text.Highlighter.HighlightPainter LAST = new javax.swing.text.DefaultHighlighter.DefaultHighlightPainter(new Color(0xffe9a8));
   void appendLog(Game g) {
@@ -703,7 +778,11 @@ public final class GamePanel extends JPanel {
           continue;
         }
         char mark = sec ? g.logMark(i) : ' ';
+        int st = g.logStep(i); boolean firstOfStep = st >= 0 && (i == 0 || g.logStep(i - 1) != st);
+        int sn = sec && firstOfStep ? g.serviceNAt(st) : 0;   // the online roll's number after the padlock (core standards "Dice record")
+        if (sn > 0 && mark == ' ') mark = 'S';
         if (mark != ' ') icon(doc, mark == 'S' ? SecureIcon.LOCK : SecureIcon.WARN);   // secured roll or draw (padlock) or not
+        if (sn > 0) doc.insertString(doc.getLength(), sn + " ", ROLL_STYLE);
         Icon act = LogIcons.action(g, m), unit = LogIcons.piece(g, m);
         if (act != null) icon(doc, act);
         if (unit != null && !k.equals("log.plays")) icon(doc, unit);
@@ -720,9 +799,11 @@ public final class GamePanel extends JPanel {
             if (j2 % 2 == 0) { doc.insertString(doc.getLength(), parts[j2], a); continue; }
             for (String f : parts[j2].split(",")) if (!f.isEmpty()) icon(doc, LogIcons.die(Face.valueOf(f)));
           }
-          doc.insertString(doc.getLength(), "\n", a);
-        } else doc.insertString(doc.getLength(), I18n.r(g, m) + "\n", a);
+        } else doc.insertString(doc.getLength(), I18n.r(g, m), a);
         sideColours(doc, g, m, lineAt);
+        // the action's index at the end of the first line of an action that rolled or drew ([t4.57], small and grey), as the Dice record shows it
+        if (firstOfStep && g.randomAt(st) != ' ') { String sx = g.stepIndex(st); if (sx != null) doc.insertString(doc.getLength(), "  [" + sx + "]", INDEX_STYLE); }
+        doc.insertString(doc.getLength(), "\n", a);
       } catch (BadLocationException ignored) { }
     }
     } finally { ccsbue.engine.Text.LOG.set(Boolean.FALSE); }
@@ -740,6 +821,7 @@ public final class GamePanel extends JPanel {
       lastHistory = g.historySize();
     }
     log.setCaretPosition(doc.getLength());
+    if (ccue.ui.OneWindow.get(DICE_KEY) != null) ccue.ui.DiceRecord.refresh(DICE_KEY, () -> diceRows(c.game()));
   }
   /** Names in each side's colour (standards, "The battle log"): every unit, leader and army the line names. */
   void sideColours(StyledDocument doc, Game g, Msg m, int from) throws BadLocationException {
@@ -1275,6 +1357,7 @@ public final class GamePanel extends JPanel {
       addMouseListener(new MouseAdapter() {
         @Override public void mousePressed(MouseEvent e) {   // show (or stop showing) this side's hand
           if (g == null) return;
+          if (clockArea != null && clockArea.contains(e.getPoint())) { c.toggleClocks(); repaint(); return; }   // Pause / Resume both clocks
           if (vbArea != null && vbArea.contains(e.getPoint())) { BannerTrack.toggle(StatusBar.this, GamePanel.this, s); return; }   // the banner track
           if (pinnedHand == s) pinnedHand = null; else { pinnedHand = s; pinnedTurn = g.turn(); }
           hand.repaint();
@@ -1282,6 +1365,8 @@ public final class GamePanel extends JPanel {
       });
     }
     void set(Game g, Side s) { this.g = g; this.s = s; repaint(); }
+    /** The clock as last painted: a click pauses or resumes both clocks. */
+    Rectangle clockArea;
     /** The banner count and slots as last painted: a click opens the Victory Banner track. */
     Rectangle vbArea;
     @Override protected void paintComponent(Graphics g0) {
@@ -1305,7 +1390,9 @@ public final class GamePanel extends JPanel {
       String cmd = g.scenario.commander.get(s);
       String name = I18n.side(g, s) + (cmd != null && !cmd.trim().isEmpty() && !cmd.equalsIgnoreCase("unknown") ? " — " + cmd : "");
       String pl = c.playerName(s);
-      String sub = (pl != null ? pl + " · " : "") + I18n.t("ui.panel.honorDragons", g.honor(s), g.dragonHand(s).size()) + " · "
+      String clock = c.clockText(s);   // the side's thinking time (online games): after the player
+      String clockShown = clock == null ? null : c.clocksPaused() ? I18n.t("ui.clock.paused", clock) : clock;
+      String sub = (pl != null ? pl + " · " : "") + (clockShown != null ? clockShown + " · " : "") + I18n.t("ui.panel.honorDragons", g.honor(s), g.dragonHand(s).size()) + " · "
           + (active ? I18n.t("ui.panel.toPlay", phaseText(g)) : g.historySize() == 0 ? (g.scenario.first == s ? I18n.t("ui.panel.movesFirst") : "") : I18n.t("ui.panel.waiting"));
       int need = g.bannersNeeded(), have = g.banners(s);
       int iw = compact ? 18 : 24, ih = iw, step0 = iw + (compact ? 2 : 4);
@@ -1333,6 +1420,15 @@ public final class GamePanel extends JPanel {
       int nw = gr.getFontMetrics(nf).stringWidth(shown), sw = gr.getFontMetrics(subF).stringWidth(subShown), textW = Math.max(nw, sw);
       gr.setFont(nf); gr.setColor(Color.WHITE); gr.drawString(shown, mirror ? textEdge - nw : textEdge, compact ? 22 : 24);
       gr.setFont(subF); gr.setColor(new Color(255, 255, 255, 215)); gr.drawString(subShown, mirror ? textEdge - sw : textEdge, compact ? 38 : 42);
+      clockArea = null;
+      if (clockShown != null) {   // the clock's own spot in the line, for Pause / Resume
+        int at = subShown.indexOf(clockShown);
+        if (at >= 0) {
+          FontMetrics fm = gr.getFontMetrics(subF); int x0 = (mirror ? textEdge - sw : textEdge) + fm.stringWidth(subShown.substring(0, at));
+          clockArea = new Rectangle(x0 - 3, (compact ? 38 : 42) - fm.getAscent() - 2, fm.stringWidth(clockShown) + 6, fm.getHeight() + 4);
+          if (c.clocksPaused()) { gr.setColor(new Color(255, 255, 255, 120)); gr.drawRoundRect(clockArea.x, clockArea.y, clockArea.width, clockArea.height, 6, 6); }
+        }
+      }
       // Victory Banners: a slot for each banner needed, filled with the army's banner block as they are won
       int gap = compact ? 12 : 20;
       int avail = mirror ? textEdge - textW - gap - 8 - iconRoom : getWidth() - (textEdge + textW + gap) - 8 - iconRoom;
@@ -1354,6 +1450,7 @@ public final class GamePanel extends JPanel {
       }
       StringBuilder tip = new StringBuilder("<html><b>").append(BattleNotes.esc(full)).append("</b><br>").append(BattleNotes.esc(subFull)).append("<br>").append(I18n.t("ui.panel.victoryBanners", have, need))
           .append("<br>").append(I18n.t("ui.panel.handIcon", cards));
+      if (clock != null) tip.append("<br>").append(c.clocksPaused() ? I18n.t("ui.clock.tipPaused", clock, c.clocksPausedBy() == null ? "" : c.clocksPausedBy()) : I18n.t("ui.clock.tip", clock));
       for (Msg m : g.bannerLog(s)) tip.append("<br>• ").append(BattleNotes.esc(I18n.r(g, m)));
       setToolTipText(tip.append("<br><i>").append(I18n.t("ui.panel.clickArmy")).append(" ").append(I18n.t("ui.track.click")).append("</i></html>").toString());
       gr.dispose();
@@ -1465,11 +1562,15 @@ public final class GamePanel extends JPanel {
       m.add(item(I18n.t("ui.manual.discardCard", I18n.card(cd)), () -> act(manualAction("DISCARDC", s.name(), cd.name()))));
       m.show(this, e.getX(), e.getY());
     }
+    /** The hand as shown (core HandOrder, Mark 22 Nov 2026): section cards left, centre, right, each by orders then name;
+     *  then cards for more than one section by name; then the other cards (Advance by its section, the rest as tactic
+     *  cards) by name. Places in the hand (selectedPos) count in this order; a card is played by its name. */
+    List<Card> shown(Game g, Side s) { return new ArrayList<>(ccue.engine.HandOrder.sort(g.hand(s), GamePanel::handCard)); }
     /** The lifted card: the copy clicked (by its place in the hand), or the first copy when the place is not known. */
     boolean lifted(Card cd, int k) {
       if (cd != selectedCard || selectedCard == null) return false;
-      if (selectedPos >= 0 && selectedPos < c.game().hand(handSide()).size() && c.game().hand(handSide()).get(selectedPos) == selectedCard) return k == selectedPos;
-      return k == c.game().hand(handSide()).indexOf(selectedCard);
+      if (selectedPos >= 0 && selectedPos < shown(c.game(), handSide()).size() && shown(c.game(), handSide()).get(selectedPos) == selectedCard) return k == selectedPos;
+      return k == shown(c.game(), handSide()).indexOf(selectedCard);
     }
     /** The play buttons on the selected card: {Rectangle, play}. */
     final List<Object[]> playButtons = new ArrayList<>();
@@ -1500,7 +1601,7 @@ public final class GamePanel extends JPanel {
       rects.clear(); cards.clear(); handPos.clear(); drects.clear(); dcards.clear(); slotOf.clear(); upOf.clear();
       Game g = c.game(); if (g == null) { gr.dispose(); return; }
       Side s = handSide();
-      List<Card> h = g.hand(s);
+      List<Card> h = shown(g, s);
       List<Dragon> dh = g.dragonHand(s);
       Decision d = g.decision();
       boolean playable = d != null && d.kind == Kind.PLAY_CARD && d.side == s && c.canActOn(d);
@@ -1702,6 +1803,17 @@ public final class GamePanel extends JPanel {
    * played here) the side not deciding keeps its hand face down, except a First Strike it could play right now, unless
    * the "show both hands" option is on.
    */
+  /** What a card is for the hand order (core HandOrder): a card for one section by its orders (an Advance card by its
+   *  section, its orders equal to Command, so after that section's other cards), a Section card for more than one section, or a Tactic card
+   *  (the symbol, Leadership and Tactic cards). */
+  static ccue.engine.HandOrder.Card handCard(Card c) {
+    String name = I18n.card(c);
+    if (!c.section()) return ccue.engine.HandOrder.Card.tactic(name);
+    Board.Flank f = c.namedFlank();
+    if (f == null) return ccue.engine.HandOrder.Card.multi(name);
+    ccue.engine.HandOrder.Section sec = f == Board.Flank.LEFT ? ccue.engine.HandOrder.Section.LEFT : f == Board.Flank.CENTER ? ccue.engine.HandOrder.Section.CENTER : ccue.engine.HandOrder.Section.RIGHT;
+    return ccue.engine.HandOrder.Card.section(sec, c.group == Card.Group.ADVANCE ? 9 : c.orders(f), name);
+  }
   /** Pass and play (Mark, 6 Dec 2026: "is pass and play supported - ie without accidentally revealing the other player's
    *  hand?" ... "best have that then"; core HandOver, as CCA): two people, both sides, this one screen. When the decision
    *  passes to the other side every window is covered until that side's player presses; only the hand of the side whose

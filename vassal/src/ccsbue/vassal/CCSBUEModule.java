@@ -45,6 +45,8 @@ import VASSAL.command.NullCommand;
  */
 public final class CCSBUEModule extends AbstractConfigurable implements GameComponent, CommandEncoder, Controller {
   static final String P_ACTION = "CCSBUEA\t", P_STATE = "CCSBUES\t", P_REQUEST = "CCSBUEQ\t", P_REPLY = "CCSBUEY\t", P_SETUP = "CCSBUEU\t", P_TEXT = "CCSBUET\t", P_GUEST = "CCSBUEG\t", P_CHECK = "CCSBUEK\t", P_TABLE = "CCSBUEW\t", P_VERSION = "CCSBUEV\t", P_SEATS = "CCSBUEP\t";
+  /** Player clocks (core PlayerClocks): game key, record, whether to say it (Pause / Resume). Older modules skip it. */
+  static final String P_CLOCKS = "CCSBUEC\t";
   /** The pointer (Pointer.java), live: who, where, x, y, flashing, on; never logged. Its flashes in the log (by email).
    *  Older modules skip both. */
   static final String P_POINTER = "CCSBUEX\t", P_POINTMARK = "CCSBUEM\t";
@@ -52,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.36";
+  public static final String VERSION = "0.0.37";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
@@ -77,7 +79,53 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   @Override public void showGameOver() { flow.showOver(); }
   @Override public File photoFile() { return flow.photoFile(); }
   @Override public void takePhoto() { flow.takePhoto(); }
-  @Override public void afterRefresh() { flow.afterAction(); autoFlags(); autoForced(); }
+  @Override public void afterRefresh() { flow.afterAction(); autoFlags(); autoForced(); tickClocks(); }
+  // ---------------------------------------------------------------- player clocks (core PlayerClocks; standards "Player clocks", as CCA)
+  /** The clocks, or null: online games only, from their start (an email, file, hot-seat or solo game has none, nor one
+   *  that goes online part-way). They travel beside the record (ClocksCmd), never in it. */
+  ccue.engine.PlayerClocks clocks;
+  /** The game the clocks (or their absence) belong to: its first step; and the step they last saw. */
+  String clocksGame; int clocksStep = -1;
+  void tickClocks() {
+    if (game == null || game.historySize() == 0) return;
+    String key = game.scenario.code + "/" + game.encodedHistory().get(0);
+    if (!key.equals(clocksGame)) {   // a new game: clocks when it starts online
+      clocksGame = key; clocksStep = -1;
+      clocks = opponentPresent() && game.historySize() <= 3 ? new ccue.engine.PlayerClocks(Side.TOP.name(), Side.BOTTOM.name()) : null;
+    }
+    if (clocks == null) return;
+    long now = System.currentTimeMillis();
+    clocks.hold(game.phase() == Game.Phase.OVER || panel != null && panel.board().busy(), now);
+    if (game.historySize() != clocksStep) {   // a step: the clock flips to the side the game now waits on (and a pause ends)
+      clocksStep = game.historySize();
+      Decision d = game.decision();
+      clocks.waitOn(d == null || d.side == null ? null : d.side.name(), now);
+    }
+  }
+  @Override public void afterClockTick() { if (clocks != null && game != null) clocks.hold(game.phase() == Game.Phase.OVER || panel != null && panel.board().busy(), System.currentTimeMillis()); }
+  @Override public String clockText(Side s) { return clocks == null ? null : ccue.engine.PlayerClocks.format(clocks.ms(s.name(), System.currentTimeMillis())); }
+  @Override public boolean clocksPaused() { return clocks != null && clocks.paused(); }
+  @Override public String clocksPausedBy() { return clocks == null ? null : clocks.pausedBy(); }
+  @Override public void toggleClocks() {
+    if (clocks == null || observer()) return;
+    long now = System.currentTimeMillis();
+    if (clocks.paused()) { clocks.resume(now); panelFlash(I18n.t("ui.clock.resumedBy", myName())); } else { clocks.pause(myName(), now); panelFlash(I18n.t("ui.clock.pausedBy", myName())); }
+    if (onServer()) GameModule.getGameModule().getServer().sendToOthers(new ClocksCmd(clocksGame, clocks.encode(now), true));   // the table pauses together
+  }
+  /** The clocks beside the game: in saves and logs (restore), and to the table on Pause / Resume. */
+  public static final class ClocksCmd extends Command {
+    final String game, record; final boolean said;
+    ClocksCmd(String game, String record, boolean said) { this.game = game; this.record = record; this.said = said; }
+    @Override protected void executeCommand() {
+      CCSBUEModule m = instance; if (m == null) return;
+      ccue.engine.PlayerClocks c = ccue.engine.PlayerClocks.decode(record, System.currentTimeMillis()); if (c == null) return;
+      boolean wasPaused = m.clocks != null && m.clocks.paused();
+      m.clocks = c; m.clocksGame = game; if (m.game != null) m.clocksStep = m.game.historySize();
+      if (said && c.paused() != wasPaused) m.panelFlash(I18n.t(c.paused() ? "ui.clock.pausedBy" : "ui.clock.resumedBy", c.pausedBy() == null || c.pausedBy().isEmpty() ? "?" : c.pausedBy()));
+      if (m.panel != null) m.panel.repaint();
+    }
+    @Override protected Command myUndoCommand() { return null; }
+  }
   String forcedDoneFor;
   /** A retreat, evade or leader's retreat with only one way to go is made by itself, and animated like any move (Mark,
    *  16 Nov 2026: "make retreats automatically for those steps where there is no other option"). The engine already
@@ -265,7 +313,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };   // the log's name (CCN's standard; core LogNames)
     ccue.ui.ClickLatency.install();   // every click and key timed to the screen's answer, by control (core v0.34.0; shown in test reports)
     ccue.ui.WindowRules.install();   // no window of the module ever stays above another program's (core v0.31.0; Mark, 21 Nov 2026)
-    BugReports.install();   // errors in this module's code come to its own issue form first (VASSAL 3.8 bug handlers)
+    BugReports.install(); BugReports.installFeedback();   // + Feedback… in the scenario browser (core Feedback); errors in this module's code come to its own issue form first (VASSAL 3.8 bug handlers)
     GameModule gm = GameModule.getGameModule();
     // text bundles and scenarios live in the module archive (VASSAL's class loader does not serve them as resources)
     Text.setResourceLoader(name -> { try { return gm.getDataArchive().getInputStream(name); } catch (IOException e) { return null; } });
@@ -887,6 +935,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (game.historySize() == 0 && pendingOptions != null) c = c.append(new SetupCmd(scenarioName, pendingOptions));   // set out, not started: its options travel too (#30)
     if (hostId != null) c = c.append(new TableCmd("HOST", hostId, ""));   // a joiner learns whose order the table follows (#51)
     if (!seatNames.isEmpty()) c = c.append(new SeatsCmd(seatNames));   // the seat record travels with the game
+    if (clocks != null && clocksGame != null) c = c.append(new ClocksCmd(clocksGame, clocks.encode(System.currentTimeMillis()), false));   // the clocks too
     return c;
   }
   void announceHost() { if (hostId != null && onServer()) GameModule.getGameModule().getServer().sendToOthers(new TableCmd("HOST", hostId, "")); }
@@ -902,6 +951,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (c instanceof ReplyCmd) { ReplyCmd r = (ReplyCmd) c; return P_REPLY + r.id + "\t" + r.accepted; }
     if (c instanceof GuestCmd) return P_GUEST + ((GuestCmd) c).id;
     if (c instanceof LosCmd) { LosCmd l = (LosCmd) c; return P_LOS + l.who + "\t" + l.from + "\t" + l.to; }
+    if (c instanceof ClocksCmd) { ClocksCmd k = (ClocksCmd) c; return P_CLOCKS + k.game.replace('\t', ' ') + "\t" + k.record + "\t" + (k.said ? "1" : "0"); }
     if (c instanceof SeatsCmd) { List<String> e = new ArrayList<>(); for (Map.Entry<String, String> x : ((SeatsCmd) c).names.entrySet()) e.add(x.getKey() + "\u0001" + x.getValue()); return P_SEATS + String.join("\u0002", e); }
     if (c instanceof VersionCmd) return P_VERSION + ((VersionCmd) c).made + "\t" + ((VersionCmd) c).min;
     if (c instanceof CheckCmd) { CheckCmd k = (CheckCmd) c; return P_CHECK + k.n + "\t" + k.list + "\t" + k.state + "\t" + k.from + "\t" + k.name + "\t" + k.version; }
@@ -922,6 +972,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (s.startsWith(P_REQUEST)) { String[] p = s.substring(P_REQUEST.length()).split("\t", 4); return new RequestCmd(p[0], p[1], p[2], p.length > 3 ? p[3] : ""); }
     if (s.startsWith(P_GUEST)) return new GuestCmd(s.substring(P_GUEST.length()));
     if (s.startsWith(P_LOS)) { String[] p = s.substring(P_LOS.length()).split("\t", -1); return p.length < 3 ? null : new LosCmd(p[0], p[1], p[2]); }
+    if (s.startsWith(P_CLOCKS)) { String[] p = s.substring(P_CLOCKS.length()).split("\t", -1); return p.length < 3 ? null : new ClocksCmd(p[0], p[1], "1".equals(p[2])); }
     if (s.startsWith(P_SEATS)) {
       Map<String, String> m = new TreeMap<>();
       for (String e : s.substring(P_SEATS.length()).split("\u0002")) { int i = e.indexOf('\u0001'); if (i > 0) m.put(e.substring(0, i), e.substring(i + 1)); }

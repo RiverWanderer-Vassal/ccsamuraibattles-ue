@@ -82,6 +82,14 @@ public interface Controller {
   default boolean canRestart() { return false; }
   default void showGameOver() { }
   default void afterRefresh() { }
+  /** Player clocks (core PlayerClocks, standards "Player clocks"; online games from their start): this side's time as
+   *  h:mm:ss, or null when the game has no clocks; whether they are paused; Pause / Resume for the table. */
+  default String clockText(Side s) { return null; }
+  default boolean clocksPaused() { return false; }
+  default String clocksPausedBy() { return null; }
+  default void toggleClocks() { }
+  /** Each second while the clocks show: hold them while the battlefield shows dice or moves. */
+  default void afterClockTick() { }
   /** The map's photo button (as CCA UE): the file this moment's photo goes to (null: no button), and taking it. */
   default java.io.File photoFile() { return null; }
   default void takePhoto() { }

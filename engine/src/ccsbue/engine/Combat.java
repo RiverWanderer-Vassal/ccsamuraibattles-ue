@@ -78,6 +78,39 @@ final class Combat {
     }
     return l;
   }
+  /** Why the rules refuse this unit an attack on that hex, as a rule key for a rules note ("why.range:2"), or null when
+   *  they allow it, there is no enemy there, or no reason is known (the plain refusal stays). Quick: no replay (core
+   *  RulesNote; Mark, 30 Nov 2026: "rules commentary as a general service"). */
+  static String whyNoAttack(Game g, Piece p, Hex h) {
+    if (p == null || p.hex == null || h == null || p.isLeader() || p.side != g.active) return null;
+    Piece e = enemyAt(g, h, p.side); if (e == null || targets(g, p).contains(h)) return null;
+    if (!p.ordered) return "why.notOrdered";
+    if (p.battled && !(holdAndShoot(g) && p.fires < 2)) return "why.battled";
+    if (p.noBattle) {
+      if (p.moved > Moves.battleAllowance(g, p)) return "why.movedFar:" + Moves.battleAllowance(g, p);
+      Terrain t = g.board.terrain(p.hex);
+      if (p.moved > 0 && (t == Terrain.BUILDING || t == Terrain.RAVINE || t == Terrain.CASTLE)) return "why.enteredNoBattle";
+      if (p.moved > 0 && (t == Terrain.FENCE || t == Terrain.PALISADE) && p.kind.cavalry()) return "why.cavFenceNoBattle";
+      return null;
+    }
+    if (p.kind.cavalry() && g.board.terrain(p.hex) == Terrain.CASTLE) return "why.cavOnCastle";
+    if (p.kind.arquebus() && p.moved > 0) return "why.arquebusMoved";
+    int d = Board.distance(p.hex, h);
+    if (d == 1) {
+      if (p.kind.cavalry() && g.board.terrain(h) == Terrain.CASTLE) return "why.cavAttackCastle";
+      if (holdAndShoot(g)) return "why.holdAndShoot";
+      if (g.effective == Card.INFANTRY_ONSLAUGHT && p.missile()) return "why.onslaughtMissile";
+      return null;
+    }
+    if (!p.missile()) return "why.noMissile";
+    if (g.adjacentEnemyUnit(p.hex, p.side)) return "why.adjFire";
+    if (!rangedAllowed(g, p)) return "why.noFireCard";
+    if (!e.isLeader() && e.kind.bodyguard()) return "why.bodyguard";
+    if (e.isLeader() && !g.isLoneLeader(e)) return null;
+    if (d > p.range()) return "why.range:" + p.range();
+    if (!los(g, p.hex, h)) return "why.los";
+    return null;
+  }
   /** The enemy piece a battle in this hex would strike: a unit, or a lone leader. */
   static Piece enemyAt(Game g, Hex h, Side s) {
     Piece u = g.unitAt(h); if (u != null) return u.side != s ? u : null;

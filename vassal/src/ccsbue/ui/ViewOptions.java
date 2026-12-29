@@ -22,6 +22,8 @@ public final class ViewOptions {
     DICE_ON_BOARD(true),
     RING_DICE(false),
     ARROWS(true),
+    /** Movement signs (core MoveSigns): Stop and No Battle on the hexes a picked unit may reach. */
+    MOVE_SIGNS(true),
     MOVE_ANIM(true),
     SOLO_SHOW_HANDS(false),
     /** Pass and play (core HandOver; Mark, 6 Dec 2026): two people, both sides, one computer; each side's cards hidden

@@ -157,6 +157,17 @@ final class BugReports implements BugHandler {
     public String debugDetails() { CCSBUEModule m = CCSBUEModule.getInstance(); return m == null || m.game == null ? null : ccsbue.ui.GamePanel.debugText(m.game); }
   };
 
+  /** Feedback from the scenario browser (cc-ue-core Feedback): through the report relay. */
+  static void installFeedback() {
+    ccue.vassal.Feedback.install(new ccue.vassal.Feedback.Host() {
+      @Override public String relayModule() { return "CCSBue"; }
+      @Override public String shortName() { return MODULE; }
+      @Override public String fullName() { return FULL_NAME; }
+      @Override public String version() { return CCSBUEModule.VERSION; }
+      @Override public String environment() { return BugReports.environment(); }
+      @Override public String text(String key, Object... args) { return I18n.t(key, args); }
+    });
+  }
   static String environment() {
     return "Module " + MODULE + " " + CCSBUEModule.VERSION
       + "\nVASSAL " + VASSAL.Info.getVersion()
