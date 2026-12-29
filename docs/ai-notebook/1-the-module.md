@@ -1,14 +1,14 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.62: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.63: module description and reuse guide
 
-Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.150.0 (0bb5448)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.151.1 (54d8049)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.62; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.150.0 (0bb5448))
+- **Version:** 0.0.63; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.151.1 (54d8049))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 
@@ -16,12 +16,14 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.62
+### What is new in 0.0.63
 
 ```
-0.0.62 (29 Dec 2026) - Privacy window fixed
-- Help › Privacy…: the Close button and the summary showed text names (such as ui.about.close) in place of words; the
-  summary and Full details now read properly in every language, and say "Online dice".
+0.0.63 (29 Dec 2026) - Plain words for online play
+- Turn-based games, Discord sign-in and the welcome texts now say "online dice" and "kept online" in plain words, in
+  every language, instead of naming Fair Play, secure dice or the server.
+- Texts about online play and passwords point to the module's Preferences, not "Vassal's Preferences".
+- Built on the shared Ultimate Edition core v0.151.1.
 ```
 
 ### Materials in the module
@@ -44,7 +46,7 @@ Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the 
 
 **Data resources:** `ccsbue/i18n (.properties)` 21; `ccsbue/scenarios (.tsv)` 2; `ccsbue/scenarios (.txt)` 104
 
-**Translations (keys per language):** da 2160, de 2160, en 1726, es 2160, fr 2160, it 2160, ja 2160, ko 2160, nl 2160, pl 2160, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2160
+**Translations (keys per language):** da 2160, de 2160, en 1733, es 2160, fr 2160, it 2160, ja 2160, ko 2160, nl 2160, pl 2160, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2160
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 52 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
