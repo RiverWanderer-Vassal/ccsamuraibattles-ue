@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.39 (29 Dec 2026) - The tilted 3D battlefield
+- Display › "Tilted 3D battlefield": the battlefield seen from your chair at the table, the pieces standing up, as in
+  the other Ultimate Edition modules. Alt/Option + scroll turns the camera higher or lower. Click the pieces where they
+  stand; the dice, signs, cards and line of sight follow the tilt. Off by default, and off with light graphics.
+- The build script runs on the Bash that comes with macOS.
+
 0.0.38 (29 Dec 2026) - Turn-based games and Discord notes, as the 12 Days
 - New game › Turn-based (in place of By email): play by turns at your own pace, every move kept online, no files to
   swap. Your opponent opens the game with Turn-based games… (Tools menu or the Start Screen), by its code or, signed in

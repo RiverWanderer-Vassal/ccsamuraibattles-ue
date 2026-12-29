@@ -76,6 +76,18 @@ public class CCSBHarness {
     }
     idle(); Thread.sleep(1500); idle();
     snap(gm, out + "/5_after_play.png");
+    { // the tilted battlefield (core TiltView): a picture, and clicks on the standing pieces find their hexes
+      java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
+      ccsbue.ui.BoardCanvas bc = ((ccsbue.ui.GamePanel) pf.get(m)).board();
+      log.println("TILT flat: " + bc.tiltCheckForTest());
+      SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, true));
+      idle(); Thread.sleep(2500); idle();   // the warped board picture is made in the background
+      snap(gm, out + "/5b_tilted.png");
+      String[] tr = new String[1]; SwingUtilities.invokeAndWait(() -> tr[0] = bc.tiltCheckForTest());
+      log.println("TILT on: " + tr[0]);
+      SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, false));
+      idle();
+    }
     List<String> before = m.game().encodedHistory(); List<String> logBefore = new ArrayList<>(m.game().log());
     log.println("PLAYED " + done + " actions; history " + before.size() + "; turn " + m.game().turnLabel() + "; banners "
         + m.game().banners(Side.TOP) + "-" + m.game().banners(Side.BOTTOM) + "; phase " + m.game().phase());

@@ -10,6 +10,8 @@ import ccsbue.engine.Decision.Kind;
 import ccsbue.engine.Types.*;
 import ccsbue.ui.ViewOptions.Opt;
 import ccue.ui.LosThread;
+import ccue.ui.ProjectingGraphics;
+import ccue.ui.TiltView;
 import ccue.engine.Msg;
 import java.awt.*;
 import java.awt.event.*;
@@ -67,6 +69,20 @@ public final class BoardCanvas extends JComponent {
   /** Test harness: point at a hex. */
   public void hoverForTest(Hex h) { hover = h; }
   /** Test harness: put every landed card away, as a click does. */
+  /** The harness's check of the tilted battlefield: "tilted=<on> hits=<a>/<b> round=<worst board-unit error>", where a of
+   *  the b occupied hexes are found again by a click at their pieces' foot, and round is toBoard(toScreen(p)) - p. */
+  public String tiltCheckForTest() {
+    Game gm = g(); if (gm == null) return "no game";
+    int n = 0, hit = 0; double worst = 0;
+    for (Hex h : gm.board.allHexes()) {
+      Point2D c0 = centre(h), s0 = toScreen(c0.getX(), c0.getY()), back = toBoard(s0.getX(), s0.getY());
+      worst = Math.max(worst, back.distance(c0));
+      if (gm.unitAt(h) == null) continue;
+      n++; Point at = new Point((int) Math.round(s0.getX()), (int) Math.round(s0.getY() - 2));
+      if (h.equals(hexAt(at))) hit++;
+    }
+    return "tilted=" + tilting() + " hits=" + hit + "/" + n + " round=" + String.format(java.util.Locale.ROOT, "%.4f", worst);
+  }
   public void sendOffAllForTest() { for (CardLanding.Play p : new ArrayList<>(landing.plays)) landing.sendOff(p); }
   double scale = 1, ox, oy;
   final Map<Integer, Hex> turnStart = new HashMap<>();
@@ -368,7 +384,7 @@ public final class BoardCanvas extends JComponent {
         hoverTimer.stop(); Magnifier.hide();
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null; aidPress = null;
-        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.press(new Point2D.Double((e.getX() - ox) / scale, (e.getY() - oy) / scale), e.getLocationOnScreen())) { pressAt = null; return; }   // the landed card
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.press(e.getPoint(), e.getLocationOnScreen())) { pressAt = null; return; }   // the landed card
         if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && cwHit(e.getPoint())) { cwPress = e.getPoint(); cwMoved = false; pressAt = null; return; }   // the combat window: drag it, or click to close
         Integer ai = aidAt(e.getPoint());
         if (ai != null && SwingUtilities.isLeftMouseButton(e) && !e.isAltDown()) { aidPress = ai; aidPressAt = e.getPoint(); aidMoved = false; pressAt = null; return; }   // a pinned aid: drag it, or click to close
@@ -407,6 +423,11 @@ public final class BoardCanvas extends JComponent {
       @Override public void mouseWheelMoved(MouseWheelEvent e) {
         if (!ViewOptions.on(Opt.WHEEL_ZOOM) || g() == null) return;
         closeUpCancel();
+        if (tilting() && e.isAltDown()) {   // the tilted battlefield: Alt / Option + wheel turns the camera (3 degrees a step)
+          tiltSetup();
+          if (tilt.setElevation(tilt.elevation() - e.getPreciseWheelRotation() * 3)) { tiltSetup(); layoutView(); Magnifier.hide(); repaint(); }
+          return;
+        }
         // wheel / two-finger scroll moves the map (Shift: sideways); Ctrl or Cmd + wheel zooms about the pointer
         if (!(e.isControlDown() || e.isMetaDown())) {
           double d = e.getPreciseWheelRotation() * 36;
@@ -441,8 +462,8 @@ public final class BoardCanvas extends JComponent {
           aidMoved = true; setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
           Piece u = g().piece(aidPress); Rectangle2D r = aidRects.get(aidPress);
           if (u.hex != null && r != null) {
-            Point2D bp = centre(u.hex);
-            aidOff.put(aidPress, new Point2D.Double(r.getX() + e.getX() - aidPressAt.x - (ox + bp.getX() * scale), r.getY() + e.getY() - aidPressAt.y - (oy + bp.getY() * scale)));
+            Point2D bp = centre(u.hex), sp = toScreen(bp.getX(), bp.getY());
+            aidOff.put(aidPress, new Point2D.Double(r.getX() + e.getX() - aidPressAt.x - sp.getX(), r.getY() + e.getY() - aidPressAt.y - sp.getY()));
           }
           aidPressAt = e.getPoint(); repaint(); return;
         }
@@ -470,9 +491,9 @@ public final class BoardCanvas extends JComponent {
   void layoutView() {
     if (!ViewOptions.on(Opt.WHEEL_ZOOM)) { userZoom = 1; panX = panY = 0; }
     int sh = shelfH();
-    double fit = Math.min(getWidth() / boardW(), (getHeight() - sh) / boardH());
+    double fit = Math.min(getWidth() / viewW(), (getHeight() - sh) / viewH());
     scale = fit * userZoom;
-    double w = boardW() * scale, h = boardH() * scale;
+    double w = viewW() * scale, h = viewH() * scale;
     double cx = (getWidth() - w) / 2, cy = sh > 0 ? getHeight() - sh - h : (getHeight() - h) / 2;   // Epic: the board sits on its card shelf
     panX = clampPan(panX, cx, w, getWidth()); panY = clampPan(panY, cy, h, getHeight());
     ox = cx + panX; oy = cy + panY;
@@ -496,7 +517,7 @@ public final class BoardCanvas extends JComponent {
    *  their zoom, pan or view side (the pointer, Pointer.java); null when no game is shown. */
   double[] toBoardFraction(Point c) {
     if (g() == null || scale <= 0) return null;
-    double bx = (c.x - ox) / scale, by = (c.y - oy) / scale, w = boardW(), h = boardH();
+    Point2D b0 = toBoard(c.x, c.y); double bx = b0.getX(), by = b0.getY(), w = boardW(), h = boardH();
     if (flipped) { bx = w - bx; by = h - by; }
     return new double[] { bx / w, by / h };
   }
@@ -505,7 +526,8 @@ public final class BoardCanvas extends JComponent {
     if (g() == null || scale <= 0) return null;
     double w = boardW(), h = boardH(), bx = fx * w, by = fy * h;
     if (flipped) { bx = w - bx; by = h - by; }
-    return new Point((int) Math.round(ox + bx * scale), (int) Math.round(oy + by * scale));
+    Point2D s0 = toScreen(bx, by);
+    return new Point((int) Math.round(s0.getX()), (int) Math.round(s0.getY()));
   }
 
   Point2D centre(Hex h) {
@@ -526,7 +548,17 @@ public final class BoardCanvas extends JComponent {
   Hex hexAt(Point pt) {
     if (g() == null) return null;
     Hex lh = leaderHexAt(pt); if (lh != null) return lh;   // an attached leader's block may reach over the next hex
-    double x = (pt.x - ox) / scale, y = (pt.y - oy) / scale;
+    if (tilting()) {   // a standing piece first, nearest the player first: its picture covers the hexes behind it
+      List<Hex> hs = new ArrayList<>(g().board.allHexes());
+      hs.sort(Comparator.comparingDouble(h -> -centre(h).getY()));
+      for (Hex h : hs) {
+        if (g().unitAt(h) == null && g().leaderAt(h) == null) continue;
+        Point2D c0 = centre(h), q = toBoardUpright(pt.x, pt.y, c0);
+        double dx = q.getX() - c0.getX(), dy = q.getY() - c0.getY();
+        if (Math.abs(dx) < R * 0.62 && dy > -R * 0.85 && dy < R * 0.45) return h;
+      }
+    }
+    Point2D bp0 = toBoard(pt.x, pt.y); double x = bp0.getX(), y = bp0.getY();
     Hex best = null; double bd = R * R * 0.85;
     for (Hex h : g().board.allHexes()) { Point2D p = centre(h); double d = p.distanceSq(x, y); if (d < bd) { bd = d; best = h; } }
     return best;
@@ -678,6 +710,11 @@ public final class BoardCanvas extends JComponent {
     trackTurn();
     layoutView();
     g.translate(ox, oy); g.scale(scale, scale);
+    if (tilting()) paintTilted(g); else paintFlat(g);
+    g.dispose();
+    paintScreen(g0);
+  }
+  void paintFlat(Graphics2D g) {
     paintBoard(g);
     paintHighlights(g);
     paintCoords(g);
@@ -692,7 +729,9 @@ public final class BoardCanvas extends JComponent {
     paintCombatWindow(g);
     if (panel != null && !film) { landing.update(g()); landing.paint(g, g()); }
     if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
-    g.dispose();
+  }
+  /** What is drawn at screen scale over the battlefield, flat or tilted. */
+  void paintScreen(Graphics g0) {
     Graphics2D sg = (Graphics2D) g0.create();   // pinned aids at screen scale, always readable
     sg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     paintShelf(sg);
@@ -706,6 +745,89 @@ public final class BoardCanvas extends JComponent {
     if (panel != null && !film) paintZoomButtons(sg);   // not on the scenario browser's preview
     if (panel != null && !film && c.recorder() != null && c.recorder().recording()) paintRec(sg);
     sg.dispose();
+  }
+
+  // ---------------------------------------------------------------- the tilted battlefield (core TiltView, as CCA UE)
+
+  /** The tilted view's camera and board pictures. */
+  final TiltView tilt = new TiltView();
+  /** Drawing tilted now: the option is on, in a game window (never the scenario browser's preview, a film or a picture
+   *  made for a report). */
+  boolean tilting() { return g() != null && panel != null && !film && ViewOptions.on(Opt.TILT); }
+  /** Graphics in board units over this canvas's picture (g in its pixels): lying on the tilted board when tilted. */
+  public Graphics2D boardGraphics(Graphics2D g) {
+    Graphics2D g2 = (Graphics2D) g.create(); g2.translate(ox, oy); g2.scale(scale, scale);
+    if (!tilting()) return g2;
+    tiltSetup(); return new ProjectingGraphics(g2, tilt, ProjectingGraphics.Mode.PLANE);
+  }
+  /** The width and height that the view fits to the window: the board's, or the tilted board's. */
+  double viewW() { if (!tilting()) return boardW(); tiltSetup(); return tilt.width(); }
+  double viewH() { if (!tilting()) return boardH(); tiltSetup(); return tilt.height(); }
+  void tiltSetup() { tilt.setup(boardW(), boardH(), R * 1.3, R); }
+  /** A point on this canvas, in board units (on the board's plane when tilted). */
+  Point2D toBoard(double sx, double sy) {
+    double x = (sx - ox) / scale, y = (sy - oy) / scale;
+    if (!tilting()) return new Point2D.Double(x, y);
+    tiltSetup(); return tilt.toBoard(x, y);
+  }
+  /** A point in board units, on this canvas. */
+  Point2D toScreen(double bx, double by) {
+    if (tilting()) { tiltSetup(); Point2D t = tilt.toTilt(bx, by); bx = t.getX(); by = t.getY(); }
+    return new Point2D.Double(ox + bx * scale, oy + by * scale);
+  }
+  /** A click, in board units, on the upright pieces drawn at board point a (the inverse of what paintPieces draws). */
+  Point2D toBoardUpright(double sx, double sy, Point2D a) {
+    if (!tilting()) return toBoard(sx, sy);
+    tiltSetup(); return tilt.toBoardUpright((sx - ox) / scale, (sy - oy) / scale, a);
+  }
+  /** A screen point is on this box (board units), as drawn: lying on the board when flat, standing up at its centre when
+   *  tilted (the combat window: ProjectingGraphics.Mode.UPRIGHT). */
+  boolean hitsUpright(Rectangle2D r, double sx, double sy) {
+    if (r == null) return false;
+    return r.contains(toBoardUpright(sx, sy, new Point2D.Double(r.getCenterX(), r.getCenterY())));
+  }
+  /** How many screen pixels one board unit is at this board point (R * this is a hex's radius there). */
+  double scaleAt(Point2D b) { if (!tilting()) return scale; tiltSetup(); return scale * tilt.scaleAt(b.getX(), b.getY()); }
+  /** What the tilted board picture depends on: it is drawn again only when one of these changes. */
+  Object layerKey() {
+    Game gm = g(); Board b = gm.board;
+    long sig = 1;
+    for (Hex h : b.allHexes()) sig = sig * 31 + b.terrain(h).ordinal();
+    return Arrays.asList(gm, b, gm.scenario, sig, flipped, boardArt(), boardW(), boardH(),
+        sideColor(Side.TOP).getRGB(), sideColor(Side.BOTTOM).getRGB(), I18n.side(gm, Side.TOP), I18n.side(gm, Side.BOTTOM));
+  }
+  /**
+   * The battlefield tilted, as seen from the player's chair (core TiltView; CCA UE and CCN UE): g is in tilt units. The
+   * board picture comes warped from TiltView; what lies on the board is drawn through a PLANE ProjectingGraphics; the
+   * pieces stand up (paintPieces, each hex upright at its own place and size); what is held up to the player (signs,
+   * dice, the combat window, the cards landed, animations) is drawn UPRIGHT; the line of sight lies on top of it all.
+   */
+  void paintTilted(Graphics2D g) {
+    tiltSetup();
+    Rectangle2D view = new Rectangle2D.Double(-ox / scale, -oy / scale, getWidth() / scale, getHeight() / scale);
+    tilt.paintBoard(g, layerKey(), this::paintBoard, -R, -R, boardW() + R, boardH() + R, view, this::repaint);
+    ProjectingGraphics pg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
+    try {
+      paintHighlights(pg);
+      paintCoords(pg);
+      paintStates(pg);
+      if (ViewOptions.on(Opt.ARROWS)) paintCameFrom(pg);
+      paintLabels(pg);
+    } finally { pg.dispose(); }
+    paintPieces(g);   // each hex upright (see paintPieces)
+    ProjectingGraphics ug = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.UPRIGHT);
+    try {
+      if (ViewOptions.on(Opt.MOVE_SIGNS)) paintMoveSigns(ug);
+      paintLosses(ug);
+      if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(ug);
+      for (CombatAnim a : anims) a.paint(ug, R);
+      paintCombatWindow(ug);
+      if (panel != null && !film) { landing.update(g()); landing.paint(ug, g()); }
+    } finally { ug.dispose(); }
+    if (panel != null && !film) {   // uppermost, lying on the board: the pieces standing in front never hide it (core standard "The line of sight on top")
+      ProjectingGraphics lg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
+      try { paintLosThreads(lg); } finally { lg.dispose(); }
+    }
   }
 
   void trackTurn() {
@@ -1110,10 +1232,10 @@ public final class BoardCanvas extends JComponent {
   static final double LEADER_ATTACHED = 0.85, LEADER_ALONE = 1.05;
   /** The hex of an attached leader whose block is under the point, or null. */
   Hex leaderHexAt(Point pt) {
-    double x = (pt.x - ox) / scale, y = (pt.y - oy) / scale;
     for (Piece l : g().pieces()) {
       if (!l.isLeader() || l.gone || l.hex == null) continue;
       Piece u = g().unitAt(l.hex); if (u == null) continue;
+      Point2D q = toBoardUpright(pt.x, pt.y, centre(l.hex)); double x = q.getX(), y = q.getY();   // standing up on its hex when tilted
       Point2D c0 = leaderSpot(centre(l.hex), u);
       BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2;
       if (Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1)) return l.hex;   // the leader's visible top only: the rest is the unit
@@ -1127,7 +1249,7 @@ public final class BoardCanvas extends JComponent {
     if (u == null) return true;
     Point2D c0 = leaderSpot(centre(h), u);
     BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2 + 3;
-    double x = (e.getX() - ox) / scale, y = (e.getY() - oy) / scale;
+    Point2D q = toBoardUpright(e.getX(), e.getY(), centre(h)); double x = q.getX(), y = q.getY();
     return Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1);
   }
 
@@ -1139,16 +1261,23 @@ public final class BoardCanvas extends JComponent {
     return l;
   }
 
-  void paintPieces(Graphics2D g) {
+  void paintPieces(Graphics2D g0) {
     Game gm = g(); Decision d = gm.decision();
     List<Hex> hexes = new ArrayList<>(gm.board.allHexes());
     hexes.sort(Comparator.comparingDouble(h -> centre(h).getY()));
+    boolean tilted = tilting();
+    Graphics2D g = g0;
+    try {
     for (Hex h : hexes) {
       Piece u = gm.unitAt(h), l = gm.leaderAt(h);
       if (u == null && l == null) continue;
       Point2D p = centre(h);
       Point2D mv = u != null ? movingAt(u.id) : movingAt(l.id);
       if (mv != null) p = mv;
+      if (tilted) {   // tilted: this hex's pieces stand up, placed and sized as the board is where they stand
+        if (g != g0) g.dispose();
+        g = (Graphics2D) g0.create(); g.transform(tilt.upright(p));
+      }
       if (u != null && l != null && !figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
       if (u != null) {
         Point2D pu = p;
@@ -1157,6 +1286,7 @@ public final class BoardCanvas extends JComponent {
         if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
     }
+    } finally { if (g != g0) g.dispose(); }
   }
 
   /** The base cue: the front half of an elliptical base, outlined by state (ordered, can act, selected). */
@@ -1418,7 +1548,7 @@ public final class BoardCanvas extends JComponent {
   String rollsKey() { Game gm = g(); return gm == null ? "" : gm.historySize() > 0 ? gm.rolls.size() + "@" + gm.turnRollStart : ""; }
   /** The tray grows on large or zoomed-out maps so that its dice are at least about 40 px on screen (at most 2.2x). */
   double trayScale(int dw) { return Math.max(1, Math.min(2.2, 40.0 / (dw * Math.max(0.05, scale)))); }
-  boolean cwHit(Point p) { return cwBounds != null && cwBounds.contains((p.x - ox) / scale, (p.y - oy) / scale); }
+  boolean cwHit(Point p) { return hitsUpright(cwBounds, p.x, p.y); }
   void paintCombatWindow(Graphics2D g) {
     Game gm = g();
     cwBounds = null;
@@ -1554,7 +1684,7 @@ public final class BoardCanvas extends JComponent {
       Dimension d = lab.getPreferredSize();
       int iw = sticker == null ? 0 : 58;
       Point2D bp = centre(u.hex);
-      Point2D p = new Point2D.Double(ox + bp.getX() * scale, oy + bp.getY() * scale);
+      Point2D p = toScreen(bp.getX(), bp.getY());
       double rr = R * scale;
       double w = d.width + iw, h = Math.max(d.height, iw);
       double x = p.getX() + rr * 0.9, y = p.getY() - h / 2;
@@ -1808,7 +1938,7 @@ public final class BoardCanvas extends JComponent {
     previewAt = gm.historySize();
     final int stepAt = previewAt, id = att;
     Point2D c0 = centre(h);
-    Point at = new Point((int) Math.round(ox + c0.getX() * scale), (int) Math.round(oy + c0.getY() * scale));
+    Point2D s0 = toScreen(c0.getX(), c0.getY()); Point at = new Point((int) Math.round(s0.getX()), (int) Math.round(s0.getY()));
     ccue.ui.RollPreview.show(this, at, s, I18n::t, go, () -> { Game now = g(); if (now != null && now.historySize() == stepAt) { selected = id; repaint(); if (panel != null) panel.refresh(); } });
     return true;
   }

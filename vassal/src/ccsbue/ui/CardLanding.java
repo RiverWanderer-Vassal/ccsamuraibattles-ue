@@ -149,9 +149,10 @@ final class CardLanding {
   double[] epicPlayed(Game gm, Play p, double w) { return null; }
 
   // ---------------------------------------------------------------- the pointer
-  /** A press at this board point picks up the landed card under it (the one drawn on top). */
-  boolean press(Point2D b, Point screen) {
-    for (int i = plays.size() - 1; i >= 0; i--) { Play p = plays.get(i); if (p.rect != null && p.rect.contains(b)) { pressed = p; press = screen; moved = false; return true; } }
+  /** A press at this point on the battlefield's canvas picks up the landed card under it (the one drawn on top; standing
+   *  up where it lies when the battlefield is tilted). */
+  boolean press(Point at, Point screen) {
+    for (int i = plays.size() - 1; i >= 0; i--) { Play p = plays.get(i); if (p.rect != null && bc.hitsUpright(p.rect, at.x, at.y)) { pressed = p; press = screen; moved = false; return true; } }
     return false;
   }
   void drag(Point screen) {
@@ -159,7 +160,8 @@ final class CardLanding {
     if (!moved && press.distance(screen) < 5) return;
     moved = true;
     Point2D at = pressed.placed != null ? pressed.placed : new Point2D.Double(pressed.rect.getCenterX(), pressed.rect.getCenterY());
-    pressed.placed = new Point2D.Double(at.getX() + (screen.x - press.x) / bc.scale, at.getY() + (screen.y - press.y) / bc.scale);
+    double k = bc.scaleAt(at);   // screen pixels per board unit where the card stands
+    pressed.placed = new Point2D.Double(at.getX() + (screen.x - press.x) / k, at.getY() + (screen.y - press.y) / k);
     press = screen; bc.repaint();
   }
   /** Released: a click, or a drop on the card table, puts it on the played pile; elsewhere it stays where it is. */
