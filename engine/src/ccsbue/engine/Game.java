@@ -62,6 +62,9 @@ public final class Game {
   int endStep;
   /** Order One Unit: the two cards drawn to choose from. */
   final List<Card> drawChoice = new ArrayList<>();
+  /** This turn's way for each piece that moved, hex by hex from where it stood (core standard "A move is drawn along a
+   *  legal route", Mark 3 Dec 2026): the route the engine found as the move was made, then ground taken and retreats. */
+  final Map<Integer, List<Hex>> routes = new HashMap<>();
   /** Ninja Thief: a discarded Dragon card brought into play this turn (its window may still come). */
   Dragon stolen;
   /** Sides that played First Strike this turn: they draw first at the end of the turn. */
@@ -394,7 +397,7 @@ public final class Game {
     procs.clear(); active = s; cardPending = false;
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
-    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null;
+    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
     log("log.resumeTurn", s);
     cardDecision();
   }
@@ -419,6 +422,24 @@ public final class Game {
   public Dragon dragonPlayed(Side s) { return dragonPlayed.get(s); }
   public boolean tentGone(Side s) { return tentGone.contains(s); }
   public boolean effect(String e) { return turnEffects.contains(e); }
+  /** Piece id's way this turn, from the hex it stood on to where it is (a move's legal route, then any ground taken or
+   *  retreat), or null when it has not moved. */
+  public List<Hex> route(int id) { List<Hex> r = routes.get(id); return r == null ? null : Collections.unmodifiableList(r); }
+  /** Piece p went from {@code from} along {@code way} (each hex after from): added to its way this turn. */
+  void routed(Piece p, Hex from, List<Hex> way) {
+    if (p == null || from == null) return;
+    List<Hex> r = routes.get(p.id);
+    if (r == null || !r.get(r.size() - 1).equals(from)) { r = new ArrayList<>(); r.add(from); routes.put(p.id, r); }
+    for (Hex h : way) if (!h.equals(r.get(r.size() - 1))) r.add(h);
+  }
+  /** Piece p, now at {@code from}, is sent back to {@code to} (a move undone by a Dragon card): the way it came, retraced. */
+  void routedBack(Piece p, Hex from, Hex to) {
+    if (p == null || from == null || to == null || from.equals(to)) return;
+    List<Hex> r = routes.get(p.id), way = new ArrayList<>();
+    int i = r == null || !r.get(r.size() - 1).equals(from) ? -1 : r.lastIndexOf(to);
+    if (i >= 0) for (int j = r.size() - 2; j >= i; j--) way.add(r.get(j)); else way.add(to);
+    routed(p, from, way);
+  }
   public List<Card> drawChoice() { return Collections.unmodifiableList(hh == null ? drawChoice : hh.seen(drawChoice)); }
   /** I Am Spartacus and Rally: the symbols rolled and not yet used (light, medium, heavy, leader), or null. */
   public int[] symbolsLeft() { return symbolsLeft == null ? null : symbolsLeft.clone(); }
@@ -809,7 +830,7 @@ public final class Game {
     turnRollStart = battleRollStart = rolls.size();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
-    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null;
+    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
     log("log.turn", active, turnLabel());
     // a unit occupying the enemy command tent hex at the start of its turn captures it
     Side enemy = active.other();

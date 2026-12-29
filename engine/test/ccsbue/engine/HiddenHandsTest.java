@@ -75,7 +75,7 @@ public class HiddenHandsTest {
       if (tries > 60) throw new IllegalStateException("too many tries: " + a);
       try { actor.applyRecorded(a); break; }
       catch (HiddenHands.Need n) { if (!(n instanceof HiddenHands.NeedDeal) && !(n instanceof HiddenHands.NeedReveal) && !(n instanceof HiddenHands.NeedBack)) throw n; handle(actor, dl, a, n); continue; }
-      catch (IllegalArgumentException e) { if (a.hiddenParts()) System.out.println("REFUSED with hidden parts: " + a + " : " + e.getMessage() + " at " + actor.decision); throw e; }
+      catch (IllegalArgumentException e) { if (a.hiddenParts()) System.out.println("REFUSED with hidden parts: " + a.encode() + " : " + e.getMessage() + " at " + actor.decision); throw e; }
     }
     for (String r : a.hiddenReveals()) dl.held.remove(Integer.parseInt(r.split("!")[0]));
     other.applyRecorded(Action.decode(a.encode()));
@@ -149,7 +149,8 @@ public class HiddenHandsTest {
             }
             if (dl.pool.size() != A.deck.size() && !poolWarned) { poolWarned = true; System.out.println(w + " step " + n + ": dealer pool " + dl.pool.size() + " != deck " + A.deck.size() + " after " + sent + "\n discard " + A.discard + " hands " + A.hands); }
             int held = 0; for (Side s : Side.values()) held += standIns(A, s);
-            check(held == dl.held.size(), w + " step " + n + ": stand-ins " + held + " = cards held at the dealer " + dl.held.size());
+            if (System.getProperty("trace") != null && n >= Integer.getInteger("trace")) System.out.println("TRACE " + n + " " + sent.encode() + " held " + held + "/" + dl.held.size() + " " + A.hands + " " + A.drawChoice);
+            check(held == dl.held.size(), w + " step " + n + ": stand-ins " + held + " = cards held at the dealer " + dl.held.size() + " after " + sent + " hands " + A.hands + " choice " + A.drawChoice + " active " + A.active());
           }
           
           Game re = Game.replay(Scenario.parse(t), A.encodedHistory());

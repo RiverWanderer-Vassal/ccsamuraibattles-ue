@@ -182,6 +182,7 @@ final class Dragons {
       case WILD_WINDS: {
         List<Card> h = g.hands.get(e);
         Card c = h.remove(g.rand(h.size()));
+        if (g.hh != null) g.hh.took(e, c);   // hidden hands: taken by the rule, though a card of the same name may go back
         h.add(g.played);
         g.log("log.wildWinds", e, g.played, c);
         g.played = c; g.effective = c; g.command = h.size();
@@ -262,8 +263,8 @@ final class Dragons {
         Piece l = (Piece) ctx;
         Piece u = g.unitAt(l.hex);
         Hex back = l.startHex;
-        if (u != null && u != null && g.attachedLeader(u) == l && u.startHex != null && u.moveDone && u.startHex.equals(back)) { u.hex = u.startHex; u.noBattle = true; g.log("log.insultUnit", Msg.p(u)); }
-        l.hex = back;
+        if (u != null && u != null && g.attachedLeader(u) == l && u.startHex != null && u.moveDone && u.startHex.equals(back)) { g.routedBack(u, u.hex, u.startHex); u.hex = u.startHex; u.noBattle = true; g.log("log.insultUnit", Msg.p(u)); }
+        g.routedBack(l, l.hex, back); l.hex = back;
         g.log("log.insult", Msg.p(l));
         break;
       }
@@ -272,6 +273,7 @@ final class Dragons {
         Combat.Battle b = (Combat.Battle) ctx;
         b.seq.fx.add("TIMID");
         Piece a = g.piece(b.att), l = g.attachedLeader(a);
+        g.routedBack(a, a.hex, b.attHex); g.routedBack(l, l == null ? null : l.hex, b.attHex);
         a.hex = b.attHex; if (l != null) l.hex = b.attHex;
         g.log("log.timidSuccess", Msg.p(a));
         int unpaid = g.loseHonor(a.side, 2);

@@ -130,7 +130,7 @@ public final class HiddenHands {
 
   /** Before the rules: check the action's deals, and turn every held card it reveals into the card it is. */
   void begin(Game g, Action a) {
-    others = new EnumMap<>(Side.class); heldBefore = new HashMap<>(); unusedNow = 0;
+    others = new EnumMap<>(Side.class); heldBefore = new HashMap<>(); unusedNow = 0; tookNow = new ArrayList<>();
     Side actor = a.type == Action.Type.NOTE || a.type == Action.Type.OVERRIDE || g.decision == null ? null : g.decision.side;   // (a note or a change of the rules names any side: no card is shown on its word)
     pending = new ArrayDeque<>(); backNow = a.hback; faceUp = new HashMap<>();
     String hash = Fair.actionHash(a.core());
@@ -159,6 +159,10 @@ public final class HiddenHands {
     }
     for (Map.Entry<Side, List<Card>> e : others.entrySet()) for (Card c : e.getValue()) heldBefore.put(c, Collections.frequency(g.hands.get(e.getKey()), c));
   }
+  /** Cards a rule of this action took from a hand at random (Wild Winds), each "SIDE:CARD": one may come back as a card
+   *  of the same name, so the hand's count alone does not show that it was taken. */
+  transient List<String> tookNow = new ArrayList<>();
+  void took(Side s, Card c) { if (tookNow != null) tookNow.add(s + ":" + c); }
   /** The stand-in held for card k, or null. */
   Card standIn(int k) { for (Map.Entry<Card, Integer> e : live.entrySet()) if (e.getValue() == k) return e.getKey(); return null; }
 
@@ -213,7 +217,7 @@ public final class HiddenHands {
     if (!faceUp.isEmpty()) throw new IllegalArgumentException("hidden hands: a card shown that was not drawn");
     if (backNow != null) throw new IllegalArgumentException("hidden hands: cards given back without a reshuffle");
     for (Map.Entry<Side, List<Card>> e : others.entrySet()) for (Card c : e.getValue())
-      if (heldBefore.get(c) - Collections.frequency(g.hands.get(e.getKey()), c) < Collections.frequency(e.getValue(), c)) throw new IllegalArgumentException("hidden hands: a card of the other side shown that no rule takes");
+      if (heldBefore.get(c) - Collections.frequency(g.hands.get(e.getKey()), c) + Collections.frequency(tookNow, e.getKey() + ":" + c) < Collections.frequency(e.getValue(), c)) throw new IllegalArgumentException("hidden hands: a card of the other side shown that no rule takes");
     List<Integer> ks = new ArrayList<>(); List<Side> who = new ArrayList<>();
     for (Map.Entry<Card, Integer> e : live.entrySet()) {
       Side s = owner.get(e.getValue());
