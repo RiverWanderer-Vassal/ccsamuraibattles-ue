@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.57 (29 Dec 2026) - Dice already seen are not thrown again
+- After a resync, a copy of the game from the other player or an undo with no dice, the dice you have already seen are
+  not thrown again.
+- Test and bug reports now name the computer's graphics card, to help find drawing faults.
+- Built on the shared Ultimate Edition core v0.143.0.
+
 0.0.56 (29 Dec 2026) - Objective icons on the side bars; choices beside the unit; Window menu
 - Beside each side's Victory Banners, its side bar now shows an icon for each objective it can score: the objective's
   terrain on a hex in the army's colour while it scores (grey when not), an hourglass for a temporary banner, how many

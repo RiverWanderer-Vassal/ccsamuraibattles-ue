@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.56";
+  public static final String VERSION = "0.0.57";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -372,6 +372,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   @Override public void addTo(Buildable parent) {
     instance = this;
     AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };   // the log's name (CCN's standard; core LogNames)
+    ccue.ui.GraphicsCards.start();   // the graphics card, read in the background for reports (core v0.141.0; no window)
     ccue.ui.ClickLatency.install();   // every click and key timed to the screen's answer, by control (core v0.34.0; shown in test reports)
     ccue.ui.WindowRules.install();   // no window of the module ever stays above another program's (core v0.31.0; Mark, 21 Nov 2026)
     BugReports.install(); BugReports.installFeedback();   // + Feedback… in the scenario browser (core Feedback); errors in this module's code come to its own issue form first (VASSAL 3.8 bug handlers)

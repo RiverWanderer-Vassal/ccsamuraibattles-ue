@@ -120,7 +120,7 @@ public final class BoardCanvas extends JComponent {
   Point lastMouse = new Point();
   final List<CombatAnim> anims = new ArrayList<>();
   final javax.swing.Timer animTimer = new javax.swing.Timer(33, e -> { anims.removeIf(CombatAnim::done); if (anims.isEmpty()) ((javax.swing.Timer) e.getSource()).stop(); repaint(); });
-  private int rollsSeen = -1; private Game rollsGame;
+  private int rollsSeen = -1; private Game rollsGame; private Object rollsFirst;
 
   // ---------------------------------------------------------------- move animation (hex by hex)
 
@@ -308,7 +308,13 @@ public final class BoardCanvas extends JComponent {
   void animateNewRolls() {
     Game gm = g(); if (gm == null) return;
     int n = gm.rolls.size();
-    if (gm != rollsGame || rollsSeen < 0 || n < rollsSeen || n - rollsSeen > 6 || !(ViewOptions.on(Opt.ANIMATION) || ViewOptions.on(Opt.BATTLE_CLOSEUP))) { rollsGame = gm; rollsSeen = n; return; }
+    // dice already seen are not thrown again (core DiceSeen, v0.142.0; standard): a game rebuilt with the same first
+    // action and the same rolls (the table's copy, a resync, an undo with no dice) is the same table
+    Object first = gm.historySize() == 0 ? null : gm.encodedHistory().get(0);
+    boolean same = gm == rollsGame || ccue.ui.DiceSeen.sameTable(rollsFirst, first, rollsSeen, n);
+    int what = ccue.ui.DiceSeen.decide(same, rollsSeen, n, false);
+    rollsGame = gm; rollsFirst = first;
+    if (what != ccue.ui.DiceSeen.NEW || !(ViewOptions.on(Opt.ANIMATION) || ViewOptions.on(Opt.BATTLE_CLOSEUP))) { rollsSeen = n; return; }
     long delay = 0; boolean cuAsked = false;
     for (int i = rollsSeen; i < n; i++) {
       CombatAnim a = CombatAnim.of(gm, gm.rolls.get(i), this::centre);
