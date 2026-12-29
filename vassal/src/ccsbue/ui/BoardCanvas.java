@@ -259,7 +259,7 @@ public final class BoardCanvas extends JComponent {
   /** Delayed combat animations still to start. */
   int pendingAnims;
   /** Something is still being animated (moves, combat volleys, lost blocks): the battlefield must not be turned yet. */
-  public boolean busy() { return !anims.isEmpty() || !moving.isEmpty() || !forced.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || cuPhase != 0; }
+  public boolean busy() { return !anims.isEmpty() || !moving.isEmpty() || !forced.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || camera.active(); }
 
   void animateNewRolls() {
     Game gm = g(); if (gm == null) return;
@@ -270,15 +270,15 @@ public final class BoardCanvas extends JComponent {
       CombatAnim a = CombatAnim.of(gm, gm.rolls.get(i), this::centre);
       if (a == null) continue;
       if (!cuAsked) {   // the battle close-up (as CCN UE 0.1.154): the board zooms in on the two units, then the fire begins
-        cuAsked = true; boolean was = cuPhase == 0; closeUpStart(a.from, a.to);
-        if (was && cuPhase == 1) delay = CU_IN;
+        cuAsked = true; boolean was = !camera.active(); closeUpStart(a.from, a.to);
+        if (was && camera.zoomingIn()) delay = CU_IN;
       }
       if (delay == 0) anims.add(a);
       else { pendingAnims++; javax.swing.Timer t = new javax.swing.Timer((int) delay, ev -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); t.setRepeats(false); t.start(); }
       delay += 900;
     }
     rollsSeen = n;
-    if (cuPhase != 0) cuUntil = Math.max(cuUntil, System.currentTimeMillis() + delay + CombatAnim.DUR + CU_HOLD);
+    camera.holdUntil(System.currentTimeMillis() + delay + CombatAnim.DUR + CU_HOLD);
     if (!anims.isEmpty()) animTimer.start();
   }
 
@@ -288,40 +288,97 @@ public final class BoardCanvas extends JComponent {
    * the fire and the lost blocks, holds a moment and goes back to the view the player had. Leader checks and retreats
    * keep the player's own display. A wheel zoom, a drag or a zoom button meanwhile leaves the view where it is.
    */
-  int cuPhase;   // 0 none, 1 zooming in, 2 holding, 3 zooming out
-  double[] cuSaved, cuFrom, cuTo; long cuT0, cuUntil;
-  static final int CU_IN = 450, CU_OUT = 550, CU_HOLD = 1300;
-  static final double CU_ZOOM = 2.6;
-  final javax.swing.Timer cuTimer = new javax.swing.Timer(30, e -> closeUpStep());
-  boolean closeUp() { return cuPhase != 0; }
+  /** The close-up's camera (core CloseUpCamera; standards "Combat zoom", as CCA UE and CCN UE): zoom in, hold, back to the
+   *  player's own view; or, with the blocks view, the map left as it is and the battle shown beside it as two pictures,
+   *  a duel panel or a circle (Display › Close-up style). */
+  final ccue.ui.CloseUpCamera camera = new ccue.ui.CloseUpCamera(new ccue.ui.CloseUpCamera.View() {
+    @Override public double zoom() { return userZoom; }
+    @Override public double panX() { return panX; }
+    @Override public double panY() { return panY; }
+    @Override public void set(double z, double px, double py) { userZoom = z; panX = px; panY = py; layoutView(); }
+    @Override public int width() { return getWidth(); }
+    @Override public int height() { return getHeight() - shelfH(); }
+    @Override public double boardW() { return BoardCanvas.this.boardW(); }
+    @Override public double boardH() { return BoardCanvas.this.boardH(); }
+    @Override public double hexR() { return R; }
+    @Override public void repaint() { BoardCanvas.this.repaint(); }
+  }, () -> !anims.isEmpty() || pendingAnims > 0 || lossTimer.isRunning());
+  static final int CU_IN = ccue.ui.CloseUpCamera.IN_MS, CU_HOLD = ccue.ui.CloseUpCamera.HOLD_MS;
+  boolean closeUp() { return camera.active(); }
+  /** The close-up is a picture over the map (not the map zoomed in). */
+  boolean vignette() { return camera.active() && camera.mode != ccue.ui.CloseUpCamera.Mode.ZOOM; }
+  /** The board is being painted inside the close-up's picture. */
+  boolean inVignette;
   void closeUpStart(Point2D a, Point2D b) {
-    if (!ViewOptions.on(Opt.BATTLE_CLOSEUP) || !ViewOptions.on(Opt.WHEEL_ZOOM) || getWidth() <= 0 || getHeight() <= 0 || a == null || b == null) return;
-    if (cuPhase == 0) cuSaved = new double[] { userZoom, panX, panY };
-    int sh = shelfH();
-    if (tilting()) { tiltSetup(); a = tilt.toTilt(a.getX(), a.getY()); b = tilt.toTilt(b.getX(), b.getY()); }   // tilted: framed as the board is seen
-    double vh = getHeight() - sh, fit = Math.min(getWidth() / viewW(), vh / viewH());
-    double mx = (a.getX() + b.getX()) / 2, my = (a.getY() + b.getY()) / 2;
-    double span = Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY())) + R * 4;   // both units and a hex around them
-    double z = Math.max(1, Math.min(4, Math.min(CU_ZOOM, Math.min(getWidth(), vh) / (fit * span))));
-    double sc = fit * z, cx = (getWidth() - viewW() * sc) / 2, cy = sh > 0 ? getHeight() - sh - viewH() * sc : (getHeight() - viewH() * sc) / 2;
-    cuFrom = new double[] { userZoom, panX, panY };
-    cuTo = new double[] { z, getWidth() / 2.0 - mx * sc - cx, vh / 2.0 - my * sc - cy };
-    cuT0 = System.currentTimeMillis(); cuPhase = 1; cuUntil = cuT0 + CU_IN + CombatAnim.DUR + CU_HOLD;
-    Magnifier.hide(); cuTimer.start();
+    if (!ViewOptions.on(Opt.BATTLE_CLOSEUP) || getWidth() <= 0 || getHeight() <= 0 || a == null || b == null) return;
+    if (tilting()) return;   // tilted: no close-up (its pictures and zoom are laid out on the flat board); the fight plays on the battlefield
+    // figures: the map itself zooms in on the fight; blocks: the style chosen (Mark, 22 Nov 2026, as CCA UE)
+    boolean near = a.distance(b) <= R * Math.sqrt(3) * 2.2;
+    String st = ViewOptions.on(Opt.FIGURES) ? "ZOOM" : ViewOptions.closeUpStyle();
+    ccue.ui.CloseUpCamera.Mode m = "PAIR".equals(st) ? (near ? ccue.ui.CloseUpCamera.Mode.SPAN : ccue.ui.CloseUpCamera.Mode.PAIR)
+        : "DUEL".equals(st) ? ccue.ui.CloseUpCamera.Mode.DUEL : "VIGNETTE".equals(st) ? ccue.ui.CloseUpCamera.Mode.VIGNETTE : ccue.ui.CloseUpCamera.Mode.ZOOM;
+    if (m == ccue.ui.CloseUpCamera.Mode.ZOOM && !ViewOptions.on(Opt.WHEEL_ZOOM)) return;
+    if (!camera.active()) { camera.mode = m; camera.crowd = this::crowdIn; duelNames(a, b); }
+    camera.start(a, b, CombatAnim.DUR);
+    Magnifier.hide();
   }
-  void closeUpStep() {
-    long now = System.currentTimeMillis();
-    if (cuPhase == 1 || cuPhase == 3) {
-      double t = Math.min(1, (now - cuT0) / (double) (cuPhase == 1 ? CU_IN : CU_OUT)), k = t * t * (3 - 2 * t);
-      userZoom = cuFrom[0] + (cuTo[0] - cuFrom[0]) * k; panX = cuFrom[1] + (cuTo[1] - cuFrom[1]) * k; panY = cuFrom[2] + (cuTo[2] - cuFrom[2]) * k;
-      if (t >= 1) { if (cuPhase == 1) cuPhase = 2; else { cuPhase = 0; cuSaved = null; cuTimer.stop(); } }
-    } else if (cuPhase == 2 && now >= cuUntil && anims.isEmpty() && pendingAnims == 0 && !lossTimer.isRunning()) {
-      cuFrom = new double[] { userZoom, panX, panY }; cuTo = cuSaved; cuT0 = now; cuPhase = 3;
+  /** The player zoomed or moved the map: the close-up ends at once, back on the view the player had. */
+  void closeUpCancel() { camera.cancel(); }
+  /** The duel panel's names and caption, fixed as the close-up starts (a unit may be gone before it ends). */
+  String duelAtt, duelDef, duelCap; int duelDice = -1, duelRange;
+  final List<Shape> duelKeepOff = new ArrayList<>();
+  void duelNames(Point2D a, Point2D b) {
+    duelAtt = duelDef = duelCap = null; duelDice = -1; duelKeepOff.clear();
+    Game gm = g(); if (gm == null) return;
+    Hex ha = null, hb = null; Piece pa = null;
+    for (Piece p : gm.pieces()) {
+      if (p.hex == null || p.gone || p.isLeader()) continue;
+      Point2D c = centre(p.hex);
+      if (c.distance(a) < 1) { ha = p.hex; pa = p; duelAtt = I18n.piece(gm, p); }
+      if (c.distance(b) < 1) { hb = p.hex; duelDef = I18n.piece(gm, p); }
     }
-    layoutView(); repaint();
+    if (ha == null || hb == null) return;
+    int r = Board.distance(ha, hb); duelRange = r; duelCap = r <= 1 ? I18n.t("ui.duel.close") : I18n.t("ui.duel.ranged", r);
+    try { duelDice = gm.previewDice(pa, hb); } catch (RuntimeException e) { duelDice = -1; }
+    duelKeepOff.add(new BasicStroke((float) (R * 1.4), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(new Line2D.Double(centre(ha), centre(hb))));   // the volley
+    for (Hex h : new Hex[] { ha, hb }) { Point2D c = centre(h); duelKeepOff.add(new Rectangle2D.Double(c.getX() - R * 2.2, c.getY() - R * 2.2, R * 4.4, R * 4.4)); }   // the dice beside each
   }
-  /** The player zoomed or moved the map: the close-up ends, and the view stays as it is now. */
-  void closeUpCancel() { if (cuPhase == 0) return; cuPhase = 0; cuSaved = null; cuTimer.stop(); repaint(); }
+  /** The caption: the kind of combat, and with the two pictures the attacker's dice ("Range 2 · 2 dice"). */
+  String duelCaption() {
+    if (duelCap == null || camera.mode != ccue.ui.CloseUpCamera.Mode.PAIR || duelDice <= 0) return duelCap;
+    String kind = duelRange <= 1 ? I18n.t("ui.duel.close") : I18n.t("ui.duel.range", duelRange);
+    return duelDice == 1 ? I18n.t("ui.duel.die", kind) : I18n.t("ui.duel.dice", kind, duelDice);
+  }
+  /** The places to keep the pictures off, on screen: the dice, the volley, the combat window. */
+  List<Shape> duelAvoid() {
+    List<Shape> l = new ArrayList<>();
+    AffineTransform t = new AffineTransform(); t.translate(ox, oy); t.scale(scale, scale);
+    for (Shape sh : duelKeepOff) l.add(t.createTransformedShape(sh));
+    if (cwBounds != null) l.add(t.createTransformedShape(cwBounds));
+    return l;
+  }
+  { camera.duelName = att -> att ? duelAtt : duelDef; camera.duelCaption = this::duelCaption; camera.avoid = this::duelAvoid; }
+  /** How many pieces are drawn in a part of the screen (the close-up goes on the clearest side). */
+  double crowdIn(Shape sh) {
+    Game gm = g(); if (gm == null) return 0;
+    int n = 0;
+    for (Piece p : gm.pieces()) if (!p.gone && p.hex != null) { Point2D c = centre(p.hex); if (sh.contains(ox + c.getX() * scale, oy + c.getY() * scale)) n++; }
+    return n;
+  }
+  /** The close-up's inside (core CloseUpCamera.Scene): the battlefield at the close-up's view, in a w x h area, with the
+   *  figures, the volleys and the losses falling; the dice stay on the map, drawn over it. */
+  void paintScene(Graphics2D g, double z, double px, double py, int w, int h) {
+    double fit = Math.min(w / boardW(), h / boardH()), sc = fit * z;
+    double s0 = scale, x0 = ox, y0 = oy;
+    scale = sc; ox = (w - boardW() * sc) / 2 + px; oy = (h - boardH() * sc) / 2 + py; inVignette = true;
+    Graphics2D g2 = (Graphics2D) g.create();
+    try {
+      g2.setColor(FRAME); g2.fillRect(0, 0, w, h);
+      g2.translate(ox, oy); g2.scale(sc, sc);
+      paintBoard(g2); paintStates(g2); paintPieces(g2); paintLosses(g2);
+      for (CombatAnim a : anims) a.paint(g2, R);
+    } finally { g2.dispose(); scale = s0; ox = x0; oy = y0; inVignette = false; }
+  }
   final javax.swing.Timer hoverTimer = new javax.swing.Timer(450, e -> showHover());
 
   /** Render a scenario's opening position as a picture (scenario browser preview). */
@@ -715,6 +772,14 @@ public final class BoardCanvas extends JComponent {
     g.translate(ox, oy); g.scale(scale, scale);
     if (tilting()) paintTilted(g); else paintFlat(g);
     g.dispose();
+    if (vignette()) {   // the close-up beside the battle, over the map (core CloseUpCamera), the dice on top of it
+      Graphics2D vg = (Graphics2D) g0.create();
+      vg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      camera.paintVignette(vg, this::paintScene); vg.dispose();
+      Graphics2D dg = (Graphics2D) g0.create();
+      dg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      dg.translate(ox, oy); dg.scale(scale, scale); paintCombatWindow(dg); dg.dispose();
+    }
     paintScreen(g0);
   }
   void paintFlat(Graphics2D g) {
@@ -729,7 +794,7 @@ public final class BoardCanvas extends JComponent {
     paintLabels(g);
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
     for (CombatAnim a : anims) a.paint(g, R);
-    paintCombatWindow(g);
+    if (!vignette()) paintCombatWindow(g);
     if (panel != null && !film) { landing.update(g()); landing.paint(g, g()); }
     if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
   }
@@ -756,7 +821,7 @@ public final class BoardCanvas extends JComponent {
   final TiltView tilt = new TiltView();
   /** Drawing tilted now: the option is on, in a game window (never the scenario browser's preview, a film or a picture
    *  made for a report). */
-  boolean tilting() { return g() != null && panel != null && !film && ViewOptions.on(Opt.TILT); }
+  boolean tilting() { return g() != null && panel != null && !film && !inVignette && ViewOptions.on(Opt.TILT); }
   /** Graphics in board units over this canvas's picture (g in its pixels): lying on the tilted board when tilted. */
   public Graphics2D boardGraphics(Graphics2D g) {
     Graphics2D g2 = (Graphics2D) g.create(); g2.translate(ox, oy); g2.scale(scale, scale);
@@ -1172,7 +1237,7 @@ public final class BoardCanvas extends JComponent {
     return p.isLeader() || !figures() ? null : Art.get("fig_" + p.art + ".png");
   }
   /** The battlefield drawn as figures: the display's choice, or a battle close-up under way. */
-  boolean figures() { return ViewOptions.on(Opt.FIGURES) || cuPhase != 0; }
+  boolean figures() { return ViewOptions.on(Opt.FIGURES) || camera.active() && (camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM || inVignette); }
   /** Figures stand a little larger than the picture on the block, and spread wider than blocks. */
   static final double FIG_SIZE = 1.18, FIG_SPREAD_X = 1.30, FIG_SPREAD_Y = 1.20;
   private static final Map<String, Color> frameColours = new HashMap<>();

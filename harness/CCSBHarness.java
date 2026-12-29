@@ -50,6 +50,8 @@ public class CCSBHarness {
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
+    if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
+      ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.BATTLE_CLOSEUP, true); ccsbue.ui.ViewOptions.setCloseUpStyle(System.getProperty("closeup")); });
     SwingUtilities.invokeAndWait(() -> m.startGame());
     idle(); Thread.sleep(800); idle();
     log.println("STARTED: decision " + m.game().decision());
@@ -68,7 +70,7 @@ public class CCSBHarness {
         Game.Roll last = g.rolls.get(g.rolls.size() - 1);
         boolean hits = last.result != null && last.result.args.length > 0 && last.result.args[0] instanceof Integer && (Integer) last.result.args[0] > 0;
         if (last.targetId > 0 && last.faces.size() >= 2 && hits) {
-          Thread.sleep(2500); idle();   // let the combat animation finish
+          Thread.sleep(Long.getLong("shotWait", 2500)); idle();   // let the combat animation finish
           snap(gm, out + "/4_battle_dice.png"); battleShot = true;
           log.println("BATTLE SHOT at turn " + g.turnLabel() + ": " + last);
         }

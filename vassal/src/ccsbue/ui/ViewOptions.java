@@ -127,6 +127,11 @@ public final class ViewOptions {
   /** Where the hand goes (a display choice, kept on this computer): AUTO (Epic: a band across the top; otherwise the
    *  column down the left), BAND or COLUMN. A hand window is opened from the same menu. */
   public static final String[] HAND_LAYOUTS = { "AUTO", "BAND", "COLUMN", "ROW" };
+  /** How the battle close-up shows the fight with the blocks view (kept on this computer): PAIR (two pictures, each
+   *  beside its own unit), DUEL (one panel), VIGNETTE (a circle) or ZOOM (the map zooms in). Figures always zoom the map. */
+  public static final String[] CLOSEUP_STYLES = { "PAIR", "DUEL", "VIGNETTE", "ZOOM" };
+  public static String closeUpStyle() { try { return java.util.prefs.Preferences.userRoot().node("ccsbue/closeUp").get("style", "PAIR"); } catch (RuntimeException e) { return "PAIR"; } }
+  public static void setCloseUpStyle(String m) { try { java.util.prefs.Preferences.userRoot().node("ccsbue/closeUp").put("style", m); } catch (RuntimeException e) { } }
   public static String handLayout() { try { return java.util.prefs.Preferences.userRoot().node("ccsbue/hand").get("layout", "AUTO"); } catch (RuntimeException e) { return "AUTO"; } }
   public static void setHandLayout(String m) { try { java.util.prefs.Preferences.userRoot().node("ccsbue/hand").put("layout", m); } catch (RuntimeException e) { } }
 
