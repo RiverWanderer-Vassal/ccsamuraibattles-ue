@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.40";
+  public static final String VERSION = "0.0.41";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
