@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.57";
+  public static final String VERSION = "0.0.58";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -2509,6 +2509,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
   @Override public void requestUndo() {
     if (game == null || game.historySize() <= 1) return;
+    if (!ccue.engine.PlayFlow.undoAllowed(game.option("TOUCH_MOVE"))) { panelFlash(I18n.t("ui.module.undoTouchMove")); return; }   // touch move: nothing is taken back (core PlayFlow)
     if (game.lastStepRevealed()) { panelFlash(I18n.t("ui.module.undoRevealed")); return; }
     List<String> h = game.encodedHistory();
     List<String> back = new ArrayList<>(h.subList(0, h.size() - 1));

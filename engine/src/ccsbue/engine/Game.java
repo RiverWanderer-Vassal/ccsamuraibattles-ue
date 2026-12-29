@@ -98,7 +98,10 @@ public final class Game {
    *  1 Dec 2026). Older games replay as they were played. */
   public static final String HELD_START = "HELD_START";
   /** Options every new game starts with: rules changes that must not alter games started before them. */
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START };
+  /** End turn before the draw (core PlayFlow, v0.143.0): the turn's player presses End turn (draw) before the card is
+   *  drawn, so a mistake can still be taken back. Games started before 0.0.58 go on without it. */
+  public static final String END_CONFIRM = "END_CONFIRM";
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;
@@ -710,6 +713,7 @@ public final class Game {
 
   private void doStart() {
     need(turn == 0, "err.alreadyStarted");
+    if (options.contains("TOUCH_MOVE")) log("log.optTouchMove");   // touch move, shown in the log at the start (core PlayFlow)
     if (options.contains(HiddenHands.OPTION) && hh == null) {   // hidden hands: the service deals from here on
       need(diceGame() != null && HiddenHands.supported(this), "err.notLegalNow");
       hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); hh.keep(hhBefore); hh.begin(this, current);
@@ -987,9 +991,16 @@ public final class Game {
             for (Side s : new ArrayList<>(firstStrikeDraws)) { hands.get(s).add(drawCard(s)); log("log.firstStrikeDraw", s); }
             firstStrikeDraws.clear();
             if (Dragons.offer(g, active, Dragon.Window.END_OF_TURN, null)) { endStep = 10; return null; }
-            endStep = 11; continue;
+            endStep = 12; continue;
           }
-          case 10: endStep = 11; continue;   // after Wise Advisor's window
+          case 10: endStep = 11; continue;   // after Wise Advisor's window (its answer is the end of the turn)
+          case 12: {   // End turn before the draw (core PlayFlow): the player ends the turn, then draws
+            endStep = 11;
+            if (!ccue.engine.PlayFlow.askEndTurn(false, false, !option(END_CONFIRM))) continue;
+            endStep = 13;
+            Decision d = dec(Kind.CHOOSE, active, "prompt.endTurnDraw", active); d.options.add("END_TURN");
+            return d;
+          }
           case 11: {
             Integer grow = scenario.handGrow.get(active);   // scenario rule: the hand grows by 1 a turn up to a maximum
             if (grow != null && hands.get(active).size() + 1 < grow) { hands.get(active).add(drawCard(active)); log("log.handGrows", active, hands.get(active).size() + 1); }
@@ -1027,6 +1038,10 @@ public final class Game {
     }
     @Override public boolean accept(Game g, Action a) {
       switch (endStep) {
+        case 13: {
+          if (a.type != Action.Type.RESPOND || !"END_TURN".equals(a.arg(0))) return false;
+          endStep = 11; return true;
+        }
         case 1: {
           if (a.type != Action.Type.CHOOSE_CARD) return false;
           Card c = Card.valueOf(a.arg(0)); if (!drawChoice.contains(c)) return false;

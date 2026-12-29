@@ -295,6 +295,23 @@ public final class GamePanel extends JPanel {
         it.addActionListener(ev -> { if (it.isSelected()) skipReactions.remove(sd); else skipReactions.put(sd, "ALWAYS"); refresh(); });
         m.add(it);
       }
+      if (gm != null && gm.historySize() > 0 && gm.phase() != Game.Phase.OVER && !c.isObserver()) {   // Hand corrections (core PlayFlow, v0.143.0; standard "Hand corrections")
+        JMenu hc = new JMenu(I18n.t("ui.handFix.menu"));
+        // made at once, logged; in a game with online dice against someone elsewhere, a correction to your own hand is
+        // your opponent's to make (so both agree)
+        boolean ask = ccue.engine.PlayFlow.correction(gm.options().contains("SECURE_DICE"), c.online()) == ccue.engine.PlayFlow.Correction.OPPONENT_APPROVES;
+        for (Side sd : Side.values()) {
+          boolean mineOnly = ask && c.canAct(sd) && !c.canAct(sd.other());
+          JMenuItem dr = new JMenuItem(I18n.t("ui.handFix.draw", I18n.side(gm, sd))); dr.addActionListener(ev -> act(new Action(Action.Type.OVERRIDE, "DRAWC", sd.name(), "Hand correction")));
+          JMenuItem di = new JMenuItem(I18n.t("ui.handFix.discard", I18n.side(gm, sd))); di.addActionListener(ev -> act(new Action(Action.Type.OVERRIDE, "DISCARDR", sd.name(), "Hand correction")));
+          di.setEnabled(!gm.hand(sd).isEmpty());
+          for (JMenuItem it : new JMenuItem[] { dr, di }) {
+            if (mineOnly || gm.hiddenHands()) { it.setEnabled(false); it.setToolTipText(I18n.t(gm.hiddenHands() ? "ui.handFix.hiddenTip" : "ui.handFix.askTip")); }
+            hc.add(it);
+          }
+        }
+        m.add(hc);
+      }
       if (gm != null) {   // debug details and issue reports (CCN UE 0.1.69)
         m.addSeparator();
         JMenuItem dbg = new JMenuItem(I18n.t("ui.panel.copyDebug")); dbg.setToolTipText(I18n.t("ui.panel.copyDebugTip"));
@@ -1243,7 +1260,7 @@ public final class GamePanel extends JPanel {
         if (d.options.contains("SEPPUKU")) button(I18n.text().option("SEPPUKU"), Role.COSTLY, () -> act(new Action(Action.Type.LEADER_RETREAT, "SEPPUKU")));
         break;
       case CHOOSE: case END_CHOICE:
-        for (String o : d.options) button(I18n.text().option(o), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o)));
+        for (String o : d.options) button(I18n.text().option(o), "END_TURN".equals(o) ? Role.GO : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o)));
         break;
       case PREROLL:
         for (String o : d.options) button(o.equals("ROLL") ? I18n.t("ui.panel.rollDice") : I18n.text().option(o), o.equals("ROLL") ? Role.GO : o.equals("INSPIRE") ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(o.equals("INSPIRE") ? new Action(Action.Type.INSPIRE) : new Action(Action.Type.RESPOND, o)));

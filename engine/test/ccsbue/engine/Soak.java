@@ -22,7 +22,7 @@ public final class Soak {
         try {
           g.start();
           int steps = 0, rejects = 0;
-          while (g.phase() != Game.Phase.OVER && steps < 20000) {
+          while (g.phase() != Game.Phase.OVER && steps < 30000) {   // one more step a turn since End turn before the draw (0.0.58)
             Action x = pl.choose(g);
             try { g.apply(x); rejects = 0; }
             catch (IllegalArgumentException e) {   // a random choice the engine rejects: try another

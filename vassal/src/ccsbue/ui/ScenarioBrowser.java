@@ -27,7 +27,7 @@ import javax.swing.tree.*;
  */
 public final class ScenarioBrowser extends JPanel {
   /** Side choices. The values are protocol strings (compared and saved by the host): display them with {@link #sideText}. */
-  public static final String TOP = "Top", BOTTOM = "Bottom", SOLO = "Solo", OBSERVER = "Observer";
+  public static final String TOP = "Top", BOTTOM = "Bottom", SOLO = "Solo", OBSERVER = "Observer", RANDOM = "Random";
   /** A side choice in the UI language, with the army of the scenario if one is given. */
   public static String sideText(String sd, Scenario s) {
     if (sd != null && (sd.startsWith(TOP + " ") || sd.startsWith(BOTTOM + " "))) {   // a Field General's seat (Epic team play)
@@ -40,6 +40,7 @@ public final class ScenarioBrowser extends JPanel {
     if (BOTTOM.equals(sd)) return s == null ? I18n.t("ui.browser.side.bottom") : same ? I18n.t("ui.browser.side.bottomArmy", army(s, Side.BOTTOM)) : army(s, Side.BOTTOM);
     if (SOLO.equals(sd)) return I18n.t("ui.browser.side.solo");
     if (OBSERVER.equals(sd)) return I18n.t("ui.browser.side.observer");
+    if (RANDOM.equals(sd)) return I18n.t("ui.browser.side.random");
     return sd;
   }
   /** Team play: the seat suffixes of the roster sides ("Top Left"...) and the position letters (Seats). */
@@ -167,6 +168,8 @@ public final class ScenarioBrowser extends JPanel {
   final JButton start = new Flat(I18n.t("ui.browser.start"), INK, CREAM);
   /** Secure dice from the UE dice service (email and offline play; needs internet). */
   final JCheckBox secureDice = new JCheckBox(I18n.t("ui.browser.secureDice"), false);
+  /** Touch move (core PlayFlow, v0.143.0; standard "Touch move"): nothing can be taken back, Command card play included. */
+  final JCheckBox touchMove = new JCheckBox(I18n.t("ui.browser.touchMove"), false);
   /** Hidden hands (cc-ue-core docs/fair-play.md rule 13; as CCN UE, CCA UE and Neptune UE): with the service's dice, the
    *  service deals the Command cards, so neither computer holds the other's hand. On by default when offered; untick for
    *  a casual game. Offered once the module switches it on (the host sets this: HiddenPlay.OFFERED). */
@@ -201,7 +204,8 @@ public final class ScenarioBrowser extends JPanel {
   public String where() { for (Map.Entry<String, JRadioButton> e : whereButtons.entrySet()) if (e.getValue().isSelected() && e.getValue().isEnabled()) return e.getKey(); return HERE; }
   private boolean sideChosen() {
     JRadioButton top = sideButtons.get(TOP), bottom = sideButtons.get(BOTTOM);
-    return (top != null && top.isSelected()) || (bottom != null && bottom.isSelected());
+    JRadioButton rnd = sideButtons.get(RANDOM);
+    return (top != null && top.isSelected()) || (bottom != null && bottom.isSelected()) || (rnd != null && rnd.isSelected());
   }
   private boolean wasSide;
   /** Where follows the players (standards, "The same option, the same words"; "Starting a game online"): solo and
@@ -243,10 +247,13 @@ public final class ScenarioBrowser extends JPanel {
     seat.setEnabled(epic && n > 2 && ((top != null && top.isSelected()) || (bottom != null && bottom.isSelected())));
     opponentEnable();
   }
+  /** The side drawn for Random side when Start was pressed, or null. */
+  String drawnSide;
   /** Options ticked when Start was pressed. */
   public Set<String> chosenOptions() {
     Set<String> o = new TreeSet<>();
     if (SERVICE_DICE_OFFERED && secureDice.isSelected() && secureDice.isEnabled()) o.add("SECURE_DICE");
+    if (touchMove.isSelected()) o.add("TOUCH_MOVE");
     if (hiddenHandsOffered && !hiddenHands.isSelected()) o.add("NO_HIDDEN_HANDS");
     if (soloSystem.isEnabled()) {
       int i = soloSystem.getSelectedIndex();
@@ -259,7 +266,7 @@ public final class ScenarioBrowser extends JPanel {
     int oi = opponent.getSelectedIndex();
     if (opponent.isEnabled() && oi > 0 && oi <= opponentLevels.size()) {
       JRadioButton top = sideButtons.get(TOP);
-      Side mine = top != null && top.isSelected() ? Side.TOP : Side.BOTTOM;
+      Side mine = drawnSide != null ? (TOP.equals(drawnSide) ? Side.TOP : Side.BOTTOM) : top != null && top.isSelected() ? Side.TOP : Side.BOTTOM;
       String level = opponentLevels.get(oi - 1);
       o.add(ccue.seat.SeatPlayers.option(mine.other().name(), level, moduleVersion, ccue.seat.SeatPlayers.find(level)));
     }
@@ -377,8 +384,9 @@ public final class ScenarioBrowser extends JPanel {
     add(right, BorderLayout.CENTER);
 
     // ---- the right: your game (players, where, options), Start at the foot
-    for (String sd : new String[] { TOP, BOTTOM, SOLO, OBSERVER }) {
+    for (String sd : new String[] { TOP, BOTTOM, RANDOM, SOLO, OBSERVER }) {   // Random side (core PlayFlow, v0.143.0): drawn at Start
       JRadioButton rb = new Segment(sideText(sd, null), true, true, INK);
+      if (RANDOM.equals(sd)) rb.setToolTipText(tip(I18n.t("ui.browser.side.randomTip")));
       if (takenSides.contains(sd)) { rb.setEnabled(false); rb.setToolTipText(tip(I18n.t("ui.browser.taken"))); }
       sideGroup.add(rb); sideButtons.put(sd, rb);
     }
@@ -397,6 +405,8 @@ public final class ScenarioBrowser extends JPanel {
     hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled());
     secureDice.addActionListener(e -> hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled()));
     if (SERVICE_DICE_OFFERED) { JPanel r = hiddenHandsOffered ? row(secureDice, hiddenHands) : row(secureDice); r.setAlignmentX(0f); opts.add(r); }
+    touchMove.setOpaque(false); touchMove.setToolTipText(tip(I18n.t("ui.browser.touchMoveTip")));
+    { JPanel r = row(touchMove); r.setAlignmentX(0f); opts.add(r); }
     if (Game.MANUAL) { JPanel r = row(playManual); r.setAlignmentX(0f); opts.add(r); }
     players.setToolTipText(tip(I18n.t("ui.browser.playersTip")));
     historical.setOpaque(false); historical.setToolTipText(tip(I18n.t("ui.browser.historicalTip")));
@@ -440,8 +450,13 @@ public final class ScenarioBrowser extends JPanel {
       if (selected == null || !selected.ready() || browseOnly) return;
       String side = SOLO;
       for (Map.Entry<String, JRadioButton> en : sideButtons.entrySet()) if (en.getValue().isSelected()) side = en.getKey();
-      if (seat.isEnabled() && seat.getSelectedIndex() >= 0) side = seatChoice(side, Seats.positions(playerCount()).charAt(seat.getSelectedIndex()));
       saveSession(); storeChoice();
+      if (RANDOM.equals(side)) {   // drawn now from the sides still free (core PlayFlow.randomSide)
+        List<String> free = new ArrayList<>(); for (String sd : new String[] { TOP, BOTTOM }) if (!takenSides.contains(sd)) free.add(sd);
+        side = ccue.engine.PlayFlow.randomSide(free, OBSERVER, new java.security.SecureRandom());
+        drawnSide = side;
+      } else drawnSide = null;
+      if (seat.isEnabled() && seat.getSelectedIndex() >= 0) side = seatChoice(side, Seats.positions(playerCount()).charAt(seat.getSelectedIndex()));
       onStart.accept(selected.code, side);
     });
     bottom.add(start, BorderLayout.SOUTH);

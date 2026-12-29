@@ -36,7 +36,7 @@ public final class RandomPlayer {
         List<Hex> ts = g.targets(p);
         return new Action(Action.Type.ATTACK, String.valueOf(p.id), ts.get(r.nextInt(ts.size())).toString());
       }
-      case RESPOND: case CHOOSE: case END_CHOICE: case PREROLL: return new Action(Action.Type.RESPOND, d.options.get(r.nextInt(d.options.size())));
+      case RESPOND: case CHOOSE: case END_CHOICE: case PREROLL: return new Action(Action.Type.RESPOND, d.options.get(d.options.size() == 1 ? 0 : r.nextInt(d.options.size())));   // one option: no draw, so End turn (draw) leaves the random games as they were
       case IGNORE_FLAGS: return new Action(Action.Type.IGNORE_FLAGS, String.valueOf(r.nextInt(d.max + 1)));
       case RETREAT: return new Action(Action.Type.RETREAT, d.hexes.get(r.nextInt(d.hexes.size())).toString());
       case SELECT_HEX: return new Action(Action.Type.SELECT_HEX, d.hexes.get(r.nextInt(d.hexes.size())).toString());
