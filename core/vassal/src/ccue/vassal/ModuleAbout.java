@@ -118,7 +118,7 @@ public final class ModuleAbout {
     String v = vassalVersion();
     javax.swing.JLabel l = new javax.swing.JLabel(("Vassal " + v).trim());
     java.awt.image.BufferedImage im = vassalLogo();
-    if (im != null) l.setIcon(new javax.swing.ImageIcon(im.getScaledInstance(18, 18, java.awt.Image.SCALE_SMOOTH)));
+    if (im != null) l.setIcon(ccue.ui.SharpIcon.of(im, 18, 18));   // sharp on a scaled screen
     l.setForeground(fg); l.setFont(l.getFont().deriveFont(java.awt.Font.PLAIN, 10f)); l.setIconTextGap(5);
     String url = releaseUrl();
     l.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR)); l.setToolTipText(url);

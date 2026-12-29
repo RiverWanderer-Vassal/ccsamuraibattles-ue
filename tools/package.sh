@@ -15,6 +15,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd); V=${VASSAL_LIB:-$("$(dirname "$0")/vassa
 VER=${1:-0.0.1}; GUEST=""; [ "$2" = "--guest" ] && GUEST=1
 GUEST_SCENARIOS='^(G01)$'   # the scenarios the Guest lists: the first (Mark to choose more)
 OUT=CCSamuraiBattlesUltimate.vmod; [ -n "$GUEST" ] && OUT=CCSamuraiBattlesUltimate-Guest.vmod
+bash "$ROOT/tools/core-drift-check.sh"   # core/ exactly as its tag, or no build (cc-ue-core docs/repo-standard.md, Mark 29 Dec 2026)
 [ -d "$ROOT/art" ] || { echo "art/ missing: run python3 -I tools/build_art.py <v4 module dir> art"; exit 1; }
 sed -i "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java
 rm -rf $ROOT/build/mod $ROOT/build/vmod && mkdir -p $ROOT/build/mod $ROOT/build/vmod/images $ROOT/build/vmod/sounds

@@ -187,6 +187,8 @@ public final class Game {
     for (String e : encoded) g.applyRecorded(Action.decode(e));
     return g;
   }
+  /** The first history step, encoded ("" before the opening deal): tells one game from another (PromptAttention's count). */
+  public String firstStep() { return history.isEmpty() ? "" : history.get(0).encode(); }
   public List<String> encodedHistory() { List<String> l = new ArrayList<>(); for (Action a : history) l.add(a.encode()); return l; }
   public void setLogListener(Consumer<String> l) { logListener = l; }
 

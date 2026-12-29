@@ -23,12 +23,19 @@ public interface QuickSetupGame {
    *  v4 module", ASSISTED "the v5 module"); null when it has none. The play style page says which each style is closest
    *  to (TABLE: RULES_FREE; ADMIN: ASSISTED). */
   default String earlierModule(Profile.Earlier e) { return null; }
+  /** Whether "Like the v4 module" starts chosen on the How would you like to play? page (Mark, 19 Dec 2026: "default to
+   *  v4 if v4 standard module is found but no standard v5 module, but keep the recommendation on UE"). Asked only for a
+   *  player who has not set the look before. The v4 answer is offered only when the game names its RULES_FREE module. */
+  default boolean prefersV4Look() { return false; }
   /** Whether the game keeps a layout for each screen arrangement (ccue.ui.ScreenLayouts) and so asks Laptop or desktop. */
   default boolean offersScreen() { return false; }
   /** Whether the computer player is in this build (the VarRobot answer). */
   default boolean offersComputer() { return true; }
   /** Whether game results are sent yet (the tick shows only once the service runs). */
   default boolean offersResults() { return false; }
+  /** The game's GMT boxes, the base game first, then the expansions, each by its name in the player's language; its
+   *  index is the box's number in {@link Profile#owned}. Empty (the default): the boxes question is not asked. */
+  default java.util.List<String> boxes() { return java.util.Collections.emptyList(); }
   /** The player's Discord account name when signed in (it is then the name shown in games, and the page shows it
    *  greyed instead of the name field); null when not signed in. */
   default String accountName() { return null; }

@@ -120,6 +120,10 @@ public final class FilmRun {
      *  whose lines are centred clear of it (core "Battle film opening: the game and scenario details at once"; Mark, 6 Dec
      *  2026: "in videos, the game and scenario details ... should fade in immediately"). */
     default Rectangle titleClear() { return null; }
+    /** The game's turn at step {@code at} (1 up), and how many turns the game had, for the progress window's "Turn 12
+     *  of 14" ({@link FilmProgress}); 0: not known (the window says "Filming the battle"). */
+    default int turn(int at) { return 0; }
+    default int turns() { return 0; }
   }
 
   /** The style's timings: the title's length, its fade, when the late lines come in, where its text sits, and how long
@@ -167,6 +171,7 @@ public final class FilmRun {
     Frames out = new Frames(frameOut, FPS, host::mark);
     try {
       film(out);
+      System.out.println("STAGE sound");   // the last frames encoded, the sound track mixed and the film put together
       frameOut.close();
     } catch (IOException e) {
       keepWork[0] = true; throw new Failed("the video could not be written: " + e + " " + tail(vlog), work);
@@ -196,7 +201,9 @@ public final class FilmRun {
   void film(Frames out) throws Exception {
     List<Object[]> heard = host.heard();
     int applied = host.opening();
+    final int[] applied0 = { applied };   // the step reached, for the turn line
     final BufferedImage[] im = new BufferedImage[1];
+    System.out.println("STAGE titles");
     onUi(() -> im[0] = host.openingFrame());
     String intro = host.music("intro", null);
     if (match != 2) {   // the return game of a match has no titles of its own: the film's titles came before its first game
@@ -215,7 +222,11 @@ public final class FilmRun {
       if (head != null) { onUi(() -> im[0] = host.openingFrame()); heading(im[0], head, out, match == 2); }
     }
     onUi(host::battleBegins);
-    int total = host.size();
+    int total = host.size(), turns = host.turns();
+    int[] turnShown = { -1 };
+    Runnable turnLine = () -> { if (turns <= 0) return; int tn = host.turn(Math.min(applied0[0], Math.max(0, total - 1))); if (tn > 0 && tn != turnShown[0]) { turnShown[0] = tn; System.out.println("TURN " + tn + " " + turns); } };
+    System.out.println("STAGE battle");
+    applied0[0] = applied; turnLine.run();
     System.out.println("PROGRESS " + applied + " " + total);
     List<int[]> segs = host.stretches();
     if (Boolean.getBoolean("film.debug")) { StringBuilder sb = new StringBuilder("STRETCHES"); for (int[] s2 : segs) sb.append(" ").append(s2[0]).append("-").append(s2[1]); System.out.println(sb); }
@@ -223,6 +234,7 @@ public final class FilmRun {
       if (sg[0] > applied) {
         int quietFrom; synchronized (heard) { quietFrom = heard.size(); }
         Interlude told = host.skip(applied, sg[0]); applied = sg[0];
+        applied0[0] = applied; turnLine.run();
         System.out.println("PROGRESS " + applied + " " + total);
         String im2 = intro == null ? null : host.music("interlude", intro);
         double sf = out.seconds();
@@ -256,10 +268,12 @@ public final class FilmRun {
           if (left > 0) left--; else extra++;
         }
         if (!caption.isEmpty()) subs.add(new Object[] { from, out.seconds(), String.join("\n", caption) });
+        applied0[0] = applied; turnLine.run();
         System.out.println("PROGRESS " + applied + " " + total);
       }
     }
     // the last position held, then the result and the battle in figures, then the credits up the strip
+    System.out.println("STAGE ending");
     onUi(() -> { host.advance(STEP_MS); host.tick(); im[0] = host.frame(Collections.emptyList(), false); });
     out.put(im[0], (int) Math.round(endHoldS * FPS));
     String end = host.music("end", null);

@@ -34,14 +34,13 @@ final class CcsbQuickSetup implements QuickSetupGame {
   @Override public Profile current() {
     Profile p = stored.get().copy();
     String dc = ViewOptions.doubleClick();
-    Profile.Automation was = p.automation;
     p.automation = "NONE".equals(dc) ? Profile.Automation.HANDS_ON
-        : "ALWAYS".equals(dc) ? (was == Profile.Automation.FULL ? Profile.Automation.FULL : Profile.Automation.ASSISTED)
+        : "ALWAYS".equals(dc) ? Profile.Automation.FULL   // core v0.101.0: Assisted is gone, double-click always reads as Full auto
         : Profile.Automation.STANDARD;
     p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
     // the battle close-up plays no part: switched on by hand only (Mark, 16 Dec 2026)
     p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
-        : on(Opt.ANIMATION) ? Profile.Show.BRISK : Profile.Show.NONE;
+        : Profile.Show.BRISK;   // core v0.101.0: None is gone, Brisk is the light one
     p.sound = on(Opt.SOUND) ? Profile.Sound.ON : Profile.Sound.OFF;
     p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : Profile.Units.BLOCKS;
     String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
@@ -60,8 +59,8 @@ final class CcsbQuickSetup implements QuickSetupGame {
     boolean table = p.style == Profile.Style.TABLE;   // the board game's pace: hands on, the sums the player's; rules always checked
     if (table) p.automation = Profile.Automation.HANDS_ON;
     if (table) ccue.ui.ChatPlace.suggest(ccue.ui.ChatPlace.Place.RIGHT);
-    // Automation: double-click does nothing (Hands on), only where it can be undone (Standard) or ends the phase (Assisted, Full auto)
-    boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.ASSISTED || p.automation == Profile.Automation.FULL;
+    // Automation: double-click does nothing (Hands on), only where it can be undone (Standard) or ends the phase, asking first when that can't be undone (Full auto; core v0.101.0)
+    boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.FULL;
     String dc = hands ? "NONE" : assisted ? "ALWAYS" : "UNDOABLE";
     ViewOptions.setDoubleClick(dc, false); saveDoubleClick.accept(dc);
     // Board help
@@ -75,11 +74,12 @@ final class CcsbQuickSetup implements QuickSetupGame {
     // Show
     Profile.Show s = p.show;
     // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")
-    boolean shown = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
+    // Brisk is light (core v0.101.0): dice in the tray, no combat animation, no march along the route; the results window stays
+    boolean shown = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD;
     set(Opt.DICE_ON_BOARD, shown);
     set(Opt.RING_DICE, s == Profile.Show.CINEMATIC);
-    set(Opt.ANIMATION, !none);
-    set(Opt.COMBAT_WINDOW, !none);
+    set(Opt.ANIMATION, shown);
+    set(Opt.COMBAT_WINDOW, true);
     set(Opt.MOVE_ANIM, shown);
     // Sound (no Key moments level yet)
     set(Opt.SOUND, p.sound != Profile.Sound.OFF);

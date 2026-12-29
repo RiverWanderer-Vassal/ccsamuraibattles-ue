@@ -2,7 +2,10 @@ package ccue.vassal;
 
 import ccue.ui.ReadableButton;
 import ccue.ui.Strings;
+import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Window;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -11,9 +14,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.BorderFactory;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import javax.swing.SwingUtilities;
 
 /**
@@ -50,7 +56,9 @@ public final class FairPlaySignIn {
       { "ui.signin.link", "Sign in with Discord" },
       { "ui.signin.unlink", "Unlink" },
       { "ui.signin.refresh", "Refresh" },
-      { "ui.signin.opened", "Approve in your browser, then press Refresh." },
+      { "ui.signin.opened", "Approve in your browser. This window sees it by itself and closes." },
+      { "ui.signin.browser", "<html><body style='width:420px'>Discord's own sign-in page opens in your <b>web browser</b>, not in the Discord app. If it asks for your Discord password and you don't have it to hand, choose <b>Log in with QR Code</b> there and scan the code with the Discord app on your phone.</body></html>" },
+      { "ui.signin.close", "Close" },
       { "ui.signin.failed", "The server could not be asked ({0})." },
       { "ui.signin.why", "<html><body style='width:420px;color:#555'>Fair Play dice use your Discord account to know who started a game. Only your Discord name and id are kept, never your Vassal name or password. Unlink signs this account out on every computer.</body></html>" },
       { "ui.fairplay.secureTitle", "Fair Play dice" },
@@ -119,7 +127,9 @@ public final class FairPlaySignIn {
     ReadableButton link = new ReadableButton(t(s, "ui.signin.link")), unlink = new ReadableButton(t(s, "ui.signin.unlink")), refresh = new ReadableButton(t(s, "ui.signin.refresh"));
     link.setEnabled(false); unlink.setEnabled(false);
     JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0)); row.add(link); row.add(unlink); row.add(refresh);
-    p.add(status, c); c.gridy++; p.add(row, c); c.gridy++; p.add(new JLabel(t(s, "ui.signin.why")), c);
+    // said before the button is pressed (Marc, tester, 22 Dec 2026: the browser asked for a password he had forgotten, as
+    // he always uses the Discord app)
+    p.add(status, c); c.gridy++; p.add(new JLabel(t(s, "ui.signin.browser")), c); c.gridy++; p.add(row, c); c.gridy++; p.add(new JLabel(t(s, "ui.signin.why")), c);
     // the secret of the identity new seats are taken with: the account's when signed in, else this computer's own
     final java.util.function.Supplier<String> secret = () -> AccountIdentity.serviceSecret(ai.current());
     Runnable load = () -> new Thread(() -> {
@@ -133,8 +143,32 @@ public final class FairPlaySignIn {
         });
       } catch (Exception e) { SwingUtilities.invokeLater(() -> { status.setText(t(s, "ui.signin.failed", reason(e))); link.setEnabled(false); unlink.setEnabled(false); }); }
     }, "ccue-signin").start();
+    Window owner = near == null ? null : near instanceof Window ? (Window) near : SwingUtilities.getWindowAncestor(near);
+    final JDialog dialog = new JDialog(owner, t(s, "ui.signin.title"), Dialog.ModalityType.APPLICATION_MODAL);
+    // once the browser is open, the sign-in is looked for every few seconds, and the window closes by itself when it comes
+    // (Marc, tester, 22 Dec 2026: it looked as if it had not connected until he pressed the button; Mark: carry on by itself)
+    final java.util.concurrent.atomic.AtomicBoolean asking = new java.util.concurrent.atomic.AtomicBoolean(), seen = new java.util.concurrent.atomic.AtomicBoolean();
+    final int[] ticks = { 0 };
+    final javax.swing.Timer watch = new javax.swing.Timer(3000, null);
+    watch.addActionListener(ev -> {
+      if (!dialog.isDisplayable() || ++ticks[0] > 200) { watch.stop(); return; }   // ten minutes at most
+      if (!asking.compareAndSet(false, true)) return;
+      new Thread(() -> {
+        try {
+          ai.refresh(url);
+          RoomLink.Notes n = RoomLink.Notes.me(url, secret.get());
+          if (n.linked && seen.compareAndSet(false, true)) SwingUtilities.invokeLater(() -> {
+            watch.stop();
+            String who = n.name != null ? n.name : n.discordName;
+            status.setText(t(s, "ui.signin.signedInAs", who == null ? "?" : who)); link.setEnabled(false); unlink.setEnabled(true);
+            javax.swing.Timer shut = new javax.swing.Timer(1800, x -> dialog.dispose()); shut.setRepeats(false); shut.start();
+          });
+        } catch (Exception e) { LOG.log(Level.FINE, "sign-in watch", e); }
+        finally { asking.set(false); }
+      }, "ccue-signin-watch").start();
+    });
     link.addActionListener(e -> new Thread(() -> {
-      try { String u = RoomLink.Notes.linkUrl(url, AccountIdentity.serviceSecret(ai.local())); SwingUtilities.invokeLater(() -> { VASSAL.tools.BrowserSupport.openURL(u); status.setText(t(s, "ui.signin.opened")); }); }
+      try { String u = RoomLink.Notes.linkUrl(url, AccountIdentity.serviceSecret(ai.local()), ccue.engine.Fair.SERVICE_MODULE); SwingUtilities.invokeLater(() -> { VASSAL.tools.BrowserSupport.openURL(u); status.setText(t(s, "ui.signin.opened")); ticks[0] = 0; watch.start(); }); }
       catch (Exception ex) { SwingUtilities.invokeLater(() -> status.setText(t(s, "ui.signin.failed", reason(ex)))); }
     }, "ccue-signin").start());
     unlink.addActionListener(e -> new Thread(() -> {
@@ -144,7 +178,15 @@ public final class FairPlaySignIn {
     refresh.addActionListener(e -> load.run());
     load.run();
     final boolean was = ai.signedIn();
-    JOptionPane.showMessageDialog(near, p, t(s, "ui.signin.title"), JOptionPane.PLAIN_MESSAGE);
+    ReadableButton close = new ReadableButton(t(s, "ui.signin.close")); close.addActionListener(e -> dialog.dispose());
+    JPanel foot = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 6)); foot.add(close);
+    JPanel root = new JPanel(new BorderLayout()); root.setBorder(BorderFactory.createEmptyBorder(10, 10, 4, 10));
+    root.add(p, BorderLayout.CENTER); root.add(foot, BorderLayout.SOUTH);
+    dialog.setContentPane(root); dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    dialog.getRootPane().setDefaultButton(close);
+    dialog.pack(); dialog.setLocationRelativeTo(near);
+    dialog.setVisible(true);
+    watch.stop();
     new Thread(() -> {
       try { ai.refresh(url); if (ai.signedIn() && !was && signedIn != null) SwingUtilities.invokeLater(signedIn); }
       catch (Exception e) { LOG.log(Level.FINE, "sign-in check", e); }

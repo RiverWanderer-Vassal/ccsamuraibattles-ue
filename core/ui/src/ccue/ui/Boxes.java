@@ -156,7 +156,7 @@ public final class Boxes {
     JLabel l = new JLabel();
     if (b.cover != null) {
       int w = Math.max(1, b.cover.getWidth() * h / b.cover.getHeight());
-      l.setIcon(new ImageIcon(b.cover.getScaledInstance(w, h, Image.SCALE_SMOOTH)));
+      l.setIcon(SharpIcon.of(b.cover, w, h));   // sharp on a scaled screen
     } else {   // no cover (missing or unreadable): a cover-sized frame, so the title shows once, under it, and the box still opens its page
       l.setPreferredSize(new java.awt.Dimension(h * 3 / 4, h));
       l.setBorder(BorderFactory.createLineBorder(FrontDoor.CREAM.darker(), 1));

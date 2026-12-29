@@ -212,6 +212,7 @@ public final class GameFilm {
     Files.write(frames.resolve("game.srt"), srt.toString().getBytes(StandardCharsets.UTF_8));
     String title = sc.name.isEmpty() ? log.scenarioRef : sc.name + (sc.date.isEmpty() ? "" : " - " + sc.date);
     String ff = ffmpeg(); File video = null;
+    System.out.println("STAGE sound");   // the progress window: "Adding the music and sound…" (core v0.100.0 FilmProgress)
     if (ff == null) System.out.println("ERROR ffmpeg is not installed: the frames are in " + frames);
     else {
       File mp4 = new File(base.getPath() + ".mp4");

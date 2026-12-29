@@ -7,7 +7,7 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `engine/test/` — `Soak` (random games on every scenario, invariants incl. the 30 H&F tokens, replay), `ScriptedRules` (forced-dice rule checks) and `RetreatPlanTest` (point-and-click retreats: every lit end hex, played out on a copy, ends there; args: games per scenario, scenario files).
 - `vassal/` — `ccsbue.ui` (Swing view) and `ccsbue.vassal` (VASSAL GameComponent/CommandEncoder).
 - `tools/` — `scen/ccsb_to_ue.py` (scenario converter), `build_art.py` (art/ from the v2 module, files copied unchanged), `build_community_art.py` (the reskinned Dragon deck and the Naginata/No-Dachi blocks from commandsandcolors.net), `package.sh` (vmod + git bundle), `dev_build.sh`.
-- `core/` — cc-ue-core at the pinned release (`core/SYNCED_FROM.txt`), copied by `tools/sync-core.sh <tag>`; never edited here. Built into the module and the tests.
+- `core/` — cc-ue-core at the pinned release (`core/SYNCED_FROM.txt`), copied by `tools/sync-core.sh <tag>`; never edited here (`tools/core-drift-check.sh` fails the build if it differs from that tag). Built into the module and the tests.
 - `module/` — buildFile, moduledata, CHANGELOG, CREDITS.
 - `harness/` — `CCSBHarness` (real VASSAL 3.8.1 under Xvfb (`tools/vassal-lib.sh`): browser, start, play, save, reload, screenshots), `ccsbue/ui/ClickPlay` (a game played only through the interface's clicks and buttons), `ccsbue/ui/UiSoak` (every ready scenario played with the screen redrawn), `ccsbue/ui/Shot` (screenshots).
 

@@ -103,6 +103,26 @@ public final class QuickSetupLink {
     SAVER.execute(() -> { try { prefs.save(); } catch (Exception e) { /* written again when VASSAL closes */ } });
   }
 
+  /** The boxes the player owns (Profile.owned), or null when the boxes question has not been answered on this computer. */
+  public java.util.SortedSet<Integer> owned() { Profile p = stored(); return p.ownedAsked ? p.owned : null; }
+  /** Whether to ask the boxes question on its own at start-up: the game asks it, and the Quick setup was answered (or
+   *  skipped) before, without it. */
+  public boolean askBoxesAtStart(QuickSetupGame game) { return answered() && !game.boxes().isEmpty() && !stored().ownedAsked; }
+  /** The boxes question on its own over {@code owner}; on Save only the boxes are stored, and {@code then} gets the
+   *  boxes (null when closed). */
+  public JDialog askBoxes(Window owner, QuickSetupGame game, Consumer<java.util.SortedSet<Integer>> then) {
+    QuickSetupGame withNames = new WithNames(game, this::stored);
+    return QuickSetup.boxesDialog(owner, withNames, strings, p -> {
+      if (p != null) { Profile s = stored(); s.owned = new java.util.TreeSet<>(p.owned); s.ownedAsked = true; storeAnswers(s); }
+      if (then != null) then.accept(p == null ? null : p.owned);
+    });
+  }
+  /** Stores the answers as they are (no names), the file written in the background. */
+  void storeAnswers(Profile p) {
+    prefs.setValue(key("QUICK_SETUP"), p.encode());
+    SAVER.execute(() -> { try { prefs.save(); } catch (Exception e) { /* written again when VASSAL closes */ } });
+  }
+
   /** The name to show in games: the Discord account's name when signed in, else the module's own setting, else
    *  VASSAL's name (read only). */
   public String displayName() {
@@ -135,9 +155,11 @@ public final class QuickSetupLink {
     public boolean offersKeyMoments() { return game.offersKeyMoments(); }
     public boolean offersScreen() { return game.offersScreen(); }
     public String earlierModule(Profile.Earlier e) { return game.earlierModule(e); }
+    public boolean prefersV4Look() { return game.prefersV4Look(); }
     public boolean offersOpponent() { return game.offersOpponent(); }
     public boolean offersComputer() { return game.offersComputer(); }
     public boolean offersResults() { return game.offersResults(); }
     public String accountName() { return QuickSetupLink.accountName(); }
+    public java.util.List<String> boxes() { return game.boxes(); }
   }
 }

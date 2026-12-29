@@ -19,12 +19,24 @@ public final class Profile {
    *  command, with the rules still checked ("Not pure manual no. but drag and drop and commands etc, as long as rules are
    *  not broken"). TABLE starts at the most hands-on level. */
   public enum Style { ADMIN, TABLE }
-  /** No Manual (rules off) level (Mark, 22 Nov 2026): Manual stays a choice made in a game. */
-  public enum Automation { HANDS_ON, STANDARD, ASSISTED, FULL }
-  public enum BoardHelp { FULL, LIGHT, CLEAN }
-  public enum Show { CINEMATIC, STANDARD, BRISK, NONE }
-  public enum Sound { ON, KEY_MOMENTS, OFF }
-  public enum Units { BLOCKS, FIGURES, LABELS }
+  /** How would you like to play? (Mark, 19 Dec 2026: "how many set up stages might be saved by combining all \"v4\"
+   *  options and having the others combined for the (default) UE settings? with a customise option"): one page in place
+   *  of the play style, automation, board help, show and sound, and units pages. UE ★ and V4 set them all
+   *  ({@link #lookPreset}); CUSTOM shows those five pages. */
+  public enum Look { V4, UE, CUSTOM }
+  /** No Manual (rules off) level (Mark, 22 Nov 2026): Manual stays a choice made in a game. Three levels (Mark, 19 Dec
+   *  2026, of Standard and Assisted: "I not sure that Standard and Assisted are much different", then "drop it"): Assisted
+   *  is gone, and a stored ASSISTED reads as FULL. */
+  public enum Automation { HANDS_ON, STANDARD, FULL }
+  /* One order on every page (Mark, 19 Dec 2026, "we should probably have a consistent ordering", then "yes" to closest to
+   * the board game first, most help last): the pages show these answers in this order, as Automation's. */
+  public enum BoardHelp { CLEAN, LIGHT, FULL }
+  // Units: the plainest first (Mark, 19 Dec 2026: "v4 is the most retrograde")
+  /** No "None" answer (Mark, 19 Dec 2026, "then what is the point on none"): Brisk is light, with no animation that light
+   *  graphics turns off, so it is the slow computer's answer. A stored NONE reads as BRISK. */
+  public enum Show { BRISK, STANDARD, CINEMATIC }
+  public enum Sound { OFF, KEY_MOMENTS, ON }
+  public enum Units { LABELS, BLOCKS, FIGURES }
   public enum Opponent { ONLINE, EMAIL, COMPUTER, SOLO }
   /** How a solo player handles the two hands (Mark, 24 Nov 2026): open hands, Richard Borg's Power of Three, GMT's CDG Solo System. */
   public enum SoloMode { NORMAL, POWER_OF_THREE, CDG }
@@ -36,6 +48,9 @@ public final class Profile {
   public Experience experience = Experience.BOARD_GAME;
   public Earlier earlier = Earlier.ANY;
   public Style style = Style.ADMIN;
+  public Look look = Look.UE;
+  /** Whether the look was read from a stored answer (a player who set it before; an older module stored none). */
+  public transient boolean lookStored;
   public Automation automation = Automation.STANDARD;
   public BoardHelp help = BoardHelp.FULL;
   public Show show = Show.STANDARD;
@@ -53,21 +68,53 @@ public final class Profile {
   /** Sharing (docs/privacy.md): test reports; game results when that service starts; the C&C.net name on results. */
   public boolean testReports = true, results = false, resultsName = false;
 
+  /** The game's GMT boxes the player owns, by the game's numbers (0 the base game, then its expansions; Mark, 24 Dec
+   *  2026: "Gmt requir[e] a player to have the game", "How about a setup question in which expansions they own?"). The
+   *  game uses it to keep battles against the computer and solo battles to the boxes the player owns; online, one owner
+   *  at the table is enough. Kept on this computer only. */
+  public SortedSet<Integer> owned = new TreeSet<>();
+  /** Whether the player has answered the boxes question (a player from before v0.114.0 is asked it once on its own). */
+  public boolean ownedAsked;
+
   public static final Profile DEFAULTS = new Profile();
 
   public Profile copy() { return decode(encode()); }
 
+  /** The answers a look sets (UE ★: the module does the admin, Standard, full board help, the usual show (Brisk on a slow
+   *  computer), sound on, blocks; V4: the board game's pace, Hands on, a clean board, Brisk, sound on, v4 counters where
+   *  the game has them). CUSTOM changes nothing. */
+  public void lookPreset(Look l, boolean slow, java.util.function.Predicate<Units> offers) {
+    look = l;
+    switch (l) {
+      case UE: style = Style.ADMIN; automation = Automation.STANDARD; help = BoardHelp.FULL; show = slow ? Show.BRISK : Show.STANDARD; sound = Sound.ON; units = Units.BLOCKS; break;
+      case V4: style = Style.TABLE; automation = Automation.HANDS_ON; help = BoardHelp.CLEAN; show = Show.BRISK; sound = Sound.ON; units = offers.test(Units.LABELS) ? Units.LABELS : Units.BLOCKS; break;
+      default: break;
+    }
+  }
+  /** Which look these answers are: UE or V4 when they are that look's answers exactly, else CUSTOM. On a slow computer
+   *  every Show answer plays as Brisk (light graphics turns the rest off), so Show is read as Brisk there. */
+  public Look lookOf(boolean slow, java.util.function.Predicate<Units> offers) {
+    Show show = slow ? Show.BRISK : this.show;
+    for (Look l : new Look[] { Look.UE, Look.V4 }) {
+      Profile t = copy(); t.lookPreset(l, slow, offers);
+      if (t.style == style && t.automation == automation && t.help == help && t.show == show && t.sound == sound && t.units == units) return l;
+    }
+    return Look.CUSTOM;
+  }
+
   /** The fields in a fixed order, for storing, comparing and the summary page. */
   public static final List<String> FIELDS = Collections.unmodifiableList(Arrays.asList(
-      "experience", "earlier", "style", "automation", "help", "show", "sound", "units", "screen", "opponent", "soloMode",
-      "displayName", "ccnNet", "bgg", "vassalForum", "discord", "testReports", "results", "resultsName"));
+      "experience", "earlier", "look", "style", "automation", "help", "show", "sound", "units", "screen", "opponent", "soloMode",
+      "displayName", "ccnNet", "bgg", "vassalForum", "discord", "testReports", "results", "resultsName", "owned", "ownedAsked"));
 
   public String get(String f) {
     switch (f) {
-      case "experience": return experience.name(); case "earlier": return earlier.name(); case "style": return style.name(); case "automation": return automation.name(); case "help": return help.name();
+      case "experience": return experience.name(); case "earlier": return earlier.name(); case "style": return style.name(); case "look": return look.name(); case "automation": return automation.name(); case "help": return help.name();
       case "show": return show.name(); case "sound": return sound.name(); case "units": return units.name(); case "screen": return screen.name(); case "opponent": return opponent.name(); case "soloMode": return soloMode.name();
       case "displayName": return displayName; case "ccnNet": return ccnNet; case "bgg": return bgg; case "vassalForum": return vassalForum; case "discord": return discord;
       case "testReports": return String.valueOf(testReports); case "results": return String.valueOf(results); case "resultsName": return String.valueOf(resultsName);
+      case "owned": { StringBuilder b = new StringBuilder(); for (Integer i : owned) { if (b.length() > 0) b.append(','); b.append(i); } return b.toString(); }
+      case "ownedAsked": return String.valueOf(ownedAsked);
       default: throw new IllegalArgumentException(f);
     }
   }
@@ -76,14 +123,16 @@ public final class Profile {
     if (v == null) return;
     try {
       switch (f) {
-        case "experience": experience = Experience.valueOf(v); break; case "earlier": earlier = Earlier.valueOf(v); break; case "style": style = Style.valueOf(v); break; case "automation": automation = Automation.valueOf(v); break;
-        case "help": help = BoardHelp.valueOf(v); break; case "show": show = Show.valueOf(v); break; case "sound": sound = Sound.valueOf(v); break;
+        case "experience": experience = Experience.valueOf(v); break; case "earlier": earlier = Earlier.valueOf(v); break; case "style": style = Style.valueOf(v); break; case "look": look = Look.valueOf(v); lookStored = true; break; case "automation": automation = "ASSISTED".equals(v) ? Automation.FULL : Automation.valueOf(v); break;
+        case "help": help = BoardHelp.valueOf(v); break; case "show": show = "NONE".equals(v) ? Show.BRISK : Show.valueOf(v); break; case "sound": sound = Sound.valueOf(v); break;
         case "units": units = Units.valueOf(v); break; case "screen": screen = Screen.valueOf(v); break; case "opponent": opponent = Opponent.valueOf(v); break;
         case "soloMode": soloMode = SoloMode.valueOf(v); break;
         case "displayName": displayName = v.trim(); break; case "ccnNet": ccnNet = v.trim(); break; case "bgg": bgg = v.trim(); break;
         case "vassalForum": vassalForum = v.trim(); break; case "discord": discord = v.trim(); break;
         case "testReports": testReports = Boolean.parseBoolean(v); break; case "results": results = Boolean.parseBoolean(v); break;
         case "resultsName": resultsName = Boolean.parseBoolean(v); break;
+        case "owned": { SortedSet<Integer> o = new TreeSet<>(); for (String x : v.split(",")) { x = x.trim(); if (x.matches("\\d{1,3}")) o.add(Integer.parseInt(x)); } owned = o; break; }
+        case "ownedAsked": ownedAsked = Boolean.parseBoolean(v); break;
         default: break;
       }
     } catch (IllegalArgumentException e) { /* a value this version does not know: keep the default */ }

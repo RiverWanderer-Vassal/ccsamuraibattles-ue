@@ -65,8 +65,8 @@ public final class CardChooser {
       BufferedImage im = faces.get(i); if (im == null) continue;
       int cw = Math.max(1, im.getWidth() * h / im.getHeight());
       boolean ok = enabled == null || (i < enabled.length && enabled[i]);
-      JButton b = new ReadableButton(new ImageIcon(im.getScaledInstance(cw, h, Image.SCALE_SMOOTH)));
-      b.setDisabledIcon(new ImageIcon(GrayFilter.createDisabledImage(im.getScaledInstance(cw, h, Image.SCALE_SMOOTH))));
+      JButton b = new ReadableButton(SharpIcon.of(im, cw, h));   // sharp on a scaled screen
+      b.setDisabledIcon(SharpIcon.disabled(im, cw, h));
       b.setMargin(new Insets(2, 2, 2, 2)); b.setFocusPainted(false); b.setContentAreaFilled(false);
       b.setBorder(BorderFactory.createLineBorder(new Color(0x8c, 0x5a, 0x2a), 2));
       b.setCursor(Cursor.getPredefinedCursor(ok ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));

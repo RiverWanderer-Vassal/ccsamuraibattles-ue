@@ -33,7 +33,28 @@ public final class GamePanel extends JPanel {
   final BoardCanvas board;
   final StatusBar leftBar = new StatusBar(), rightBar = new StatusBar();
   { rightBar.mirror = true; }   // the right-hand bar mirrors the left: emblem at the outer edge
-  final JPanel prompt = new JPanel(new BorderLayout(8, 0));
+  final JPanel prompt = new JPanel(new BorderLayout(8, 0)) {
+    // the gold edge while the game waits for this screen's answer (core v0.112.0 PromptAttention; Mark, 22 Dec 2026)
+    @Override public void paint(Graphics g) { super.paint(g); if (attention != null) attention.paint(g); }
+  };
+  /** The prompt strip's gold edge while the game waits for this screen's answer (core standard "The game's question is hard
+   *  to miss"; Mark, 22 Dec 2026, vassal-module-issues #158). Painted only: the strip never changes size. */
+  final ccue.ui.PromptAttention attention = new ccue.ui.PromptAttention(prompt, "CCSB");
+  /** The questions the gold edge is for: the game stops for an answer the player was not already on with (an answer to a
+   *  close combat, flags and retreats, a lone Leader's retreat, gaining ground, a bonus attack, a Leader check). The other
+   *  side's Dragon card windows and choices count too, and a card to play when the turn comes over from the other player. */
+  static final java.util.EnumSet<Kind> ASK_KINDS = java.util.EnumSet.of(Kind.RESPOND, Kind.IGNORE_FLAGS, Kind.RETREAT,
+      Kind.LEADER_RETREAT, Kind.ADVANCE, Kind.BONUS_ATTACK, Kind.LEADER_CHECK);
+  /** This refresh's question for the gold edge (null: none), handed over in {@link #donePrompt}. */
+  private Object ask; private Object askShown; private javax.swing.Timer askTimer;
+  /** Shows the gold edge for {@code key} once the dice and moves before the question have been shown. */
+  void attend(Object key) {
+    askShown = key;
+    if (key == null || !board.busy()) { attention.waiting(key); return; }
+    attention.waiting(null);
+    if (askTimer == null) askTimer = new javax.swing.Timer(150, e -> { if (!board.busy()) { askTimer.stop(); attention.waiting(askShown); } });
+    askTimer.restart();
+  }
   /** Stepping through the computer's turn (core BotStepBar), or null. */
   ccue.ui.BotStepBar botBar;
   final JLabel promptText = new JLabel();
@@ -812,6 +833,7 @@ public final class GamePanel extends JPanel {
     promptLine.removeAll(); promptLine.add(promptText);
     for (JButton b : PromptKit.ordered(pending)) promptLine.add(b);
     pending.clear();
+    attend(ask);
     manualBadge(); wrapPrompt(); prompt.revalidate(); prompt.repaint();
   }
   /** A FlowLayout whose preferred height counts the rows it wraps into, so buttons that go below the sentence show. */
@@ -882,7 +904,7 @@ public final class GamePanel extends JPanel {
 
   void refreshPrompt() {
     Game g = c.game(); Decision d = g.decision();
-    pending.clear(); tag.set(null, null, null);
+    pending.clear(); tag.set(null, null, null); ask = null;
     List<String[]> steps = tourSteps(g);
     if (tourStep >= 0 && tourStep < steps.size()) {
       int n = steps.size();
@@ -915,6 +937,13 @@ public final class GamePanel extends JPanel {
       promptText.setText(I18n.t("ui.panel.reactionSkipped"));
       SwingUtilities.invokeLater(() -> { if (c.game().decision() == d) declineReaction(d); });
       donePrompt(); return;
+    }
+    if (mine && d.side != null && !c.isObserver()) {   // the gold edge: a question for this screen (core v0.112.0)
+      ccue.ui.PromptAttention.gameStarted("CCSB", Integer.toHexString(g.firstStep().hashCode()));
+      boolean theirs = d.side != g.active();
+      if ((ASK_KINDS.contains(d.kind) || (theirs && (d.kind == Kind.DRAGON || d.kind == Kind.CHOOSE))
+          || (d.kind == Kind.PLAY_CARD && !bothHere())))
+        ask = g.historySize() + ":" + d.kind + ":" + d.side;
     }
     String dp = d.msg != null ? I18n.r(g, d.msg) : d.prompt;
     if (mine && d.side != null) dp = ownSentence(g, d, dp);
