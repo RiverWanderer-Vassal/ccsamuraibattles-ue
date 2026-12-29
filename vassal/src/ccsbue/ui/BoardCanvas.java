@@ -1232,8 +1232,14 @@ public final class BoardCanvas extends JComponent {
   void paintHighlights(Graphics2D g) {
     List<Hex> tour = panel == null ? Collections.emptyList() : panel.tourHexes();
     if (!tour.isEmpty()) {
+      double pulse = panel.tourPulse();
       for (Hex h : tour) {
         ccue.ui.TourHighlight.light(g, hexPath(centre(h), R - 3));   // tour highlights are medium blue (core TourHighlight)
+        Board.Terrain t = g().board.terrain(h);
+        if (pulse > 0 && (t == Board.Terrain.FORD || t == Board.Terrain.BRIDGE)) {   // the second phase: fords and bridges flash (core TourPhases)
+          Graphics2D f = (Graphics2D) g.create(); f.setColor(new Color(255, 255, 255, (int) Math.round(150 * pulse)));
+          f.setStroke(new BasicStroke((float) (R * 0.12))); f.draw(hexPath(centre(h), R - 5)); f.dispose();
+        }
       }
       return;
     }

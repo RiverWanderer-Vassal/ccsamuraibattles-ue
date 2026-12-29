@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.67 (29 Dec 2026) - Game times, river tour steps, Varrobot
+- Saved games and logs now hold the time of each move, so a game's length and pace can be read from its file.
+- The scenario tour's river step comes in two parts: first the river, then its fords and bridges flash and a line
+  says the river can be crossed only there.
+- The computer player is now written "Varrobot".
+
 0.0.66 (29 Dec 2026) - Retreat flags: ignoring more is asked at once
 - When a unit could ignore more flags than the module ignored for it (more support, a Dragon card), you are asked
   at once: the retreat hexes and ignore choices start from the flags already ignored for you. No Undo needed.
@@ -385,8 +391,8 @@ Commands & Colors: Samurai Battles Ultimate Edition - change log
 - The Dock's hover name still reads "java" on stock Vassal: only Vassal can change that.
 - Core v0.82.0 -> v0.87.0 (DockIcon; ModuleAbout on every system; rooms, pass and play: nothing to call yet).
 
-0.0.23 (7 Dec 2026) - step through VarRobot's turn; Click to Roll
-- Stepping through the computer's turn (Mark, 7 Dec 2026, from the CCA browser alpha; core v0.82.0): while VarRobot has a
+0.0.23 (7 Dec 2026) - step through Varrobot's turn; Click to Roll
+- Stepping through the computer's turn (Mark, 7 Dec 2026, from the CCA browser alpha; core v0.82.0): while Varrobot has a
   step to make, a bar under the prompt says what it is doing and offers Pause, Next move and Auto, with the speed (Slow,
   Normal, Fast: the same setting as the preference). Pause holds its next step: it still thinks, and its chosen step
   waits for Next move, which plays it at once and pauses again. Auto (the default, and again at each new game) lets it
@@ -504,8 +510,8 @@ Commands & Colors: Samurai Battles Ultimate Edition - change log
 - The battle report says "Samurai Battles" (it said "Ancients").
 
 0.0.12 (30 Nov 2026)
-- VarRobot, the computer opponent (Mark, 30 Nov 2026: "develop bots for CCM and CCSB"): choose Opponent: Computer:
-  VarRobot (Standard) in the scenario chooser. It is CCA UE's heuristic player brought to Samurai Battles: it plays the
+- Varrobot, the computer opponent (Mark, 30 Nov 2026: "develop bots for CCM and CCSB"): choose Opponent: Computer:
+  Varrobot (Standard) in the scenario chooser. It is CCA UE's heuristic player brought to Samurai Battles: it plays the
   card that orders most, moves for the best attack against the least danger, battles by expected hits and banners less
   the battle back, plays First Strike when its battle back would hurt, and retreats toward safety. Against random play
   it won 101 of 104 games (every scenario, both sides). Dragon cards and Honor & Fortune spending are its next step.

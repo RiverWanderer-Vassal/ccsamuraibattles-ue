@@ -8,7 +8,7 @@ import ccsbue.engine.Types.*;
 import java.util.*;
 
 /**
- * VarRobot, the computer opponent's first level for CCSB (cc-ue-core {@code docs/ai-opponent.md}; on core's
+ * Varrobot, the computer opponent's first level for CCSB (cc-ue-core {@code docs/ai-opponent.md}; on core's
  * {@code ccue.ai.Bot} seam). Ported from CCA UE's HeuristicBot (the same judgement, CCSB's rules): a heuristic player
  * for the two-player game that answers every main decision:
  * <ul>

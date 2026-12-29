@@ -9,7 +9,7 @@ Commands & Colors: Samurai Battles Ultimate Edition (CCSB UE) - credits (licence
 - Community scenarios (MM, MY series) published via commandsandcolors.net: by their designers (MY: Minakami Yuki).
 - Community reskinned Dragon card deck ("Event cards", optional card faces): layout by Alessandro Crespi after the idea
   of Minakami Yuki, published via commandsandcolors.net (November 2025).
-- VarRobot, the computer opponent: Mark Benson's UE bot design (CCN UE's and CCA UE's heuristic player, ported to CCSB),
+- Varrobot, the computer opponent: Mark Benson's UE bot design (CCN UE's and CCA UE's heuristic player, ported to CCSB),
   with his tactical guidance; Close Combat and First Strike judgement after the CCA strategies FAQ on commandsandcolors.net.
 - MM01 by Mark McG, published via commandsandcolors.net.
 - Samurai Naginata and Samurai No-Dachi unit blocks and rules: the commandsandcolors.net unit pages (GMT Edition, custom).

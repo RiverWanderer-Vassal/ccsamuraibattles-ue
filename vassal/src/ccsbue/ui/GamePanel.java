@@ -57,7 +57,8 @@ public final class GamePanel extends JPanel {
   }
   /** Stepping through the computer's turn (core BotStepBar), or null. */
   ccue.ui.BotStepBar botBar;
-  final JLabel promptText = new JLabel();
+  /** The prompt; a two-phase tour step's second part slides in (core TourPhases, v0.154.0). */
+  final ccue.ui.TourPhases.RevealLabel promptText = new ccue.ui.TourPhases.RevealLabel();
   /** The sentence and its buttons, right after it (core standard "Prompt buttons"); the buttons go below when the line is full. */
   final JPanel promptLine = new JPanel(new WrapLayout());
   /** The step tag before the sentence (YOUR MOVE, YOUR CHOICE, WAITING, NO CHOICE; the side's own name in hot seat). */
@@ -979,6 +980,24 @@ public final class GamePanel extends JPanel {
     return l;
   }
 
+  // ---- two-phase tour steps (core TourPhases, v0.154.0; CCN UE, Mark 10 Nov 2026): a rule about a river on a battlefield
+  // with fords or bridges lights the river first, then its fords and bridges flash and the step's second line slides in
+  final ccue.ui.TourPhases tourPhases = new ccue.ui.TourPhases(() -> { promptText.repaint(); if (GamePanel.this.board != null) GamePanel.this.board.repaint(); },
+      () -> ViewOptions.on(ViewOptions.Opt.ANIMATION), System::currentTimeMillis);
+  { promptText.phases = tourPhases; }
+  static boolean twoPhase(Game g, String spec) {
+    if (g == null || spec == null || !Arrays.asList(spec.split("\\s+")).contains("RIVER")) return false;
+    for (Board.Hex h : g.board.allHexes()) { Board.Terrain t = g.board.terrain(h); if (t == Board.Terrain.FORD || t == Board.Terrain.BRIDGE) return true; }
+    return false;
+  }
+  void tourStopPhases() { tourPhases.stop(); promptText.splitY = -1; }
+  /** Next: from a step's first phase to its second, else to the next step. */
+  void tourNext() { if (tourPhases.phase() < 2) tourPhases.toPhase2(); else { tourStep++; refresh(); } }
+  /** The current step's phase (2 once settled or with one phase). */
+  public int tourPhase() { return tourPhases.phase(); }
+  /** How strongly the fords and bridges flash now (0 to 1). */
+  public double tourPulse() { return tourPhases.pulse(); }
+
   /** The terrain a special rule speaks of, as tour tokens (as CCN UE 0.1.60: the rule's step lights that terrain). */
   static String ruleTerrain(String en) {
     StringBuilder b = new StringBuilder();
@@ -1002,7 +1021,8 @@ public final class GamePanel extends JPanel {
     Game g = c.game(); if (g == null || tourStep < 0) return l;
     List<String[]> steps = tourSteps(g); if (tourStep >= steps.size()) return l;
     for (String tok : steps.get(tourStep)[0].split("\\s+")) {
-      if (tok.equals("RIVER")) { for (Board.Hex h : g.board.allHexes()) { Board.Terrain t = g.board.terrain(h); if (t == Board.Terrain.RIVER || t == Board.Terrain.FORD || t == Board.Terrain.BRIDGE) l.add(h); } }
+      if (tok.equals("RIVER")) { boolean first = tourPhases.phase() < 2;   // the first phase: the river alone
+        for (Board.Hex h : g.board.allHexes()) { Board.Terrain t = g.board.terrain(h); if (t == Board.Terrain.RIVER || !first && (t == Board.Terrain.FORD || t == Board.Terrain.BRIDGE)) l.add(h); } }
       else if (tok.startsWith("UNITS:")) { Side sd = Side.valueOf(tok.substring(6)); for (Piece p : g.pieces()) if (p.side == sd && !p.gone && p.hex != null && !l.contains(p.hex)) l.add(p.hex); }
     }
     return l;
@@ -1148,18 +1168,22 @@ public final class GamePanel extends JPanel {
 
   void refreshPrompt() {
     Game g = c.game(); Decision d = g.decision();
-    pending.clear(); tag.set(null, null, null); ask = null;
+    pending.clear(); tag.set(null, null, null); ask = null; promptText.splitY = -1;
     List<String[]> steps = tourSteps(g);
     if (tourStep >= 0 && tourStep < steps.size()) {
       int n = steps.size();
-      promptText.setText(I18n.t("ui.panel.tourStep", tourStep + 1, n, steps.get(tourStep)[1]));
+      String[] st = steps.get(tourStep); boolean two = twoPhase(g, st[0]);
+      tourPhases.show(tourStep + ":" + st[0], two);
+      String p2div = two ? "<div>" + I18n.t("ui.tour.crossings") + "</div>" : "";
+      promptText.setText(I18n.t("ui.panel.tourStep", tourStep + 1, n, st[1] + p2div));
       if (tourStep > 0) button(I18n.t("ui.panel.tourBack"), Role.OPTIONAL, () -> { tourStep--; refresh(); });
-      if (tourStep < n - 1) button(I18n.t("ui.panel.tourNext"), Role.GO, () -> { tourStep++; refresh(); });
+      if (tourStep < n - 1) button(I18n.t("ui.panel.tourNext"), Role.GO, this::tourNext);
       boolean notStarted = g.historySize() == 0;   // before the game: "Start game" on every page; during a game: back to it
       if (!notStarted) button(I18n.t("ui.panel.tourEnd"), tourStep == n - 1 ? Role.GO : Role.DECLINE, () -> { tourStep = -1; refresh(); });
       else if (!c.isObserver() && !c.isGuest()) startButton(tourStep == n - 1, true);
-      donePrompt(); return;
+      donePrompt(); promptText.split(p2div); return;   // where the second phase's text begins
     }
+    tourStopPhases();
     if (g.historySize() == 0) {   // set out, not started: every scenario waits for "Start game"
       int nr = g.scenario.specialRules.size();
       promptText.setText(I18n.t("ui.panel.ready", I18n.text().scenarioPart(g.scenario, "name"), nr > 0 ? I18n.t("ui.panel.readyRules", nr) : I18n.t("ui.panel.readyNoRules")));

@@ -12,7 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.function.Supplier;
 
 /**
- * Computer players, offered through core's computer seat (cc-ue-core v0.7.0, {@code ccue.seat}): VarRobot, the
+ * Computer players, offered through core's computer seat (cc-ue-core v0.7.0, {@code ccue.seat}): Varrobot, the
  * Standard level ({@link HeuristicBot}, ported from CCA UE's in 0.0.12; Mark, 30 Nov 2026: "develop bots for CCM and
  * CCSB"). Not in the Guest Module (tools/package.sh strips this class and the bot).
  */
@@ -28,6 +28,6 @@ final class ComputerPlayers {
   }
   /** Register the built-in players (once; a second call keeps the first). */
   static void registerBuiltIn(String moduleVersion) { if (BOT != null) SeatPlayers.register(player(moduleVersion), null); }
-  /** The bot's maker: VarRobot. */
+  /** The bot's maker: Varrobot. */
   static final Supplier<Bot<Game, Action>> BOT = HeuristicBot::new;
 }
