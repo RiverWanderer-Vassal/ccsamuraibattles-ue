@@ -39,6 +39,9 @@ public final class ViewOptions {
     SOUND(true),
     ANIMATION(true),
     WHEEL_ZOOM(true),
+    /** The battlefield tilted, as seen from the player's chair at the table, the pieces standing up (core TiltView, as CCA
+     *  UE and CCN UE). Alt/Option + wheel turns the camera. A heavy option: off on light graphics. */
+    TILT(false),
     /** The other players' pointer flashes shown while a log is stepped through (Pointer.java; from CCN UE, Mark 17 Nov 2026). */
     LOG_POINTERS(true),
     YUKI_DRAGON_DECK(false),
@@ -79,7 +82,7 @@ public final class ViewOptions {
    *  off and greyed while this computer is judged too slow, or Settings › Graphics is Light. The lighter way takes their
    *  place: blocks, dice in the tray, moves straight there, no combat animation. The player's saved choice is kept. As
    *  CCA's and CCN's. */
-  public static final Set<Opt> HEAVY = EnumSet.of(Opt.FIGURES, Opt.BATTLE_CLOSEUP, Opt.DICE_ON_BOARD, Opt.MOVE_ANIM, Opt.ANIMATION);
+  public static final Set<Opt> HEAVY = EnumSet.of(Opt.TILT, Opt.FIGURES, Opt.BATTLE_CLOSEUP, Opt.DICE_ON_BOARD, Opt.MOVE_ANIM, Opt.ANIMATION);
   /** Is this heavy option off for light graphics just now (greyed, with {@link #lightTip()} as its hover)? */
   public static boolean heavyOff(Opt o) { return HEAVY.contains(o) && ccue.ui.GraphicsPower.light(); }
   /** The hover of an option greyed for light graphics. */

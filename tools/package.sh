@@ -38,7 +38,7 @@ fi
 # the square UE tile (core standards, "The module's own Dock icon"; Mark, 8 Dec 2026): the Dock icon, the legacy About
 # Screen's image and the buildFile's aboutImage; drawn from the box cover when art/ has none, so no build needs a manual step
 [ -f "$ROOT/art/ue_tile.png" ] || python3 "$ROOT/tools/build_ue_tile.py" "$ROOT/art/box cover.JPG" "$ROOT/art/ue_tile.png" || { echo "art/ue_tile.png missing and could not be drawn from art/box cover.JPG"; exit 1; }
-for f in $ROOT/art/*; do [ -n "$GUEST" ] && [[ "${f,,}" == *.pdf ]] && continue; case "${f,,}" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; *) cp "$f" $ROOT/build/vmod/images/ ;; esac; done   # sounds as they are, never re-encoded
+for f in $ROOT/art/*; do lf=$(printf %s "$f" | tr A-Z a-z); [ -n "$GUEST" ] && [[ "$lf" == *.pdf ]] && continue; case "$lf" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; *) cp "$f" $ROOT/build/vmod/images/ ;; esac; done   # sounds as they are, never re-encoded
 # no GMT rule book in the module (GMT's Fan Creation Policy; Mark, 12 Dec 2026): Help › Rules opens GMT's published copies
 find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" $ROOT/module/buildFile.xml > $ROOT/build/vmod/buildFile.xml
