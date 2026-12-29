@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Shared helpers for the translation tools: read .properties files, collect core's English fallbacks, build en.json."""
 import glob, json, os, re
 D = os.path.dirname(os.path.abspath(__file__))
@@ -50,7 +50,7 @@ def core_fallbacks(top='core'):
     return out
 
 def message_format_to_text(v):
-    """Core's English is java.text.MessageFormat; the game's bundles use ccmue.engine.Text syntax."""
+    """Core's English is java.text.MessageFormat; the game's bundles use ccsbue.engine.Text syntax."""
     v = re.sub(r"\{(\d+),choice,0#([^|]*)\|1#([^|]*)\|1<([^}]*)\}",
                lambda m: '{%s|zero:%s|one:%s|other:%s}' % (m.group(1), m.group(2), m.group(3).replace('1', '#', 1),
                                                            m.group(4).replace('{%s}' % m.group(1), '#')), v)

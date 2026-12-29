@@ -46,7 +46,8 @@ public final class BattleNotes {
     String hist = Scenarios.notes(sc.code).trim();
     if (!hist.isEmpty()) {
       sb.append("<h3>").append(I18n.t("ui.notes.history")).append("</h3>");
-      for (String p : hist.split("\n\\s*\n")) sb.append("<p>").append(esc(p.trim()).replace("\n", "<br>")).append("</p>");
+      int n = 0;   // each paragraph in this language where translated (scen.<code>.note.N, tools/i18n/scen.py)
+      for (String p : hist.split("\n\\s*\n")) { if (p.trim().isEmpty()) continue; n++; sb.append("<p>").append(esc(t.scenarioText(sc, "note." + n, p.trim())).replace("\n", "<br>")).append("</p>"); }
     }
     if (g != null && CommandersGuide.applies(g)) sb.append("<h3>").append(I18n.t("ui.notes.teamTitle")).append("</h3>").append(I18n.t("ui.notes.team", Seats.players(g)));
     String url = scenarioUrl(sc);

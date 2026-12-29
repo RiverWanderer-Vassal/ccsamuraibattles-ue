@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
-"""Write each language's JSON as engine/src/ccmue/i18n/ccmue_<lang>.properties (UTF-8, as ccmue.engine.Text reads it).
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
+"""Write each language's JSON as engine/src/ccsbue/i18n/ccsbue_<lang>.properties (UTF-8, as ccsbue.engine.Text reads it).
 Usage: python3 tools/i18n/write_props.py [lang ...]   (default: all ten). The English bundle is never written here."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,9 +17,9 @@ for lang in sys.argv[1:] or LANGS:
     for k in sorted(d): groups.setdefault(k.split('.')[0], []).append(k)
     with open(out, 'w', encoding='utf-8') as f:
         f.write('# CCM UE text: %s. UTF-8. Written by tools/i18n/write_props.py from tools/i18n/%s.json: edit the JSON, not this file.\n' % (lang, lang))
-        f.write('# Template syntax: see ccmue.engine.Text. Texts missing here show in English.\n')
+        f.write('# Template syntax: see ccsbue.engine.Text. Texts missing here show in English.\n')
         f.write('# DRAFT translation (Claude) for community review. Corrections: copy this file to your Vassal folder\n'
-                '# (ccmue/ccmue_%s.properties) and edit it; the module uses your copy over its own.\n' % lang)
+                '# (ccsbue/ccsbue_%s.properties) and edit it; the module uses your copy over its own.\n' % lang)
         for g in groups:
             f.write('\n# --- %s\n' % g)
             for k in groups[g]: f.write('%s=%s\n' % (esc_key(k), esc(d[k])))

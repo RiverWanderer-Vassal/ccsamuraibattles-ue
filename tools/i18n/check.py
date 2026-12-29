@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Check translations against en.json: same {n} placeholders, valid plural blocks, HTML tags kept, no stale keys.
 Usage: python3 tools/i18n/check.py [lang ...]   (default: all ten). Exit 1 on any problem."""
 import re, sys, os

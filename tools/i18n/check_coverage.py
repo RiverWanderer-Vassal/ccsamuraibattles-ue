@@ -1,6 +1,6 @@
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Fail when a text a player can meet has no translation.
-1. en.json is up to date with ccmue_en.properties and core/ (else run sync.py).
+1. en.json is up to date with ccsbue_en.properties and core/ (else run sync.py).
 2. Every key of en.json is in every language file, with a value.
 3. Every key the game's own Java keeps an English fallback for ({ "key", "English" } tables in vassal/ and engine/) is in
    en.json. Keys no player meets go in fallback_exempt.txt (a line ending in * exempts a prefix).

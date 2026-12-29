@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 """Scenario text in the module's languages. The scenarios are GMT's text, so their translations live with them in the
 private art repo (art-gmt cc-samurai-battles/i18n/<lang>.scen.json, fetched into tools/i18n/scen/ by tools/get-scenarios.sh) and
 the bundles built from them (engine/src/ccsbue/i18n/ccsbue_scen_<lang>.properties) are git-ignored.
 
 Keys (ccsbue.engine.Text.scenarioPart/scenarioText and ScenarioBrowser.army): scen.<code>.name, scen.<code>.date,
-scen.<code>.rule.N (1-based), scen.<code>.label.<col>,<row>, army.<side name as the browser shows it>.
+scen.<code>.rule.N (1-based), scen.<code>.label.<col>,<row>, army.<side name as the browser shows it>,
+scen.<code>.note.N: the Nth paragraph (blank-line separated) of <code>.notes.txt, the published battle notes, with the
+printed line wraps joined (BattleNotes shows each translated paragraph in place of the English one).
 
   python3 tools/i18n/scen.py en [out.json]   the English of every key, read from engine/src/ccsbue/scenarios
   python3 tools/i18n/scen.py check [dir]     each <lang>.scen.json in dir (default tools/i18n/scen) against the English:
@@ -41,6 +43,23 @@ def english():
             elif k == 'side':
                 w = v.split()
                 if len(w) > 1: out['army.' + w[1].replace('_', ' ')] = w[1].replace('_', ' ')
+        notes = f[:-4] + '.notes.txt'
+        if os.path.isfile(notes):
+            for n, p in enumerate(paragraphs(open(notes, encoding='utf-8').read()), 1): out['scen.%s.note.%d' % (code, n)] = p
+    return out
+
+
+def paragraphs(text):
+    """The notes' paragraphs as BattleNotes splits them (blank lines), each with its printed line wraps joined: a line
+    joins the one before unless that one is short (a heading or list line) or it starts a list item."""
+    out = []
+    for p in re.split(r'\n\s*\n', text.strip()):
+        lines = [ln.strip() for ln in p.split('\n') if ln.strip()]
+        if not lines: continue
+        s = lines[0]
+        for prev, ln in zip(lines, lines[1:]):
+            s += (' ' if len(prev) >= 45 and not ln[0] in '•►-*' else '\n') + ln
+        out.append(re.sub(r'  +', ' ', s))
     return out
 
 

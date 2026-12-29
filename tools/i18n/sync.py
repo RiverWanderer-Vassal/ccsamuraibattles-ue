@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
-"""Bring tools/i18n up to date with the English: run after ccmue_en.properties or core/ changes.
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
+"""Bring tools/i18n up to date with the English: run after ccsbue_en.properties or core/ changes.
 
   python3 tools/i18n/sync.py [--ccn <ccnapoleonics-ue clone>] [--dry-run]
 
