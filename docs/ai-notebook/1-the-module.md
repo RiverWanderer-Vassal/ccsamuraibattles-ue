@@ -1,13 +1,13 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.61: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.62: module description and reuse guide
 
 Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.150.0 (0bb5448)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.61; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Version:** 0.0.62; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.150.0 (0bb5448))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
@@ -16,22 +16,37 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.61
+### What is new in 0.0.62
 
 ```
-0.0.61 (29 Dec 2026) - Find an opponent
-- Tools › Find an opponent… puts the battle on your board up online in a room of its own; the first player to come in
-  plays you. Stop looking at any time.
-- The Sekigahara (East of Mt. Nangu) FAQ answers are credited as the page gives them: Mark-McG, commandsandcolors.net.
+0.0.62 (29 Dec 2026) - Privacy window fixed
+- Help › Privacy…: the Close button and the summary showed text names (such as ui.about.close) in place of words; the
+  summary and Full details now read properly in every language, and say "Online dice".
 ```
 
 ### Materials in the module
 
-Counted from `art/` (no built module found). Families are the file-name prefix before the first `_`.
+Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the file-name prefix before the first `_`.
 
-**Data resources:** `ccsbue/i18n (.properties)` 11
+**Images:** 202 files, 35.6 MB
 
-**Translations (keys per language):** da 2146, de 2146, en 1709, es 2146, fr 2146, it 2146, ja 2146, ko 2146, nl 2146, pl 2146, zh 2146
+| Family | Files | MB | Examples |
+|---|---:|---:|---|
+| `dragon` | 41 | 4.90 | `Dragon_01.png`, `Dragon_02.png`, `Dragon_03.png` |
+| `yukidragon` | 38 | 17.56 | `YukiDragon_AMBUSH.png`, `YukiDragon_ASHIGARU_ATTACK.png`, `YukiDragon_BACK.png` |
+| `red` | 10 | 0.03 | `Red-AA.png`, `Red-AB.png`, `Red-ASP.png` |
+| `samurai` | 4 | 0.01 | `Samurai Bowmen Cavalry.png`, `Samurai Bowmen.png`, `Samurai Spearmen Cavalry.png` |
+| `unit` | 4 | 0.03 | `unit_blue_naginata.png`, `unit_blue_nodachi.png`, `unit_red_naginata.png` |
+| `ashigaru` | 3 | 0.01 | `Ashigaru Arquebusiers.png`, `Ashigaru Bowmen.png`, `Ashigaru Spearmen.png` |
+| `army` | 2 | 0.00 | `Army Leader Blue.png`, `Army Leader.png` |
+| `bodyguard` | 2 | 0.01 | `Bodyguard Blue.png`, `Bodyguard.png` |
+| (single files) | 98 | 13.07 | `01.png`, `02.png`, `03.png` |
+
+**Data resources:** `ccsbue/i18n (.properties)` 21; `ccsbue/scenarios (.tsv)` 2; `ccsbue/scenarios (.txt)` 104
+
+**Translations (keys per language):** da 2160, de 2160, en 1726, es 2160, fr 2160, it 2160, ja 2160, ko 2160, nl 2160, pl 2160, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2160
+
+**Scenario catalogue** (`scenarios/catalogue.tsv`): 52 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
 <details><summary>CREDITS.txt</summary>
 
