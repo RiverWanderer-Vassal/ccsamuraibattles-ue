@@ -170,7 +170,7 @@ final class Dragons {
       case FOLLOWERS_OF_BISHAMON: g.turnEffects.add("BISHAMON:" + s); break;
       case WHITE_FOX_SPIRIT: g.turnEffects.add("WHITE_FOX"); break;
       case BRAVE_MESSENGER: g.extraOrders = g.tentDeployed(s) ? 2 : 1; break;
-      case WHITE_DRAGON: g.hands.get(s).add(g.drawCard()); g.log("log.whiteDragon", s, g.hands.get(s).size()); break;
+      case WHITE_DRAGON: g.hands.get(s).add(g.drawCard(s)); g.log("log.whiteDragon", s, g.hands.get(s).size()); break;
       case TEA_CEREMONY: {
         List<Face> f = g.rollDice(g.command);
         int hf = 0; for (Face x : f) if (x == Face.HONOR) hf++;

@@ -1,5 +1,12 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.43 (29 Dec 2026) - Hidden hands built in (switched off for now)
+- Hidden hands, as Ancients and Neptune have them: with online dice the Command cards are dealt online, so neither
+  computer holds the other player's hand, and the hands are shown at the end, checked against the cards as dealt.
+  Built in but not offered yet: it stays off until a game has been played with it between two computers. The Dragon
+  cards are not hidden this way.
+- Fix: a step refused at the end of a turn (or while placing a new unit) no longer leaves the turn's cards out of step.
+
 0.0.42 (29 Dec 2026) - Close-up styles and Ask AI
 - Battle close-up styles (Display › Battle close-up › Close-up style): with the blocks view, the map stays as it is and
   each fight is shown beside it as two pictures (one by each unit, clear of the dice), a duel panel, or a circle; or

@@ -577,6 +577,7 @@ public final class GamePanel extends JPanel {
   /** The game's step when a hand card's enlargement was last checked. */
   private int zoomStep = -1;
   public void refresh() {
+    c.beforeRefresh();
     Game g = c.game();
     if (g == null) return;
     {   // a step taken: a hand card's enlargement goes, as the card may have left the hand under a pointer that has not

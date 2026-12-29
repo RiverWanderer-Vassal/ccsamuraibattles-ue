@@ -273,7 +273,7 @@ final class Combat {
           String o = a.arg(0);
           if (!responses(g, at, d).contains(o)) return false;
           if (o.equals("FIRST_STRIKE")) {
-            g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side);
+            g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side);
             g.log("log.firstStrike", d.side, Msg.p(d));
             first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
             stage = 10; g.push(first); return true;
@@ -316,7 +316,7 @@ final class Combat {
     /** The defender's choices: stand, First Strike (if in hand), Dragon cards played before the opponent's roll. */
     private List<String> responses(Game g, Piece a, Piece d) {
       List<String> o = new ArrayList<>(); o.add("STAND");
-      if (g.hands.get(d.side).contains(Card.FIRST_STRIKE)) o.add("FIRST_STRIKE");
+      if (g.mayHold(d.side, Card.FIRST_STRIKE)) o.add("FIRST_STRIKE");   // (hidden hands: while a hidden card may be one)
       for (Dragon x : Dragons.eligible(g, d.side, Dragon.Window.RESPOND)) {
         if (x == Dragon.AMBUSH && g.hands.get(d.side).contains(Card.FIRST_STRIKE) && false) continue;
         o.add(x.name());

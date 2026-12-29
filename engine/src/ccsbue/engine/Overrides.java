@@ -59,10 +59,10 @@ final class Overrides {
         } else g.log("log.manualRoll", n, Msg.dice(faces));
         break;
       }
-      case "DRAWC": { Side s = Side.valueOf(a.arg(1)); g.hands.get(s).add(g.drawCard()); g.log("log.manualDraw", s); break; }
+      case "DRAWC": { Side s = Side.valueOf(a.arg(1)); g.hands.get(s).add(g.drawCard(s)); g.log("log.manualDraw", s); break; }
       case "TAKEDISC": { Side s = Side.valueOf(a.arg(1)); Card c = Card.valueOf(a.arg(2)); g.need(g.discard.remove(c), "err.override"); g.hands.get(s).add(c); g.log("log.manualTake", s, c); break; }
       case "DISCARDC": { Side s = Side.valueOf(a.arg(1)); Card c = Card.valueOf(a.arg(2)); g.need(g.hands.get(s).remove(c), "err.override"); g.discard.add(c); g.log("log.manualDiscard", s, c); break; }
-      case "DISCARDR": { Side s = Side.valueOf(a.arg(1)); java.util.List<Card> h = g.hands.get(s); g.need(!h.isEmpty(), "err.override"); Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.manualDiscardRandom", s, c); break; }
+      case "DISCARDR": { Side s = Side.valueOf(a.arg(1)); java.util.List<Card> h = g.hands.get(s); g.need(!h.isEmpty() && !g.hiddenHands(), "err.override");   /* hidden hands: a correction never has a hidden card shown */ Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.manualDiscardRandom", s, c); break; }
       default: throw g.err("err.override");
     }
   }

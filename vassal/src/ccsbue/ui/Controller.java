@@ -12,6 +12,8 @@ import ccue.engine.Side;
 /** What the view needs from its host (VASSAL, or the stand-alone window). */
 public interface Controller {
   Game game();
+  /** Before the panel draws the game: hidden hands' view of this computer's own cards brought up to date. */
+  default void beforeRefresh() { }
   /** May the local user act for this side? (Solo/hot-seat: both; observers: neither.) */
   boolean canAct(Side s);
   /** The side drawn at the bottom of the screen, whose hand is shown. */
