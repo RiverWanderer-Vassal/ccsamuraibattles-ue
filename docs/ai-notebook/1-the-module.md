@@ -1,13 +1,13 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.64: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.65: module description and reuse guide
 
 Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.152.0 (681b62b)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.64; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Version:** 0.0.65; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.152.0 (681b62b))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
@@ -16,14 +16,16 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.64
+### What is new in 0.0.65
 
 ```
-0.0.64 (29 Dec 2026) - Retreat flags: only as many as needed
-- When retreating in full would cost blocks, a unit now ignores only as many flags as it needs to lose no more blocks,
-  and still retreats as far as it can for free (before, it ignored every flag it could). Any further ignoring is your
-  choice. When a full retreat costs nothing, you still choose.
-- Built on the shared Ultimate Edition core v0.152.0.
+0.0.65 (29 Dec 2026) - Retreat flags: only free ignores are answered for you
+- Flags are ignored for you only when support, a leader, the unit itself or terrain lets it ignore them. A Dragon card
+  that lets a unit ignore every flag (Bravery, Brave Leader, Followers of Bishamon) is always your choice.
+- The count is worked out from the retreat that loses the fewest blocks; where the retreat goes stays your choice.
+- To ignore more flags than were ignored for you, press Undo: the question comes back and is not answered again.
+- The module's pictures are kept apart from Vassal's own image folder, so Vassal no longer cuts them into tiles the
+  first time a new version is opened: that first opening is quicker.
 ```
 
 ### Materials in the module
