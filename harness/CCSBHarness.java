@@ -58,7 +58,43 @@ public class CCSBHarness {
     idle(); Thread.sleep(800); idle();
     log.println("STARTED: decision " + m.game().decision());
     snap(gm, out + "/3_opening.png");
+    { // What I've changed (core ChangedSettings): none at first; one after a setting changes; Reset all puts it back
+      java.lang.reflect.Field rf = CCSBUEModule.class.getDeclaredField("restorable"); rf.setAccessible(true);
+      @SuppressWarnings("unchecked") List<Object[]> rest = (List<Object[]>) rf.get(m);
+      java.lang.reflect.Field af = CCSBUEModule.class.getDeclaredField("prefsApply"); af.setAccessible(true);
+      @SuppressWarnings("unchecked") List<Runnable> app = (List<Runnable>) af.get(m);
+      int before = ccue.vassal.ChangedSettings.changed(rest).size();
+      VASSAL.configure.Configurer c0 = null; for (Object[] d : rest) if (d[1] instanceof Boolean) { c0 = (VASSAL.configure.Configurer) d[0]; c0.setValue(!(Boolean) d[1]); break; }
+      int one = ccue.vassal.ChangedSettings.changed(rest).size();
+      ccue.vassal.ChangedSettings.reset(gm, ccue.vassal.ChangedSettings.changed(rest), app);
+      int after = ccue.vassal.ChangedSettings.changed(rest).size();
+      log.println("CHANGED settings " + rest.size() + " changed before " + before + " after one " + one + " after reset " + after + (c0 == null ? "" : " (" + c0.getKey() + ")"));
+      changedOk = rest.size() > 20 && one == before + 1 && after == 0;
+    }
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    { // a card played lands over its section (core CardLanding, v0.122.0), and a click puts it away
+      java.lang.reflect.Field pfL = CCSBUEModule.class.getDeclaredField("panel"); pfL.setAccessible(true);
+      ccsbue.ui.BoardCanvas bcL = ((ccsbue.ui.GamePanel) pfL.get(m)).board();
+      java.lang.reflect.Field lf = ccsbue.ui.BoardCanvas.class.getDeclaredField("landing"); lf.setAccessible(true);
+      ccue.ui.CardLanding<?, ?> land = (ccue.ui.CardLanding<?, ?>) lf.get(bcL);
+      for (int i = 0; i < 6 && m.game().decision() != null && m.game().decision().kind != Decision.Kind.PLAY_CARD; i++) SwingUtilities.invokeAndWait(() -> { try { m.act(rp.choose(m.game())); } catch (IllegalArgumentException e) { } });
+      SwingUtilities.invokeAndWait(() -> { Action pa = rp.choose(m.game()); try { m.act(pa); } catch (IllegalArgumentException e) { log.println("LANDING play refused " + pa); } });
+      Thread.sleep(1200); idle();
+      int[] seen = new int[2]; SwingUtilities.invokeAndWait(() -> { seen[0] = land.plays.size(); seen[1] = land.rects.size(); });
+      snap(gm, out + "/3b_card_landed.png");
+      java.awt.geom.Rectangle2D rr = seen[1] > 0 ? land.rects.values().iterator().next() : null;
+      if (rr != null) {
+        java.awt.geom.Point2D sp = bcL.toScreenForTest(rr.getCenterX(), rr.getCenterY());
+        Point at = new Point((int) sp.getX(), (int) sp.getY());
+        SwingUtilities.invokeAndWait(() -> {
+          bcL.dispatchEvent(new java.awt.event.MouseEvent(bcL, java.awt.event.MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), java.awt.event.InputEvent.BUTTON1_DOWN_MASK, at.x, at.y, 1, false, java.awt.event.MouseEvent.BUTTON1));
+          bcL.dispatchEvent(new java.awt.event.MouseEvent(bcL, java.awt.event.MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0, at.x, at.y, 1, false, java.awt.event.MouseEvent.BUTTON1)); });
+      }
+      Thread.sleep(1200); idle();
+      int[] after = new int[1]; SwingUtilities.invokeAndWait(() -> after[0] = land.plays.size());
+      log.println("LANDING last " + m.game().encodedHistory().get(m.game().historySize() - 1) + " landed " + seen[0] + " drawn " + seen[1] + " after click " + after[0]);
+      landingOk = seen[1] > 0 && after[0] == 0;
+    }
     int done = 0; boolean battleShot = false; int[] trail = new int[3];
     java.lang.reflect.Field pf0 = CCSBUEModule.class.getDeclaredField("panel"); pf0.setAccessible(true);
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
@@ -83,8 +119,22 @@ public class CCSBHarness {
     }
     idle(); Thread.sleep(1500); idle();
     log.println("TRAIL checked " + trail[0] + " (" + trail[1] + " not straight), wrong " + trail[2]);
-    final boolean trailBad = trail[2] > 0;
+    final boolean trailBad = trail[2] > 0 || !landingOk || !changedOk;
     snap(gm, out + "/5_after_play.png");
+    { // the banner track (core BannerTrack) and the dice tray window (core DiceTrayWindow), drawn on their own
+      java.lang.reflect.Field pfW = CCSBUEModule.class.getDeclaredField("panel"); pfW.setAccessible(true);
+      ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pfW.get(m);
+      SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Method bt = Class.forName("ccsbue.ui.BannerTrack").getDeclaredMethod("toggle", Component.class, ccsbue.ui.GamePanel.class, Side.class); bt.setAccessible(true);
+        log.println("WINDOWS before " + ccue.ui.BannerTrack.isOpen(Side.TOP)); bt.invoke(null, gp, gp, Side.TOP); log.println("WINDOWS after " + ccue.ui.BannerTrack.isOpen(Side.TOP)); gp.toggleDiceTray(); } catch (Throwable e) { log.println("WINDOWS failed " + e); e.printStackTrace(log); } });
+      Thread.sleep(900);   // no idle(): it closes the dialogs it finds
+      log.println("WINDOWS track open " + ccue.ui.BannerTrack.isOpen(Side.TOP) + " game " + (m.game() != null) + " panel showing " + gp.isShowing());
+      int[] k = { 0 };
+      SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) if (ww.isShowing() && ww instanceof JDialog) { try {
+        BufferedImage im = new BufferedImage(ww.getWidth(), ww.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ww.paint(g2); g2.dispose();
+        javax.imageio.ImageIO.write(im, "png", new File(out + "/5b_window_" + (k[0]++) + ".png")); log.println("WINDOW " + ((JDialog) ww).getTitle() + " " + ww.getWidth() + "x" + ww.getHeight()); } catch (Exception e) { } } });
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ca = Class.forName("ccsbue.ui.BannerTrack").getDeclaredMethod("closeAll"); ca.setAccessible(true); ca.invoke(null); } catch (Exception e) { } gp.toggleDiceTray(); });
+    }
     { // the tilted battlefield (core TiltView): a picture, and clicks on the standing pieces find their hexes
       java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
       ccsbue.ui.BoardCanvas bc = ((ccsbue.ui.GamePanel) pf.get(m)).board();
@@ -288,6 +338,7 @@ public class CCSBHarness {
     log.println("RESULT BOT " + (total - mine > 0 && lines > 0 ? "OK" : "FAIL"));
   }
 
+  static boolean landingOk, changedOk;
   static void scrubCheck(GameModule gm, CCSBUEModule m) throws Exception {
     String pw = "pw" + Long.toHexString(System.nanoTime());
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", pw); VASSAL.build.GameModule.getGameModule().setUserId(pw); });

@@ -1,5 +1,15 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.51 (29 Dec 2026) - Dice tray window, What I've changed, banner track
+- The dice tray in a window of its own: the dice button under the battlefield's buttons opens it, and it keeps the last
+  roll until the next one, wherever you put it.
+- Display… › What I've changed… (also first on the module's display settings): every setting you have changed from the
+  module's defaults, with Reset for each and Reset all.
+- The Victory Banner track now shows temporary objective banners after a faint line, each with an hourglass and the
+  objective's name, apart from the banners won for good.
+- Cards played, the banner track, the rings on dice that took effect and the army names on the board's edges are now
+  drawn by the code every Ultimate Edition module shares (core v0.128.0). They look and work as before.
+
 0.0.50 (29 Dec 2026) - Redo, end-of-step warnings and a new game-over window
 - Battle names, dates, special rules and army names now appear in the chosen language.
 - Built on the shared Ultimate Edition core v0.123.0.

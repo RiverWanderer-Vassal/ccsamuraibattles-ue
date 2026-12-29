@@ -98,7 +98,8 @@ public final class BoardCanvas extends JComponent {
     }
     return "tilted=" + tilting() + " hits=" + hit + "/" + n + " round=" + String.format(java.util.Locale.ROOT, "%.4f", worst);
   }
-  public void sendOffAllForTest() { for (CardLanding.Play p : new ArrayList<>(landing.plays)) landing.sendOff(p); }
+  public void sendOffAllForTest() { landing.sendOffAll(); }
+  public Point2D toScreenForTest(double x, double y) { return toScreen(x, y); }
   double scale = 1, ox, oy;
   final Map<Integer, Hex> turnStart = new HashMap<>();
   int turnSeen = -1;
@@ -486,7 +487,7 @@ public final class BoardCanvas extends JComponent {
         hoverTimer.stop(); Magnifier.hide();
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null; aidPress = null;
-        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.press(e.getPoint(), e.getLocationOnScreen())) { pressAt = null; return; }   // the landed card
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.grab(toBoard(e.getX(), e.getY()).getX(), toBoard(e.getX(), e.getY()).getY(), e.getPoint())) { pressAt = null; return; }   // the landed card
         if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && cwHit(e.getPoint())) { cwPress = e.getPoint(); cwMoved = false; pressAt = null; return; }   // the combat window: drag it, or click to close
         Integer ai = aidAt(e.getPoint());
         if (ai != null && SwingUtilities.isLeftMouseButton(e) && !e.isAltDown()) { aidPress = ai; aidPressAt = e.getPoint(); aidMoved = false; pressAt = null; return; }   // a pinned aid: drag it, or click to close
@@ -503,7 +504,7 @@ public final class BoardCanvas extends JComponent {
       }
       @Override public void mouseReleased(MouseEvent e) {
         if (losDragging) { losDragging = false; losReleased(e); return; }
-        if (landing.pressed()) { landing.release(e.getLocationOnScreen()); setCursor(Cursor.getDefaultCursor()); return; }
+        if (landing.holding()) { landing.release(e.getPoint()); return; }
         if (manualDrag != null) {   // #32: dropped: to that hex, as one logged move; on its own hex, nothing
           Piece p = g().piece(manualDrag); Hex to = hexAt(e.getPoint()); manualDrag = null; manualDragAt = null; setCursor(Cursor.getDefaultCursor());
           if (to != null && !to.equals(p.hex)) manual("PLACE", String.valueOf(p.id), to.toString()); else repaint();
@@ -544,14 +545,14 @@ public final class BoardCanvas extends JComponent {
         layoutView(); Magnifier.hide(); repaint();
       }
       @Override public void mousePressed(MouseEvent e) {
-        if (cwPress != null || aidPress != null || overlayAt(e.getPoint()) || manualDrag != null || landing.pressed()) return;
+        if (cwPress != null || aidPress != null || overlayAt(e.getPoint()) || manualDrag != null || landing.holding()) return;
         if (losMode && SwingUtilities.isLeftMouseButton(e) && !e.isAltDown()) { drag = null; return; }   // the line of sight thread, not a pan
         if (panButton(e) || SwingUtilities.isLeftMouseButton(e)) drag = e.getPoint();
         if (SwingUtilities.isMiddleMouseButton(e) && e.getClickCount() == 2) { userZoom = 1; panX = panY = 0; repaint(); }
       }
       @Override public void mouseDragged(MouseEvent e) {
         if (losDragging) { if (los != null) { Hex h = hexAt(e.getPoint()); if (h != null) los.to = h.equals(los.from) ? null : h; losModifiers(e); } repaint(); return; }
-        if (landing.pressed()) { landing.drag(e.getLocationOnScreen()); if (landing.moved()) setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); return; }
+        if (landing.holding()) { landing.drag(toBoard(e.getX(), e.getY()).getX(), toBoard(e.getX(), e.getY()).getY(), e.getPoint()); return; }
         if (manualDrag != null) { manualDragAt = e.getPoint(); setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); repaint(); return; }
         if (cwPress != null && cwBounds != null) {   // move the combat window (it stays where it is put)
           if (!cwMoved && cwPress.distance(e.getPoint()) < 4) return;
@@ -706,16 +707,41 @@ public final class BoardCanvas extends JComponent {
   java.io.File photoFile() { return panel == null || c == null ? null : c.photoFile(); }
   /** The comment button shows once the game has an action to comment on. */
   public boolean commentButton() { return GamePanel.comment != null && g() != null && g().historySize() > 0; }
-  void paintZoomButtons(Graphics2D g) { ccue.ui.BoardButtons.paintAll(g, getWidth(), buttons()); }
+  void paintZoomButtons(Graphics2D g) {
+    ccue.ui.BoardButtons.paintAll(g, getWidth(), buttons());
+    if (diceTrayButton()) {   // the dice tray in a window of its own, lit while it is open (from CCN, core v0.125.0)
+      Rectangle r = zoomButton(DICE_BUTTON); boolean on = panel.diceTray.isOpen();
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      g.setColor(on ? new Color(255, 214, 120, 235) : new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(on ? new Color(0xb0402a) : new Color(0x8c7a52)); g.setStroke(new BasicStroke(on ? 2.2f : 1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      diceIcon(g, r);
+    }
+  }
+  /** The dice tray window's button: below the battlefield's other buttons. */
+  static final int DICE_BUTTON = ccue.ui.BoardButtons.SLOTS;
+  boolean diceTrayButton() { return panel != null && !film && g() != null; }
+  /** Two dice, drawn: the dice tray window's button. */
+  static void diceIcon(Graphics2D g, Rectangle r) {
+    g.setStroke(new BasicStroke(1.4f));
+    int[][] d = { { r.x + 5, r.y + 11, 12 }, { r.x + 14, r.y + 6, 11 } };
+    for (int[] q : d) {
+      g.setColor(new Color(255, 250, 235)); g.fillRoundRect(q[0], q[1], q[2], q[2], 4, 4);
+      g.setColor(new Color(0x2a1d0a)); g.drawRoundRect(q[0], q[1], q[2], q[2], 4, 4);
+    }
+    g.fillOval(r.x + 7, r.y + 13, 3, 3); g.fillOval(r.x + 12, r.y + 18, 3, 3);
+    g.fillOval(r.x + 18, r.y + 10, 3, 3);
+  }
   /** A brief explanation of the map button under the point, null for none (as CCA UE: "brief explanatory tooltips on
    *  the map buttons"). */
   String buttonTip(Point pt) {
     if (panel == null || film) return null;
+    if (diceTrayButton() && zoomButton(DICE_BUTTON).contains(pt)) return I18n.t("ui.diceTray.title");
     ccue.ui.BoardButtons.State st = buttons(); int i = ccue.ui.BoardButtons.hitAll(getWidth(), pt, st);
     String k = i < 0 ? null : ccue.ui.BoardButtons.tipKey(i, st);
     return k == null ? null : I18n.t(k);
   }
   boolean zoomClick(Point pt) {
+    if (diceTrayButton() && zoomButton(DICE_BUTTON).contains(pt)) { Magnifier.hide(); panel.diceTray.toggle(); repaint(); return true; }
     ccue.ui.BoardButtons.State st = buttons();
     int hit = ccue.ui.BoardButtons.hitAll(getWidth(), pt, st);
     if (hit < 0) return false;
@@ -838,7 +864,7 @@ public final class BoardCanvas extends JComponent {
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
     for (CombatAnim a : anims) a.paint(g, R);
     if (!vignette()) paintCombatWindow(g);
-    if (panel != null && !film) { landing.update(g()); landing.paint(g, g()); }
+    if (panel != null && !film) { landing.update(g()); landing.paint(g); }
     if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
   }
   /** What is drawn at screen scale over the battlefield, flat or tilted. */
@@ -933,7 +959,7 @@ public final class BoardCanvas extends JComponent {
       if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(ug);
       for (CombatAnim a : anims) a.paint(ug, R);
       paintCombatWindow(ug);
-      if (panel != null && !film) { landing.update(g()); landing.paint(ug, g()); }
+      if (panel != null && !film) { landing.update(g()); landing.paint(ug); }
     } finally { ug.dispose(); }
     if (panel != null && !film) {   // uppermost, lying on the board: the pieces standing in front never hide it (core standard "The line of sight on top")
       ProjectingGraphics lg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
@@ -968,9 +994,7 @@ public final class BoardCanvas extends JComponent {
     for (Side sd : Side.values()) {   // side bands, named for the army whose baseline they border
       boolean top = (sd == Side.TOP) != flipped;
       double y = top ? 0 : boardH() - BAND;
-      g.setColor(sideColor(sd)); g.fill(new Rectangle2D.Double(0, y, boardW(), BAND));
-      g.setFont(new Font("Serif", Font.BOLD, 19)); g.setColor(new Color(255, 255, 255, 235));
-      drawCentred(g, I18n.side(gm, sd).toUpperCase(Locale.ROOT), boardW() / 2, y + BAND / 2 + 7, 0);
+      ccue.ui.EdgeBands.band(g, new Rectangle2D.Double(0, y, boardW(), BAND), I18n.side(gm, sd), sideColor(sd));   // core v0.127.0
     }
     BufferedImage art = boardArt();
     if (art != null) {
