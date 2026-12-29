@@ -3,7 +3,11 @@
 (no rights reserved, so a film can go on YouTube):
   - VCSL (Versilian Community Sample Library, github.com/sgossner/VCSL): dan tranh (the Vietnamese zither of the koto's
     family) for the koto, the large bass drum for the o-daiko, the frame drum for the shime-daiko, claves for the
-    hyoshigi, gongs for the temple gong, the tenor recorder (until a shakuhachi recording is in) for the shakuhachi;
+    hyoshigi, gongs for the temple gong (the tenor recorder stands in for the shakuhachi without --jp);
+  - Japanese recordings (--jp; private art-gmt branch music-sources-ccsb, folder cc-samurai-battles/music-sources, list
+    in its SOURCES.txt): the shakuhachi's A4 (Wikimedia Commons, CC0) retuned for every note, a Buddhist rin bowl bell and
+    a deep temple gong (both Wikimedia Commons, public domain). "Shika no Tone" is not used (its US status is unsure),
+    nor any tune from "Iwashimizu";
   - VSCO-2 CE (github.com/sgossner/VSCO-2-CE): the French horn, bent at the end of each call, for the horagai (conch).
 Tunes: "Sakura Sakura" (an anonymous Edo-period folk melody, printed in 1888 in the koto primer of the Tokyo Music
 School: public domain), and new pieces in the manner of the battle drums (jin-daiko) and conch calls by which the
@@ -105,6 +109,30 @@ class Instrument:
         return x
 
 
+class Single:
+    """One recorded note (the shakuhachi's A4), retuned by resampling to the note wanted; its breath kept."""
+    def __init__(self, path, fmin=200, fmax=1500):
+        self.p = path; self.f = f0(load(path), fmin, fmax)
+
+    def play(self, freq, d=None, vel=0.7, rel=0.3, att=0.1):
+        x = evened(self.p, vel); ratio = freq / self.f
+        x = np.interp(np.arange(0, len(x) - 1, ratio), np.arange(len(x)), x)
+        if d is not None:
+            n = int((d + rel) * SR)
+            if len(x) > n: x = x[:n].copy(); r = int(rel * SR); x[-r:] *= np.linspace(1, 0, r) ** 2
+        if att > 0: a = min(len(x), int(att * SR)); x = x.copy(); x[:a] *= np.linspace(0, 1, a)
+        return x
+
+
+def struck(path, g=1.0, thresh=0.25):
+    """A single struck sound cut from a longer recording: from just before its strike, faded out at the end."""
+    x = load(path); e = np.sqrt(np.convolve(x ** 2, np.ones(441) / 441, 'same'))
+    i = max(0, int(np.argmax(e > thresh * e.max())) - int(0.01 * SR)); x = x[i:].copy()
+    r = int(0.5 * SR); x[-r:] *= np.linspace(1, 0, r)
+    if path not in _levels: _levels[path] = level(x)
+    return x * 0.1 / _levels[path] * g
+
+
 class Hits:
     def __init__(self, files, g=1.0):
         files = sorted(files)
@@ -123,12 +151,19 @@ class Hits:
         return evened(ps[self.n % len(ps)], (self.keys.index(k) + 1) / len(self.keys)) * self.g
 
 
+JP = None   # the Japanese recordings (art-gmt cc-samurai-battles/music-sources), if given
+RIN = BELL = None
+
+
 def setup():
-    global KOTO, KOTO_GLISS, FLUTE, CONCH, ODAIKO, ODAIKO_ROLL, SHIME, HYO, GONG
+    global KOTO, KOTO_GLISS, FLUTE, CONCH, ODAIKO, ODAIKO_ROLL, SHIME, HYO, GONG, RIN, BELL
     z = os.path.join(VCSL, 'Chordophones/Zithers/Dan Tranh')
     KOTO = Instrument(os.path.join(z, 'Normal'), r'^([A-Ga-g][#b]?\d)_', layers=['_mf_', '_f_', '_ff_'])
     KOTO_GLISS = sorted(glob.glob(os.path.join(z, 'Gliss/Gliss_Dwn_Med_*.wav')))
-    FLUTE = Instrument(os.path.join(VCSL, 'Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/Sustain'), r'_Sus_([A-G][#b]?\d)_')
+    sh = JP and os.path.join(JP, 'Shakuhachi-flute-440Hz.ogg')
+    FLUTE = Single(sh) if sh and os.path.exists(sh) else Instrument(os.path.join(VCSL, 'Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/Sustain'), r'_Sus_([A-G][#b]?\d)_')
+    if JP and os.path.exists(os.path.join(JP, 'Singing bowl.wav')): RIN = struck(os.path.join(JP, 'Singing bowl.wav'), 0.8)
+    if JP and os.path.exists(os.path.join(JP, 'Gong or bell vibrant.ogg')): BELL = struck(os.path.join(JP, 'Gong or bell vibrant.ogg'), 1.2)
     CONCH = Instrument(os.path.join(VSCO, 'Brass/F Horn/sus'), r'_sus_([A-G][#b]?\d)_')
     m = os.path.join(VCSL, 'Membranophones/Struck Membranophones')
     ODAIKO = Hits(glob.glob(os.path.join(m, 'Bass Drum 2/bassdrum_hit_*.wav')), 1.9)
@@ -174,6 +209,12 @@ def don(m, at, vel=0.8, g=1.0): put(m, ODAIKO.hit(vel), at + rng.normal(0, 0.004
 def ka(m, at, vel=0.6, g=1.0): put(m, SHIME.hit(vel), at + rng.normal(0, 0.003), g)
 def clap(m, at, vel=0.7, g=1.0): put(m, HYO.hit(vel), at, g)
 def gong(m, at, vel=0.7, g=1.0): put(m, GONG.hit(vel), at, g)
+def rin(m, at, g=1.0):
+    if RIN is not None: put(m, RIN, at, g)
+    else: gong(m, at, 0.45, g * 0.7)
+def bell(m, at, g=1.0):
+    if BELL is not None: put(m, BELL, at, g)
+    else: gong(m, at, 0.8, g * 0.9)
 
 
 def roll(m, at, d, vel=0.7, g=1.0):
@@ -211,12 +252,12 @@ SAKURA = [('A4', 1), ('A4', 1), ('B4', 2), ('A4', 1), ('A4', 1), ('B4', 2),
 def sakura(D=INTRO_S):
     """Sakura Sakura on the koto, the low strings under it, a temple gong to begin and the shime-daiko softly."""
     m = blank(D); beat = 0.5; t0 = 0.9
-    gong(m, 0.0, 0.45, 0.7)
+    rin(m, 0.0, 0.9)
     koto_line(m, SAKURA, t0, beat, 0.75, 1.0)
     for k, nm in enumerate(['E3', 'A3', 'E3', 'B2', 'E3', 'E3', 'A2']):   # the koto's low drone, one a bar
         pluck(m, nm, t0 + 4 * beat * k, 0.55, 0.55)
     for b in range(0, 28, 4): ka(m, t0 + b * beat, 0.35, 0.35)
-    don(m, t0 + 24 * beat, 0.5, 0.6); gong(m, t0 + 24 * beat, 0.4, 0.5)
+    don(m, t0 + 24 * beat, 0.5, 0.6); rin(m, t0 + 24 * beat, 0.6)
     return finish(m)
 
 
@@ -247,7 +288,7 @@ def danmono(D=INTRO_S):
     koto_line(m, line, 1.2, beat, 0.7, 1.0)
     for k, nm in enumerate(['E3', 'A2', 'E3', 'B2', 'E3']): pluck(m, nm, 1.2 + 4 * beat * k, 0.5, 0.5)
     flute(m, 'B4', 2.4, 2.6, 0.55, 0.7); flute(m, 'A4', 5.4, 1.6, 0.55, 0.7); flute(m, 'C5', 7.2, 1.4, 0.55, 0.65); flute(m, 'B4', 8.8, 3.0, 0.55, 0.7)
-    gong(m, 1.2 + 16 * beat, 0.5, 0.6)
+    bell(m, 1.2 + 16 * beat, 0.6)
     return finish(m, rv=(2.6, 0.3))
 
 
@@ -256,7 +297,7 @@ def ending(D=5.0):
     m = blank(D)
     roll(m, 0, 1.2, 0.8)
     don(m, 1.2, 1.0, 1.3); don(m, 1.55, 1.0, 1.3)
-    conch(m, 'A2', 1.6, 2.6, 0.9, 1.0); gong(m, 1.55, 0.8, 0.9)
+    conch(m, 'A2', 1.6, 2.6, 0.9, 1.0); bell(m, 1.55, 0.9)
     return finish(m, fade=1.0, rv=(2.6, 0.3))
 
 
@@ -272,6 +313,7 @@ def write(path, x):
 if __name__ == '__main__':
     keep = '--keep' in sys.argv; args = [a for a in sys.argv[1:] if a != '--keep']
     if len(args) < 3: raise SystemExit(__doc__)
+    if '--jp' in args: i = args.index('--jp'); JP = args[i + 1]; del args[i:i + 2]
     VCSL, VSCO, out, only = args[0], args[1], args[2], args[3:]
     os.makedirs(out, exist_ok=True); setup()
     for name, fn in PIECES + [('end', ending)]:
