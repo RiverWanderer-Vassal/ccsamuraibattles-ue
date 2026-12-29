@@ -445,7 +445,9 @@ public final class BoardCanvas extends JComponent {
   public static BufferedImage preview(Game g, int width) { return preview(g, width, false, null, null); }
   /** The chooser's preview (as CCN UE 0.1.59): turned so the army being chosen is at the bottom, and with team play the
    *  sections the chosen seat commands lit, the rest shaded. */
-  public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs) {
+  public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs) { return preview(g, width, flip, seatSide, seatSecs, false, false); }
+  /** The same, tilted and/or without its pieces (the browser's map buttons). */
+  public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs, boolean tilt, boolean terrainOnly) {
     Controller stub = new Controller() {
       public Game game() { return g; }
       public boolean canAct(Side s) { return false; }
@@ -455,7 +457,7 @@ public final class BoardCanvas extends JComponent {
       public void requestOverride(Action a) { }
     };
     BoardCanvas bc = new BoardCanvas(null, stub);
-    bc.flipped = flip;
+    bc.flipped = flip; bc.previewTilt = tilt; bc.noPieces = terrainOnly;
     int h = (int) Math.round(width * bc.boardH() / bc.boardW());
     bc.setSize(width, h);
     BufferedImage im = new BufferedImage(width, h, BufferedImage.TYPE_INT_RGB);
@@ -934,7 +936,9 @@ public final class BoardCanvas extends JComponent {
   final TiltView tilt = new TiltView();
   /** Drawing tilted now: the option is on, in a game window (never the scenario browser's preview, a film or a picture
    *  made for a report). */
-  boolean tilting() { return g() != null && panel != null && !film && !inVignette && ViewOptions.on(Opt.TILT); }
+  boolean tilting() { return g() != null && !film && !inVignette && (panel != null && ViewOptions.on(Opt.TILT) || previewTilt); }
+  /** The browser's preview: tilted (its map button, core MapButtons TILT), and terrain only (its TERRAIN_ONLY). */
+  public boolean previewTilt, noPieces;
   /** Graphics in board units over this canvas's picture (g in its pixels): lying on the tilted board when tilted. */
   public Graphics2D boardGraphics(Graphics2D g) {
     Graphics2D g2 = (Graphics2D) g.create(); g2.translate(ox, oy); g2.scale(scale, scale);
@@ -1563,6 +1567,7 @@ public final class BoardCanvas extends JComponent {
   }
 
   void paintPieces(Graphics2D g0) {
+    if (noPieces) return;   // the browser's Terrain only
     Game gm = g(); Decision d = gm.decision();
     List<Hex> hexes = new ArrayList<>(gm.board.allHexes());
     hexes.sort(Comparator.comparingDouble(h -> centre(h).getY()));
