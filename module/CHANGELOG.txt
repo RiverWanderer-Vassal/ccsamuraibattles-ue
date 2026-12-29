@@ -1,5 +1,23 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.37 (29 Dec 2026) - Movement signs, rules notes, dice record, player clocks
+- Movement signs: while a picked unit's reachable hexes show, a Stop sign marks where the terrain stops its move and a
+  No Battle sign where it could not battle after moving there (Display menu; core standard).
+- Rules notes: point a picked unit at a hex it may not reach or an enemy it may not attack, or click there, and the
+  module says which rule stops it ("Rules note: A unit that moves more than 1 hex may not battle that turn").
+- Dice record (More…): every roll and card draw of the game, what it was for and how it was rolled; a click shows its
+  line in the battle log. The battle log shows each online roll's number after the padlock and the action's number
+  at the end of its line.
+- Your hand is sorted the same way in every Ultimate Edition game: one-section cards left, centre, right (fewest
+  orders first), then cards for several sections, then the other cards, each by name.
+- Player clocks in online games: each side's thinking time beside the player's name; click it to pause both for a
+  break.
+- Function keys work wherever the focus is: F1 Player Aids, F4 the chat line, F6 the battlefield in its own window,
+  F12 the phase's finish button, Esc puts a picked card back or opens the aids.
+- Feedback… in the scenario browser: send a comment on a battle or its map, no GitHub account needed.
+- Plainer words for the dice: "Rolling the dice…", "The roll from your opponent's computer did not check out", and
+  so on, in place of talk of servers and services.
+
 0.0.36 (29 Dec 2026) - Shared core v0.119.0
 - Up to date with the shared core v0.119.0 (tournament schedules, for when Samurai Battles has a tournament). Nothing
   changes in play.

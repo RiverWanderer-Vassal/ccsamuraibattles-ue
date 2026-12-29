@@ -201,6 +201,12 @@ public final class Game {
   public Phase stepPhase(int step) { return step >= 0 && step < stepPhase.size() ? stepPhase.get(step) : null; }
   /** Did step i roll dice or draw cards? */
   public boolean stepRevealed(int i) { return i >= 0 && i < history.size() && (!history.get(i).rolls.isEmpty() || history.get(i).seed != null); }
+  /** A history step's index as the battle log and the Dice record show it ("t4.57": turn 4, step 57; core standards "Dice record"), or null. */
+  public String stepIndex(int step) { return step < 0 || step >= stepTurn.size() ? null : "t" + stepTurn.get(step) + "." + step; }
+  /** The online dice's roll number of a history step, or 0 (not rolled online). */
+  public int serviceNAt(int step) { if (step < 0 || step >= history.size()) return 0; Action a = history.get(step); return a.prov == 'S' ? a.serviceN() : 0; }
+  /** How a history step's dice or draw were secured: ' ' none rolled or drawn, 'S' secured (online or both players), 'L' not secured. */
+  public char randomAt(int step) { if (!stepRevealed(step)) return ' '; return history.get(step).secured() ? 'S' : 'L'; }
   public Side stepActor(int step) { return step >= 0 && step < stepActor.size() ? stepActor.get(step) : null; }
   Side actorOf(Action a) {
     if (a.type == Action.Type.OVERRIDE && !a.args.isEmpty()) { try { return Side.valueOf(a.args.get(0)); } catch (RuntimeException e) { } }
@@ -356,6 +362,12 @@ public final class Game {
   boolean adjacentEnemy(Hex h, Side s) { for (Hex n : board.neighbours(h)) { Piece u = unitAt(n), l = leaderAt(n); if ((u != null && u.side != s) || (u == null && l != null && l.side != s)) return true; } return false; }
 
   /** Where an ordered piece may move now (destination -> hexes moved). */
+  /** The rule that bars a picked piece's move to a hex ("why.far:2"), or null (core RulesNote). */
+  public String whyNot(Piece p, Hex want) { return Moves.whyNot(this, p, want); }
+  /** Why the rules refuse this unit an attack on that hex ("why.range:2"), or null (core RulesNote). */
+  public String whyNoAttack(Piece p, Hex h) { return Combat.whyNoAttack(this, p, h); }
+  /** Movement signs for a destination (core MoveSigns): {stop, noBattle}. */
+  public boolean[] moveSigns(Piece p, Hex to, int n) { return Moves.signs(this, p, to, n); }
   public Map<Hex, Integer> destinations(Piece p) { return Moves.canMove(this, p) ? Moves.destinations(this, p) : Collections.emptyMap(); }
   /** The order on this piece may still be taken back (UNORDER), re-opening the orders if need be. */
   public boolean canUnorder(Piece p) { return Orders.canUnorder(this, p); }

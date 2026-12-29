@@ -359,9 +359,14 @@ public final class ScenarioBrowser extends JPanel {
     JButton notes = new Flat(I18n.t("ui.panel.battleNotes"));
     notes.setToolTipText(tip(I18n.t("ui.browser.notesTip")));
     notes.addActionListener(e -> { if (selected == null) return; JEditorPane ep = BattleNotes.pane(selected, null); JScrollPane s = new JScrollPane(ep); s.setPreferredSize(new Dimension(620, 640)); JOptionPane.showMessageDialog(this, s, I18n.t("ui.panel.battleNotes"), JOptionPane.PLAIN_MESSAGE); });
-    for (JButton x : new JButton[] { notes, online }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
+    // Feedback… on the scenario, its map or the browser (cc-ue-core Feedback; Mark, 23 Nov 2026: "also on the maps catalogue")
+    JButton feedback = new Flat(ccue.vassal.Feedback.t("ui.feedback.button"));
+    feedback.setToolTipText(tip(ccue.vassal.Feedback.t("ui.feedback.buttonTip")));
+    feedback.addActionListener(e -> ccue.vassal.Feedback.open(SwingUtilities.getWindowAncestor(feedback), ccue.vassal.Feedback.CATALOGUE, selected == null ? null : selected.name + (selected.code.isEmpty() ? "" : " (" + selected.code + ")")));
+    for (JButton x : new JButton[] { notes, online, feedback }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
     JPanel obRow = new JPanel(new BorderLayout(6, 0)); obRow.setOpaque(false);
-    obRow.add(row(notes), BorderLayout.CENTER); obRow.add(row(online), BorderLayout.EAST);
+    JPanel eastRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)); eastRow.setOpaque(false); eastRow.add(feedback); eastRow.add(online);
+    obRow.add(row(notes), BorderLayout.CENTER); obRow.add(eastRow, BorderLayout.EAST);
     right.add(obRow, BorderLayout.SOUTH);
     add(right, BorderLayout.CENTER);
 

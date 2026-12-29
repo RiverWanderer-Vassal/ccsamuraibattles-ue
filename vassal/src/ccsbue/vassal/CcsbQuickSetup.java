@@ -69,6 +69,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
     set(Opt.DICE_PREVIEW, !clean && !table);
     set(Opt.CLICK_TO_ROLL, hands && !table);   // Click to Roll at Hands on (core v0.82.0); at the board game's pace the player does the sums
     set(Opt.ARROWS, full);
+    set(Opt.MOVE_SIGNS, full);
     set(Opt.TOOLTIPS, !clean);
     set(Opt.CARD_ZOOM, !clean);
     // Show
