@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "suggested for you",
  "ui.first.title": "Your first battle",
  "ui.flags.auto": "{0} ignores {1|one:# flag|other:# flags}: retreating would have cost blocks.",
+ "ui.flags.autoMore": "{0} ignores at least {1|one:# flag|other:# flags}: retreating would cost blocks. You may ignore more.",
  "ui.flow.askMatch": "{0} asks to play the return game of a Match: the battle again with the sides swapped, won on banners over both games. Agree?",
  "ui.flow.askRestart": "{0} asks to start the battle again, with the same sides. Agree?",
  "ui.flow.askSwap": "{0} asks to start the battle again with the sides swapped: you will play the other side. Agree?",

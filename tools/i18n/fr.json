@@ -2158,5 +2158,6 @@
  "why.occupied": "Mouvement : une unité ne peut pas finir son déplacement dans l'hex d'une autre unité",
  "why.onslaughtMissile": "Assaut d'infanterie : les unités de tir qu'il active ne peuvent pas combattre",
  "why.range": "Cette unité tire à {0|one:# hex|other:# hex} au plus",
- "why.terrain": "Terrain : aucune unité ne peut entrer dans cet hex"
+ "why.terrain": "Terrain : aucune unité ne peut entrer dans cet hex",
+ "ui.flags.autoMore": "{0} ignore au moins {1|one:# drapeau|other:# drapeaux} : retraiter coûterait des blocs. Vous pouvez en ignorer davantage."
 }
