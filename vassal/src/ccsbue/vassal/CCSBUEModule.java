@@ -55,7 +55,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_FLARE = "CCSBUEF\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.60";
+  public static final String VERSION = "0.0.61";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -639,9 +639,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       claim.addActionListener(e -> server.claim(GameModule.getGameModule().getPlayerWindow())); mine.add(claim);
       JMenuItem signIn = new JMenuItem(I18n.t("ui.discord.menu")); signIn.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.discord.menuTip")));
       signIn.addActionListener(e -> server.discordNotes(GameModule.getGameModule().getPlayerWindow())); mine.add(signIn);
+      // Find an opponent (core v0.145.0 Offer and Join): the battle on the board up in a room of its own online
+      JMenuItem offer = new JMenuItem(I18n.t("ui.offer.menu")); offer.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.offer.menuTip")));
+      offer.addActionListener(e -> { if (game != null) OnlineOffer.open(GameModule.getGameModule().getPlayerWindow(), game.scenario, mySide() == Side.TOP ? 1 : 0); }); mine.add(offer);
       final JMenu toolsMenu = tools;
       toolsMenu.addMenuListener(new javax.swing.event.MenuListener() {   // Claim only when the opponent ran out of time
-        @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setVisible(server.mayClaim()); }
+        @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setVisible(server.mayClaim()); offer.setEnabled(game != null && game.winner() == null && !computerGame() && !OnlineOffer.channels().isEmpty()); }
         @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
         @Override public void menuCanceled(javax.swing.event.MenuEvent e) { }
       });
