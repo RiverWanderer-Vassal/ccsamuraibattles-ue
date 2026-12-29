@@ -816,6 +816,8 @@
  "ui.aids.tab": "Aides de jeu",
  "ui.aids.terrain": "Tableau des effets du terrain",
  "ui.aids.title": "Aides de jeu — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "Zoom avant",
+ "ui.aidview.out": "Zoom arrière",
  "ui.alpha.langHow": "Pour jouer en français : ouvrez {0} du module, puis Général › Langue (General › Language), choisissez Français et redémarrez Vassal. Merci d'écrire les rapports de problème en anglais.",
  "ui.alpha.langs": "Jouez dans votre langue :",
  "ui.answers.LEFT": "À gauche (gauchers)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "H&F {0} · Dragon {1}",
  "ui.panel.ignoreFlags": "Ignorer {0|one:# drapeau|other:# drapeaux}",
  "ui.panel.inPlay": "EN JEU",
+ "ui.panel.inspireMore": "Inspirer encore : +{0|one:# dé|other:# dés} (1 Honneur & Fortune)",
+ "ui.panel.inspirePlus": "Inspirer : +{0|one:# dé|other:# dés} (1 Honneur & Fortune)",
  "ui.panel.keepCard": "Garder {0}",
  "ui.panel.keepDragons": "Les garder",
  "ui.panel.leftBattle": "{0|one:# unité peut encore combattre|other:# unités peuvent encore combattre}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "Hors du champ de bataille",
  "ui.panel.rollDice": "Lancer les dés",
  "ui.panel.rollLeaderCheck": "Lancer le test de perte du chef",
+ "ui.panel.rollN": "Lancer {0|one:# dé|other:# dés}",
+ "ui.panel.rollNInspired": "Lancer {0|one:# dé|other:# dés} ({1|one:# dé|other:# dés} grâce à Inspirer)",
  "ui.panel.seatReady": "Terminé",
  "ui.panel.seatReadyTip": "Dire à votre commandant suprême que vous avez fini cette étape ; il fait avancer la partie.",
  "ui.panel.selectedUnit": "l'unité sélectionnée",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "Assaut d'infanterie : les unités de tir qu'il active ne peuvent pas combattre",
  "why.range": "Cette unité tire à {0|one:# hex|other:# hex} au plus",
  "why.terrain": "Terrain : aucune unité ne peut entrer dans cet hex",
- "ui.panel.rollN": "Lancer {0|one:# dé|other:# dés}",
- "ui.panel.rollNInspired": "Lancer {0|one:# dé|other:# dés} ({1|one:# dé|other:# dés} grâce à Inspirer)",
- "ui.panel.inspirePlus": "Inspirer : +{0|one:# dé|other:# dés} (1 Honneur & Fortune)",
- "ui.panel.inspireMore": "Inspirer encore : +{0|one:# dé|other:# dés} (1 Honneur & Fortune)"
+ "ui.aidview.whole": "Feuille entière",
+ "ui.aidview.width": "Pleine largeur",
+ "ui.aidview.hint": "La molette zoome sous le pointeur, faites glisser pour déplacer, double-cliquez pour la feuille entière."
 }

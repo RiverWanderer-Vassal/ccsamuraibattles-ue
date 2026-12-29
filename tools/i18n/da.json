@@ -816,6 +816,8 @@
  "ui.aids.tab": "Spillerhjælp",
  "ui.aids.terrain": "Terræneffekttabel",
  "ui.aids.title": "Spilhjælp — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "Zoom ind",
+ "ui.aidview.out": "Zoom ud",
  "ui.alpha.langHow": "For at spille på dansk: åbn modulets {0}, vælg Generelt › Sprog (General › Language), vælg Dansk, og genstart Vassal. Skriv venligst fejlrapporter på engelsk.",
  "ui.alpha.langs": "Spil på dit sprog:",
  "ui.answers.LEFT": "Til venstre (venstrehåndet)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "Æ&L {0} · Drage {1}",
  "ui.panel.ignoreFlags": "Ignorér {0|one:# flag|other:# flag}",
  "ui.panel.inPlay": "I SPIL",
+ "ui.panel.inspireMore": "Inspirér igen: +{0|one:# terning|other:# terninger} (1 Ære & Lykke)",
+ "ui.panel.inspirePlus": "Inspirér: +{0|one:# terning|other:# terninger} (1 Ære & Lykke)",
  "ui.panel.keepCard": "Behold {0}",
  "ui.panel.keepDragons": "Behold dem",
  "ui.panel.leftBattle": "{0|one:# enhed kan stadig kæmpe|other:# enheder kan stadig kæmpe}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "Uden for slagmarken",
  "ui.panel.rollDice": "Slå terningerne",
  "ui.panel.rollLeaderCheck": "Slå lederens tabsprøve",
+ "ui.panel.rollN": "Slå {0|one:# terning|other:# terninger}",
+ "ui.panel.rollNInspired": "Slå {0|one:# terning|other:# terninger} ({1|one:# terning|other:# terninger} fra Inspirér)",
  "ui.panel.seatReady": "Færdig",
  "ui.panel.seatReadyTip": "Fortæl din overkommandør, at du er færdig med dette trin; han fører spillet videre.",
  "ui.panel.selectedUnit": "den valgte enhed",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "Infanteristorm: fjernkampsenheder, der får ordre med det, må ikke kæmpe",
  "why.range": "Denne enhed skyder højst {0|one:# felt|other:# felter}",
  "why.terrain": "Terræn: ingen enhed må gå ind i det felt",
- "ui.panel.rollN": "Slå {0|one:# terning|other:# terninger}",
- "ui.panel.rollNInspired": "Slå {0|one:# terning|other:# terninger} ({1|one:# terning|other:# terninger} fra Inspirér)",
- "ui.panel.inspirePlus": "Inspirér: +{0|one:# terning|other:# terninger} (1 Ære & Lykke)",
- "ui.panel.inspireMore": "Inspirér igen: +{0|one:# terning|other:# terninger} (1 Ære & Lykke)"
+ "ui.aidview.whole": "Hele arket",
+ "ui.aidview.width": "Fuld bredde",
+ "ui.aidview.hint": "Hjulet zoomer ved markøren, træk for at flytte, dobbeltklik for hele arket."
 }

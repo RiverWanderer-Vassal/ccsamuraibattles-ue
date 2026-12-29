@@ -1,5 +1,13 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.68 (29 Dec 2026) - Dice to roll on the button, whole cards on hover, player aids zoom
+- Before a close combat roll the button says how many dice will be rolled, and once you Inspire it counts the extra
+  dice ("Roll 4 dice (1 die from Inspire)"). The Inspire button says what it adds.
+- Pointing at any button that plays a card (a Dragon card, a Command card) shows the whole card.
+- Player aids open as whole sheets: the mouse wheel zooms at the pointer, drag to move, double-click for the whole
+  sheet again, with Zoom out, Zoom in, Whole sheet and Full width buttons.
+- Quick setup's computer opponent is called Varrobot in every language.
+
 0.0.67 (29 Dec 2026) - Game times, river tour steps, Varrobot
 - Saved games and logs now hold the time of each move, so a game's length and pace can be read from its file.
 - The scenario tour's river step comes in two parts: first the river, then its fords and bridges flash and a line

@@ -816,6 +816,8 @@
  "ui.aids.tab": "Pomoce gracza",
  "ui.aids.terrain": "Tabela efektów terenu",
  "ui.aids.title": "Pomoce do gry — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "Powiększ",
+ "ui.aidview.out": "Pomniejsz",
  "ui.alpha.langHow": "Aby grać po polsku: otwórz {0} modułu, przejdź do Główne › Język (General › Language), wybierz Polski i uruchom Vassal ponownie. Zgłoszenia problemów prosimy pisać po angielsku.",
  "ui.alpha.langs": "Graj w swoim języku:",
  "ui.answers.LEFT": "Po lewej (dla leworęcznych)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "H&F {0} · Smok {1}",
  "ui.panel.ignoreFlags": "Zignoruj {0|one:# flagę|few:# flagi|many:# flag|other:# flag}",
  "ui.panel.inPlay": "W GRZE",
+ "ui.panel.inspireMore": "Natchnij znowu: +{0|one:# kość|few:# kości|many:# kości|other:# kości} (1 Honor i Fortuna)",
+ "ui.panel.inspirePlus": "Natchnij: +{0|one:# kość|few:# kości|many:# kości|other:# kości} (1 Honor i Fortuna)",
  "ui.panel.keepCard": "Zatrzymaj {0}",
  "ui.panel.keepDragons": "Zatrzymaj je",
  "ui.panel.leftBattle": "{0|one:# oddział może jeszcze walczyć|few:# oddziały mogą jeszcze walczyć|many:# oddziałów może jeszcze walczyć|other:# oddziału może jeszcze walczyć}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "Poza polem bitwy",
  "ui.panel.rollDice": "Rzuć kośćmi",
  "ui.panel.rollLeaderCheck": "Rzuć test strat dowódcy",
+ "ui.panel.rollN": "Rzuć {0|one:# kością|few:# kośćmi|many:# kośćmi|other:# kośćmi}",
+ "ui.panel.rollNInspired": "Rzuć {0|one:# kością|few:# kośćmi|many:# kośćmi|other:# kośćmi} ({1|one:# kość|few:# kości|many:# kości|other:# kości} z Natchnienia)",
  "ui.panel.seatReady": "Skończone",
  "ui.panel.seatReadyTip": "Powiedz głównodowodzącemu, że skończyłeś ten krok; on posuwa grę dalej.",
  "ui.panel.selectedUnit": "wybrana jednostka",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "Natarcie piechoty: jednostki strzeleckie, którym wydało rozkaz, nie mogą walczyć",
  "why.range": "Ta jednostka strzela najwyżej na {0|one:# heks|other:# heksy}",
  "why.terrain": "Teren: żadna jednostka nie może wejść na ten heks",
- "ui.panel.rollN": "Rzuć {0|one:# kością|few:# kośćmi|many:# kośćmi|other:# kośćmi}",
- "ui.panel.rollNInspired": "Rzuć {0|one:# kością|few:# kośćmi|many:# kośćmi|other:# kośćmi} ({1|one:# kość|few:# kości|many:# kości|other:# kości} z Natchnienia)",
- "ui.panel.inspirePlus": "Natchnij: +{0|one:# kość|few:# kości|many:# kości|other:# kości} (1 Honor i Fortuna)",
- "ui.panel.inspireMore": "Natchnij znowu: +{0|one:# kość|few:# kości|many:# kości|other:# kości} (1 Honor i Fortuna)"
+ "ui.aidview.whole": "Cały arkusz",
+ "ui.aidview.width": "Pełna szerokość",
+ "ui.aidview.hint": "Kółko powiększa przy wskaźniku, przeciągnij, aby przesunąć, dwuklik pokazuje cały arkusz."
 }

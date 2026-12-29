@@ -816,6 +816,8 @@
  "ui.aids.tab": "Ayudas de juego",
  "ui.aids.terrain": "Tabla de efectos del terreno",
  "ui.aids.title": "Ayudas de juego — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "Acercar",
+ "ui.aidview.out": "Alejar",
  "ui.alpha.langHow": "Para jugar en español: abre {0} del módulo, ve a General › Idioma (General › Language), elige Español y reinicia Vassal. Escribe los informes de problemas en inglés, por favor.",
  "ui.alpha.langs": "Juega en tu idioma:",
  "ui.answers.LEFT": "A la izquierda (zurdos)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "H&F {0} · Dragón {1}",
  "ui.panel.ignoreFlags": "Ignorar {0|one:# bandera|other:# banderas}",
  "ui.panel.inPlay": "EN JUEGO",
+ "ui.panel.inspireMore": "Inspirar de nuevo: +{0|one:# dado|other:# dados} (1 de Honor y Fortuna)",
+ "ui.panel.inspirePlus": "Inspirar: +{0|one:# dado|other:# dados} (1 de Honor y Fortuna)",
  "ui.panel.keepCard": "Quedarse {0}",
  "ui.panel.keepDragons": "Quedártelas",
  "ui.panel.leftBattle": "{0|one:# unidad aún puede combatir|other:# unidades aún pueden combatir}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "Fuera del campo de batalla",
  "ui.panel.rollDice": "Tirar los dados",
  "ui.panel.rollLeaderCheck": "Tirar la tirada de bajas de Líder",
+ "ui.panel.rollN": "Tirar {0|one:# dado|other:# dados}",
+ "ui.panel.rollNInspired": "Tirar {0|one:# dado|other:# dados} ({1|one:# dado|other:# dados} por Inspirar)",
  "ui.panel.seatReady": "Terminado",
  "ui.panel.seatReadyTip": "Decirle a tu comandante supremo que has terminado este paso; él hace avanzar la partida.",
  "ui.panel.selectedUnit": "la unidad seleccionada",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "Embestida de infantería: las unidades a distancia que ordena no pueden combatir",
  "why.range": "Esta unidad dispara a {0|one:# hexágono|other:# hexágonos} como máximo",
  "why.terrain": "Terreno: ninguna unidad puede entrar en ese hexágono",
- "ui.panel.rollN": "Tirar {0|one:# dado|other:# dados}",
- "ui.panel.rollNInspired": "Tirar {0|one:# dado|other:# dados} ({1|one:# dado|other:# dados} por Inspirar)",
- "ui.panel.inspirePlus": "Inspirar: +{0|one:# dado|other:# dados} (1 de Honor y Fortuna)",
- "ui.panel.inspireMore": "Inspirar de nuevo: +{0|one:# dado|other:# dados} (1 de Honor y Fortuna)"
+ "ui.aidview.whole": "Hoja entera",
+ "ui.aidview.width": "Ancho completo",
+ "ui.aidview.hint": "La rueda amplía en el puntero, arrastra para mover, doble clic para ver la hoja entera."
 }

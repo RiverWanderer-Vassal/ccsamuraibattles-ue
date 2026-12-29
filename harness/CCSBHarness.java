@@ -388,7 +388,9 @@ public class CCSBHarness {
     java.util.List<String> before = buttonTexts(gm.getPlayerWindow());
     snap(gm, out + "/r1_preroll.png");
     int d0 = m.game().decision().dice;
-    SwingUtilities.invokeAndWait(() -> m.act(new Action(Action.Type.INSPIRE))); idle(); Thread.sleep(1200); idle();
+    SwingUtilities.invokeAndWait(() -> m.act(new Action(Action.Type.INSPIRE))); idle();
+    for (int i = 0; i < 6 && m.game().decision() != null && m.game().decision().kind != Decision.Kind.PREROLL; i++) { log.println("ROLL between: " + m.game().decision().kind); SwingUtilities.invokeAndWait(() -> { try { m.act(new Action(Action.Type.DECLINE)); } catch (IllegalArgumentException e) { } }); idle(); }   // a Dragon card window between
+    Thread.sleep(1200); idle();
     Decision d1 = m.game().decision();
     java.util.List<String> after = buttonTexts(gm.getPlayerWindow());
     snap(gm, out + "/r2_inspired.png");

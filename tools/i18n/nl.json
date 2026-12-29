@@ -816,6 +816,8 @@
  "ui.aids.tab": "Spelershulpen",
  "ui.aids.terrain": "Terreineffectentabel",
  "ui.aids.title": "Spelhulpen — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "Inzoomen",
+ "ui.aidview.out": "Uitzoomen",
  "ui.alpha.langHow": "Om in het Nederlands te spelen: open in de module {0}, ga naar Algemeen › Taal (General › Language), kies Nederlands en start Vassal opnieuw. Schrijf probleemmeldingen graag in het Engels.",
  "ui.alpha.langs": "Speel in je eigen taal:",
  "ui.answers.LEFT": "Links (linkshandig)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "E&F {0} · Draak {1}",
  "ui.panel.ignoreFlags": "{0|one:# vlag|other:# vlaggen} negeren",
  "ui.panel.inPlay": "IN HET SPEL",
+ "ui.panel.inspireMore": "Opnieuw inspireren: +{0|one:# dobbelsteen|other:# dobbelstenen} (1 Eer & Fortuin)",
+ "ui.panel.inspirePlus": "Inspireren: +{0|one:# dobbelsteen|other:# dobbelstenen} (1 Eer & Fortuin)",
  "ui.panel.keepCard": "{0} houden",
  "ui.panel.keepDragons": "Houden",
  "ui.panel.leftBattle": "{0|one:# eenheid kan nog strijden|other:# eenheden kunnen nog strijden}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "Buiten het slagveld",
  "ui.panel.rollDice": "Dobbelstenen gooien",
  "ui.panel.rollLeaderCheck": "Verliesworp voor de aanvoerder gooien",
+ "ui.panel.rollN": "{0|one:# dobbelsteen|other:# dobbelstenen} gooien",
+ "ui.panel.rollNInspired": "{0|one:# dobbelsteen|other:# dobbelstenen} gooien ({1|one:# dobbelsteen|other:# dobbelstenen} van Inspireren)",
  "ui.panel.seatReady": "Klaar",
  "ui.panel.seatReadyTip": "Je opperbevelhebber laten weten dat je deze stap af hebt; hij zet het spel voort.",
  "ui.panel.selectedUnit": "de gekozen eenheid",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "Infanteriestorm: afstandseenheden die ermee bevolen worden mogen niet vechten",
  "why.range": "Deze eenheid schiet hoogstens {0|one:# hex|other:# hexen} ver",
  "why.terrain": "Terrein: geen eenheid mag die hex betreden",
- "ui.panel.rollN": "{0|one:# dobbelsteen|other:# dobbelstenen} gooien",
- "ui.panel.rollNInspired": "{0|one:# dobbelsteen|other:# dobbelstenen} gooien ({1|one:# dobbelsteen|other:# dobbelstenen} van Inspireren)",
- "ui.panel.inspirePlus": "Inspireren: +{0|one:# dobbelsteen|other:# dobbelstenen} (1 Eer & Fortuin)",
- "ui.panel.inspireMore": "Opnieuw inspireren: +{0|one:# dobbelsteen|other:# dobbelstenen} (1 Eer & Fortuin)"
+ "ui.aidview.whole": "Heel blad",
+ "ui.aidview.width": "Volle breedte",
+ "ui.aidview.hint": "Het wieltje zoomt bij de aanwijzer, slepen verplaatst, dubbelklik toont het hele blad."
 }

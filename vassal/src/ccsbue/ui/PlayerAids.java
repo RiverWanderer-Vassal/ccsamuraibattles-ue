@@ -16,12 +16,11 @@ public final class PlayerAids {
 
   static void add(JTabbedPane t, String title, Component c) { if (c != null) t.addTab(title, c); }
   /** One printed page, fit to width, zoomable. */
+  /** One printed sheet, whole, in core's viewer (v0.156.0, standard "Player aids are whole sheets"): opens with the whole
+   *  sheet in view, wheel zoom at the pointer, drag, double-click fits; Zoom out, Zoom in, Whole sheet, Full width. */
   static Component page(String img) {
     BufferedImage im = Art.get(img); if (im == null) return null;
-    Page pg = new Page(im); JScrollPane sp = new JScrollPane(pg);
-    sp.getVerticalScrollBar().setUnitIncrement(24); sp.getHorizontalScrollBar().setUnitIncrement(24);
-    sp.getViewport().addComponentListener(new ComponentAdapter() { @Override public void componentResized(ComponentEvent e) { pg.revalidate(); pg.repaint(); } });
-    return sp;
+    return new ccue.ui.AidViewer(new Dimension(im.getWidth(), im.getHeight()), () -> im, (k, a) -> I18n.t(k, a));
   }
   /** Several printed pages as sub-tabs (those present). */
   /** Pages with their own tab names (null when none of the images is in the module). */
@@ -63,43 +62,10 @@ public final class PlayerAids {
     tabs.addChangeListener(e -> { int i = tabs.getSelectedIndex(); if (i >= 0) lastTab = tabs.getTitleAt(i); });
     frame.getRootPane().registerKeyboardAction(e -> frame.setVisible(false), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);   // Esc closes it again
     frame.add(tabs);
-    JLabel hint = new JLabel("  " + I18n.t("ui.aids.hint"));
-    hint.setFont(hint.getFont().deriveFont(11f));
-    frame.add(hint, BorderLayout.SOUTH);
     Dimension sc = Toolkit.getDefaultToolkit().getScreenSize();
     frame.setSize(Math.min(1000, sc.width - 80), Math.min(1000, sc.height - 80));
     frame.setLocationRelativeTo(near);
     frame.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
     frame.setVisible(true);
-  }
-
-  static final class Page extends JComponent {
-    final BufferedImage im; double zoom = 0; // 0 = fit width
-    Page(BufferedImage im) {
-      this.im = im;
-      addMouseWheelListener(e -> {
-        if (!(e.isControlDown() || e.isMetaDown())) { Container sp = SwingUtilities.getAncestorOfClass(JScrollPane.class, this); if (sp != null) sp.dispatchEvent(SwingUtilities.convertMouseEvent(this, e, sp)); return; }
-        setZoom(cur() * Math.pow(1.12, -e.getPreciseWheelRotation()));
-      });
-      addMouseListener(new MouseAdapter() { @Override public void mouseClicked(MouseEvent e) { if (e.getClickCount() == 2) setZoom(0); } });
-      setFocusable(true);
-      addKeyListener(new KeyAdapter() {
-        @Override public void keyTyped(KeyEvent e) {
-          if (e.getKeyChar() == '+' || e.getKeyChar() == '=') setZoom(cur() * 1.2);
-          if (e.getKeyChar() == '-') setZoom(cur() / 1.2);
-        }
-      });
-    }
-    double fit() { Container v = getParent(); int w = v == null ? 900 : v.getWidth(); return Math.max(0.1, (w - 4) / (double) im.getWidth()); }
-    double cur() { return zoom > 0 ? zoom : fit(); }
-    void setZoom(double z) { zoom = z <= 0 ? 0 : Math.max(0.2, Math.min(3, z)); revalidate(); repaint(); }
-    @Override public Dimension getPreferredSize() { double z = cur(); return new Dimension((int) (im.getWidth() * z), (int) (im.getHeight() * z)); }
-    @Override protected void paintComponent(Graphics g0) {
-      Graphics2D g = (Graphics2D) g0.create();
-      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-      double z = cur();
-      g.drawImage(im, 0, 0, (int) (im.getWidth() * z), (int) (im.getHeight() * z), null);
-      g.dispose();
-    }
   }
 }

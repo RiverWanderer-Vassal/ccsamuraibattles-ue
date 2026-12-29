@@ -816,6 +816,8 @@
  "ui.aids.tab": "玩家辅助卡",
  "ui.aids.terrain": "地形效果表",
  "ui.aids.title": "玩家辅助 — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "放大",
+ "ui.aidview.out": "缩小",
  "ui.alpha.langHow": "用中文玩：打开模块的 {0}，在“一般” › “语言”（General › Language）中选择中文，然后重新启动 Vassal。问题报告请用英文填写。",
  "ui.alpha.langs": "用你的语言玩：",
  "ui.answers.LEFT": "左侧（左手习惯）",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "荣誉与运势{0}·龙{1}",
  "ui.panel.ignoreFlags": "忽略{0|other:#面旗}",
  "ui.panel.inPlay": "使用中",
+ "ui.panel.inspireMore": "再次激励：+{0|other:#个}骰（1点荣誉与运势）",
+ "ui.panel.inspirePlus": "激励：+{0|other:#个}骰（1点荣誉与运势）",
  "ui.panel.keepCard": "保留{0}",
  "ui.panel.keepDragons": "保留",
  "ui.panel.leftBattle": "{0|other:还有#支部队可以战斗}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "在战场之外",
  "ui.panel.rollDice": "掷骰",
  "ui.panel.rollLeaderCheck": "掷将领伤亡检定",
+ "ui.panel.rollN": "掷{0|other:#个}骰",
+ "ui.panel.rollNInspired": "掷{0|other:#个}骰（激励加{1|other:#个}）",
  "ui.panel.seatReady": "已完成",
  "ui.panel.seatReadyTip": "告诉总指挥你已完成此步骤；由他推进游戏。",
  "ui.panel.selectedUnit": "所选部队",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "步兵猛攻：由此受命的远程部队不能战斗",
  "why.range": "该部队射程最多{0|other:#格}",
  "why.terrain": "地形：任何部队都不能进入那一格",
- "ui.panel.rollN": "掷{0|other:#个}骰",
- "ui.panel.rollNInspired": "掷{0|other:#个}骰（激励加{1|other:#个}）",
- "ui.panel.inspirePlus": "激励：+{0|other:#个}骰（1点荣誉与运势）",
- "ui.panel.inspireMore": "再次激励：+{0|other:#个}骰（1点荣誉与运势）"
+ "ui.aidview.whole": "整张",
+ "ui.aidview.width": "满宽",
+ "ui.aidview.hint": "滚轮在指针处缩放，拖动移动，双击显示整张。"
 }

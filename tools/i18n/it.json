@@ -816,6 +816,8 @@
  "ui.aids.tab": "Aiuti di gioco",
  "ui.aids.terrain": "Tabella degli effetti del terreno",
  "ui.aids.title": "Aiuti di gioco — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "Ingrandisci",
+ "ui.aidview.out": "Riduci",
  "ui.alpha.langHow": "Per giocare in italiano: apri {0} del modulo, poi Generale › Linguaggio (General › Language), scegli Italiano e riavvia Vassal. Scrivi le segnalazioni di problemi in inglese, per favore.",
  "ui.alpha.langs": "Gioca nella tua lingua:",
  "ui.answers.LEFT": "A sinistra (mancini)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "O&F {0} · Drago {1}",
  "ui.panel.ignoreFlags": "Ignora {0|one:# bandiera|other:# bandiere}",
  "ui.panel.inPlay": "IN GIOCO",
+ "ui.panel.inspireMore": "Ispira ancora: +{0|one:# dado|other:# dadi} (1 Onore e Fortuna)",
+ "ui.panel.inspirePlus": "Ispira: +{0|one:# dado|other:# dadi} (1 Onore e Fortuna)",
  "ui.panel.keepCard": "Tieni {0}",
  "ui.panel.keepDragons": "Tienile",
  "ui.panel.leftBattle": "{0|one:# unità può ancora combattere|other:# unità possono ancora combattere}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "Fuori dal campo di battaglia",
  "ui.panel.rollDice": "Tira i dadi",
  "ui.panel.rollLeaderCheck": "Tira la Verifica perdite del Generale",
+ "ui.panel.rollN": "Tira {0|one:# dado|other:# dadi}",
+ "ui.panel.rollNInspired": "Tira {0|one:# dado|other:# dadi} ({1|one:# dado|other:# dadi} da Ispira)",
  "ui.panel.seatReady": "Finito",
  "ui.panel.seatReadyTip": "Di' al tuo comandante supremo che hai finito questo passo; lui fa proseguire la partita.",
  "ui.panel.selectedUnit": "l'unità selezionata",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "Assalto della fanteria: le unità da tiro che attiva non possono combattere",
  "why.range": "Questa unità tira al massimo a {0|one:# esagono|other:# esagoni}",
  "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono",
- "ui.panel.rollN": "Tira {0|one:# dado|other:# dadi}",
- "ui.panel.rollNInspired": "Tira {0|one:# dado|other:# dadi} ({1|one:# dado|other:# dadi} da Ispira)",
- "ui.panel.inspirePlus": "Ispira: +{0|one:# dado|other:# dadi} (1 Onore e Fortuna)",
- "ui.panel.inspireMore": "Ispira ancora: +{0|one:# dado|other:# dadi} (1 Onore e Fortuna)"
+ "ui.aidview.whole": "Foglio intero",
+ "ui.aidview.width": "Larghezza piena",
+ "ui.aidview.hint": "La rotella ingrandisce sul puntatore, trascina per spostare, doppio clic per il foglio intero."
 }

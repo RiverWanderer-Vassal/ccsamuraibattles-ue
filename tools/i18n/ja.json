@@ -816,6 +816,8 @@
  "ui.aids.tab": "プレイヤーエイド",
  "ui.aids.terrain": "地形効果表",
  "ui.aids.title": "プレイヤーエイド — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "拡大",
+ "ui.aidview.out": "縮小",
  "ui.alpha.langHow": "日本語で遊ぶには：モジュールの {0} を開き、「全般」›「言語」（General › Language）で日本語を選んでから Vassal を再起動してください。問題の報告は英語でお願いします。",
  "ui.alpha.langs": "あなたの言語でプレイ：",
  "ui.answers.LEFT": "左側（左利き向け）",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "名誉と運{0}・龍{1}",
  "ui.panel.ignoreFlags": "{0|other:旗#}を無視",
  "ui.panel.inPlay": "プレイ中",
+ "ui.panel.inspireMore": "さらに鼓舞：ダイス+{0|other:#個}（名誉と運1）",
+ "ui.panel.inspirePlus": "鼓舞：ダイス+{0|other:#個}（名誉と運1）",
  "ui.panel.keepCard": "{0}を残す",
  "ui.panel.keepDragons": "残す",
  "ui.panel.leftBattle": "{0|other:あと#ユニットが戦闘できます}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "戦場の外",
  "ui.panel.rollDice": "ダイスを振る",
  "ui.panel.rollLeaderCheck": "指揮官の損害チェックを振る",
+ "ui.panel.rollN": "ダイスを{0|other:#個}振る",
+ "ui.panel.rollNInspired": "ダイスを{0|other:#個}振る（鼓舞で{1|other:#個}）",
  "ui.panel.seatReady": "完了",
  "ui.panel.seatReadyTip": "総大将にこの段階を終えたと伝えます。総大将がゲームを進めます。",
  "ui.panel.selectedUnit": "選択中のユニット",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "歩兵の猛攻：これで命令を受けた射撃ユニットは戦闘できない",
  "why.range": "このユニットの射程は最大{0|other:#ヘクス}",
  "why.terrain": "地形：どのユニットもそのヘクスに入れない",
- "ui.panel.rollN": "ダイスを{0|other:#個}振る",
- "ui.panel.rollNInspired": "ダイスを{0|other:#個}振る（鼓舞で{1|other:#個}）",
- "ui.panel.inspirePlus": "鼓舞：ダイス+{0|other:#個}（名誉と運1）",
- "ui.panel.inspireMore": "さらに鼓舞：ダイス+{0|other:#個}（名誉と運1）"
+ "ui.aidview.whole": "シート全体",
+ "ui.aidview.width": "幅いっぱい",
+ "ui.aidview.hint": "ホイールでポインター位置を拡大縮小、ドラッグで移動、ダブルクリックでシート全体。"
 }

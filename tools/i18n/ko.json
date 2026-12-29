@@ -816,6 +816,8 @@
  "ui.aids.tab": "플레이어 보조 자료",
  "ui.aids.terrain": "지형 효과표",
  "ui.aids.title": "플레이어 도움말 — Commands & Colors: Samurai Battles",
+ "ui.aidview.in": "확대",
+ "ui.aidview.out": "축소",
  "ui.alpha.langHow": "한국어로 플레이하려면: 모듈의 {0}을(를) 열고 ‘일반’ › ‘언어’(General › Language)에서 한국어를 고른 뒤 Vassal을 다시 시작하십시오. 문제 보고는 영어로 작성해 주십시오.",
  "ui.alpha.langs": "내 언어로 플레이:",
  "ui.answers.LEFT": "왼쪽 (왼손잡이용)",
@@ -1785,6 +1787,8 @@
  "ui.panel.honorDragons": "명예와 운 {0} · 용 {1}",
  "ui.panel.ignoreFlags": "{0|other:깃발 #개} 무시",
  "ui.panel.inPlay": "사용 중",
+ "ui.panel.inspireMore": "다시 고무: 주사위 +{0|other:#개} (명예와 운 1)",
+ "ui.panel.inspirePlus": "고무: 주사위 +{0|other:#개} (명예와 운 1)",
  "ui.panel.keepCard": "{0} 보관",
  "ui.panel.keepDragons": "그대로 두기",
  "ui.panel.leftBattle": "{0|other:#개 부대가 아직 전투할 수 있음}",
@@ -1829,6 +1833,8 @@
  "ui.panel.retreatOff": "전장 밖입니다",
  "ui.panel.rollDice": "주사위 굴리기",
  "ui.panel.rollLeaderCheck": "지휘관 손실 판정 굴리기",
+ "ui.panel.rollN": "주사위 {0|other:#개} 굴리기",
+ "ui.panel.rollNInspired": "주사위 {0|other:#개} 굴리기 (고무로 {1|other:#개})",
  "ui.panel.seatReady": "완료",
  "ui.panel.seatReadyTip": "총지휘관에게 이 단계를 마쳤다고 알립니다. 총지휘관이 게임을 진행합니다.",
  "ui.panel.selectedUnit": "선택한 부대",
@@ -2161,8 +2167,7 @@
  "why.onslaughtMissile": "보병 맹공: 이 카드로 명령받은 사격 부대는 싸울 수 없다",
  "why.range": "이 부대의 사거리는 최대 {0|other:#헥스}이다",
  "why.terrain": "지형: 어떤 부대도 그 헥스에 들어갈 수 없다",
- "ui.panel.rollN": "주사위 {0|other:#개} 굴리기",
- "ui.panel.rollNInspired": "주사위 {0|other:#개} 굴리기 (고무로 {1|other:#개})",
- "ui.panel.inspirePlus": "고무: 주사위 +{0|other:#개} (명예와 운 1)",
- "ui.panel.inspireMore": "다시 고무: 주사위 +{0|other:#개} (명예와 운 1)"
+ "ui.aidview.whole": "시트 전체",
+ "ui.aidview.width": "전체 너비",
+ "ui.aidview.hint": "휠로 포인터 위치를 확대/축소하고, 끌어서 이동하며, 두 번 클릭하면 시트 전체가 보입니다."
 }
