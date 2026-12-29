@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.52";
+  public static final String VERSION = "0.0.53";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -233,9 +233,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         loss[k] = before - (u.gone ? 0 : u.blocks);
       } catch (RuntimeException e) { return; }   // anything unexpected: the player answers
     }
-    if (loss[0] <= loss[max]) return;   // taking them all costs nothing more: the player chooses
-    int k = 0; while (loss[k] > loss[max]) k++;
-    final int n = k;
+    // core FlagIgnore (v0.132.0, standard "Flags a blocked retreat would cost are ignored by themselves"): when the full
+    // retreat would cost a block, every flag it may ignore (bolstering is free); a free retreat is the player's choice
+    int n = ccue.engine.FlagIgnore.auto(max, max, loss[0] > loss[max], false, false);
+    if (n == ccue.engine.FlagIgnore.ASK || n == 0) return;
     SwingUtilities.invokeLater(() -> {
       Decision now = game == null ? null : game.decision();
       if (now == null || now.kind != Decision.Kind.IGNORE_FLAGS || game.historySize() != g.historySize()) return;

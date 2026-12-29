@@ -1616,13 +1616,41 @@ public final class BoardCanvas extends JComponent {
    * can be ringed (an option, off by default): a hit red, a flag yellow. The caption says who rolls while they fly and
    * the result once they have settled. They stay until the next roll; a click clears them, a drag moves them.
    */
+  /** The hexes in the fight shown: each roll's target and the unit that rolled. */
+  Set<Hex> combatHexes(Game gm, List<Game.Roll> show) {
+    Set<Hex> l = new HashSet<>();
+    for (Game.Roll r : show) {
+      if (r.targetId > 0) { try { Piece t = gm.piece(r.targetId); Hex h = t.hex != null ? t.hex : lastPos.get(t.id); if (h != null) l.add(h); } catch (RuntimeException ignored) { } }
+      if (r.title != null && r.title.args.length > 0 && r.title.args[0] instanceof ccue.engine.Msg.Ref) { try { Piece pc = gm.piece(((ccue.engine.Msg.Ref) r.title.args[0]).id()); if (pc.hex != null) l.add(pc.hex); } catch (RuntimeException ignored) { } }
+    }
+    return l;
+  }
+  List<Point2D> centres(Collection<Hex> hs) { List<Point2D> l = new ArrayList<>(); for (Hex h : hs) l.add(centre(h)); return l; }
+  /** The part of the battlefield seen (board units). */
+  Rectangle2D visibleBoard() {
+    if (!tilting()) return new Rectangle2D.Double(-ox / scale, -oy / scale, getWidth() / scale, getHeight() / scale);
+    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+    for (double[] c : new double[][] { { 0, 0 }, { getWidth(), 0 }, { getWidth(), getHeight() }, { 0, getHeight() } }) {
+      Point2D b = toBoard(c[0], c[1]); x0 = Math.min(x0, b.getX()); y0 = Math.min(y0, b.getY()); x1 = Math.max(x1, b.getX()); y1 = Math.max(y1, b.getY());
+    }
+    x0 = Math.max(x0, -R); y0 = Math.max(y0, -R); x1 = Math.min(x1, boardW() + R); y1 = Math.min(y1, boardH() + R);
+    return new Rectangle2D.Double(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+  }
+  /** Every one of the first n die places is on screen (a little inside the canvas). */
+  boolean diceInView(double[][] q, int n, double dieU) {
+    if (film || getWidth() <= 0) return true;
+    for (int i = 0; i < n; i++) { Point2D c = new Point2D.Double(q[i][0], q[i][1]), sc = toScreen(c.getX(), c.getY()); double r = dieU * scaleAt(c) * 0.75;
+      if (sc.getX() - r < 8 || sc.getX() + r > getWidth() - 8 || sc.getY() - r < 8 || sc.getY() + r > getHeight() - 8) return false; }
+    return true;
+  }
   void paintBoardDice(Graphics2D g, Game gm, List<Game.Roll> show, int from) {
     if (show.isEmpty()) return;
     if (gm != thrownGame) { thrownGame = gm; thrownAt.clear(); for (int i = 0; i < gm.rolls.size(); i++) thrownAt.put(i, 0L); }
     long now = ccue.show.Clock.now();
     boolean rings = ViewOptions.on(Opt.RING_DICE), anim = ViewOptions.on(Opt.ANIMATION) && (!film || ccue.show.Clock.filming());   // a film on its own clock shows the throw
     double unitsPerMm = ccue.ui.Dice3D.unitsPerMm(R * SQ3, ccue.ui.Dice3D.GMT_HEX_MM);
-    double dieU = DICE.edge(unitsPerMm), gap = dieU * (rings ? 0.62 : 0.32), jit = rings ? 0.12 : 0.6;
+    ccue.ui.DiceLanding.Size ds = ccue.ui.DiceLanding.size(DICE.edge(unitsPerMm), scale, rings);
+    double dieU = ds.dieU, gap = ds.gap;
     Rectangle2D all = null; boolean moving = false; long prevEnd = 0;
     for (int b = 0; b < show.size(); b++) {
       Game.Roll r = show.get(b); int idx = from + b;
@@ -1633,35 +1661,37 @@ public final class BoardCanvas extends JComponent {
       List<Face> dice = r.faces;
       Hex th = null;
       if (r.targetId > 0) { Piece tp = gm.piece(r.targetId); th = tp.hex != null ? tp.hex : lastPos.get(tp.id); }
-      Point2D src = null;
+      Point2D src = null; Hex srcHex = null;
       if (r.title != null && r.title.args.length > 0 && r.title.args[0] instanceof ccue.engine.Msg.Ref) {
-        try { Piece pc = gm.piece(((ccue.engine.Msg.Ref) r.title.args[0]).id()); Hex sh = pc.hex != null ? pc.hex : lastPos.get(pc.id); if (sh != null) src = centre(sh); } catch (RuntimeException ignored) { }
+        try { Piece pc = gm.piece(((ccue.engine.Msg.Ref) r.title.args[0]).id()); Hex sh = pc.hex != null ? pc.hex : lastPos.get(pc.id); if (sh != null) { src = centre(sh); srcHex = sh; } } catch (RuntimeException ignored) { }
       }
-      Point2D land;
-      if (th == null) land = src != null ? src : new Point2D.Double(boardW() / 2, boardH() / 2);
-      else {   // beside the target: the neighbouring hex with fewest pieces, away from the unit that rolled
-        Point2D tc = centre(th); land = tc; double best = Double.MAX_VALUE;
-        for (Hex nb : gm.board.neighbours(th)) {
-          Point2D nc = centre(nb);
-          double score = (gm.unitAt(nb) != null ? 1000 : 0) + (gm.leaderAt(nb) != null ? 400 : 0) - (src != null ? nc.distance(src) : 0);
-          if (score < best) { best = score; land = nc; }
-        }
+      // where they land (core DiceLanding, standard "Dice on the battlefield"; Mark: "adopt the CCN approach as standard"):
+      // the hexes next to the target or the unit that rolled, best first, the first where no die lies near the middle of a
+      // hex in the fight and no such hex holds two, all in view; failing that, in two groups round the fight
+      Set<Hex> keep = combatHexes(gm, show);
+      List<Point2D> cands = new ArrayList<>();
+      if (cwPos != null) cands.add(new Point2D.Double(cwPos.getX() + R, cwPos.getY() + R));   // dragged: where the player put them
+      else if (th == null) cands.add(src != null ? src : new Point2D.Double(boardW() / 2, boardH() / 2));
+      else {
+        List<Hex> near = new ArrayList<>(gm.board.neighbours(th));
+        if (srcHex != null) for (Hex q : gm.board.neighbours(srcHex)) if (!near.contains(q)) near.add(q);
+        final Point2D fsrc = src; final Hex fth = th;
+        near.sort(Comparator.comparingDouble(nb -> ccue.ui.DiceLanding.score(keep.contains(nb), gm.unitAt(nb) != null, gm.leaderAt(nb) != null, Board.distance(nb, fth) == 1, fsrc != null ? centre(nb).distance(fsrc) : 0)));
+        for (Hex q : near) cands.add(centre(q));
+        if (cands.isEmpty()) cands.add(centre(th));
       }
-      if (cwPos != null) land = new Point2D.Double(cwPos.getX() + R, cwPos.getY() + R);
-      int n = dice.size(), per = Math.min(3, Math.max(1, n)), rows = (n + per - 1) / per;
-      double rowW = per * dieU + (per - 1) * gap, rowH = dieU * (rings ? 1.6 : 1.15);
-      double capH = Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9)) * 1.25 + 8;
-      double halfW = Math.max(rowW / 2 + dieU * 0.9, R * 2 + 7), up = (rows - 1) * rowH / 2 + dieU * 0.9, down = (rows - 1) * rowH / 2 + dieU * 0.9 + 4 + capH;
-      land = new Point2D.Double(Math.max(halfW, Math.min(boardW() - halfW, land.getX())), Math.max(up, Math.min(boardH() - down, land.getY())));
-      if (all != null && all.intersects(land.getX() - halfW, land.getY() - up, halfW * 2, up + down))   // under the roll before when they would overlap
-        land = new Point2D.Double(land.getX(), Math.min(boardH() - down, all.getMaxY() + up + 6));
+      int n = dice.size(), per = Math.min(3, Math.max(1, n));
+      double rowH = ds.rowH;
+      ccue.ui.DiceLanding.Landing ln = ccue.ui.DiceLanding.place(cands, n, b, from, ds, R, boardW(), boardH(), visibleBoard(), 0, 0, cwPos != null ? new ArrayList<>() : centres(keep), q -> diceInView(q, n, dieU));
+      double[][] pos = ln.pos; Point2D land = ln.land; int split = ln.split;
+      int rows = (Math.min(split, n) + per - 1) / per; per = Math.min(3, Math.max(1, Math.min(split, n)));
+      double rowW = per * dieU + (per - 1) * gap;
       double x0 = land.getX() - rowW / 2 + dieU / 2, y0 = land.getY() - (rows - 1) * rowH / 2;
       if (src == null) src = new Point2D.Double(land.getX() + R * 2, land.getY() - R);
       src = new Point2D.Double(Math.max(dieU, Math.min(boardW() - dieU, src.getX())), Math.max(dieU * 1.3, Math.min(boardH() - dieU, src.getY())));
       List<ccue.ui.Dice3D.Throw<Face>> throwsL = new ArrayList<>(); double end = 0;
       for (int i = 0; i < n; i++) {
-        Random jr = new Random(idx * 7919L + i);
-        double lx = x0 + (i % per) * (dieU + gap) + (jr.nextDouble() - 0.5) * gap * jit, ly = y0 + (i / per) * rowH + (jr.nextDouble() - 0.5) * gap * jit;
+        double lx = pos[i][0], ly = pos[i][1];
         ccue.ui.Dice3D.Throw<Face> d = DICE.toss(dice.get(i), src.getX(), src.getY(), lx, ly, idx * 104729L + i, i * 0.06);
         throwsL.add(d); end = Math.max(end, d.end());
       }
@@ -1676,23 +1706,15 @@ public final class BoardCanvas extends JComponent {
         for (ccue.ui.Dice3D.Throw<Face> d : throwsL) {
           boolean hit = r.hitFaces.contains(d.face), flag = !hit && d.face == Face.FLAG;
           if (hit) { if (hitsLeft <= 0) continue; hitsLeft--; } else if (flag) { if (flagsLeft <= 0) continue; flagsLeft--; } else continue;
-          Ellipse2D ring = new Ellipse2D.Double(d.lx - dieU * 0.8, d.ly + dieU * 0.3 - dieU * 0.44, dieU * 1.6, dieU * 0.88);
-          gd.setColor(new Color(0, 0, 0, 120)); gd.setStroke(new BasicStroke((float) (dieU * 0.11))); gd.draw(ring);
-          gd.setColor(hit ? new Color(225, 35, 25) : new Color(255, 212, 30)); gd.setStroke(new BasicStroke((float) (dieU * 0.07))); gd.draw(ring);
+          ccue.ui.DiceLanding.ring(gd, d.lx, d.ly, dieU, hit);
         }
       }
       for (ccue.ui.Dice3D.Throw<Face> d : order) DICE.paint(gd, d, t, dieU);
       String cap; try { cap = settled && r.result != null ? I18n.r(gm, r.result) : r.title != null ? I18n.r(gm, r.title) : ""; } catch (RuntimeException e) { cap = ""; }
       Rectangle2D box = new Rectangle2D.Double(x0 - dieU * 0.9, y0 - dieU * 0.9, rowW + dieU * 0.8, (rows - 1) * rowH + dieU * 1.8);
-      if (cap != null && !cap.isEmpty()) {
-        Font f = new Font("SansSerif", Font.BOLD, (int) Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9))); gd.setFont(f);
-        FontMetrics fm = gd.getFontMetrics(); double maxW = R * 4;
-        while (fm.stringWidth(cap) > maxW && cap.length() > 8) cap = cap.substring(0, cap.length() - 2);
-        double cw = fm.stringWidth(cap) + 14, chh = fm.getHeight() + 4, cx = land.getX() - cw / 2, cy = box.getMaxY() + 4;
-        gd.setColor(new Color(20, 22, 18, 200)); gd.fill(new RoundRectangle2D.Double(cx, cy, cw, chh, 10, 10));
-        gd.setColor(sideColor(r.side)); gd.fill(new Rectangle2D.Double(cx + 3, cy + 3, 4, chh - 6));
-        gd.setColor(Color.WHITE); gd.drawString(cap, (float) (cx + 10), (float) (cy + fm.getAscent() + 2));
-        box.add(new Rectangle2D.Double(cx, cy, cw, chh));
+      if (cap != null && !cap.isEmpty()) {   // under the dice, else above, else beside: never over a unit in the fight (core DiceLanding)
+        List<Shape> fightHexes = new ArrayList<>(); for (Hex q : keep) fightHexes.add(hexPath(centre(q), R));
+        box.add(ccue.ui.DiceLanding.caption(gd, cap, land.getX(), box, fightHexes, boardH(), sideColor(r.side), R, scale));
       }
       gd.dispose();
       if (all == null) all = box; else all.add(box);
@@ -1874,7 +1896,8 @@ public final class BoardCanvas extends JComponent {
       if (u.ordered) sb.append("<br><font size=2>").append(I18n.t("ui.board.hover.ordered")).append(u.moved > 0 ? I18n.t("ui.board.stateMoved", u.moved) : "")
         .append(u.battled ? I18n.t("ui.board.stateBattled") : u.noBattle ? I18n.t("ui.board.stateMayNotBattle") : "").append("</font>");
     } else if (l != null) sb.append(I18n.t("ui.board.hover.leaderAlone", I18n.piece(gm, l))).append(l.ordered ? I18n.t("ui.board.hover.leaderOrdered") : "");
-    sb.append("<hr>").append(MiniAid.terrain(gm, at));
+    // open ground is left out unless something in the hex changes it (core standard "Hover leaves out open ground")
+    if (gm.board.terrain(at) != Terrain.CLEAR || gm.board.blocked(at)) sb.append("<hr>").append(MiniAid.terrain(gm, at));
     Decision d = gm.decision();
     if (d != null && d.kind == Kind.COMBAT && selected != null) {
       Piece a = gm.piece(selected);

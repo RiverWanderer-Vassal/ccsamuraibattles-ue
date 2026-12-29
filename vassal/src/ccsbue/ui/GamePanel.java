@@ -1460,7 +1460,12 @@ public final class GamePanel extends JPanel {
       String pl = c.playerName(s);
       String clock = c.clockText(s);   // the side's thinking time (online games): after the player
       String clockShown = clock == null ? null : c.clocksPaused() ? I18n.t("ui.clock.paused", clock) : clock;
-      String sub = (pl != null ? pl + " · " : "") + (clockShown != null ? clockShown + " · " : "") + I18n.t("ui.panel.honorDragons", g.honor(s), g.dragonHand(s).size()) + " · "
+      // the Dragon cards in hand and the Honour & Fortune tokens as icons with their numbers (core CountIcons, standard
+      // "Side bar counts as icons"); their words stay in the hover
+      List<ccue.ui.CountIcons.Count> counts = new ArrayList<>();
+      counts.add(new ccue.ui.CountIcons.Count("dragon", g.dragonHand(s).size(), I18n.t("ui.panel.dragonCount", g.dragonHand(s).size()), true, CardFaces.dragonBack(), null, null, null));
+      counts.add(new ccue.ui.CountIcons.Count("hf", g.honor(s), I18n.t("ui.panel.hfCount", g.honor(s)), false, Art.get("hf3d.png"), null, null, null));
+      String sub = (pl != null ? pl + " · " : "") + (clockShown != null ? clockShown + " · " : "")
           + (active ? I18n.t("ui.panel.toPlay", phaseText(g)) : g.historySize() == 0 ? (g.scenario.first == s ? I18n.t("ui.panel.movesFirst") : "") : I18n.t("ui.panel.waiting"));
       int need = g.bannersNeeded(), have = g.banners(s);
       int iw = compact ? 18 : 24, ih = iw, step0 = iw + (compact ? 2 : 4);
@@ -1477,22 +1482,30 @@ public final class GamePanel extends JPanel {
       int iconRoom = cw + 14;
       int markers = Math.min(need, 12) * step0 + 20;
       int nameMax = Math.max(60, (mirror ? textEdge - iconRoom : getWidth() - textEdge - iconRoom) - markers);
+      int countsW = ccue.ui.CountIcons.width(gr, counts, compact) + 10;
       String full = name;
       Font nf = fit(gr, nameF, name, nameMax, compact ? 11 : 13);
       if (gr.getFontMetrics(nf).stringWidth(name) > nameMax) { name = I18n.side(g, s); nf = fit(gr, nameF, name, nameMax, 9); }   // the commander gives way
       gr.setFont(nf); String shown = name;
       String subFull = sub;
-      Font sf = fit(gr, subF, sub, nameMax, compact ? 9 : 10);
-      if (gr.getFontMetrics(sf).stringWidth(sub) > nameMax && pl != null) { sub = sub.substring(pl.length() + 3); sf = fit(gr, subF, sub, nameMax, 8); }   // then the player's name
+      int subMax = Math.max(40, nameMax - countsW);
+      Font sf = fit(gr, subF, sub, subMax, compact ? 9 : 10);
+      if (gr.getFontMetrics(sf).stringWidth(sub) > subMax && pl != null) { sub = sub.substring(pl.length() + 3); sf = fit(gr, subF, sub, subMax, 8); }   // then the player's name
       subF = sf; gr.setFont(subF); String subShown = sub;
-      int nw = gr.getFontMetrics(nf).stringWidth(shown), sw = gr.getFontMetrics(subF).stringWidth(subShown), textW = Math.max(nw, sw);
+      int nw = gr.getFontMetrics(nf).stringWidth(shown), sw = gr.getFontMetrics(subF).stringWidth(subShown), textW = Math.max(nw, sw + ccue.ui.CountIcons.width(gr, counts, compact) + 10);
       gr.setFont(nf); gr.setColor(Color.WHITE); gr.drawString(shown, mirror ? textEdge - nw : textEdge, compact ? 22 : 24);
-      gr.setFont(subF); gr.setColor(new Color(255, 255, 255, 215)); gr.drawString(subShown, mirror ? textEdge - sw : textEdge, compact ? 38 : 42);
+      int subX;
+      { int cwid = countsW - 10, base = compact ? 38 : 42;   // the counts first, then the line (mirrored: the line, then the counts, outward)
+        int ix = mirror ? textEdge - cwid : textEdge;
+        ccue.ui.CountIcons.paint(gr, counts, ix, base, compact, null);
+        int tx = mirror ? textEdge - cwid - 10 - sw : textEdge + cwid + 10;
+        gr.setFont(subF); gr.setColor(new Color(255, 255, 255, 215)); gr.drawString(subShown, tx, base); subX = tx;
+        }
       clockArea = null;
       if (clockShown != null) {   // the clock's own spot in the line, for Pause / Resume
         int at = subShown.indexOf(clockShown);
         if (at >= 0) {
-          FontMetrics fm = gr.getFontMetrics(subF); int x0 = (mirror ? textEdge - sw : textEdge) + fm.stringWidth(subShown.substring(0, at));
+          FontMetrics fm = gr.getFontMetrics(subF); int x0 = subX + fm.stringWidth(subShown.substring(0, at));
           clockArea = new Rectangle(x0 - 3, (compact ? 38 : 42) - fm.getAscent() - 2, fm.stringWidth(clockShown) + 6, fm.getHeight() + 4);
           if (c.clocksPaused()) { gr.setColor(new Color(255, 255, 255, 120)); gr.drawRoundRect(clockArea.x, clockArea.y, clockArea.width, clockArea.height, 6, 6); }
         }
@@ -1516,7 +1529,7 @@ public final class GamePanel extends JPanel {
         if (i < have && emb != null) gr.drawImage(emb, px, by, iw, ih, null);
         else { gr.setColor(new Color(255, 255, 255, 80)); gr.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1, new float[] { 3, 3 }, 0)); gr.drawRect(px, by, Math.min(iw - 1, step - 3), ih - 1); }
       }
-      StringBuilder tip = new StringBuilder("<html><b>").append(BattleNotes.esc(full)).append("</b><br>").append(BattleNotes.esc(subFull)).append("<br>").append(I18n.t("ui.panel.victoryBanners", have, need))
+      StringBuilder tip = new StringBuilder("<html><b>").append(BattleNotes.esc(full)).append("</b><br>").append(BattleNotes.esc(I18n.t("ui.panel.honorDragons", g.honor(s), g.dragonHand(s).size()) + " · " + subFull)).append("<br>").append(I18n.t("ui.panel.victoryBanners", have, need))
           .append("<br>").append(I18n.t("ui.panel.handIcon", cards));
       if (clock != null) tip.append("<br>").append(c.clocksPaused() ? I18n.t("ui.clock.tipPaused", clock, c.clocksPausedBy() == null ? "" : c.clocksPausedBy()) : I18n.t("ui.clock.tip", clock));
       for (Msg m : g.bannerLog(s)) tip.append("<br>• ").append(BattleNotes.esc(I18n.r(g, m)));
