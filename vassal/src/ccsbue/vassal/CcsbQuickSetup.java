@@ -28,7 +28,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
     this.save = save; this.saveDoubleClick = saveDoubleClick; this.guest = guest; this.computer = computer;
   }
 
-  static boolean on(Opt o) { return ViewOptions.on(o); }
+  static boolean on(Opt o) { return ViewOptions.raw(o); }   // the player's own choices, whatever light graphics has off
   void set(Opt o, boolean v) { ViewOptions.setQuiet(o, v); save.accept(o, v); }
 
   @Override public Profile current() {

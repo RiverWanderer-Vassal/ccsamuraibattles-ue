@@ -652,6 +652,12 @@ public final class BoardCanvas extends JComponent {
   // ---------------------------------------------------------------- painting
 
   @Override protected void paintComponent(Graphics g0) {
+    // light graphics (core v0.97.0 GraphicsPower): real frames timed while something moves, never in a film
+    boolean timed = !film && panel != null && busy();
+    long t0 = timed ? System.nanoTime() : 0;
+    try { paintComponent0(g0); } finally { if (timed) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
+  }
+  void paintComponent0(Graphics g0) {
     Graphics2D g = (Graphics2D) g0.create();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);

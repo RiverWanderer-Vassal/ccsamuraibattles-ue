@@ -163,8 +163,43 @@ public final class GamePanel extends JPanel {
   }
 
   /** Game set-up options kept under More… for this game (the rest are under Display…). */
-  static final java.util.EnumSet<ViewOptions.Opt> GAME_VIEW_OPTS = java.util.EnumSet.of(ViewOptions.Opt.SOLO_SHOW_HANDS,
+  static final java.util.EnumSet<ViewOptions.Opt> GAME_VIEW_OPTS = java.util.EnumSet.of(ViewOptions.Opt.SOLO_SHOW_HANDS, ViewOptions.Opt.PASS_AND_PLAY,
     ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.YUKI_DRAGON_DECK, ViewOptions.Opt.QUICK_START, ViewOptions.Opt.AUTO_LOG);
+  /** Display…: every display option, a sub-option under its parent with the └ mark and greyed while the parent is off, a
+   *  choice of two as its two answers (core standard of 14 Dec 2026, "Sub-options marked under their parent; no
+   *  contradictory ticks"), and the heavy options greyed with the reason as their hover while light graphics is on (core
+   *  v0.97.0, "Light graphics on slow computers"). Set-up settings stay in Settings. */
+  void displayItems(JPopupMenu m) {
+    if (ccue.ui.GraphicsPower.light()) {   // the top line says why some are greyed
+      JMenuItem li = new JMenuItem(I18n.t("ui.light.menu")); li.setEnabled(false); li.setToolTipText(tipHtml(ViewOptions.lightTip())); m.add(li); m.addSeparator();
+    }
+    for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+      if (GAME_VIEW_OPTS.contains(o) || ViewOptions.setupOnly(o) || ViewOptions.PARENT.containsKey(o)) continue;   // sub-options come under their parent
+      m.add(optionItem(o, false));
+      for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) if (e.getValue() == o) m.add(optionItem(e.getKey(), true));
+    }
+  }
+  static final String SUB_MARK = "\u2514 ";
+  static String tipHtml(String t) { return "<html><body style='width:340px'>" + t + "</body></html>"; }
+  /** One option: a tick, or a choice of two (standards, "The same option, the same words"); a sub-option marked. */
+  JMenuItem optionItem(ViewOptions.Opt o, boolean sub) {
+    boolean heavyOff = ViewOptions.heavyOff(o), enabled = !heavyOff && (!sub || ViewOptions.parentOn(o));
+    Object[] ch = ViewOptions.choice(o);
+    JMenuItem item;
+    if (ch != null) {
+      JMenu mm = new JMenu((sub ? SUB_MARK : "") + I18n.t((String) ch[1])); ButtonGroup bg = new ButtonGroup();
+      for (int k = 0; k < 2; k++) { boolean on = k == 0; JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t((String) ch[2 + k]), ViewOptions.raw(o) == on); it.addActionListener(ev -> { ViewOptions.set(o, on); refresh(); }); bg.add(it); mm.add(it); }
+      if (I18n.has(ch[1] + "Tip")) mm.setToolTipText(tipHtml(I18n.t(ch[1] + "Tip")));
+      item = mm;
+    } else {
+      JCheckBoxMenuItem it = new JCheckBoxMenuItem((sub ? SUB_MARK : "") + o.text(), ViewOptions.raw(o)); it.addActionListener(ev -> { ViewOptions.set(o, it.isSelected()); refresh(); });
+      item = it;
+    }
+    item.setEnabled(enabled);
+    if (heavyOff) item.setToolTipText(tipHtml(ViewOptions.lightTip()));
+    return item;
+  }
+
   JPanel toolStrip() {
     JPanel p = new JPanel(new GridLayout(2, 2, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
     JButton tour = new ccue.ui.ReadableButton(I18n.t("ui.panel.tour")); tour.addActionListener(e -> startTour());
@@ -265,7 +300,7 @@ public final class GamePanel extends JPanel {
     JButton display = new ccue.ui.ReadableButton(I18n.t("ui.panel.display")); display.setMargin(new Insets(2, 3, 2, 3));
     display.addActionListener(e -> {
       JPopupMenu m = new JPopupMenu();
-      for (ViewOptions.Opt o : ViewOptions.Opt.values()) if (!GAME_VIEW_OPTS.contains(o)) { JCheckBoxMenuItem it = new JCheckBoxMenuItem(o.text(), ViewOptions.on(o)); it.addActionListener(ev -> ViewOptions.set(o, it.isSelected())); m.add(it); }
+      displayItems(m);
       JMenu dbl = new JMenu(I18n.t("ui.dblclick")); dbl.setToolTipText(I18n.t("ui.dblclickTip"));
       ButtonGroup dg = new ButtonGroup();
       for (String mode : ViewOptions.DOUBLE_CLICK_MODES) {
@@ -544,6 +579,9 @@ public final class GamePanel extends JPanel {
     if (g.turn() != turnSeen) { turnSeen = g.turn(); board.trackTurn(); selectedCard = null; selectedPos = -1; }
     // solo and hot-seat: the side to play always has its baseline at the bottom
     if (c.isHotSeat() && g.historySize() > 0 && board.flipped != (g.active() == Side.TOP)) scheduleFlip();
+    if (g.historySize() < passPlaySeen) handOver().reset();   // pass and play: a new or loaded game is covered for the side to decide
+    passPlaySeen = g.historySize();
+    handOver().refresh();
     // buttons by role (#30): never relevant to this role → hidden; this role's but not now → greyed, the hover says why
     boolean obs = c.isObserver();
     flip.setVisible(obs); FrontDoor.available(flip, obs, null); flip.setToolTipText(I18n.t("ui.panel.flipTip"));
@@ -1664,8 +1702,43 @@ public final class GamePanel extends JPanel {
    * played here) the side not deciding keeps its hand face down, except a First Strike it could play right now, unless
    * the "show both hands" option is on.
    */
+  /** Pass and play (Mark, 6 Dec 2026: "is pass and play supported - ie without accidentally revealing the other player's
+   *  hand?" ... "best have that then"; core HandOver, as CCA): two people, both sides, this one screen. When the decision
+   *  passes to the other side every window is covered until that side's player presses; only the hand of the side whose
+   *  player pressed is shown face up. Off by default: solo sees no change. */
+  ccue.ui.HandOver handOver;
+  private int passPlaySeen = Integer.MAX_VALUE;
+  ccue.ui.HandOver handOver() {
+    if (handOver == null) {
+      handOver = new ccue.ui.HandOver(new ccue.ui.HandOver.Host() {
+        public boolean on() {
+          Game g = c.game();
+          return g != null && ViewOptions.on(ViewOptions.Opt.PASS_AND_PLAY) && c.isHotSeat() && !c.isObserver()
+              && c.canAct(Side.TOP) && c.canAct(Side.BOTTOM) && g.phase() != Game.Phase.OVER && isShowing();
+        }
+        public String deciding() {
+          Game g = c.game(); if (g == null) return null;
+          Decision d = g.decision();
+          if (d != null && d.side != null) return d.side.name();
+          return d == null && g.active() != null && g.historySize() == 0 ? g.active().name() : null;
+        }
+        public String sideName(String side) { Game g = c.game(); return g == null ? side : I18n.side(g, Side.valueOf(side)); }
+        public Color sideColour(String side) { return board.sideColor(Side.valueOf(side)); }
+        public boolean busy() { return board.busy(); }
+        public void revealed(String side) { GamePanel.this.refresh(); repaintAll(); }
+        public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+      });
+      ViewOptions.addListener(() -> SwingUtilities.invokeLater(() -> { if (handOver != null) { handOver.refresh(); repaintAll(); } }));   // ticked or unticked mid-game
+    }
+    return handOver;
+  }
+  /** Is pass and play on now? */
+  boolean passPlay() { return handOver().active(); }
+  private void repaintAll() { repaint(); for (Window w : Window.getWindows()) if (w.isShowing()) w.repaint(); }
+
   boolean faceUp(Side s, Card cd) {
     Game g = c.game(); if (g == null || !c.canAct(s) || !c.canSeeHand(s)) return false;   // team play: the Overall Commander's hand is his alone
+    if (passPlay()) return handOver().mayShow(s.name());   // pass and play: the side whose player pressed sees its hand, nobody else any
     if (!(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))) return true;   // not solo: your own hand
     if (ViewOptions.on(ViewOptions.Opt.SOLO_SHOW_HANDS)) return true;
     Decision d = g.decision();

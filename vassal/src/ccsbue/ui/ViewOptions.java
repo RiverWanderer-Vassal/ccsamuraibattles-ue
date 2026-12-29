@@ -24,6 +24,9 @@ public final class ViewOptions {
     ARROWS(true),
     MOVE_ANIM(true),
     SOLO_SHOW_HANDS(false),
+    /** Pass and play (core HandOver; Mark, 6 Dec 2026): two people, both sides, one computer; each side's cards hidden
+     *  until its player takes the computer. Off by default. */
+    PASS_AND_PLAY(false),
     SOLO_RANDOM_FIRST_STRIKE(false),
     LEADER_NAMES(true),
     AUTO_LOG(true),
@@ -60,10 +63,37 @@ public final class ViewOptions {
   private static final List<Runnable> listeners = new ArrayList<>();
   private ViewOptions() {}
 
-  public static boolean on(Opt o) { return vals.getOrDefault(o, o.def); }
+  /** Is the option in effect now: the player's choice, unless light graphics has it off ({@link #heavyOff}). */
+  public static boolean on(Opt o) { return !heavyOff(o) && raw(o); }
+  /** The player's own choice (saved, or the default), whatever light graphics says. */
+  public static boolean raw(Opt o) { return vals.getOrDefault(o, o.def); }
   public static void set(Opt o, boolean v) { setQuiet(o, v); if (saver != null) saver.accept(o, v); }
   /** Set without saving (used when the host's own preference changes). */
-  public static void setQuiet(Opt o, boolean v) { if (on(o) == v && vals.containsKey(o)) return; vals.put(o, v); for (Runnable r : listeners) r.run(); }
+  public static void setQuiet(Opt o, boolean v) { if (raw(o) == v && vals.containsKey(o)) return; vals.put(o, v); for (Runnable r : listeners) r.run(); }
+
+  // ---- light graphics on slow computers (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers")
+
+  /** The heavy options (Mark, 17 Dec 2026: "not just allow - actually turn off and grey out the option to switch it on"):
+   *  off and greyed while this computer is judged too slow, or Settings › Graphics is Light. The lighter way takes their
+   *  place: blocks, dice in the tray, moves straight there, no combat animation. The player's saved choice is kept. As
+   *  CCA's and CCN's. */
+  public static final Set<Opt> HEAVY = EnumSet.of(Opt.FIGURES, Opt.BATTLE_CLOSEUP, Opt.DICE_ON_BOARD, Opt.MOVE_ANIM, Opt.ANIMATION);
+  /** Is this heavy option off for light graphics just now (greyed, with {@link #lightTip()} as its hover)? */
+  public static boolean heavyOff(Opt o) { return HEAVY.contains(o) && ccue.ui.GraphicsPower.light(); }
+  /** The hover of an option greyed for light graphics. */
+  public static String lightTip() { return I18n.t(ccue.ui.GraphicsPower.mode() == ccue.ui.GraphicsPower.Mode.LIGHT ? "ui.light.tipSet" : "ui.light.tipSlow"); }
+  /** Tell the listeners (menus, the battlefield) that light graphics came or went. */
+  public static void lightChanged() { for (Runnable r : new ArrayList<>(listeners)) r.run(); }
+
+  // ---- sub-options under their parent (core standard of 14 Dec 2026, "Sub-options marked under their parent; no
+  // contradictory ticks"; Mark: "make it core"). No preference key changes.
+
+  /** Sub-options and the option they hang under: shown under it with the └ mark, greyed while it is off. Where the dice
+   *  go and their rings need the dice shown at all (the combat window). */
+  public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
+  static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); }
+  /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
+  public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }
   /** Hover delay before the enlarged piece and details appear (ms); the host may set it (VASSAL: its stack-viewer delay setting). */
   private static int hoverDelay = 450;
