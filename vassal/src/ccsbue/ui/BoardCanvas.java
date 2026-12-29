@@ -71,6 +71,20 @@ public final class BoardCanvas extends JComponent {
   /** Test harness: put every landed card away, as a click does. */
   /** The harness's check of the tilted battlefield: "tilted=<on> hits=<a>/<b> round=<worst board-unit error>", where a of
    *  the b occupied hexes are found again by a click at their pieces' foot (or meet a piece standing in front), and round is toBoard(toScreen(p)) - p. */
+  /** Tests: for every piece moved this turn, the "where it came from" trail goes through the hexes of its recorded way
+   *  (a move's legal route, then any retreat), never a straight jump: {checked, bent, wrong}. */
+  public int[] trailCheckForTest() {
+    Game gm = g(); int[] r = new int[3]; if (gm == null) return r;
+    for (Piece p : gm.pieces()) {
+      List<Hex> w = cameFromWay(gm, p), rec = gm.route(p.id);
+      if (w == null || rec == null || !rec.get(0).equals(turnStart.get(p.id))) continue;
+      r[0]++; if (w.size() - 1 > Board.distance(w.get(0), w.get(w.size() - 1))) r[1]++;
+      boolean ok = w.equals(rec);
+      for (int i = 1; i < w.size(); i++) if (Board.distance(w.get(i - 1), w.get(i)) != 1) ok = false;
+      if (!ok) r[2]++;
+    }
+    return r;
+  }
   public String tiltCheckForTest() {
     Game gm = g(); if (gm == null) return "no game";
     int n = 0, hit = 0; double worst = 0;
@@ -188,6 +202,7 @@ public final class BoardCanvas extends JComponent {
         List<Hex> way = forcedNow.get(p.id);
         if (way == null) for (Map.Entry<Integer, List<Hex>> f : forcedNow.entrySet()) { Piece u = gm.piece(f.getKey()); if (u != null && p.isLeader() && u.hex != null && u.hex.equals(p.hex)) way = f.getValue(); }   // its attached leader goes with it
         long start = way != null ? now + FORCED_MS : now;
+        if (way == null || !way.get(0).equals(was)) way = recordedWay(gm, p, was);   // the legal route the engine recorded (core standard)
         List<Point2D> pts = new ArrayList<>(); for (Hex h : way != null && way.get(0).equals(was) ? way : hexPath(gm, was, p.hex, p)) pts.add(centre(h));
         moving.put(p.id, new Object[] { pts, start });
       }
@@ -225,6 +240,22 @@ public final class BoardCanvas extends JComponent {
       }
     }
     return out;
+  }
+  /** The part of piece p's recorded way this turn from {@code was} to where it is now, or null (core standard "A move is
+   *  drawn along a legal route": the route the engine found as the move was made). */
+  static List<Hex> recordedWay(Game gm, Piece p, Hex was) {
+    List<Hex> r = gm.route(p.id);
+    if (r == null || p.hex == null || !r.get(r.size() - 1).equals(p.hex)) return null;
+    int i = r.lastIndexOf(was);
+    return i < 0 || i == r.size() - 1 ? null : new ArrayList<>(r.subList(i, r.size()));
+  }
+  /** The hexes the "where it came from" trail passes through for piece p: its recorded way this turn from where it stood
+   *  at the turn's start (the move's route, then ground taken or a retreat), or null when none is drawn. */
+  List<Hex> cameFromWay(Game gm, Piece p) {
+    Hex s = turnStart.get(p.id);
+    if (p.gone || p.hex == null || s == null || s.equals(p.hex)) return null;
+    List<Hex> w = recordedWay(gm, p, s);
+    return w != null ? w : Arrays.asList(s, p.hex);   // a step the engine did not make as a move (a correction): straight
   }
   /** A plausible route for the animation: shortest path over passable hexes not held by other units. */
   static List<Hex> hexPath(Game gm, Hex from, Hex to, Piece p) {
@@ -1146,17 +1177,25 @@ public final class BoardCanvas extends JComponent {
     if (ph != Game.Phase.MOVE && ph != Game.Phase.MOVE2 && ph != Game.Phase.COMBAT) return;
     for (Piece p : new Piece[] { gm.unitAt(hover), gm.leaderAt(hover) }) {
       if (p == null || p.gone || moving.containsKey(p.id)) continue;
-      Hex s = turnStart.get(p.id);
-      if (s == null || s.equals(p.hex)) continue;
+      List<Hex> way = cameFromWay(gm, p);
+      if (way == null) continue;
       Color c = BoardColours.CAME_FROM;
-      Point2D a = centre(s), b = centre(p.hex);
+      Point2D a = centre(way.get(0)), b = centre(way.get(way.size() - 1));
       BoardColours.outline(g, in -> hexPath(a, R - in), new Color(c.getRed(), c.getGreen(), c.getBlue(), 170), true);
-      double dx = b.getX() - a.getX(), dy = b.getY() - a.getY(), len = Math.hypot(dx, dy);
-      if (len < 1) return;
-      double ux = dx / len, uy = dy / len;
+      if (a.distance(b) < 1) return;
+      // through each hex of the way (as the move went), clear of the two end hexes' centres
+      Path2D line = new Path2D.Double();
+      for (int i = 0; i < way.size(); i++) {
+        Point2D q = centre(way.get(i));
+        if (i == 0 || i == way.size() - 1) {
+          Point2D o = centre(way.get(i == 0 ? 1 : i - 1)); double dx = o.getX() - q.getX(), dy = o.getY() - q.getY(), len = Math.max(1, Math.hypot(dx, dy));
+          q = new Point2D.Double(q.getX() + dx / len * R * 0.4, q.getY() + dy / len * R * 0.4);
+        }
+        if (i == 0) line.moveTo(q.getX(), q.getY()); else line.lineTo(q.getX(), q.getY());
+      }
       g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 150));
       g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 3, 9 }, 0));
-      g.draw(new Line2D.Double(a.getX() + ux * R * 0.4, a.getY() + uy * R * 0.4, b.getX() - ux * R * 0.4, b.getY() - uy * R * 0.4));
+      g.draw(line);
       return;
     }
   }

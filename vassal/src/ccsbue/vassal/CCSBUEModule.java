@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.42";
+  public static final String VERSION = "0.0.43";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -459,6 +459,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       ap.run(); ac.addPropertyChangeListener(e -> ap.run());
     }
     ccue.vassal.VassalHooks.guard("tours", () -> Tours.register(gm));
+    ScenarioBrowser.hiddenHandsOffered = HiddenPlay.OFFERED;   // hidden hands: built in, offered once switched on
     ccsbue.ui.GamePanel.debugHeader = () -> BugReports.environment();   // the debug details start with the module and computer
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
       if (System.getProperty("ccsbue.diceUrl") != null) DiceService.url = System.getProperty("ccsbue.diceUrl");   // the module's own test setting (core reads -Dccue.diceUrl)
@@ -1227,6 +1228,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     for (String a : history) {
       if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) {
         if (o.startsWith("DICE:")) v = max(v, "0.0.7");
+        if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.43");   // hidden hands
         else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
         else if (o.startsWith("AI:") || o.startsWith(Starter.BY)) v = max(v, "0.0.10");
       }
@@ -1612,7 +1614,17 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     setup.startGame();
   }
   boolean startManual;
-  void startWith(Action start) { game.applyRecorded(start); afterStart(); }
+  void startWith(Action start) {
+    if (start.args.contains(HiddenHands.OPTION)) {   // hidden hands: the opening deal from the service
+      try { game.applyRecorded(start); }
+      catch (HiddenHands.Need n) {
+        String gid = null; for (String o : start.args) if (o.startsWith("DICE:")) gid = o.substring(5);
+        hidden.resolve(game, gid, start, n, () -> { try { startWith(start); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, ex -> panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage()))));
+        return;
+      }
+    } else game.applyRecorded(start);
+    afterStart();
+  }
   // ---------------------------------------------------------------- results recording (cc-ue-core docs/results.md)
   /** The next log to begin is for a game started on this computer (its START was made here), not a loaded one. */
   boolean startedHere;
@@ -2139,6 +2151,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   // ---------------------------------------------------------------- Controller
 
   @Override public Game game() { return game; }
+  /** Hidden hands: this computer's seat, key and own cards (HiddenPlay). */
+  final HiddenPlay hidden = new HiddenPlay(HiddenPlay.of(this));
+  @Override public void beforeRefresh() { if (game != null && game.hiddenHands()) hidden.attach(game, mySide()); }
 
   /** The engine side this client plays, or null for solo/hot-seat (both) or observer. */
   Side mySide() {
@@ -2266,6 +2281,16 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     boolean note = a.type == Action.Type.NOTE && a.args.size() > 1 && canAct(Side.valueOf(a.arg(1))) && (!"VISIT".equals(a.arg(0)) || canSeeHand(Side.valueOf(a.arg(1))));
     if (a.type != Action.Type.OVERRIDE && !concede && !note && (d == null || !canActOn(d))) throw new IllegalArgumentException(I18n.t("ui.module.notYourDecision"));
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
+    if (game.hiddenHands()) {   // hidden hands: checked as this computer sees it (own cards named shown); a roll, a draw or a reshuffle goes to the service
+      hidden.attach(game, mySide());
+      Game r = Game.replayHidden(game.scenario, game.encodedHistory(), hidden::opener, mySide(), false); Action t = Action.decode(a.core()); HiddenHands.prepare(r, t);
+      boolean rolls;
+      try { r.applyRecorded(t); rolls = t.random(); }   // (throws if not legal)
+      catch (HiddenHands.NeedDeal | HiddenHands.NeedBack n) { rolls = true; }
+      catch (HiddenHands.NeedReveal n) { rolls = t.random(); }
+      if (rolls) serviceRoll(Action.decode(a.core()), null); else actLocal(a);
+      return;
+    }
     // a game with secure dice from the UE dice service (email and offline play): the service makes the seed
     if (game.diceGame() != null && needsRandom(a)) {
       Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
@@ -2320,6 +2345,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** Apply here and send to everyone (randomness, if any, made by this client: unsecured). */
   void actLocal(Action a) {
     Decision d = game.decision();
+    if (game.hiddenHands()) {   // hidden hands: own cards named are shown; what the service must do first is asked, then the action is made again
+      hidden.attach(game, mySide());
+      HiddenHands.prepare(game, a);
+      try { game.applyRecorded(a); }
+      catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, ex -> panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage())))); return; }
+    } else
     game.apply(a);   // throws if illegal; on success a carries its recorded dice and draws
     madeHere.add(a.encode());
     timelineAction(true);

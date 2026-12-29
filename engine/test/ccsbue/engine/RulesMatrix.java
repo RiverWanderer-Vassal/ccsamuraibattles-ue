@@ -109,6 +109,7 @@ public final class RulesMatrix {
       try { sc = Scenario.parse(new String(java.nio.file.Files.readAllBytes(new java.io.File(dir, f).toPath()), "UTF-8")); } catch (java.io.IOException e) { throw new RuntimeException(e); }
       if (!sc.ready()) continue;
       for (Card c : Card.values()) {
+        if (c.isHidden()) continue;   // hidden hands' stand-ins
         Random r = new Random(c.ordinal() * 31L + f.hashCode());
         Game g = new Game(sc, r); g.start();
         RandomPlayer p = new RandomPlayer(r);

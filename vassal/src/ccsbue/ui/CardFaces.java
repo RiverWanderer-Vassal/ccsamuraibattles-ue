@@ -43,7 +43,7 @@ public final class CardFaces {
       default: return "Dragon_40.png";   // White Fox Spirit
     }
   }
-  public static BufferedImage image(Card c) { return c == null ? null : Art.get(file(c)); }
+  public static BufferedImage image(Card c) { return c == null ? null : c.isHidden() ? back() : Art.get(file(c)); }   // (hidden hands: a card this computer may not see)
   /** Dragon card faces: GMT's, or the community reskinned deck ("Event cards": layout by Alessandro Crespi after
    *  Minakami Yuki's idea, published on commandsandcolors.net) when that view option is on. Same effects, other names. */
   static boolean yuki() { return ViewOptions.on(ViewOptions.Opt.YUKI_DRAGON_DECK) && Art.get("YukiDragon_BACK.png") != null; }

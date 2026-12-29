@@ -167,6 +167,11 @@ public final class ScenarioBrowser extends JPanel {
   final JButton start = new Flat(I18n.t("ui.browser.start"), INK, CREAM);
   /** Secure dice from the UE dice service (email and offline play; needs internet). */
   final JCheckBox secureDice = new JCheckBox(I18n.t("ui.browser.secureDice"), false);
+  /** Hidden hands (cc-ue-core docs/fair-play.md rule 13; as CCN UE, CCA UE and Neptune UE): with the service's dice, the
+   *  service deals the Command cards, so neither computer holds the other's hand. On by default when offered; untick for
+   *  a casual game. Offered once the module switches it on (the host sets this: HiddenPlay.OFFERED). */
+  public static boolean hiddenHandsOffered;
+  final JCheckBox hiddenHands = new JCheckBox(I18n.t("ui.browser.hiddenHands"), true);
   /** Offered since core v0.2.0: the module uses core's Fair Play client (ccue.vassal.DiceService), which matches the
    *  live service (hidden from 0.1.4 until then; Mark, 4 and 6 Nov 2026). */
   static final boolean SERVICE_DICE_OFFERED = true;
@@ -242,6 +247,7 @@ public final class ScenarioBrowser extends JPanel {
   public Set<String> chosenOptions() {
     Set<String> o = new TreeSet<>();
     if (SERVICE_DICE_OFFERED && secureDice.isSelected() && secureDice.isEnabled()) o.add("SECURE_DICE");
+    if (hiddenHandsOffered && !hiddenHands.isSelected()) o.add("NO_HIDDEN_HANDS");
     if (soloSystem.isEnabled()) {
       int i = soloSystem.getSelectedIndex();
       if (i == 1) o.add("SOLO:CDG"); else if (i == 2) o.add("SOLO:PO3");
@@ -387,7 +393,10 @@ public final class ScenarioBrowser extends JPanel {
     playManual.setOpaque(false); playManual.setToolTipText(tip(I18n.t("ui.browser.playManualTip")));
     secureDice.addActionListener(e -> { playManual.setEnabled(!secureDice.isSelected()); if (secureDice.isSelected()) playManual.setSelected(false); });
     JPanel opts = new Tight(null); opts.setLayout(new BoxLayout(opts, BoxLayout.Y_AXIS)); opts.setOpaque(false);
-    if (SERVICE_DICE_OFFERED) { JPanel r = row(secureDice); r.setAlignmentX(0f); opts.add(r); }
+    hiddenHands.setOpaque(false); hiddenHands.setToolTipText(tip(I18n.t("ui.browser.hiddenHandsTip")));
+    hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled());
+    secureDice.addActionListener(e -> hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled()));
+    if (SERVICE_DICE_OFFERED) { JPanel r = hiddenHandsOffered ? row(secureDice, hiddenHands) : row(secureDice); r.setAlignmentX(0f); opts.add(r); }
     if (Game.MANUAL) { JPanel r = row(playManual); r.setAlignmentX(0f); opts.add(r); }
     players.setToolTipText(tip(I18n.t("ui.browser.playersTip")));
     historical.setOpaque(false); historical.setToolTipText(tip(I18n.t("ui.browser.historicalTip")));

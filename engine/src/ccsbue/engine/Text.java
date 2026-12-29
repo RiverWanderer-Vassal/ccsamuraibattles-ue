@@ -188,7 +188,7 @@ public final class Text {
     return p.special != null ? format(g, raw("unit.special"), new Object[] { p.special, n }) : n;
   }
   public String kind(Kind k) { return raw("kind." + k.name()); }
-  public String card(Card c) { return raw("card." + c.name()); }
+  public String card(Card c) { return raw(c.isHidden() ? "card.hidden" : "card." + c.name()); }
   public String dragon(Dragon d) { return raw("dragon." + d.name()); }
   /** An option of a choice (Stand, Roll, a Dragon card's name, a section...). */
   public String option(String o) {

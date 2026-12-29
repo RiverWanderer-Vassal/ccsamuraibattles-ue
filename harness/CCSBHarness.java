@@ -57,7 +57,8 @@ public class CCSBHarness {
     log.println("STARTED: decision " + m.game().decision());
     snap(gm, out + "/3_opening.png");
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
-    int done = 0; boolean battleShot = false;
+    int done = 0; boolean battleShot = false; int[] trail = new int[3];
+    java.lang.reflect.Field pf0 = CCSBUEModule.class.getDeclaredField("panel"); pf0.setAccessible(true);
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
       SwingUtilities.invokeAndWait(() -> {
         Action act = rp.choose(m.game());
@@ -65,6 +66,8 @@ public class CCSBHarness {
       });
       done++;
       Game g = m.game();
+      { int[][] tc = new int[1][]; SwingUtilities.invokeAndWait(() -> { try { tc[0] = ((ccsbue.ui.GamePanel) pf0.get(m)).board().trailCheckForTest(); } catch (IllegalAccessException e) { tc[0] = new int[3]; } });
+        for (int k = 0; k < 3; k++) trail[k] += tc[0][k]; }
       // a battle on screen: its dice and result in the combat window, after a few turns
       if (!battleShot && g.turn() >= 4 && g.rolls.size() > g.turnRollStart && g.decision() != null && g.decision().kind == Decision.Kind.COMBAT) {
         Game.Roll last = g.rolls.get(g.rolls.size() - 1);
@@ -77,6 +80,8 @@ public class CCSBHarness {
       }
     }
     idle(); Thread.sleep(1500); idle();
+    log.println("TRAIL checked " + trail[0] + " (" + trail[1] + " not straight), wrong " + trail[2]);
+    final boolean trailBad = trail[2] > 0;
     snap(gm, out + "/5_after_play.png");
     { // the tilted battlefield (core TiltView): a picture, and clicks on the standing pieces find their hexes
       java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
@@ -126,7 +131,7 @@ public class CCSBHarness {
     timelineCheck(logs);
     List<String> lf = new ArrayList<>(); listFiles(logs, lf);
     log.println("AUTO LOGS " + lf);
-    log.println(same && logSame ? "RESULT OK" : "RESULT MISMATCH");
+    log.println(same && logSame && !trailBad ? "RESULT OK" : "RESULT MISMATCH");
     log.println("DONE");
     Runtime.getRuntime().halt(0);
   }

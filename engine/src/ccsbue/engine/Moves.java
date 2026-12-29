@@ -98,7 +98,17 @@ final class Moves {
   }
 
   /** Legal destinations, with the number of hexes moved to reach each. */
-  static Map<Hex, Integer> destinations(Game g, Piece p) {
+  static Map<Hex, Integer> destinations(Game g, Piece p) { return destinations(g, p, null); }
+  /** The legal way to {@code to}, hex by hex from where p stands (the search the move itself makes), or null. */
+  static List<Hex> route(Game g, Piece p, Hex to) {
+    Map<Hex, Hex> prev = new HashMap<>();
+    if (!destinations(g, p, prev).containsKey(to)) return null;
+    LinkedList<Hex> way = new LinkedList<>();
+    for (Hex h = to; h != null; h = prev.get(h)) { way.addFirst(h); if (h.equals(p.hex)) break; }
+    return way.getFirst().equals(p.hex) ? way : null;
+  }
+  /** prev (when given) gets each hex's hex before it on a shortest legal way. */
+  static Map<Hex, Integer> destinations(Game g, Piece p, Map<Hex, Hex> prev) {
     Map<Hex, Integer> out = new LinkedHashMap<>();
     int max = allowance(g, p);
     if (max <= 0) return out;
@@ -113,6 +123,7 @@ final class Moves {
       if (d > 0 && stops(g, p, h) && !through) continue;
       for (Hex n : g.board.neighbours(h)) {
         if (dist.containsKey(n) || !enterable(g, p, n)) continue;
+        if (prev != null) prev.put(n, h);   // (kept only for hexes reached: see below)
         Piece u = g.unitAt(n), l = g.leaderAt(n);
         if (leader) {
           if (u != null && u.side != p.side) continue;
@@ -136,6 +147,7 @@ final class Moves {
       }
     }
     out.remove(p.hex);
+    if (prev != null) prev.keySet().retainAll(dist.keySet());
     return out;
   }
 
@@ -217,12 +229,15 @@ final class Moves {
     g.need(d.containsKey(to), "err.badDestination", Msg.p(p), to);
     int n = d.get(to);
     Hex from = p.hex;
+    List<Hex> way = route(g, p, to);   // the legal way, as the board and films draw it
+    if (way == null) way = Arrays.asList(from, to);
     p.moveDone = true;
+    g.routed(p, from, way);
     if (p.isLeader()) { moveLeader(g, p, from, to, n); return; }
     Piece led = g.attachedLeader(p);
     if (led != null && led.detached && g.option(Game.LEADER_SPLIT)) led = null;   // ordered separately: he stays
     p.hex = to; p.moved += n;
-    if (led != null) { led.hex = to; led.moveDone = true; led.detached = false; }
+    if (led != null) { led.hex = to; led.moveDone = true; led.detached = false; g.routed(led, from, way); }
     g.log("log.moves", Msg.p(p), from, to);
     Kind k = p.kind;
     if (n > battleAllowance(g, p)) p.noBattle = true;

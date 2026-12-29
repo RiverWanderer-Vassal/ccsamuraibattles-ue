@@ -273,7 +273,7 @@ final class Combat {
           String o = a.arg(0);
           if (!responses(g, at, d).contains(o)) return false;
           if (o.equals("FIRST_STRIKE")) {
-            g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side);
+            g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side);
             g.log("log.firstStrike", d.side, Msg.p(d));
             first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
             stage = 10; g.push(first); return true;
@@ -316,7 +316,7 @@ final class Combat {
     /** The defender's choices: stand, First Strike (if in hand), Dragon cards played before the opponent's roll. */
     private List<String> responses(Game g, Piece a, Piece d) {
       List<String> o = new ArrayList<>(); o.add("STAND");
-      if (g.hands.get(d.side).contains(Card.FIRST_STRIKE)) o.add("FIRST_STRIKE");
+      if (g.mayHold(d.side, Card.FIRST_STRIKE)) o.add("FIRST_STRIKE");   // (hidden hands: while a hidden card may be one)
       for (Dragon x : Dragons.eligible(g, d.side, Dragon.Window.RESPOND)) {
         if (x == Dragon.AMBUSH && g.hands.get(d.side).contains(Card.FIRST_STRIKE) && false) continue;
         o.add(x.name());
@@ -354,6 +354,7 @@ final class Combat {
       Piece l = g.attachedLeader(a);
       Hex from = a.hex;
       a.hex = to; if (l != null) l.hex = to;
+      g.routed(a, from, Collections.singletonList(to)); g.routed(l, from, Collections.singletonList(to));
       g.log("log.gainsGround", Msg.p(a), from, to);
       Piece lone = g.leaderAt(to);
       if (lone != null && lone != l) g.log("log.leaderAttaches", Msg.p(lone), Msg.p(a));
@@ -865,6 +866,7 @@ final class Combat {
       Piece l = g.attachedLeader(u), lone = g.leaderAt(h);
       Hex from = u.hex;
       u.hex = h; if (l != null) l.hex = h;
+      g.routed(u, from, Collections.singletonList(h)); g.routed(l, from, Collections.singletonList(h));
       left--; done++;
       g.log("log.retreats", Msg.p(u), from, h);
       if (lone != null && lone != l) { g.log("log.leaderAttachesStop", Msg.p(lone), Msg.p(u)); left = 0; }
@@ -924,7 +926,11 @@ final class Combat {
       Map<Hex, Integer> dests = dests(g, l);
       if (!dests.containsKey(h)) return false;
       done = true;
-      Hex from = l.hex; l.hex = h;
+      Hex from = l.hex;
+      Map<Hex, Hex> prev = new HashMap<>(); dests(g, l, prev); LinkedList<Hex> way = new LinkedList<>();   // the way back, hex by hex
+      for (Hex x = h; x != null && !x.equals(from); x = prev.get(x)) way.addFirst(x);
+      l.hex = h;
+      g.routed(l, from, way);
       g.log("log.leaderRetreats", Msg.p(l), from, h);
       Piece u = g.unitAt(h);
       if (u != null) g.log("log.leaderAttaches", Msg.p(l), Msg.p(u));
@@ -932,7 +938,9 @@ final class Combat {
       return true;
     }
     /** Destinations 1-3 hexes back: through friendly units and leaders, never through enemies; not onto another leader. */
-    static Map<Hex, Integer> dests(Game g, Piece l) {
+    static Map<Hex, Integer> dests(Game g, Piece l) { return dests(g, l, null); }
+    /** prev (when given) gets each hex's hex before it on the way back. */
+    static Map<Hex, Integer> dests(Game g, Piece l, Map<Hex, Hex> prev) {
       Map<Hex, Integer> out = new LinkedHashMap<>();
       Deque<Hex> q = new ArrayDeque<>(); Map<Hex, Integer> dist = new HashMap<>();
       q.add(l.hex); dist.put(l.hex, 0);
@@ -943,7 +951,7 @@ final class Combat {
           if (dist.containsKey(n) || g.board.impassable(n)) continue;
           Piece u = g.unitAt(n), ld = g.leaderAt(n);
           if ((u != null && u.side != l.side) || (ld != null && ld.side != l.side)) continue;
-          dist.put(n, d + 1); q.add(n);
+          dist.put(n, d + 1); q.add(n); if (prev != null) prev.put(n, h);
           if (ld == null && (u == null || (g.attachedLeader(u) == null && Moves.leaderMayJoin(l, u)))) out.put(n, d + 1);
         }
       }
