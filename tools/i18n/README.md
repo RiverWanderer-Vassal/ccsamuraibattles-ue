@@ -30,7 +30,17 @@ out-of-date meaning). Test: `tools/dev_build.sh`, then `java -cp build/mod:<test
 - Names the module's settings as Settings/Preferences in the language's own word; never "Vassal's Preferences".
 - Issue reports, test-report bodies and GitHub texts stay English by design.
 - Scenario text (names, special rules, army names `army.<name>`) comes with the scenarios from the private art
-  repository and is translated there.
+  repository and is translated there (below).
+
+## Scenario text
+Battle names, dates, special rules and army names are GMT's text, so their translations live in the private art repo
+(`art-gmt/cc-samurai-battles/i18n/<lang>.scen.json`, with `en.scen.json` holding the English each was made from), never
+here. `tools/get-scenarios.sh` fetches them into git-ignored `tools/i18n/scen/` and runs `scen.py write`, which makes
+git-ignored `engine/src/ccsbue/i18n/ccsbue_scen_<lang>.properties`; `Text` loads those after the UI file. Keys:
+`scen.<code>.name`, `.date`, `.rule.<n>`, `.label.<col>,<row>` and `army.<side name>`.
+After a scenario changes: `python3 tools/i18n/scen.py check` lists STALE (English changed: retranslate) and missing
+keys (`scen.py en` prints the current English); edit the json files in art-gmt by PR (update `en.scen.json` and
+`MANIFEST.sha256` too), then run `tools/get-scenarios.sh` again. Stale keys fall back to English, never an old meaning.
 
 These are draft translations by Claude for community review. Players can correct them without a new build: copy
 `ccsbue_<lang>.properties` to `<Vassal folder>/ccsbue/` and edit it; the module uses that copy over its own.
