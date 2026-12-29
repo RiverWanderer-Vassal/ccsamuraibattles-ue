@@ -1,5 +1,14 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.40 (29 Dec 2026) - Cards by their pictures, the chat where you want it, a layout for each set of screens
+- Order One Unit's two cards drawn, and Wise Advisor's cards to take back, open in a window of their own showing each
+  card at a readable size: click the one you want. Move the window anywhere; "Show the cards…" brings it back.
+- Where the chat sits: below the battlefield, on the right or left, in its own window, or just the typing line (More…
+  menu, or the module's Preferences). F4 goes to the line to type in.
+- The layout you leave on each set of screens (the chat's place, the main window, where the hand goes, the battlefield
+  in its own window) comes back by itself when you plug a monitor in or out. The Quick setup asks whether you usually
+  play on a laptop or at a desk, and starts a new set of screens from that answer.
+
 0.0.39 (29 Dec 2026) - The tilted 3D battlefield
 - Display › "Tilted 3D battlefield": the battlefield seen from your chair at the table, the pieces standing up, as in
   the other Ultimate Edition modules. Alt/Option + scroll turns the camera higher or lower. Click the pieces where they

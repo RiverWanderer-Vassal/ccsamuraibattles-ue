@@ -257,6 +257,7 @@ public final class GamePanel extends JPanel {
         m.add(dbg);
         if (reportIssue != null) { JMenuItem rep = new JMenuItem(I18n.t("ui.module.menuReportIssue")); rep.setToolTipText(I18n.t("ui.panel.reportIssueTip")); rep.addActionListener(ev -> reportIssue.run()); m.add(rep); }
       }
+      if (ccue.ui.ChatPlace.installed()) m.add(ccue.ui.ChatPlace.submenu());   // where the chat sits (core ChatPlace)
       if (comment != null && c.game() != null) { JMenuItem ci = new JMenuItem(I18n.t("ui.comment.menu")); ci.setToolTipText(I18n.t("ui.comment.menuTip")); ci.addActionListener(ev -> comment.run()); m.add(ci); }
       if (CommandersGuide.applies(c.game()) && !c.isObserver()) { JMenuItem si = new JMenuItem(I18n.t("ui.module.seats")); si.setToolTipText(I18n.t("ui.module.seatsTip")); si.addActionListener(ev -> c.seats()); m.add(si); }
       if (CommandersGuide.applies(c.game())) { JMenuItem gi = new JMenuItem(I18n.t("ui.panel.commandersGuide")); gi.addActionListener(ev -> CommandersGuide.show(this, c)); m.add(gi); }
@@ -367,6 +368,8 @@ public final class GamePanel extends JPanel {
   /** Lays the screen out for the hand's place. BAND: the hand across the top under the side bars, with the card table
    *  and the buttons at its right end; the battle log alone on the right, and when the log is in its own window the
    *  battlefield takes the whole width. COLUMN: the hand down the left (as before). WINDOW: no hand on the screen. */
+  /** The hand's layout put back for this set of screens (ScreenLayoutsCcsb): placed afresh. */
+  public void handLayoutRestored() { placed = null; placeHands(); }
   void placeHands() {
     String mode = handMode() + (logWin != null ? "+L" : "");
     if (mode.equals(placed)) return;
@@ -1049,9 +1052,10 @@ public final class GamePanel extends JPanel {
       promptText.setText(forcedText); donePrompt(); return;
     }
     forcedText = null;
-    if (d == null) { promptText.setText(" "); donePrompt(); return; }
+    if (d == null) { promptText.setText(" "); donePrompt(); ccue.ui.CardChooser.close(); return; }
     guideOnce(g);
     boolean mine = c.canActOn(d);
+    if (!(mine && d.kind == Kind.CHOOSE_CARD)) ccue.ui.CardChooser.close();
     setTag(g, d, mine);
     if (mine && reactionPause(g, d) && skipping(g, d.side) && flashText == null) {   // a standing choice answers it
       promptText.setText(I18n.t("ui.panel.reactionSkipped"));
@@ -1146,7 +1150,10 @@ public final class GamePanel extends JPanel {
         if (reactionPause(g, d)) addSkipButtons(g, d);
         break;
       case CHOOSE_CARD:
-        for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.OPTIONAL, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
+      { final String kp = dp;
+        keepChooser(g, d, kp);   // core standard "Choose a card by its picture" (core CardChooser, as CCA UE)
+        button(I18n.t("ui.chooser.show"), Role.OPTIONAL, () -> { ccue.ui.CardChooser.reopen(); keepChooser(g, d, kp); }); }
+        if (d.cards.size() <= 3) for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.OPTIONAL, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
         break;
       case ADVANCE:
         if (d.hexes.size() == 1) button(I18n.t("ui.panel.advance"), Role.GO, () -> act(new Action(Action.Type.ADVANCE, d.hexes.get(0).toString())));
@@ -1315,6 +1322,17 @@ public final class GamePanel extends JPanel {
   void act(Action a) {
     try { c.act(a); } catch (IllegalArgumentException ex) { flash(I18n.err(c.game(), ex)); }
     refresh();
+  }
+
+  /** The cards to keep (Order One Unit's two drawn) or to take back (Wise Advisor), each by its picture in a window of its
+   *  own that the player may move anywhere (core CardChooser). */
+  void keepChooser(Game g, Decision d, String prompt) {
+    List<java.awt.image.BufferedImage> faces = new ArrayList<>(); List<String> names = new ArrayList<>();
+    for (Card cd : d.cards) { faces.add(CardFaces.image(cd)); names.add(I18n.card(cd)); }
+    List<Card> offer = new ArrayList<>(d.cards);
+    ccue.ui.CardChooser.show("keep", this, I18n.t("ui.chooser.keepTitle"), prompt, faces, names, null, i -> {
+      if (i >= 0 && i < offer.size()) act(new Action(Action.Type.CHOOSE_CARD, offer.get(i).name()));
+    });
   }
 
   // ------------------------------------------------------------------ overrides
