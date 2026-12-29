@@ -9,6 +9,15 @@ public final class ViewOptions {
   public enum Opt {
     QUICK_START(true),
     FIGURES(false),
+    /** Pieces as Labels (core PieceLook, v0.130.0; standard "Piece display options"): one counter for each unit, its block
+     *  sticker in a frame of the army's colour, the unit type's letters on a tag above and the strength on a white disc.
+     *  With FIGURES, the one Pieces choice (Blocks, Figures, Labels). */
+    LABELS(false),
+    /** Labels: the strength as block icons up the counter's side rather than a number (core standard "Strength on a single
+     *  block", v0.137.0). */
+    STRENGTH_ICONS(false),
+    /** Figures: the army-coloured base under each unit's figures. */
+    FIGURE_BASES(true),
     /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). Off by default
      *  and never switched on by the Quick setup: by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand"). */
     BATTLE_CLOSEUP(false),
@@ -40,6 +49,9 @@ public final class ViewOptions {
     EDGE_BANNER_STRENGTH(true),
     HEX_COORDS(false),
     TOOLTIPS(true),
+    /** Hover over pieces: Summary (name and strength only) rather than Full; with TOOLTIPS, the one Hover choice (Full,
+     *  Summary, None; core PieceLook.Hover). */
+    HOVER_SUMMARY(false),
     CARD_ZOOM(true),
     SOUND(true),
     ANIMATION(true),
@@ -103,6 +115,22 @@ public final class ViewOptions {
    *  go and their rings need the dice shown at all (the combat window). */
   public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
   static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); PARENT.put(Opt.EDGE_BANNER_STRENGTH, Opt.EDGE_BANNERS); }
+  /** The ticks shown only as part of a three-way choice (Pieces, Hover over pieces) or under one of its answers. */
+  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.FIGURE_BASES);
+  /** Sub-options of one answer of a three-way choice: shown under it, greyed unless that answer is chosen. */
+  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS ? pieces() == ccue.ui.PieceLook.Style.LABELS : o == Opt.FIGURE_BASES ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
+
+  // ---- Pieces and Hover over pieces (core PieceLook, v0.130.0): one choice each, kept as the ticks they replace
+
+  /** The Pieces choices this game's art allows (no Counters: the classic Samurai Battles module's pieces are these blocks). */
+  public static final ccue.ui.PieceLook.Style[] PIECES = { ccue.ui.PieceLook.Style.BLOCKS, ccue.ui.PieceLook.Style.FIGURES, ccue.ui.PieceLook.Style.LABELS };
+  /** The pieces drawn now (Figures fall back to Blocks on light graphics). */
+  public static ccue.ui.PieceLook.Style pieces() { return on(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) && !raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
+  /** The player's own Pieces choice. */
+  public static ccue.ui.PieceLook.Style piecesRaw() { return raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
+  public static void setPieces(ccue.ui.PieceLook.Style st) { set(Opt.FIGURES, st == ccue.ui.PieceLook.Style.FIGURES); set(Opt.LABELS, st == ccue.ui.PieceLook.Style.LABELS); }
+  public static ccue.ui.PieceLook.Hover hover() { return !raw(Opt.TOOLTIPS) ? ccue.ui.PieceLook.Hover.NONE : raw(Opt.HOVER_SUMMARY) ? ccue.ui.PieceLook.Hover.SUMMARY : ccue.ui.PieceLook.Hover.FULL; }
+  public static void setHover(ccue.ui.PieceLook.Hover h) { set(Opt.TOOLTIPS, h != ccue.ui.PieceLook.Hover.NONE); set(Opt.HOVER_SUMMARY, h == ccue.ui.PieceLook.Hover.SUMMARY); }
   /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
   public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }

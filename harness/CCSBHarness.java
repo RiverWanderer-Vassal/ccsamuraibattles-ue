@@ -371,6 +371,12 @@ public class CCSBHarness {
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, true); idle(); Thread.sleep(1500); idle();
     snap(gm, out + "/8b_edge_tilted.png");
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, false);
+    // the Pieces choices (core PieceLook, v0.130.0): Labels with the number, Labels with block icons, Figures with one shadow each
+    ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.LABELS); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9_labels.png");
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH_ICONS, true); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9b_labels_icons.png");
+    ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
+    log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());
+    ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.BLOCKS);
     log.println("RESULT EDGE " + (won > 0 && n[0] >= won ? "OK" : "FAIL"));
     Runtime.getRuntime().halt(0);
   }

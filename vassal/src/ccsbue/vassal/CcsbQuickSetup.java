@@ -42,7 +42,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
     p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
         : Profile.Show.BRISK;   // core v0.101.0: None is gone, Brisk is the light one
     p.sound = on(Opt.SOUND) ? Profile.Sound.ON : Profile.Sound.OFF;
-    p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : Profile.Units.BLOCKS;
+    p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : on(Opt.LABELS) ? Profile.Units.LABELS : Profile.Units.BLOCKS;
     String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
     String mode = c[0], where = c.length > 3 ? c[3] : "";
     if (!mode.isEmpty())
@@ -89,6 +89,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
     set(Opt.SOUND, p.sound != Profile.Sound.OFF);
     // Units
     set(Opt.FIGURES, p.units == Profile.Units.FIGURES);
+    set(Opt.LABELS, p.units == Profile.Units.LABELS);
     // Usual opponent: the scenario chooser's opening choice, the side and computer level kept
     if (!guest) {
       String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
@@ -104,7 +105,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
   }
   @Override public boolean offersScreen() { return true; }
 
-  @Override public boolean offers(Profile.Units u) { return u != Profile.Units.LABELS; }
+  @Override public boolean offers(Profile.Units u) { return true; }   // Labels too (core PieceLook, v0.130.0)
   @Override public boolean offersOpponent() { return !guest; }
   @Override public boolean offersComputer() { return computer; }
 }

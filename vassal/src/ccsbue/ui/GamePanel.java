@@ -187,6 +187,26 @@ public final class GamePanel extends JPanel {
     }
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
       if (GAME_VIEW_OPTS.contains(o) || ViewOptions.setupOnly(o) || ViewOptions.PARENT.containsKey(o)) continue;   // sub-options come under their parent
+      if (ViewOptions.CHOICE_PARTS.contains(o)) continue;   // with Pieces or Hover over pieces
+      if (o == ViewOptions.Opt.FIGURES) {   // Pieces: Blocks, Figures or Labels (core PieceLook, v0.130.0), with their sub-options
+        JMenu pm = new JMenu(I18n.t("ui.pieces")); ButtonGroup pg = new ButtonGroup();
+        for (ccue.ui.PieceLook.Style st : ViewOptions.PIECES) {
+          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.pieces." + st.name()), ViewOptions.piecesRaw() == st);
+          if (st == ccue.ui.PieceLook.Style.FIGURES && ViewOptions.heavyOff(o)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
+          it.addActionListener(ev -> { ViewOptions.setPieces(st); refresh(); }); pg.add(it); pm.add(it);
+        }
+        m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true)); m.add(optionItem(ViewOptions.Opt.STRENGTH_ICONS, true));
+        continue;
+      }
+      if (o == ViewOptions.Opt.TOOLTIPS) {   // Hover over pieces: Full, Summary or None (core PieceLook.Hover)
+        JMenu hm = new JMenu(I18n.t("ui.prefs.hoverPieces")); ButtonGroup hg = new ButtonGroup();
+        for (ccue.ui.PieceLook.Hover h : ccue.ui.PieceLook.Hover.values()) {
+          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.prefs.hover." + h.name()), ViewOptions.hover() == h);
+          it.addActionListener(ev -> { ViewOptions.setHover(h); refresh(); }); hg.add(it); hm.add(it);
+        }
+        m.add(hm);
+        continue;
+      }
       m.add(optionItem(o, false));
       for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) if (e.getValue() == o) m.add(optionItem(e.getKey(), true));
       if (o == ViewOptions.Opt.BATTLE_CLOSEUP) {   // its style, a sub-option (core CloseUpCamera, as CCA UE)
@@ -202,7 +222,7 @@ public final class GamePanel extends JPanel {
   static String tipHtml(String t) { return "<html><body style='width:340px'>" + t + "</body></html>"; }
   /** One option: a tick, or a choice of two (standards, "The same option, the same words"); a sub-option marked. */
   JMenuItem optionItem(ViewOptions.Opt o, boolean sub) {
-    boolean heavyOff = ViewOptions.heavyOff(o), enabled = !heavyOff && (!sub || ViewOptions.parentOn(o));
+    boolean heavyOff = ViewOptions.heavyOff(o), enabled = !heavyOff && (!sub || ViewOptions.subOn(o));
     Object[] ch = ViewOptions.choice(o);
     JMenuItem item;
     if (ch != null) {
