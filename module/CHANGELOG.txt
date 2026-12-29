@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.62 (29 Dec 2026) - Privacy window fixed
+- Help › Privacy…: the Close button and the summary showed text names (such as ui.about.close) in place of words; the
+  summary and Full details now read properly in every language.
+
 0.0.61 (29 Dec 2026) - Find an opponent
 - Tools › Find an opponent… puts the battle on your board up online in a room of its own; the first player to come in
   plays you. Stop looking at any time.
