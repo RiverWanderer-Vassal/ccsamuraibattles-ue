@@ -39,6 +39,7 @@ public final class I18n {
   public static String describe(Game g, Board.Hex h) { return T.describe(g, h); }
   public static String side(Game g, Side s) { return T.side(g, s); }
   public static String card(Card c) { return T.card(c); }
+  public static String dragon(Dragon d) { return T.dragon(d); }
   public static String kind(Types.Kind k) { return T.kind(k); }
   /** The first letter in capitals (place phrases start a sentence or a heading). */
   public static String cap(String s) { return s == null || s.isEmpty() ? "" : Character.toUpperCase(s.charAt(0)) + s.substring(1); }

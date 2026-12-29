@@ -91,7 +91,7 @@ public final class GameReport {
     File t = new File(dir, TXT), h = new File(dir, HTML);
     Files.write(t.toPath(), txt.toString().getBytes(StandardCharsets.UTF_8));
     Files.write(h.toPath(), page.toString().getBytes(StandardCharsets.UTF_8));
-    String vid = "none".equals(video) ? null : film(gameFile, dir);
+    String vid = "none".equals(video) ? null : film(gameFile, dir, level);
     System.out.println("FOLDER " + dir.getAbsolutePath());
     System.out.println("REPORT " + t.getAbsolutePath());
     System.out.println("PAGE " + h.getAbsolutePath());
@@ -200,10 +200,12 @@ public final class GameReport {
   /** Extended's lines: banners won, leaders lost and units eliminated (Full: every line). */
   static final Set<String> STORY = new HashSet<>(Arrays.asList("log.banner", "log.leaderEliminated", "log.leaderLostBattle", "log.eliminated"));
 
-  /** GameFilm in a JVM of its own, the whole game, into the report's folder; its progress passed on. */
-  static String film(File gameFile, File dir) throws Exception {
+  /** GameFilm in a JVM of its own, into the report's folder; its progress passed on. Full films the whole game;
+   *  Overview and Extended its highlights (whole turns that matter, the rest told in brief), as CCN's and CCA's reports. */
+  static String film(File gameFile, File dir, String level) throws Exception {
     List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(), "-Xmx2500m", "-Djava.awt.headless=true"));
-    for (String k : new String[] { "ccsbue.vmod", "ccsbue.art", "ccsbue.ffmpeg" }) if (System.getProperty(k) != null) cmd.add("-D" + k + "=" + System.getProperty(k));
+    for (String k : new String[] { "ccsbue.vmod", "ccsbue.art", "ccsbue.ffmpeg", "players", "played", "version" }) if (System.getProperty(k) != null) cmd.add("-D" + k + "=" + System.getProperty(k));
+    if (!"full".equals(level)) { cmd.add("-Dmode=highlights"); cmd.add("-Dlevel=" + level); }
     cmd.addAll(Arrays.asList("-cp", System.getProperty("java.class.path"), "ccsbue.ui.GameFilm", gameFile.getPath(), new File(dir, VIDEO).getPath()));
     Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
     String video = null;

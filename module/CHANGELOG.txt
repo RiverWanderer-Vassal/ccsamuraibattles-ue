@@ -1,5 +1,19 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.45 (29 Dec 2026) - Highlights films; a Back now reaches the game log
+- Report a game with a video: Overview and Extended now film the battle's highlights, as the other Ultimate Edition
+  modules do. Whole turns are shown from their card: the opening, every turn where a Victory Banner was won, a leader
+  fell or a First Strike was played, the winning turn and the last. The turns left out are told in brief while the
+  board moves on, with arrows for each army's moves and a cross where each unit fell. Full films the whole game.
+- Headlines over the battlefield as the battle turns: a unit or leader eliminated, a Victory Banner won, the winner,
+  with the score beneath.
+- Films have their battle sounds again: the film maker looked for them in the wrong place in the module.
+- The titles and credits are easier to read: the strip under the battlefield goes dark behind them.
+- A Back now reaches the game's log file. Before, the log kept the step taken back, so a report or film of the game
+  could stop at that point. Seat changes are logged in full too. A film now leaves out a step it cannot replay
+  rather than stopping.
+- "1 units" in the film's result now reads "1 unit".
+
 0.0.44 (29 Dec 2026) - Films made the way every Ultimate Edition module makes them
 - Make the video now uses the film maker shared by all the Ultimate Edition modules: a title card (the battle, its
   date, the armies, what it takes to win, the scenario's author, when and who played), every move, volley and lost

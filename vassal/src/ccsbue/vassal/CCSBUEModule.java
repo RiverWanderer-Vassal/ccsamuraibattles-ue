@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.44";
+  public static final String VERSION = "0.0.45";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1009,6 +1009,18 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     }
     return new VersionCmd(VERSION, minVersion(judged)).append(c);   // #47: checked before the game is opened
   }
+  /** Sends and logs each command of a compound on its own. VASSAL's log is rewritten after every step, and each rewrite
+   *  wraps the logged commands in BasicLogger.LogCommand, which strips the original's subcommands: from the second write
+   *  on, a logged compound reaches the file as its first command alone (a Back logged only its version line, so the
+   *  game's record, its films and reports kept the step taken back). Sent one by one, every part stays in the log. */
+  static void sendAndLogEach(Command c) {
+    List<Command> all = new ArrayList<>(); flatten(c, all);
+    for (Command x : all) GameModule.getGameModule().sendAndLog(x);
+  }
+  static void flatten(Command c, List<Command> into) {
+    Command[] subs = c.getSubCommands(); c.stripSubCommands(); into.add(c);
+    for (Command s : subs) flatten(s, into);
+  }
   @Override public Command getRestoreCommand() {
     if (game == null) return new NullCommand();
     Command c = state(game.encodedHistory());
@@ -1407,7 +1419,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     String print = TableCheck.listPrint(game.encodedHistory(), game.historySize());
     if (now - lastBroadcast < 1500 && lastBroadcastPrint.equals(print)) return;   // one answer for a burst of asks about the same copy
     lastBroadcast = now; lastBroadcastPrint = print; recoveries.merge("sent host copy", 1, Integer::sum);
-    GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));
+    sendAndLogEach(state(game.encodedHistory()));
     GameModule.getGameModule().warn(I18n.t("bug".equals(why) ? "ui.table.bugHost" : "ui.table.recoveredHost"));
   }
   void onTable(TableCmd t) {
@@ -1641,7 +1653,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       if (panel != null) panel.refresh();
     }); }
     Tours.played(scenarioName);
-    GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));   // the opening deal travels with it
+    sendAndLogEach(state(game.encodedHistory()));   // the opening deal travels with it
     showGame();
     String ln = logName();
     SwingUtilities.invokeLater(() -> AutoLog.begin(ln, false));   // every game is logged (Documents/C&C Ultimate Edition for Vassal/Samurai Battles)
@@ -1889,7 +1901,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (!ScenarioBrowser.OBSERVER.equals(choice) && !ScenarioBrowser.SOLO.equals(choice)) seats.put(toRoster(choice), name);
     if (!seats.equals(seatNames)) c = c.append(new SeatsCmd(seats));
     c.execute();
-    gm.sendAndLog(c);
+    sendAndLogEach(c);
     recordSeats();   // results recording: the side taken
   }
   /** Players at the table: the game's, or before the start the set-out options' (PLAYERS:n, Epic only), so that joiners
@@ -2391,7 +2403,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     Decision bd = Game.replay(game.scenario, back).decision();
     if (bd == null || bd.side == null || !canActOn(bd)) { panelFlash(I18n.t("ui.module.undoOwnOnly")); return; }
     loadState(scenarioName, back);
-    GameModule.getGameModule().sendAndLog(state(back));
+    sendAndLogEach(state(back));
     server.undone(back.size());
     GameModule.getGameModule().warn(I18n.t("ui.module.undone"));
   }
