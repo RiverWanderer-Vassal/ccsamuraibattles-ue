@@ -53,6 +53,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("scrubCheck")) { scrubCheck(gm, m); return; }
     if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
+    if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
       ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.BATTLE_CLOSEUP, true); ccsbue.ui.ViewOptions.setCloseUpStyle(System.getProperty("closeup")); });
     SwingUtilities.invokeAndWait(() -> m.startGame());
@@ -356,6 +357,31 @@ public class CCSBHarness {
 
   /** -DedgeCheck=true: Victory Banners along the board's edge (core EdgeBanners, v0.134.0): random play until both sides
    *  hold banners; a shot flat and tilted, and every banner won has its place and hover. */
+  /** -DtourCheck (with -Dscen=G03 or another battle whose rule names a river on a field with fords or bridges): the river
+   *  step's two phases (core TourPhases): river alone, then fords and bridges added and flashing, second line in. */
+  static void tourCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
+    ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pf.get(m);
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.ANIMATION, true);
+    java.lang.reflect.Method ts = ccsbue.ui.GamePanel.class.getDeclaredMethod("tourSteps", Game.class); ts.setAccessible(true);
+    java.lang.reflect.Field st = ccsbue.ui.GamePanel.class.getDeclaredField("tourStep"); st.setAccessible(true);
+    java.lang.reflect.Field ph = ccsbue.ui.GamePanel.class.getDeclaredField("tourPhases"); ph.setAccessible(true);
+    ccue.ui.TourPhases tp = (ccue.ui.TourPhases) ph.get(gp);
+    @SuppressWarnings("unchecked") java.util.List<String[]> steps = (java.util.List<String[]>) ts.invoke(gp, m.game());
+    int river = -1; for (int i = 0; i < steps.size(); i++) if (java.util.Arrays.asList(steps.get(i)[0].split("\\s+")).contains("RIVER")) { river = i; break; }
+    if (river < 0) { log.println("RESULT FAIL tour: no river step"); return; }
+    final int ri = river; tp.clock = 1000L;
+    SwingUtilities.invokeAndWait(() -> { try { st.setInt(gp, ri); } catch (Exception e) { } gp.refresh(); });
+    idle(); Thread.sleep(300);
+    int[] n1 = new int[1], ph1 = new int[1]; SwingUtilities.invokeAndWait(() -> { n1[0] = gp.tourHexes().size(); ph1[0] = gp.tourPhase(); });
+    snap(gm, out + "/t1_river.png");
+    tp.clock = 1000L + ccue.ui.TourPhases.PHASE1_MS + 10; SwingUtilities.invokeAndWait(tp::toPhase2);
+    tp.clock = tp.clock + 200;   // part-way through the flash and the second line's rise
+    int[] n2 = new int[1], ph2 = new int[1]; double[] pu = new double[1]; SwingUtilities.invokeAndWait(() -> { gp.repaint(); n2[0] = gp.tourHexes().size(); ph2[0] = gp.tourPhase(); pu[0] = gp.tourPulse(); });
+    idle(); Thread.sleep(200); snap(gm, out + "/t2_crossings.png");
+    log.println("TOUR river step " + (ri + 1) + " phase " + ph1[0] + " hexes " + n1[0] + " -> phase " + ph2[0] + " hexes " + n2[0] + " pulse " + String.format("%.2f", pu[0]));
+    log.println(ph1[0] == 1 && ph2[0] == 2 && n2[0] > n1[0] && pu[0] > 0 ? "RESULT OK tour" : "RESULT FAIL tour");
+  }
   static void edgeCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "edge"); GameModule.getGameModule().setUserId("edge"); });
     SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();

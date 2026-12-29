@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "foreslået til dig",
  "ui.first.title": "Dit første slag",
  "ui.flags.auto": "{0} ignorerer {1|one:# flag|other:# flag}: tilbagetog ville have kostet klodser.",
+ "ui.flags.autoMore": "{0} ser bort fra mindst {1|one:# flag|other:# flag}: tilbagetog ville koste blokke. Du må se bort fra flere.",
  "ui.flow.askMatch": "{0} beder om at spille returspillet i en match: slaget igen med byttede sider, afgjort på bannere over begge spil. Enig?",
  "ui.flow.askRestart": "{0} beder om at starte slaget forfra med samme sider. Enig?",
  "ui.flow.askSwap": "{0} beder om at starte slaget forfra med byttede sider: du spiller den anden side. Enig?",
@@ -2159,5 +2160,5 @@
  "why.onslaughtMissile": "Infanteristorm: fjernkampsenheder, der får ordre med det, må ikke kæmpe",
  "why.range": "Denne enhed skyder højst {0|one:# felt|other:# felter}",
  "why.terrain": "Terræn: ingen enhed må gå ind i det felt",
- "ui.flags.autoMore": "{0} ser bort fra mindst {1|one:# flag|other:# flag}: tilbagetog ville koste blokke. Du må se bort fra flere."
+ "ui.tour.crossings": "Floden kan kun krydses ved vadestederne og broerne."
 }

@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "recomendado para ti",
  "ui.first.title": "Tu primera batalla",
  "ui.flags.auto": "{0} ignora {1|one:# bandera|other:# banderas}: retirarse habría costado bloques.",
+ "ui.flags.autoMore": "{0} ignora al menos {1|one:# bandera|other:# banderas}: retirarse costaría bloques. Puedes ignorar más.",
  "ui.flow.askMatch": "{0} pide jugar la vuelta de un encuentro: la batalla otra vez con los bandos cambiados, decidida por los estandartes de las dos partidas. ¿De acuerdo?",
  "ui.flow.askRestart": "{0} pide empezar la batalla de nuevo, con los mismos bandos. ¿De acuerdo?",
  "ui.flow.askSwap": "{0} pide empezar la batalla de nuevo con los bandos cambiados: jugarás el otro bando. ¿De acuerdo?",
@@ -2159,5 +2160,5 @@
  "why.onslaughtMissile": "Embestida de infantería: las unidades a distancia que ordena no pueden combatir",
  "why.range": "Esta unidad dispara a {0|one:# hexágono|other:# hexágonos} como máximo",
  "why.terrain": "Terreno: ninguna unidad puede entrar en ese hexágono",
- "ui.flags.autoMore": "{0} ignora al menos {1|one:# bandera|other:# banderas}: retirarse costaría bloques. Puedes ignorar más."
+ "ui.tour.crossings": "El río solo se puede cruzar por sus vados y puentes."
 }

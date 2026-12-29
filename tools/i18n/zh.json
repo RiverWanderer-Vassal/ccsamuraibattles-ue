@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "推荐给你",
  "ui.first.title": "你的第一场战斗",
  "ui.flags.auto": "{0}无视{1|other:#面}旗：撤退会损失方块。",
+ "ui.flags.autoMore": "{0}至少无视{1|other:#面}旗：撤退会损失方块。你可以无视更多。",
  "ui.flow.askMatch": "{0}请求进行对局赛第2局：交换阵营再打一次，按两局胜利旗合计决定胜负。同意吗？",
  "ui.flow.askRestart": "{0}请求以相同阵营重新开始战斗。同意吗？",
  "ui.flow.askSwap": "{0}请求交换阵营重新开始战斗：你将指挥另一方。同意吗？",
@@ -2159,5 +2160,5 @@
  "why.onslaughtMissile": "步兵猛攻：由此受命的远程部队不能战斗",
  "why.range": "该部队射程最多{0|other:#格}",
  "why.terrain": "地形：任何部队都不能进入那一格",
- "ui.flags.autoMore": "{0}至少无视{1|other:#面}旗：撤退会损失方块。你可以无视更多。"
+ "ui.tour.crossings": "只能在浅滩和桥梁处渡河。"
 }

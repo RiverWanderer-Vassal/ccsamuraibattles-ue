@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "consigliato per te",
  "ui.first.title": "La tua prima battaglia",
  "ui.flags.auto": "{0} ignora {1|one:# bandiera|other:# bandiere}: ripiegare sarebbe costato blocchi.",
+ "ui.flags.autoMore": "{0} ignora almeno {1|one:# bandiera|other:# bandiere}: ritirarsi costerebbe blocchi. Puoi ignorarne altre.",
  "ui.flow.askMatch": "{0} chiede di giocare la rivincita di un match: la battaglia di nuovo con gli schieramenti scambiati, decisa dagli Stendardi delle due partite. D'accordo?",
  "ui.flow.askRestart": "{0} chiede di ricominciare la battaglia, con gli stessi schieramenti. D'accordo?",
  "ui.flow.askSwap": "{0} chiede di ricominciare la battaglia con gli schieramenti scambiati: giocherai l'altro schieramento. D'accordo?",
@@ -2159,5 +2160,5 @@
  "why.onslaughtMissile": "Assalto della fanteria: le unità da tiro che attiva non possono combattere",
  "why.range": "Questa unità tira al massimo a {0|one:# esagono|other:# esagoni}",
  "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono",
- "ui.flags.autoMore": "{0} ignora almeno {1|one:# bandiera|other:# bandiere}: ritirarsi costerebbe blocchi. Puoi ignorarne altre."
+ "ui.tour.crossings": "Il fiume si può attraversare solo ai guadi e ai ponti."
 }

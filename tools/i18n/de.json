@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "für dich empfohlen",
  "ui.first.title": "Deine erste Schlacht",
  "ui.flags.auto": "{0} ignoriert {1|one:# Flagge|other:# Flaggen}: Zurückweichen hätte Blöcke gekostet.",
+ "ui.flags.autoMore": "{0} ignoriert mindestens {1|one:# Flagge|other:# Flaggen}: Zurückweichen würde Blöcke kosten. Du darfst weitere ignorieren.",
  "ui.flow.askMatch": "{0} möchte das Rückspiel eines Matchs spielen: die Schlacht noch einmal mit getauschten Seiten, entschieden nach Bannern aus beiden Spielen. Einverstanden?",
  "ui.flow.askRestart": "{0} möchte die Schlacht mit denselben Seiten neu beginnen. Einverstanden?",
  "ui.flow.askSwap": "{0} möchte die Schlacht mit getauschten Seiten neu beginnen: Du spielst die andere Seite. Einverstanden?",
@@ -2159,5 +2160,5 @@
  "why.onslaughtMissile": "Infanterieansturm: Fernkampfeinheiten, die damit befohlen werden, dürfen nicht kämpfen",
  "why.range": "Diese Einheit schießt höchstens {0|one:# Feld|other:# Felder} weit",
  "why.terrain": "Gelände: Keine Einheit darf dieses Feld betreten",
- "ui.flags.autoMore": "{0} ignoriert mindestens {1|one:# Flagge|other:# Flaggen}: Zurückweichen würde Blöcke kosten. Du darfst weitere ignorieren."
+ "ui.tour.crossings": "Der Fluss kann nur an seinen Furten und Brücken überquert werden."
 }

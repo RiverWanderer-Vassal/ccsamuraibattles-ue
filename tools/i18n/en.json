@@ -2091,6 +2091,7 @@
  "ui.testPrompt.title": "Send a test report?",
  "ui.testPrompt.withError": ", with the error's details",
  "ui.tour.commander": "Commander: {0}.",
+ "ui.tour.crossings": "The river can be crossed only at its fords and bridges.",
  "ui.tour.mode": "Scenario tour before a game",
  "ui.tour.mode.ALWAYS": "Always",
  "ui.tour.mode.FIRST": "The first time I play the scenario",

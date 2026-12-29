@@ -1265,6 +1265,7 @@
  "ui.first.suggested": "polecane dla ciebie",
  "ui.first.title": "Twoja pierwsza bitwa",
  "ui.flags.auto": "{0} ignoruje {1|one:# flagę|few:# flagi|many:# flag|other:# flagi}: odwrót kosztowałby bloki.",
+ "ui.flags.autoMore": "{0} ignoruje co najmniej {1|one:# flagę|few:# flagi|many:# flag|other:# flagi}: odwrót kosztowałby bloki. Możesz zignorować więcej.",
  "ui.flow.askMatch": "{0} prosi o rewanż w meczu: bitwa jeszcze raz z zamienionymi stronami, rozstrzygana Sztandarami z obu gier. Zgoda?",
  "ui.flow.askRestart": "{0} prosi o rozpoczęcie bitwy od nowa, z tymi samymi stronami. Zgoda?",
  "ui.flow.askSwap": "{0} prosi o rozpoczęcie bitwy od nowa z zamienionymi stronami: zagrasz drugą stroną. Zgoda?",
@@ -2159,5 +2160,5 @@
  "why.onslaughtMissile": "Natarcie piechoty: jednostki strzeleckie, którym wydało rozkaz, nie mogą walczyć",
  "why.range": "Ta jednostka strzela najwyżej na {0|one:# heks|other:# heksy}",
  "why.terrain": "Teren: żadna jednostka nie może wejść na ten heks",
- "ui.flags.autoMore": "{0} ignoruje co najmniej {1|one:# flagę|few:# flagi|many:# flag|other:# flagi}: odwrót kosztowałby bloki. Możesz zignorować więcej."
+ "ui.tour.crossings": "Rzekę można przekroczyć tylko w brodach i na mostach."
 }
