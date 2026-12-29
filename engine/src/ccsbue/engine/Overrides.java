@@ -17,6 +17,10 @@ final class Overrides {
     switch (k) {
       case "BLOCKS": { Piece p = g.piece(Integer.parseInt(a.arg(1))); int n = Integer.parseInt(a.arg(2)); g.need(!p.isLeader() && n >= 1 && n <= Math.max(p.kind.blocks, p.startBlocks), "err.override"); p.blocks = n; g.log("log.overrideBlocks", Msg.p(p), n); break; }
       case "PLACE": { Piece p = g.piece(Integer.parseInt(a.arg(1))); Hex h = Board.parse(a.arg(2)); g.need(g.board.onBoard(h), "err.override"); p.hex = h; p.gone = false; g.log("log.overridePlace", Msg.p(p), h); break; }
+      case "KILL": {   // classic import: a unit the classic game destroyed, with the banners the rules give for it
+        Piece p = g.piece(Integer.parseInt(a.arg(1))); g.need(!p.gone && p.hex != null, "err.override");
+        if (!p.isLeader() && p.kind != null && p.kind.bodyguard()) g.removeNoBanner(p, "log.bodyguardEliminated"); else g.eliminate(p, null);
+        break; }
       case "REMOVE": { Piece p = g.piece(Integer.parseInt(a.arg(1))); g.removeNoBanner(p, "log.overrideRemove"); break; }
       case "BANNERS": { Side s = Side.valueOf(a.arg(1)); int n = Integer.parseInt(a.arg(2)); g.banners.put(s, n); g.log("log.overrideBanners", s, n); g.checkVictory(); break; }
       case "MANUAL": {   // a side plays in Manual (as CCA UE #32): its moves are its own, each a logged override

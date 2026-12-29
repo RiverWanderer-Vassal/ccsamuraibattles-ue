@@ -156,7 +156,10 @@ public final class ClassicReplay {
     Action start = Game.startAction(new TreeSet<>()); start.args.remove(Game.SEEDED);
     try { g.apply(start); } catch (RuntimeException e) { res.report.add("start refused: " + e.getMessage()); return; }
     List<List<Event>> ts = turns();
-    for (List<Event> t : ts) {
+    int last = -1;
+    for (int i = 0; i < ts.size(); i++) { Turn x = new Turn(ts.get(i)); if (x.colour != null && !(x.card == null && x.idle())) last = i; }
+    for (int i = 0; i < ts.size(); i++) {
+      List<Event> t = ts.get(i); finalTurn = i == last;
       if (g.phase() == Game.Phase.OVER) { res.endedEarly = true; break; }
       Turn turn = new Turn(t);
       if (TRACE) { System.out.println("== classic turn " + (res.turns + 1)); for (Event e : t) System.out.println("   . " + e); }
@@ -532,13 +535,17 @@ public final class ClassicReplay {
     for (String[] n : t.notes) b.append("; ").append(n[0]).append(n[1].equals("-") ? "" : " #" + n[1]);
     return b.toString();
   }
+  /** The classic game's last turn: its players stopped there, often without setting the winning banner. */
+  boolean finalTurn;
   void correct(Turn t) {
     List<Action> fixes = new ArrayList<>();
     for (ClassicLog.Unit u : log.units) {
       Piece p = ue(u.id); if (p == null) continue;
       int[] s = cls.get(u.id);
       boolean goneC = s[3] == 1, goneU = p.gone || p.hex == null;
-      if (goneC && !goneU) { fixes.add(new Action(Action.Type.OVERRIDE, "REMOVE", String.valueOf(p.id))); continue; }
+      if (goneC && !goneU) {   // destroyed in the classic game's last turn: the rules' banners (its players often stopped without setting the winning one), unless they set them
+        boolean set = !finalTurn; for (Event e : t.ev) if (e.type == Type.BANNERS && side(e.colour) == p.side.other()) set = true;
+        fixes.add(new Action(Action.Type.OVERRIDE, set ? "REMOVE" : "KILL", String.valueOf(p.id))); continue; }
       if (goneC) continue;
       Hex h = Board.hex(s[0], s[1]);
       if (!g.board.onBoard(h)) continue;
