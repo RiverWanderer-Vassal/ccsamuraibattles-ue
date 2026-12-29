@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.66";
+  public static final String VERSION = "0.0.67";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -2453,7 +2453,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   // ---------------------------------------------------------------- Discord status (core UeDiscordStatus, as CCN UE and CCA UE)
   /** The Discord asset key of this module's box art in the shared "Vassal" Discord application (Mark uploads it as "ccsb"). */
   static final String DISCORD_ASSET = "ccsb";
-  /** "Playing Vassal", then "C&C Samurai Battles · Nagashino (1575)" and "vs VarRobot · Turn 6 · Oda 3 – 2 Takeda" (the battle
+  /** "Playing Vassal", then "C&C Samurai Battles · Nagashino (1575)" and "vs Varrobot · Turn 6 · Oda 3 – 2 Takeda" (the battle
    *  and score from the level "The game and the battle" up; the other players' names only at "Everything"), set in the
    *  module's Preferences tab. */
   void startDiscord() {
@@ -2478,7 +2478,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         Game g = game;
         return I18n.t("ui.discord.turn", g.turnLabel()) + " · " + I18n.t("ui.discord.score", I18n.side(g, Side.TOP), g.banners(Side.TOP), g.banners(Side.BOTTOM), I18n.side(g, Side.BOTTOM));
       }
-      @Override public String bot() { return inBattle() && ccue.seat.SeatPlayers.choice(game.options()) != null ? "VarRobot" : null; }
+      @Override public String bot() { return inBattle() && ccue.seat.SeatPlayers.choice(game.options()) != null ? "Varrobot" : null; }
       @Override public boolean reviewing() { return replayingLog(); }
     };
     ccue.vassal.UeDiscordStatus.start(c);
@@ -2607,11 +2607,11 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       return h.toString();
     } catch (java.security.NoSuchAlgorithmException e) { return ""; }
   }
-  /** A side's player as the log's name gives it: the computer as VarRobot, else the player who took the side, or "Open". */
+  /** A side's player as the log's name gives it: the computer as Varrobot, else the player who took the side, or "Open". */
   String logPlayer(Side s) {
     if (game == null) return "Open";
     ccue.seat.SeatPlayers.Choice c = ccue.seat.SeatPlayers.choice(game.options());
-    if (c != null && s.name().equals(c.side)) return "VarRobot";
+    if (c != null && s.name().equals(c.side)) return "Varrobot";
     String n = playerName(s);
     return n == null || n.trim().isEmpty() ? "Open" : n;
   }
@@ -2833,7 +2833,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   VASSAL.configure.StringEnumConfigurer aiPacePref; String[] aiPaces;
   /** Stepping through the computer's turn (core v0.82.0 BotStepBar): Pause, Next move, Auto and the pace. */
   final ccue.ui.BotStepBar.Host botStepHost = new ccue.ui.BotStepBar.Host() {
-    public String botName() { return "VarRobot"; }
+    public String botName() { return "Varrobot"; }
     public boolean botToPlay() { return computer != null && game != null && !replayingLog() && computerSeatNow(game) != null; }
     public boolean thinking() { return computer != null && computer.thinking(); }
     public boolean holding() { return computer != null && computer.timer.loop().holding(); }

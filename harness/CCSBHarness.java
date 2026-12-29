@@ -224,8 +224,17 @@ public class CCSBHarness {
       logHist = gl != null && gl.history.equals(m.game().encodedHistory()) && lr != null && lr.history.equals(m.game().encodedHistory()) && lr.dropped == 0;
       log.println("LOGHISTORY " + newest.getName() + " file " + (gl == null ? "none" : gl.history.size() + " undos " + gl.undos) + " game " + m.game().historySize() + " equal=" + logHist);
     } else log.println("LOGHISTORY no log file");
+    boolean timesOk = false;   // the game's times in its log (core GameTimes, v0.154.0; tag CCSB6T)
+    if (newest != null && m.game() != null) {
+      String txt = ccue.results.GameLog.decode(newest.toPath());
+      String key = ccue.results.GameTimes.keyOf(m.game().encodedHistory().get(0));
+      String times = ccue.results.LogTimes.collect(txt, "CCSB6T", key);
+      int entries = times.isEmpty() ? 0 : times.split(",").length;
+      timesOk = entries >= Math.min(20, m.game().historySize() / 2);
+      log.println("TIMES log entries " + entries + " of " + m.game().historySize() + " actions ok=" + timesOk);
+    }
     log.println("CLICKTHROUGH order " + ctOrder + " battle " + ctBattle);
-    log.println(same && logSame && !trailBad && logHist && undoTook && ctOrder && ctBattle ? "RESULT OK" : "RESULT MISMATCH");
+    log.println(same && logSame && !trailBad && logHist && undoTook && ctOrder && ctBattle && timesOk ? "RESULT OK" : "RESULT MISMATCH");
     log.println("DONE");
     Runtime.getRuntime().halt(0);
   }
