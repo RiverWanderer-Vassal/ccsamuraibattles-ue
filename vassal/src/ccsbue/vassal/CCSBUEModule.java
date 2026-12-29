@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.39";
+  public static final String VERSION = "0.0.40";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -115,7 +115,6 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   Game game;
   GamePanel panel;
   JPanel holder;
-  JSplitPane chatSplit;   // the game above VASSAL's chat
   JPanel startCard;
   int requestSeq;
   /** This session's prefix for request ids: random, never GameModule.getUserId(), which is the player's VASSAL password
@@ -392,13 +391,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Samurai Battles · Nagashino (1575)" (core UeDiscordStatus)
     ccue.vassal.ChatLog.position = () -> game == null ? null : "t" + game.turn() + "." + game.historySize();
     if (chat != null) ccue.vassal.ChatLog.install(chat);
-    if (chat != null) {
-      if (chat.getParent() != null) chat.getParent().remove(chat);
-      chat.setPreferredSize(new Dimension(300, CHAT_SLIM)); chat.setMinimumSize(new Dimension(100, 0));
-      JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, holder, chat); chatSplit = split;
-      split.setResizeWeight(1.0); split.setOneTouchExpandable(true); split.setBorder(null); split.setMinimumSize(new Dimension(300, 200));
-      gm.getPlayerWindow().getControlPanel().add(split, BorderLayout.CENTER);
-    } else gm.getPlayerWindow().getControlPanel().add(holder, BorderLayout.CENTER);
+    // VASSAL's chat where the player chose: below the game, beside it, in its own window or folded to the typing line
+    // (core ChatPlace, standard "Where the chat sits", as CCA UE and CCN UE)
+    gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccsbue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
+    ScreenLayoutsCcsb.install(this, gm);   // a layout for each set of screens (core ScreenLayouts; standard "A layout for each set of screens")
     ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
     newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
     // File > Preferences > "CCSB UE: Display" and "CCSB UE: Game set-up" (persisted by VASSAL); starting values only
@@ -525,12 +521,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // and Join; Get the game from… and Join a game… are on the More… menu during a game.
   }
 
-  static final int CHAT_SLIM = 58, CHAT_ONLINE = 130;
-  void openChat(int h) {
-    if (chatSplit == null) return;
-    int want = chatSplit.getHeight() - chatSplit.getDividerSize() - h;
-    if (chatSplit.getDividerLocation() > want && want > 200) chatSplit.setDividerLocation(want);
-  }
+  static final int CHAT_ONLINE = 130;
+  void openChat(int h) { ccue.ui.ChatPlace.openAtLeast(h); }
 
   boolean showServerPanel() {
     GameModule gm = GameModule.getGameModule();

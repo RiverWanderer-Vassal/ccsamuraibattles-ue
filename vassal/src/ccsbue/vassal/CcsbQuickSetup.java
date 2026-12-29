@@ -52,6 +52,9 @@ final class CcsbQuickSetup implements QuickSetupGame {
     p.testReports = on(Opt.TEST_REPORTS);
     // at the board game's pace only while play is hands on with no dice worked out ahead
     if (p.style == Profile.Style.TABLE && (p.automation != Profile.Automation.HANDS_ON || on(Opt.DICE_PREVIEW))) p.style = Profile.Style.ADMIN;
+    // where the player usually plays (core ScreenLayouts): the screens' look until it has been answered
+    Object raw = VASSAL.build.GameModule.getGameModule() == null ? null : VASSAL.build.GameModule.getGameModule().getPrefs().getValue("ccsbue.QUICK_SETUP");
+    if (raw == null || !String.valueOf(raw).contains("screen=")) p.screen = ccue.ui.ScreenLayouts.looksLikeLaptop() ? Profile.Screen.LAPTOP : Profile.Screen.DESKTOP;
     return p;
   }
 
@@ -95,7 +98,11 @@ final class CcsbQuickSetup implements QuickSetupGame {
       setStartChoice.accept(mode + "|" + side + "|" + level + "|" + where + "|OPEN");
     }
     set(Opt.TEST_REPORTS, p.testReports);
+    // where the player usually plays (core ScreenLayouts): the starting layout when the answer changes; kept per set of screens after
+    Profile was = stored.get();
+    if (CCSBUEModule.getInstance() != null && (was == null || p.screen != was.screen)) ScreenLayoutsCcsb.start(CCSBUEModule.getInstance(), p.screen);
   }
+  @Override public boolean offersScreen() { return true; }
 
   @Override public boolean offers(Profile.Units u) { return u != Profile.Units.LABELS; }
   @Override public boolean offersOpponent() { return !guest; }
