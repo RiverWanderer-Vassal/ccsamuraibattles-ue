@@ -17,3 +17,5 @@ shots*/
 
 # GMT scenario text comes from the private art repo (tools/get-scenarios.sh)
 /engine/src/ccsbue/scenarios/
+/tools/i18n/scen/
+/engine/src/ccsbue/i18n/ccsbue_scen_*.properties
