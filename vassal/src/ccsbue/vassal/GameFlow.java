@@ -6,9 +6,8 @@ import ccue.engine.Side;
 import ccsbue.engine.Game;
 import ccsbue.results.BattleReport;
 import ccsbue.results.GameFigures;
-import ccsbue.results.MatchScore;
-import ccsbue.results.MatchScore.Tie;
-import ccsbue.ui.EndDialog;
+import ccue.results.MatchScore;
+import ccue.results.MatchScore.Tie;
 import ccsbue.ui.I18n;
 import ccsbue.ui.ScenarioBrowser;
 import ccsbue.ui.ViewOptions;
@@ -33,20 +32,36 @@ final class GameFlow {
   final CCSBUEModule m;
   GameFlow(CCSBUEModule m) { this.m = m; }
 
-  /** The game-over window was shown for this game (its first action and length), so it opens once by itself. */
-  String shownFor;
-  JDialog open;
+  /** The game-over and Match windows (core GameOver, v0.121.0: the score rows, Play again, Swap sides (Match), Save and
+   *  exit; the Match window with its tie-breaks). The restart, seats and save stay this game's own. */
+  final ccue.ui.GameOver over = new ccue.ui.GameOver(new ccue.ui.GameOver.Host() {
+    @Override public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+    @Override public Component owner() { return m.holder; }
+    @Override public String sideName(int side) { return I18n.side(m.game, side == 0 ? Side.TOP : Side.BOTTOM); }
+    @Override public String player(int side) { return m.playerName(side == 0 ? Side.TOP : Side.BOTTOM); }
+    @Override public String winsLine(int side) { return I18n.t("ui.flow.over.wins", sideName(side)); }
+    @Override public String endLine() { return m.game == null ? null : GameFlow.endLine(m.game); }
+    @Override public int turns() { return m.game == null ? 0 : (m.game.turn() + 1) / 2; }
+    @Override public int actions() { return m.game == null ? 0 : m.game.historySize(); }
+    @Override public MatchScore.Figures figures() { return GameFigures.of(m.game); }
+    @Override public int bannersNeeded() { return m.game.bannersNeeded(); }
+    @Override public Collection<String> options() { return m.game.options(); }
+    @Override public boolean canStart() { return mayRestart(); }
+    @Override public void restart(boolean swap, boolean asMatch) { GameFlow.this.restart(swap, asMatch); }
+    @Override public void saveAndExit() { exitDialog(); }
+    @Override public boolean tie(Tie t) { return ViewOptions.on(opt(t)); }
+    @Override public void setTie(Tie t, boolean on) { ViewOptions.set(opt(t), on); }
+    @Override public boolean busy() { return m.panel != null && m.panel.board().busy(); }
+  });
 
   // ---------------------------------------------------------------- game over
 
-  /** After each refresh: the game has just ended (not while a log is stepped through): show the score. */
+  /** After each refresh: the game has just ended (not while a log is stepped through): show the score once the board
+   *  has shown the deciding step. */
   void afterAction() {
     Game g = m.game;
     if (g == null || g.phase() != Game.Phase.OVER || replaying() || g.historySize() == 0) return;
-    String key = g.encodedHistory().get(0) + "#" + g.historySize();
-    if (key.equals(shownFor)) return;
-    shownFor = key;
-    SwingUtilities.invokeLater(this::showOver);
+    over.gameEnded(g.encodedHistory().get(0) + "#" + g.historySize());
     // the test report is offered when the game is closed, not now (Mark, 6 Dec 2026: "Wait for the close of the game or the module itself")
   }
   static boolean replaying() {
@@ -54,130 +69,17 @@ final class GameFlow {
     return gm != null && gm.getBasicLogger() != null && gm.getBasicLogger().isReplaying();
   }
 
-  void showOver() {
-    Game g = m.game; if (g == null || g.phase() != Game.Phase.OVER) return;
-    if (open != null) open.dispose();
-    open = EndDialog.show(m.holder, overModel(g, new String[] { m.playerName(Side.TOP), m.playerName(Side.BOTTOM) }));
-  }
+  void showOver() { Game g = m.game; if (g == null || g.phase() != Game.Phase.OVER) return; over.showOver(); }
 
-  EndDialog.Model overModel(Game g, String[] players) {
-    MatchScore.Figures f = GameFigures.of(g);
-    Object[] match = MatchScore.parse(g.options());
-    boolean second = match != null && (Integer) match[1] == 2 && match[2] != null;
-    return new EndDialog.Model() {
-      @Override public String title() { return I18n.t("ui.flow.over.title"); }
-      @Override public String heading() { return f.winner < 0 ? I18n.t("ui.flow.over.draw") : I18n.t("ui.flow.over.wins", I18n.side(g, f.winner == 0 ? Side.TOP : Side.BOTTOM)); }
-      @Override public String sub() {
-        String end = endLine(g);
-        String s = (end == null ? "" : end + "\n") + I18n.t("ui.flow.over.length", (g.turn() + 1) / 2, g.historySize());
-        if (match != null) s += "\n" + I18n.t(second ? "ui.flow.over.match2" : "ui.flow.over.match1");
-        return s;
-      }
-      @Override public String[] columns() { return new String[] { column(g, Side.TOP, players[0]), column(g, Side.BOTTOM, players[1]) }; }
-      @Override public int winnerColumn() { return f.winner; }
-      @Override public List<EndDialog.Row> rows() { return scoreRows(g, f); }
-      @Override public String note() { return null; }
-      @Override public List<EndDialog.Button> buttons() {
-        boolean can = mayRestart();
-        EndDialog.Button matchBtn = second
-            ? new EndDialog.Button(I18n.t("ui.flow.btn.matchResult"), null, GameFlow.this::showMatch, true, true)
-            : new EndDialog.Button(I18n.t("ui.flow.btn.swap"), I18n.t(can ? "ui.flow.btn.swapTip" : "ui.flow.guestRestart"), () -> restart(true, true), match == null && can, true);
-        return EndDialog.buttons(
-            new EndDialog.Button(I18n.t("ui.flow.btn.replay"), I18n.t(can ? "ui.flow.btn.replayTip" : "ui.flow.guestRestart"), () -> restart(false, false), false, true),
-            matchBtn,
-            new EndDialog.Button(I18n.t("ui.flow.btn.exit"), I18n.t("ui.flow.btn.exitTip"), GameFlow.this::exitDialog, false, true),
-            new EndDialog.Button(I18n.t("ui.flow.btn.close"), null, () -> { }, false, true));
-      }
-    };
-  }
-  static String column(Game g, Side s, String player) { return "<html><center>" + esc(I18n.side(g, s)) + (player == null ? "" : "<br><span style='font-weight:normal'>" + esc(player) + "</span>") + "</center></html>"; }
-  static String esc(String s) { return s.replace("&", "&amp;").replace("<", "&lt;"); }
   /** The log's closing line (who won and how), in the player's language, or null. */
   static String endLine(Game g) {
     List<Msg> l = g.logMsgs();
     for (int i = l.size() - 1; i >= 0; i--) if (BattleReport.END.contains(l.get(i).key)) return I18n.r(g, l.get(i));
     return null;
   }
-  static List<EndDialog.Row> scoreRows(Game g, MatchScore.Figures f) {
-    List<EndDialog.Row> r = new ArrayList<>();
-    r.add(new EndDialog.Row(I18n.t("ui.flow.row.banners", g.bannersNeeded()), "" + f.banners[0], "" + f.banners[1], null, true, null));
-    // the tie-breaks in the Match window's order
-    r.add(new EndDialog.Row(I18n.t("ui.flow.row.luck"), luck(f.hits[0], f.expected[0]), luck(f.hits[1], f.expected[1]), null, false, I18n.t("ui.flow.row.luckTip")));
-    r.add(new EndDialog.Row(I18n.t("ui.flow.row.leaders"), "" + f.leaders[0], "" + f.leaders[1]));
-    r.add(new EndDialog.Row(I18n.t("ui.flow.row.blocks"), "" + f.blocksLost[0], "" + f.blocksLost[1]));
-    return r;
-  }
-  static String luck(double hits, double expected) {
-    if (expected <= 0) return "–";
-    return Math.round(hits) + " / " + String.format(Locale.ROOT, "%.1f", expected) + "  (" + Math.round(100 * hits / expected) + "%)";
-  }
-
-  // ---------------------------------------------------------------- Match over
-
-  static List<Tie> ties() {
-    List<Tie> l = new ArrayList<>();
-    for (Tie t : Tie.values()) if (ViewOptions.on(opt(t))) l.add(t);
-    return l;
-  }
   static ViewOptions.Opt opt(Tie t) {
-    switch (t) { case LUCK: return ViewOptions.Opt.MATCH_TB_LUCK; case LEADERS: return ViewOptions.Opt.MATCH_TB_LEADERS; default: return ViewOptions.Opt.MATCH_TB_BLOCKS; }
+    switch (t) { case LUCK: return ViewOptions.Opt.MATCH_TB_LUCK; case OBJECTIVES: return ViewOptions.Opt.MATCH_TB_OBJECTIVES; case LEADERS: return ViewOptions.Opt.MATCH_TB_LEADERS; default: return ViewOptions.Opt.MATCH_TB_BLOCKS; }
   }
-
-  void showMatch() {
-    Game g = m.game; if (g == null) return;
-    Object[] match = MatchScore.parse(g.options());
-    if (match == null || match[2] == null || g.phase() != Game.Phase.OVER) return;
-    if (open != null) open.dispose();
-    String a = m.playerName(Side.BOTTOM), b = m.playerName(Side.TOP);   // player A held TOP in game 1 and holds BOTTOM now
-    open = EndDialog.show(m.holder, matchModel(g, (MatchScore.Figures) match[2], GameFigures.of(g), a, b));
-  }
-
-  EndDialog.Model matchModel(Game g, MatchScore.Figures g1, MatchScore.Figures g2, String nameA, String nameB) {
-    boolean same = nameA == null || nameA.equals(nameB);
-    String[] who = { same ? I18n.t("ui.flow.match.playerN", 1) : nameA, same ? I18n.t("ui.flow.match.playerN", 2) : nameB };
-    String[] cols = { "<html><center>" + esc(who[0]) + "<br><span style='font-weight:normal'>" + esc(I18n.t("ui.flow.match.sides", I18n.side(g, Side.TOP), I18n.side(g, Side.BOTTOM))) + "</span></center></html>",
-        "<html><center>" + esc(who[1]) + "<br><span style='font-weight:normal'>" + esc(I18n.t("ui.flow.match.sides", I18n.side(g, Side.BOTTOM), I18n.side(g, Side.TOP))) + "</span></center></html>" };
-    return new EndDialog.Model() {
-      MatchScore.Result r() { return MatchScore.decide(g1, g2, ties()); }
-      @Override public String title() { return I18n.t("ui.flow.match.title"); }
-      @Override public String heading() { MatchScore.Result r = r(); return r.winner < 0 ? I18n.t("ui.flow.match.draw") : I18n.t("ui.flow.match.wins", who[r.winner]); }
-      @Override public String sub() {
-        MatchScore.Result r = r();
-        String s = I18n.t("ui.flow.match.sub", r.banners[0], r.banners[1]);
-        if (r.decidedBy != null) s += "\n" + I18n.t("ui.flow.match.byTie", I18n.t("ui.flow.tie." + r.decidedBy.name()));
-        else if (r.winner < 0) s += "\n" + I18n.t("ui.flow.match.level");
-        return s;
-      }
-      @Override public String[] columns() { return cols; }
-      @Override public int winnerColumn() { return r().winner; }
-      @Override public List<EndDialog.Row> rows() {
-        MatchScore.Result r = r();
-        List<EndDialog.Row> l = new ArrayList<>();
-        l.add(new EndDialog.Row(I18n.t("ui.flow.match.game", 1), "" + g1.banners[0], "" + g1.banners[1]));
-        l.add(new EndDialog.Row(I18n.t("ui.flow.match.game", 2), "" + g2.banners[1], "" + g2.banners[0]));
-        l.add(new EndDialog.Row(I18n.t("ui.flow.match.total"), "" + r.banners[0], "" + r.banners[1], null, r.decidedBy == null && r.winner >= 0, null));
-        for (Tie t : Tie.values()) {
-          String a, b;
-          switch (t) {
-            case LUCK: a = pct(r.luck(0)); b = pct(r.luck(1)); break;
-            case LEADERS: a = "" + r.leaders[0]; b = "" + r.leaders[1]; break;
-            default: a = "" + r.blocksLost[0]; b = "" + r.blocksLost[1];
-          }
-          l.add(new EndDialog.Row(I18n.t("ui.flow.tie." + t.name()), a, b, ViewOptions.on(opt(t)), r.decidedBy == t, I18n.t("ui.flow.tieTip." + t.name())));
-        }
-        return l;
-      }
-      @Override public void ticked(int row, boolean on) { int i = row - 3; if (i >= 0 && i < Tie.values().length) ViewOptions.set(opt(Tie.values()[i]), on); }
-      @Override public String note() { return I18n.t("ui.flow.match.note"); }
-      @Override public List<EndDialog.Button> buttons() {
-        return EndDialog.buttons(
-            new EndDialog.Button(I18n.t("ui.flow.btn.matchAgain"), I18n.t("ui.flow.btn.matchAgainTip"), () -> restart(true, true), mayRestart(), true),
-            new EndDialog.Button(I18n.t("ui.flow.btn.exit"), I18n.t("ui.flow.btn.exitTip"), GameFlow.this::exitDialog, false, true),
-            new EndDialog.Button(I18n.t("ui.flow.btn.close"), null, () -> { }, false, true));
-      }
-    };
-  }
-  static String pct(double v) { return Double.isNaN(v) ? "–" : Math.round(100 * v) + "%"; }
 
   // ---------------------------------------------------------------- restart, play again, Match
 
@@ -259,10 +161,10 @@ final class GameFlow {
       Object[] match = MatchScore.parse(g.options());
       boolean secondNow = match != null && (Integer) match[1] == 2;
       String id = Integer.toHexString(g.encodedHistory().get(0).hashCode() & 0x7fffffff);
-      o.add(secondNow ? MatchScore.option(id, 1, null) : MatchScore.option(match != null ? (String) match[0] : id, 2, GameFigures.of(g)));
+      o.add(ccue.ui.GameOver.nextMatchOption(g.options(), id, GameFigures.of(g)));
     }
     if (swap && mySwap && m.mySide() != null) swapMySeat();
-    if (open != null) { open.dispose(); open = null; }
+    over.close();
     AutoLog.end();   // this game's log is finished; the new game is logged on its own
     m.startNew(scen, o);
     m.startGame();

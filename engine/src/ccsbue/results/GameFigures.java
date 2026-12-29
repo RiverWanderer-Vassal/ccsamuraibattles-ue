@@ -4,6 +4,7 @@ package ccsbue.results;
 import ccue.engine.Msg;
 import ccue.engine.Side;
 import ccsbue.engine.*;
+import ccue.results.MatchScore;
 import java.util.*;
 
 /**
@@ -21,6 +22,7 @@ public final class GameFigures {
     for (int i = 0; i < 2; i++) {
       Side s = SIDES[i];
       f.banners[i] = g.banners(s);
+      f.objective[i] = objectiveBanners(g, s);
       f.leaders[i] = leadersLost(g, s);
       f.blocksLost[i] = blocksLost(g, s);
     }
@@ -29,6 +31,11 @@ public final class GameFigures {
     f.winner = g.phase() == Game.Phase.OVER && g.winner() != null && !g.isDraw() ? (g.winner() == Side.TOP ? 0 : 1) : -1;
     f.reason = g.phase() == Game.Phase.OVER ? (g.endReason() != null ? g.endReason() : "banners") : null;
     return f;
+  }
+  /** Banners side s gained for objectives (places held, taken or left by, a tent, a zone): every banner not for a unit or leader eliminated. */
+  public static int objectiveBanners(Game g, Side s) {
+    int n = 0; for (Msg m : g.bannerLog(s)) if (!"banner.piece".equals(m.key)) n++;
+    return n;
   }
   /** Leaders of side s lost to the enemy (each gave the enemy a banner; one evading off the battlefield is not lost). */
   public static int leadersLost(Game g, Side s) {

@@ -152,6 +152,8 @@ final class AutoLog {
       set(bl, "metadata", new VASSAL.build.module.metadata.SaveMetaData());
       try { if (prompt != null) gm.getPrefs().setValue("promptLogComment", prompt); } catch (RuntimeException ignored) { }
       current = f;
+      ccue.vassal.GameFiles.log = () -> current;   // the reasons (.why) and undos (.undo) beside this log (core GameFiles)
+      if (!resumed) ccue.vassal.GameFiles.newGame();
       ccue.vassal.ChatLog.saveTo(ccue.vassal.LogNames.beside(f, " chat.txt").toPath());   // the chat, indexed, beside the log
       startTimeline(f, resumed);
       if (onBegin != null) try { onBegin.run(); } catch (RuntimeException ignored) { }
@@ -213,11 +215,22 @@ final class AutoLog {
    * ({@link #flush()}: a report, the game closing or restarting).
    */
   static void flushSoon() { flush(true); }
+  /** The game's English battle log, each line headed by the index of the action that wrote it. */
+  static String battleText(ccsbue.engine.Game g) {
+    StringBuilder b = new StringBuilder(); List<String> l = g.log();
+    for (int i = 0; i < l.size(); i++) { int k = g.logStep(i); b.append(k < 0 ? "    " : String.format("%4d", k)).append("  ").append(l.get(i)).append('\n'); }
+    return b.toString();
+  }
   /** Save the log now (a report, the game closing or restarting). */
   static void flush() { flush(false); }
   static void flush(boolean background) {
     if (background && !javax.swing.SwingUtilities.isEventDispatchThread()) { javax.swing.SwingUtilities.invokeLater(() -> flush(true)); return; }
     GameModule gm = GameModule.getGameModule(); if (gm == null || current == null) return;
+    { // the battle log beside it ("<log> battle.txt", English, each line with its action index; core GameFiles): at the
+      // game's end and when it is closed (before the check below: Vassal may have ended its log first)
+      CCSBUEModule mm = CCSBUEModule.getInstance();
+      if (mm != null && mm.game != null && mm.game.historySize() > 0 && (!background || mm.game.phase() == ccsbue.engine.Game.Phase.OVER)) ccue.vassal.GameFiles.battleLog(current, battleText(mm.game));
+    }
     BasicLogger bl = gm.getBasicLogger();
     try {
       if (bl == null || !current.equals(get(bl, "outputFile"))) { current = null; return; }   // the game was closed or another log begun

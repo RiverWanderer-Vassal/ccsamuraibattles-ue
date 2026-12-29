@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
-package ccsbue.ui;
+package ccue.ui;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -13,7 +12,8 @@ import javax.swing.border.MatteBorder;
  * next (play again, change sides and play it as a Match, save and exit). The content comes from a {@link Model}, which
  * is asked again whenever a tick in it changes (the Match tie-breaks), so the result follows the choice at once.
  *
- * Possibly core: it holds no game types; the game supplies the text, the rows and the buttons.
+ * Core (from CCN, 29 Dec 2026): it holds no game types; the game supplies the text, the rows and the buttons
+ * ({@link GameOver} builds the usual game-over and Match-over content from a game's figures).
  */
 public final class EndDialog {
   private EndDialog() {}
@@ -95,7 +95,7 @@ public final class EndDialog {
         cb.addActionListener(e -> { m.ticked(ri, cb.isSelected()); if (refill != null) refill.run(); if (d != null) d.pack(); });
         JPanel w = new JPanel(new BorderLayout()); w.setOpaque(false); w.setBorder(new MatteBorder(0, 0, 1, 0, LINE)); w.add(cb); lab = w;
       } else lab = cell(row.label, row.decided, false, false);
-      if (row.tip != null) lab.setToolTipText(wrap(row.tip));
+      if (row.tip != null) lab.setToolTipText(Tip.wrap(row.tip));
       c.gridx = 0; c.weightx = 1; t.add(lab, c);
       c.gridx = 1; c.weightx = 0; t.add(cell(row.a, row.decided, win == 0, false), c);
       c.gridx = 2; t.add(cell(row.b, row.decided, win == 1, false), c);
@@ -110,8 +110,8 @@ public final class EndDialog {
 
     JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0)); b.setOpaque(false);
     for (Button x : m.buttons()) {
-      JButton jb = new ccue.ui.ReadableButton(x.text);
-      if (x.tip != null) jb.setToolTipText(wrap(x.tip));
+      JButton jb = new ReadableButton(x.text);
+      if (x.tip != null) jb.setToolTipText(Tip.wrap(x.tip));
       if (x.primary) { jb.setFont(jb.getFont().deriveFont(Font.BOLD)); if (d != null) d.getRootPane().setDefaultButton(jb); }
       jb.addActionListener(e -> { if (x.closes && d != null) d.dispose(); x.run.run(); });
       b.add(jb);
@@ -142,6 +142,4 @@ public final class EndDialog {
     return im;
   }
   static void layout(Component c) { c.doLayout(); if (c instanceof Container) for (Component x : ((Container) c).getComponents()) layout(x); }
-  /** Hover text wrapped at a readable width. */
-  static String wrap(String t) { return t == null || t.startsWith("<html>") ? t : "<html><body style='width:320px'>" + t.replace("&", "&amp;").replace("<", "&lt;") + "</body></html>"; }
 }

@@ -15,6 +15,13 @@ public final class Schedule {
   public final String id, name, game, organiser, referee, updated, minVersion;
   /** The organiser's note shown with the schedule (e.g. what is still a placeholder), or null. */
   public final String note;
+  /**
+   * Where the tournament is run and how its players are known (Mark, 29 Dec 2026: "not all tourney are managed via
+   * cc .net"): site ("commandsandcolors.net", "discord", or any other), the kind of player id ({@link #CCNET} or
+   * {@link #DISCORD}), the sign-up page and the day sign-ups close (ISO date), each or null.
+   */
+  public final String site, idKind, signup, signupCloses;
+  public static final String CCNET = "ccnet", DISCORD = "discord", CCNET_SITE = "commandsandcolors.net";
   /** Pairings or players not yet published by the organiser: the module shows them as placeholders. */
   public final boolean placeholder;
   public final Map<String, String> links;
@@ -52,8 +59,11 @@ public final class Schedule {
     public boolean bothSides() { return "bothSides".equals(match); }
   }
   public static final class Player {
-    public final String name, group, discord;
-    Player(Map<String, Object> m) { name = str(m.get("name")); group = str(m.get("group")); discord = str(m.get("discord")); }
+    /** name: as the organiser lists them; ccnet: their commandsandcolors.net name if not the same; discord: their Discord name. */
+    public final String name, group, discord, ccnet;
+    Player(Map<String, Object> m) { name = str(m.get("name")); group = str(m.get("group")); discord = str(m.get("discord")); ccnet = str(m.get("ccnet")); }
+    /** The player's id of a kind: their commandsandcolors.net name (else their listed name), or Discord name (or null). */
+    public String id(String kind) { return DISCORD.equals(kind) ? discord : ccnet != null ? ccnet : name; }
   }
   /** A round: its scenario, dates, and its pairs (given, or made from the groups for a heat). */
   public static final class Round {
@@ -113,6 +123,10 @@ public final class Schedule {
     List<Player> pl = new ArrayList<>(); for (Object o : list(m.get("players"))) pl.add(new Player(obj(o))); players = Collections.unmodifiableList(pl);
     List<Round> rs = new ArrayList<>(); for (Object o : list(m.get("rounds"))) rs.add(new Round(obj(o), standard)); rounds = Collections.unmodifiableList(rs);
     List<Result> re = new ArrayList<>(); for (Object o : list(m.get("results"))) re.add(new Result(obj(o))); results = Collections.unmodifiableList(re);
+    Map<String, Object> host = obj(m.get("host"));
+    site = or(str(host.get("site")), CCNET_SITE);
+    idKind = or(str(host.get("idKind")), CCNET_SITE.equalsIgnoreCase(site) ? CCNET : DISCORD);
+    signup = or(str(host.get("signup")), null); signupCloses = or(str(host.get("signupCloses")), null);
     Map<String, Object> rep = obj(m.get("reporting"));
     reporting = or(str(rep.get("mode")), "forum"); film = bool(rep.get("film"));
   }
@@ -149,8 +163,30 @@ public final class Schedule {
       for (String o : x.standard.options) if (!r.knowsOption(o)) p.add(x.id + ": unknown option " + o);
     }
     for (String o : standard.options) if (!r.knowsOption(o)) p.add("unknown option " + o);
+    if (signup != null && !signup.startsWith("https://")) p.add("sign-up page must be an https address");
+    if (!CCNET.equals(idKind) && !DISCORD.equals(idKind)) p.add("player id kind must be ccnet or discord, not " + idKind);
     for (Result x : results) if (round(x.round) == null) p.add("result for unknown round " + x.round);
     return p;
+  }
+
+  /**
+   * Are sign-ups open on this day (ISO date, e.g. "2027-01-05")? Only with a sign-up page, before it closes, while no
+   * scored round has opened and no result is in.
+   */
+  public boolean signupOpen(String today) {
+    if (signup == null || !results.isEmpty()) return false;
+    if (signupCloses != null && today.compareTo(signupCloses) > 0) return false;
+    for (Round r : rounds) if (!r.training && r.opens != null && today.compareTo(r.opens) >= 0) return false;
+    return true;
+  }
+  /**
+   * The listed player with this id of the schedule's kind (a commandsandcolors.net name, or a Discord name; case
+   * ignored), or null. A module offers a player's games only to the person whose own id this is.
+   */
+  public Player playerById(String id) {
+    if (id == null || id.trim().isEmpty()) return null;
+    for (Player p : players) { String x = p.id(idKind); if (x != null && x.trim().equalsIgnoreCase(id.trim())) return p; }
+    return null;
   }
 
   public Round round(String id) { for (Round x : rounds) if (x.id.equals(id)) return x; return null; }

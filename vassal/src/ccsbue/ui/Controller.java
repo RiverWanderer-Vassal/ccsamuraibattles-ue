@@ -22,6 +22,9 @@ public interface Controller {
   void act(Action a);
   /** Ask to undo the last step (the host decides whether the opponent must agree). */
   void requestUndo();
+  /** Redo (core UndoRedo): how many undone steps can be put back now, and put back the last one undone. */
+  default int redoSteps() { return 0; }
+  default void requestRedo() { }
   /** Propose an umpire override (the host gets the opponent's agreement when one is present). */
   void requestOverride(Action overrideAction);
   /** Display name of the player on a side, if known. */

@@ -50,6 +50,8 @@ public class CCSBHarness {
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
+    if (Boolean.getBoolean("scrubCheck")) { scrubCheck(gm, m); return; }
+    if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
       ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.BATTLE_CLOSEUP, true); ccsbue.ui.ViewOptions.setCloseUpStyle(System.getProperty("closeup")); });
     SwingUtilities.invokeAndWait(() -> m.startGame());
@@ -132,6 +134,11 @@ public class CCSBHarness {
       if (!undoTook) SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
     }
     log.println("UNDO took=" + undoTook);
+    if (undoTook) {   // Redo puts the step back (core UndoRedo / Undo.Redo)
+      int b0 = m.game().historySize(); int[] can = new int[1];
+      SwingUtilities.invokeAndWait(() -> { can[0] = m.redoSteps(); m.requestRedo(); }); idle();
+      log.println("REDO offered=" + can[0] + " took=" + (m.game().historySize() == b0 + 1));
+    }
     for (int i = 0; i < 3 && m.game() != null && m.game().phase() != Game.Phase.OVER; i++)
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
     idle();
@@ -248,6 +255,93 @@ public class CCSBHarness {
   static String tabs() throws Exception {
     java.lang.reflect.Field a = CCSBUEModule.class.getDeclaredField("PREFS_TAB"), b = CCSBUEModule.class.getDeclaredField("UI_TAB");
     a.setAccessible(true); b.setAccessible(true); return a.get(null) + " | " + b.get(null);
+  }
+  /** -DscrubCheck=true: a game played to its end with a Vassal password set; the finished log (after the game is
+   *  closed too) must hold no password (core RosterScrub). */
+  /** -DbotCheck=true: the computer plays Top, random moves play Bottom; its reasons reach the .why file beside the log
+   *  (core ComputerSeat.Host.reasoned, v0.123.0). */
+  static void botCheck(GameModule gm, CCSBUEModule m, String code) throws Exception {
+    String level = ccue.seat.SeatPlayers.levels().get(0);
+    Set<String> opts = new TreeSet<>(); opts.add(ccue.seat.SeatPlayers.option("TOP", level, CCSBUEModule.VERSION, ccue.seat.SeatPlayers.find(level)));
+    SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Method s = CCSBUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true);
+        s.invoke(m, code, opts); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Bottom"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    log.println("BOT level " + level + " side " + VASSAL.build.module.PlayerRoster.getMySide() + " options " + m.game().options());
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    long until = System.currentTimeMillis() + 150_000; int mine = 0, start = m.game().historySize();
+    while (System.currentTimeMillis() < until && m.game().phase() != Game.Phase.OVER && m.game().historySize() - start < 60) {
+      Decision d = m.game().decision();
+      if (d != null && d.side == Side.BOTTOM) { SwingUtilities.invokeAndWait(() -> { try { m.act(rp.choose(m.game())); } catch (IllegalArgumentException e) { } }); mine++; }
+      else Thread.sleep(300);
+      idle();
+    }
+    int total = m.game().historySize() - start;
+    java.util.List<File> whys = new java.util.ArrayList<>();
+    java.nio.file.Files.walk(new File(System.getProperty("user.home")).toPath()).filter(q -> q.toString().endsWith(".why")).forEach(q -> whys.add(q.toFile()));
+    long lines = 0; for (File f : whys) lines += java.nio.file.Files.readAllLines(f.toPath()).size();
+    log.println("BOT steps " + total + " (Bottom " + mine + ", computer " + (total - mine) + ") why files " + whys.size() + " lines " + lines);
+    if (!whys.isEmpty()) for (String l : java.nio.file.Files.readAllLines(whys.get(0).toPath()).subList(0, Math.min(3, (int) lines))) log.println("BOT why: " + l);
+    log.println("RESULT BOT " + (total - mine > 0 && lines > 0 ? "OK" : "FAIL"));
+  }
+
+  static void scrubCheck(GameModule gm, CCSBUEModule m) throws Exception {
+    String pw = "pw" + Long.toHexString(System.nanoTime());
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", pw); VASSAL.build.GameModule.getGameModule().setUserId(pw); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    log.println("SCRUB side taken: " + VASSAL.build.module.PlayerRoster.getMySide() + " uid=" + GameModule.getUserId().equals(pw));
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    for (int i = 0; i < 40 && m.game().phase() != Game.Phase.OVER; i++)
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+    idle(); Thread.sleep(4000); idle();
+    log.println("SCRUB in play (password expected): " + scrubState(ccue.vassal.LogFolders.of("Samurai Battles"), pw));
+    // then the game ended at once: the bottom side given its victory banners (an override, as a player may)
+    SwingUtilities.invokeAndWait(() -> { try { m.act(new Action(Action.Type.OVERRIDE, "BANNERS", "BOTTOM", String.valueOf(m.game().scenario.banners))); } catch (IllegalArgumentException e) { log.println("SCRUB override refused: " + e.getMessage()); } });
+    log.println("SCRUB game phase " + m.game().phase() + " history " + m.game().historySize());
+    idle(); Thread.sleep(4000); idle();
+    File logs = ccue.vassal.LogFolders.of("Samurai Battles");
+    Thread.sleep(8000); idle();
+    log.println("SCRUB at end: " + scrubState(logs, pw));
+    { java.util.List<String> ws = new java.util.ArrayList<>(); SwingUtilities.invokeAndWait(() -> { for (Window w : Window.getWindows()) if (w.isShowing() && w instanceof Dialog) ws.add(((Dialog) w).getTitle()); });
+      log.println("GAME OVER windows " + ws);
+      try { java.lang.reflect.Field ff = CCSBUEModule.class.getDeclaredField("flow"); ff.setAccessible(true); Object fl = ff.get(m);
+        java.lang.reflect.Field of = fl.getClass().getDeclaredField("over"); of.setAccessible(true); Object ov = of.get(fl);
+        java.lang.reflect.Field sf = ov.getClass().getDeclaredField("shownFor"); sf.setAccessible(true); java.lang.reflect.Field op = ov.getClass().getDeclaredField("open"); op.setAccessible(true);
+        log.println("GAME OVER shownFor " + sf.get(ov) + " open " + op.get(ov));
+        SwingUtilities.invokeAndWait(() -> m.showGameOver()); idle();
+        log.println("GAME OVER after showGameOver open " + op.get(ov));
+      } catch (Exception e) { e.printStackTrace(log); }
+      if (System.getProperty("shot") != null) { SwingUtilities.invokeAndWait(() -> { for (Window w : Window.getWindows()) if (w.isShowing() && w instanceof Dialog) { try { BufferedImage im = new BufferedImage(w.getWidth(), w.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); w.paint(g2); g2.dispose(); ImageIO.write(im, "png", new File(System.getProperty("shot"))); } catch (Exception e) { } } }); } }
+    SwingUtilities.invokeAndWait(() -> gm.getGameState().setup(false));
+    idle(); Thread.sleep(4000); idle();
+    String st = scrubState(logs, pw);
+    log.println("SCRUB after close: " + st);
+    log.println(st.startsWith("clean") ? "RESULT SCRUB OK" : "RESULT SCRUB FAIL");
+    Runtime.getRuntime().halt(0);
+  }
+  static String scrubState(File logs, String pw) throws Exception {
+    List<File> all = new ArrayList<>(); collectAll(logs, all);
+    File newest = null; for (File fl : all) if (fl.getName().endsWith(".vlog") && (newest == null || fl.lastModified() > newest.lastModified())) newest = fl;
+    if (newest == null) return "no log";
+    byte[] b = java.nio.file.Files.readAllBytes(newest.toPath());
+    String raw = new String(b, java.nio.charset.StandardCharsets.ISO_8859_1);
+    boolean inZip = false; StringBuilder all2 = new StringBuilder();
+    try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new ByteArrayInputStream(b))) {
+      java.util.zip.ZipEntry e; while ((e = z.getNextEntry()) != null) { inZip = true; all2.append(new String(z.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1)); }
+    }
+    String text = inZip ? all2.toString() : raw;
+    // the saved game is obfuscated: decode it as Vassal does
+    String dec = text;
+    try { java.io.InputStream in = new ByteArrayInputStream(text.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+          dec = new String(VASSAL.tools.io.ObfuscatingOutputStream.class.getName().isEmpty() ? new byte[0] : new VASSAL.tools.io.DeobfuscatingInputStream(in).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); } catch (Exception ex) { }
+    java.util.Map<String, String> found = ccue.vassal.RosterScrub.passwords(dec);
+    boolean has = dec.contains(pw);
+    return (has ? "PASSWORD PRESENT" : "clean") + " in " + newest.getName() + " roster " + found.keySet();
   }
   static void collectAll(File d, List<File> out) { File[] k = d.listFiles(); if (k == null) return; for (File f : k) { if (f.isDirectory()) collectAll(f, out); else out.add(f); } }
   static void listFiles(File d, List<String> out) { File[] k = d.listFiles(); if (k == null) return; for (File f : k) { if (f.isDirectory()) listFiles(f, out); else out.add(d.getName() + "/" + f.getName() + " (" + f.length() + " bytes)"); } }

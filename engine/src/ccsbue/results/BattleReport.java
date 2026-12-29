@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.results;
 
+import ccue.results.MatchScore;
+
 import ccue.engine.Msg;
 import ccue.engine.Side;
 import ccsbue.engine.*;
@@ -56,9 +58,10 @@ public final class BattleReport {
   }
   static String who(String[] players, int i) { return players == null || players.length <= i || players[i] == null || players[i].isEmpty() ? "" : " (" + players[i] + ")"; }
   static void row(StringBuilder b, String label, String a, String c) { b.append("| ").append(label).append(" | ").append(a).append(" | ").append(c).append(" |\n"); }
+  static String round(double v) { return MatchScore.round(v); }
   static String luck(MatchScore.Figures f, int s) {
     if (f.expected[s] <= 0) return "–";
-    return MatchScore.round(f.hits[s]) + " / " + MatchScore.round(f.expected[s]) + " (" + Math.round(100 * f.hits[s] / f.expected[s]) + "%)";
+    return round(f.hits[s]) + " / " + round(f.expected[s]) + " (" + Math.round(100 * f.hits[s] / f.expected[s]) + "%)";
   }
   static void flush(StringBuilder b, String turn, List<String> items) {
     if (turn == null && items.isEmpty()) return;
