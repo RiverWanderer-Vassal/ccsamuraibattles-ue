@@ -2,6 +2,11 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.66 (29 Dec 2026) - Retreat flags: ignoring more is asked at once
+- When a unit could ignore more flags than the module ignored for it (more support, a Dragon card), you are asked
+  at once: the retreat hexes and ignore choices start from the flags already ignored for you. No Undo needed.
+- When nothing more could be ignored, nothing is asked.
+
 0.0.65 (29 Dec 2026) - Retreat flags: only free ignores are answered for you
 - Flags are ignored for you only when support, a leader, the unit itself or terrain lets it ignore them. A Dragon card
   that lets a unit ignore every flag (Bravery, Brave Leader, Followers of Bishamon) is always your choice.

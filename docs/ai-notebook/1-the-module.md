@@ -1,14 +1,14 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.65: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.66: module description and reuse guide
 
-Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.152.0 (681b62b)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.153.0 (7294e33)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.65; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.152.0 (681b62b))
+- **Version:** 0.0.66; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.153.0 (7294e33))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 
@@ -16,16 +16,13 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.65
+### What is new in 0.0.66
 
 ```
-0.0.65 (29 Dec 2026) - Retreat flags: only free ignores are answered for you
-- Flags are ignored for you only when support, a leader, the unit itself or terrain lets it ignore them. A Dragon card
-  that lets a unit ignore every flag (Bravery, Brave Leader, Followers of Bishamon) is always your choice.
-- The count is worked out from the retreat that loses the fewest blocks; where the retreat goes stays your choice.
-- To ignore more flags than were ignored for you, press Undo: the question comes back and is not answered again.
-- The module's pictures are kept apart from Vassal's own image folder, so Vassal no longer cuts them into tiles the
-  first time a new version is opened: that first opening is quicker.
+0.0.66 (29 Dec 2026) - Retreat flags: ignoring more is asked at once
+- When a unit could ignore more flags than the module ignored for it (more support, a Dragon card), you are asked
+  at once: the retreat hexes and ignore choices start from the flags already ignored for you. No Undo needed.
+- When nothing more could be ignored, nothing is asked.
 ```
 
 ### Materials in the module
@@ -48,7 +45,7 @@ Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the 
 
 **Data resources:** `ccsbue/i18n (.properties)` 21; `ccsbue/scenarios (.tsv)` 2; `ccsbue/scenarios (.txt)` 104
 
-**Translations (keys per language):** da 2160, de 2160, en 1733, es 2160, fr 2160, it 2160, ja 2160, ko 2160, nl 2160, pl 2160, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2160
+**Translations (keys per language):** da 2161, de 2161, en 1734, es 2161, fr 2161, it 2161, ja 2161, ko 2161, nl 2161, pl 2161, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2161
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 52 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 

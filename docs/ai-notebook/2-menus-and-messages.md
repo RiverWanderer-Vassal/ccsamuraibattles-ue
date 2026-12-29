@@ -1564,6 +1564,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.flags
 
 - {0} ignores {1|one:# flag|other:# flags}: retreating would have cost blocks. [ui.flags.auto]
+- {0} ignores at least {1|one:# flag|other:# flags}: retreating would cost blocks. You may ignore more. [ui.flags.autoMore]
 
 ## ui.flow
 
