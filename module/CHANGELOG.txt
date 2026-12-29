@@ -1,5 +1,10 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.61 (29 Dec 2026) - Find an opponent
+- Tools › Find an opponent… puts the battle on your board up online in a room of its own; the first player to come in
+  plays you. Stop looking at any time.
+- The Sekigahara (East of Mt. Nangu) FAQ answers are credited as the page gives them: Mark-McG, commandsandcolors.net.
+
 0.0.60 (29 Dec 2026) - Start here; scenario FAQ; opponent's moves shown in order; sharper pictures
 - Start here (Start Screen): a first battle chosen for you, with a hint at each step of your first game. Hints can be
   turned off, and the button stops glowing once you have played it.

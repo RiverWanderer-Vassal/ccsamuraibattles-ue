@@ -235,6 +235,50 @@ public class LobbyHarness {
       }
       log.println("RESULT OK"); Thread.sleep(800); Runtime.getRuntime().halt(0);
     }
+    if (role.equals("offer")) {   // Tools › Find an opponent (core Offer and Join): a battle here, offered in a room of its own; the first player in plays
+      SwingUtilities.invokeAndWait(() -> { try {
+        Method ng = CCSBUEModule.class.getDeclaredMethod("newGame"); ng.setAccessible(true); ng.invoke(m);
+        Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Bottom");
+        Method s = CCSBUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true); s.invoke(m, code, new TreeSet<String>());
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(2000); CCSBHarness.idle();
+      final List<String> ev = java.util.Collections.synchronizedList(new ArrayList<>());
+      Class<?> oc = Class.forName("ccsbue.vassal.OnlineOffer");
+      SwingUtilities.invokeAndWait(() -> { try {
+        Method ch = oc.getDeclaredMethod("channels"); ch.setAccessible(true);
+        @SuppressWarnings("unchecked") List<ccue.vassal.OfferChannel<ccsbue.engine.Scenario>> l = (List<ccue.vassal.OfferChannel<ccsbue.engine.Scenario>>) ch.invoke(null);
+        log.println("OFFER channels: " + l.size());
+        l.get(0).offer(m.game().scenario, 0, new ccue.vassal.OfferChannel.Listener() {
+          @Override public void opened(ccue.vassal.OfferChannel.Invitation i) { ev.add("opened"); log.println("OFFER opened room " + room(gm).getName()); }
+          @Override public void seated(String who) { ev.add("seated"); log.println("OFFER seated " + who); }
+          @Override public void begun() { ev.add("begun"); }
+          @Override public void failed(String why) { ev.add("failed"); log.println("OFFER failed " + why); }
+        });
+      } catch (Exception e) { e.printStackTrace(log); } });
+      long tw = System.currentTimeMillis();
+      while (System.currentTimeMillis() - tw < 90000 && !ev.contains("seated") && !ev.contains("failed")) Thread.sleep(300);
+      log.println("OFFER events " + ev);
+      log.println(ev.contains("opened") && ev.contains("seated") && !ev.contains("failed") ? "RESULT OK" : "RESULT FAIL");
+      Thread.sleep(3000); Runtime.getRuntime().halt(0);
+    }
+    if (role.equals("offerjoin")) {   // the other player: connect, go into the offered room ("<name>'s Game: <battle>"), the battle arrives
+      Method cn = Class.forName("ccsbue.vassal.Lobby").getDeclaredMethod("connect", Runnable.class); cn.setAccessible(true);
+      SwingUtilities.invokeAndWait(() -> { try { cn.invoke(null, (Runnable) () -> { }); } catch (Exception e) { e.printStackTrace(log); } });
+      Room got = null; long tw = System.currentTimeMillis();
+      while (got == null && System.currentTimeMillis() - tw < 60000) {
+        if (gm.getServer().isConnected()) for (Room r : ((ChatServerConnection) gm.getServer()).getAvailableRooms()) if (r != null && r.getName() != null && r.getName().contains("'s Game: ")) got = r;
+        Thread.sleep(500);
+      }
+      log.println("OFFERJOIN sees room: " + (got == null ? null : got.getName()));
+      if (got == null) { log.println("RESULT FAIL no room"); Runtime.getRuntime().halt(1); }
+      final Room r0 = got;
+      SwingUtilities.invokeAndWait(() -> { try { Method k = CCSBUEModule.class.getDeclaredMethod("skipVassalSidePrompt"); k.setAccessible(true); k.invoke(m); } catch (Exception e) { e.printStackTrace(log); } ((ChatServerConnection) gm.getServer()).setRoom(r0); });
+      tw = System.currentTimeMillis();
+      while (System.currentTimeMillis() - tw < 30000 && m.game() == null) Thread.sleep(300);
+      log.println("OFFERJOIN battle received " + (m.game() == null ? null : m.game().scenario.name));
+      log.println(m.game() != null ? "RESULT OK" : "RESULT FAIL");
+      Thread.sleep(3000); Runtime.getRuntime().halt(0);
+    }
     if (role.equals("email")) {   // New game › By email: started, and the first turn saved to send
       long before = System.currentTimeMillis();
       SwingUtilities.invokeAndWait(() -> { try {
