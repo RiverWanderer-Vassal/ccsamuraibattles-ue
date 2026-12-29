@@ -1344,7 +1344,9 @@ public final class GamePanel extends JPanel {
     });
     JMenuItem disc = item(I18n.t("ui.manual.discardRandom"), () -> act(manualAction("DISCARDR", tool.name())));
     corr.setEnabled(tool != null); mm.add(corr); mm.addSeparator();
-    for (JMenuItem it : new JMenuItem[] { roll, draw, take, disc }) { it.setEnabled(tool != null); mm.add(it); }
+    JMenuItem off = item(I18n.t("ui.manual.offBoardMenu"), () -> board.offBoard.toggle(this));   // core OffBoardPalette: drag a lost piece back
+    off.setToolTipText(I18n.t("ui.manual.offBoardMenuTip"));
+    for (JMenuItem it : new JMenuItem[] { roll, draw, take, disc, off }) { it.setEnabled(tool != null); mm.add(it); }
     for (Side s : Side.values()) {
       JMenuItem plus = item(I18n.t("ui.manual.bannerPlus", I18n.side(g, s)), () -> act(manualAction("BANNERS", s.name(), String.valueOf(g.banners(s) + 1))));
       JMenuItem minus = item(I18n.t("ui.manual.bannerMinus", I18n.side(g, s)), () -> act(manualAction("BANNERS", s.name(), String.valueOf(Math.max(0, g.banners(s) - 1)))));
@@ -1658,12 +1660,18 @@ public final class GamePanel extends JPanel {
       while (gr.getFontMetrics(f).stringWidth(t) > w && f.getSize2D() > min) f = f.deriveFont(f.getSize2D() - 0.5f);
       return f;
     }
-    String clip(Graphics2D gr, String t, int w) {
-      FontMetrics fm = gr.getFontMetrics();
-      if (fm.stringWidth(t) <= w) return t;
-      while (t.length() > 1 && fm.stringWidth(t + "…") > w) t = t.substring(0, t.length() - 1);
-      return t.trim() + "…";
-    }
+  }
+  /** Text in a fixed place: type made smaller down to 7 pt, then wrapped onto more lines kept round the baseline y (core
+   *  TextFit, standard "Wrap, never truncate"); centred in x..x+w, or from x. */
+  static void wrapText(Graphics2D gr, String t, int x, int w, int y, boolean centre) {
+    if (t == null) return;
+    Font f0 = gr.getFont();
+    while (gr.getFontMetrics().stringWidth(t) > w && gr.getFont().getSize2D() > 7) gr.setFont(gr.getFont().deriveFont(gr.getFont().getSize2D() - 0.5f));
+    FontMetrics fm = gr.getFontMetrics();
+    java.util.List<String> ls = ccue.ui.TextFit.lines(fm, t, Math.max(1, w));
+    int lh = Math.max(1, fm.getAscent() + fm.getDescent() - 2), y0 = y - (ls.size() - 1) * lh / 2;
+    for (int i = 0; i < ls.size(); i++) { String l = ls.get(i); gr.drawString(l, centre ? x + (w - fm.stringWidth(l)) / 2 : x, y0 + i * lh); }
+    gr.setFont(f0);
   }
   static String phaseText(Game g) {
     switch (g.phase()) { case CARD: case ORDER: case MOVE: case COMBAT: case END: return I18n.t("ui.panel.phase." + g.phase().name()); default: return ""; }
@@ -1978,11 +1986,7 @@ public final class GamePanel extends JPanel {
       if (gr.getFontMetrics().stringWidth(t) > w - 4) drawFitIn(gr, t, x, w, y); else gr.drawString(t, x + (w - gr.getFontMetrics().stringWidth(t)) / 2, y);
       gr.setFont(f);
     }
-    void drawFitIn(Graphics2D gr, String t, int x, int w, int y) {
-      FontMetrics fm = gr.getFontMetrics(); String u = t;
-      while (fm.stringWidth(u) > w - 6 && u.length() > 2) u = u.substring(0, u.length() - 2) + "…";
-      gr.drawString(u, x + (w - fm.stringWidth(u)) / 2, y);
-    }
+    void drawFitIn(Graphics2D gr, String t, int x, int w, int y) { wrapText(gr, t, x + 3, w - 6, y, true); }
     void drawCard(Graphics2D gr, Rectangle r, BufferedImage im, boolean hot, boolean sel) {
       gr.setColor(new Color(0, 0, 0, 90)); gr.fillRoundRect(r.x + 3, r.y + 3, r.width, r.height, 7, 7);
       if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
@@ -2170,13 +2174,11 @@ public final class GamePanel extends JPanel {
       gr.setColor(new Color(0, 0, 0, 200)); gr.fillRoundRect(bx, by, tw, 16, 8, 8);
       gr.setColor(Color.WHITE); gr.drawString(t, bx + 4, by + 12);
     }
-    /** Text that fits its width: smaller type, then cut with "…". */
+    /** Text that fits its width: smaller type, then wrapped (core TextFit: wrap, never truncate). */
     void label(Graphics2D gr, String t, int x, int y, int w) {
       Font f = new Font("SansSerif", Font.BOLD, 10); gr.setFont(f);
       while (gr.getFontMetrics().stringWidth(t) > w && gr.getFont().getSize2D() > 8) gr.setFont(gr.getFont().deriveFont(gr.getFont().getSize2D() - 0.5f));
-      FontMetrics fm = gr.getFontMetrics();
-      if (fm.stringWidth(t) > w) { while (t.length() > 1 && fm.stringWidth(t + "…") > w) t = t.substring(0, t.length() - 1); t = t + "…"; }
-      gr.drawString(t, x, y);
+      wrapText(gr, t, x, w, y, false);
     }
   }
 }

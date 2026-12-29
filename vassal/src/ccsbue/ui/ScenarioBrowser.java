@@ -638,6 +638,14 @@ public final class ScenarioBrowser extends JPanel {
     return k;
   }
 
+  /** Start here's battle step (core StartHere): this battle picked, a side at random, against the computer, here. */
+  public void firstBattle(String code) {
+    for (Scenario s : all) if (s.code.equals(code)) { selected = s; break; }
+    rebuild();
+    JRadioButton rnd = sideButtons.get(RANDOM); if (rnd != null) rnd.doClick();
+    if (opponent.getItemCount() > 1) opponent.setSelectedIndex(1);
+    JRadioButton here = whereButtons.get(HERE); if (here != null) here.doClick();
+  }
   void select(Scenario s) {
     selected = s; soloEnable(); seatsEnable(); optionalEnable();
     updateStart();

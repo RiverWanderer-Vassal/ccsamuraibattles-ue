@@ -42,6 +42,8 @@ public final class BattleNotes {
     sb.append("<h3>").append(I18n.t("ui.notes.specialRules")).append("</h3>");
     if (sc.specialRules.isEmpty()) sb.append(I18n.t("ui.notes.none"));
     else { sb.append("<ul>"); for (int i = 1; i <= sc.specialRules.size(); i++) sb.append("<li>").append(esc(t.scenarioPart(sc, "rule." + i))).append("</li>"); sb.append("</ul>"); }
+    sb.append(ccue.ui.RuleTags.faqHtml(I18n.t("ui.notes.faq"), sc.faqs, i -> esc(t.scenarioPart(sc, "faq." + i)),   // the scenario's FAQ, after its special rules (core RuleTags.faqHtml)
+        (a, d) -> esc(d.isEmpty() ? a : I18n.t("ui.notes.faqBy", a, d))));
     // the historical background from the scenario's page on commandsandcolors.net (as CCN UE; Mark, 4 Nov 2026)
     String hist = Scenarios.notes(sc.code).trim();
     if (!hist.isEmpty()) {

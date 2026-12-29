@@ -86,14 +86,14 @@ public final class Magnifier {
   }
   public static JComponent card(BufferedImage im, int w) {
     int h = im.getHeight() * w / im.getWidth();
-    return frame(new JLabel(new ImageIcon(im.getScaledInstance(w, h, Image.SCALE_SMOOTH))));
+    return frame(new JLabel(ccue.ui.SharpIcon.of(im, w, h)));
   }
   /** Large sticker(s) beside an HTML description. */
   public static JComponent piece(BufferedImage unit, BufferedImage leader, String html) {
     JPanel p = new JPanel(new BorderLayout(10, 0)); p.setOpaque(false);
     JPanel imgs = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0)); imgs.setOpaque(false);
-    if (unit != null) imgs.add(new JLabel(new ImageIcon(unit.getScaledInstance(unit.getWidth() * 2, unit.getHeight() * 2, Image.SCALE_SMOOTH))));
-    if (leader != null) imgs.add(new JLabel(new ImageIcon(leader.getScaledInstance(leader.getWidth() * 3 / 2, leader.getHeight() * 3 / 2, Image.SCALE_SMOOTH))));
+    if (unit != null) imgs.add(new JLabel(ccue.ui.SharpIcon.of(unit, unit.getWidth() * 2, unit.getHeight() * 2)));
+    if (leader != null) imgs.add(new JLabel(ccue.ui.SharpIcon.of(leader, leader.getWidth() * 3 / 2, leader.getHeight() * 3 / 2)));
     if (unit != null || leader != null) p.add(imgs, BorderLayout.WEST);
     JLabel t = new JLabel(html); t.setFont(new Font("SansSerif", Font.PLAIN, 13)); t.setVerticalAlignment(SwingConstants.TOP);
     p.add(t, BorderLayout.CENTER);

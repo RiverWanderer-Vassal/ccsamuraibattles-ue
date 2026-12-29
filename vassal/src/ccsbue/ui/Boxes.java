@@ -41,11 +41,11 @@ public final class Boxes {
   public static JLabel coverLabel(Box b, int h) {
     JLabel l = new JLabel();
     BufferedImage im = b.cover();
-    if (im != null) l.setIcon(new ImageIcon(im.getScaledInstance(im.getWidth() * h / im.getHeight(), h, Image.SCALE_SMOOTH)));
+    if (im != null) l.setIcon(ccue.ui.SharpIcon.high(im, h));   // sharp on scaled screens (core SharpIcon)
     else l.setText(b.title());
     l.setToolTipText(I18n.t("ui.box.open", b.title()));
     l.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-    l.addMouseListener(new MouseAdapter() { @Override public void mouseClicked(MouseEvent e) { open(b); } });
+    ccue.ui.Clicks.on(l, () -> open(b));   // a click is never lost (core Clicks)
     return l;
   }
 
