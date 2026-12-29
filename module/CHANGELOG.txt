@@ -1,5 +1,20 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.34 (29 Dec 2026) - One folder for every game, and Help › Privacy
+- Your games now live in Documents/C&C Ultimate Edition for Vassal/Samurai Battles, beside the other C&C Ultimate
+  Edition games (Mark, 24 Nov 2026). The first time the module starts, everything in the old Documents/CCSBUE Logs is
+  moved there; nothing is ever overwritten or deleted, and the chat says what moved and anything that stayed behind.
+- Each game's log is named after the battle, the players and the game's key, the same on both computers, e.g.
+  "CCSBG01-AnnVsBob-3fa2c1/", with later sessions of the same game beside it (-2, -3…). A seat still open when the log
+  was named takes the player's name once they sit down. Older "Game NNN" logs keep their names (CCN's standard).
+- Help › Privacy… opens on "Privacy in short", with Full details (core PrivacyNotice).
+- A finished game's log no longer carries Vassal's roster lines with the players' passwords: each is replaced with the
+  side taken (core RosterScrub). Never touched while the game is in progress.
+- No window of the module stays above another program's (core WindowRules).
+- Test reports include how quickly the screen answered each kind of click (core ClickLatency).
+- Under the hood: every look into Vassal's hidden parts goes through core's one door (VassalHooks), and the optional
+  start-up steps (Discord status, tours, Quick setup, Help menu, Dock icon) can no longer stop the module loading.
+
 0.0.33 (29 Dec 2026) - Up to date with the shared core
 - Quick setup's "How much should the module do for you?" has three answers: Hands on, Standard and Full auto (Assisted
   is gone; a saved Assisted reads as Full auto). At Full auto a double-click on a unit still ends the phase, but asks

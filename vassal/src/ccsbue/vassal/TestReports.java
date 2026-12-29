@@ -165,7 +165,7 @@ final class TestReports {
     f.put("scenario", g.scenario.name + (g.scenario.date == null || g.scenario.date.isEmpty() ? "" : " - " + g.scenario.date) + (code.isEmpty() ? "" : " (" + code + ")"));
     f.put("environment", BugReports.environment());
     f.put("game-state", BugReports.state(null) + "\nOptions: " + new java.util.TreeSet<>(g.options()));
-    f.put("debug", ccsbue.ui.GamePanel.debugText(g));
+    f.put("debug", ccsbue.ui.GamePanel.debugText(g) + "\n\nClick answers (core ClickLatency: kind, count, median, 95%, worst):\n" + ccue.ui.ClickLatency.report());
     f.replaceAll((k, v) -> v == null ? null : TestReport.scrub(v));
     Map<String, String> names = names(m, g);
     f.replaceAll((k, v) -> v == null ? null : anon(v, names));
@@ -231,9 +231,8 @@ final class TestReports {
     List<String> out = new ArrayList<>();
     try {
       VASSAL.build.module.Chatter ch = GameModule.getGameModule().getChatter();
-      java.lang.reflect.Field fp = VASSAL.build.module.Chatter.class.getDeclaredField("conversationPane");
-      fp.setAccessible(true);
-      javax.swing.text.JTextComponent pane = (javax.swing.text.JTextComponent) fp.get(ch);
+      javax.swing.text.JTextComponent pane = ccue.vassal.VassalHooks.chatPane(ch);   // core's one door to Vassal's internals (v0.91.0)
+      if (pane == null) return out;
       javax.swing.text.Document d = pane.getDocument();
       for (String s : d.getText(0, d.getLength()).split("\\R")) { s = s.trim(); if (!s.isEmpty()) out.add(s); }
     } catch (Exception | Error ignored) { }

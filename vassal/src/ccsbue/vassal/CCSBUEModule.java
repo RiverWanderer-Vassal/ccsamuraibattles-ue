@@ -52,7 +52,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.33";
+  public static final String VERSION = "0.0.34";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
@@ -262,6 +262,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   @Override public void addTo(Buildable parent) {
     instance = this;
+    AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };   // the log's name (CCN's standard; core LogNames)
+    ccue.ui.ClickLatency.install();   // every click and key timed to the screen's answer, by control (core v0.34.0; shown in test reports)
+    ccue.ui.WindowRules.install();   // no window of the module ever stays above another program's (core v0.31.0; Mark, 21 Nov 2026)
     BugReports.install();   // errors in this module's code come to its own issue form first (VASSAL 3.8 bug handlers)
     GameModule gm = GameModule.getGameModule();
     // text bundles and scenarios live in the module archive (VASSAL's class loader does not serve them as resources)
@@ -280,7 +283,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       if (sound) try { return gm.getDataArchive().getInputStream("sounds/" + name); } catch (IOException e) { /* an older module: images/ */ }
       try { return gm.getDataArchive().getInputStream("images/" + name); } catch (IOException e) { return null; }
     });
-    migratePrefs(gm);   // settings carried over from the module's old name (core v0.6.4 names)
+    ccue.vassal.VassalHooks.guard("old settings", () -> migratePrefs(gm));   // settings carried over from the module's old name (core v0.6.4 names)
     ccue.vassal.HangWatch.start("CCSB UE " + VERSION, () -> AutoLog.folder("x").getParentFile());   // a stalled screen writes "hang <time>.txt" to the logs folder (core v0.8.0)
     holder = new JPanel(new CardLayout());
     holder.setMinimumSize(new Dimension(300, 200));
@@ -289,7 +292,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     JComponent chat = gm.getChatter();
     // the chat indexed with the game's position ("t3.57": turn, action) and saved beside the game's log (core ChatLog;
     // Mark, 30 Nov 2026: "Error reporting and chat logging is key to module development")
-    startDiscord();   // the player's Discord status: "Playing Vassal · C&C Samurai Battles · Nagashino (1575)" (core UeDiscordStatus)
+    ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Samurai Battles · Nagashino (1575)" (core UeDiscordStatus)
     ccue.vassal.ChatLog.position = () -> game == null ? null : "t" + game.turn() + "." + game.historySize();
     if (chat != null) ccue.vassal.ChatLog.install(chat);
     if (chat != null) {
@@ -330,7 +333,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       Runnable ap = () -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, Arrays.asList(an).indexOf(ac.getValueString()))]));
       ap.run(); ac.addPropertyChangeListener(e -> ap.run());
     }
-    Tours.register(gm);
+    ccue.vassal.VassalHooks.guard("tours", () -> Tours.register(gm));
     ccsbue.ui.GamePanel.debugHeader = () -> BugReports.environment();   // the debug details start with the module and computer
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
       if (System.getProperty("ccsbue.diceUrl") != null) DiceService.url = System.getProperty("ccsbue.diceUrl");   // the module's own test setting (core reads -Dccue.diceUrl)
@@ -375,13 +378,13 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       new javax.swing.Timer(4000, e -> announceGuest()).start();
     } else computerSeatSetUp(gm);   // play against the computer (core v0.7.0 computer seat), when a computer player is here
     AutoLog.quietPrompts();   // games are logged automatically: no "Start new logfile?" question
-    quickStart(gm);
+    ccue.vassal.VassalHooks.guard("quick start", () -> quickStart(gm));
     SwingUtilities.invokeLater(() -> {
       VASSAL.build.module.ServerConnection sv = gm.getServer();
       if (sv != null) sv.addPropertyChangeListener(VASSAL.build.module.ServerConnection.CONNECTED, ev -> SwingUtilities.invokeLater(this::updateRetire));
       updateRetire();
     });
-    addHelpMenu();
+    ccue.vassal.VassalHooks.guard("Help menu", this::addHelpMenu);   // optional start-up steps never stop the module loading (core v0.91.0)
     JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids"));
     aids.setToolTipText(I18n.t("ui.module.playerAidsTip"));
     PlayerAids.game = () -> game;
@@ -406,7 +409,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     try {
       if (cp.getTopLevelAncestor() == null) sc.toggleVisible();
       VASSAL.tools.swing.SplitPane sp = null;
-      try { java.lang.reflect.Field f = VASSAL.chat.ui.ChatServerControls.class.getDeclaredField("splitPane"); f.setAccessible(true); sp = (VASSAL.tools.swing.SplitPane) f.get(sc); } catch (Exception e) { }
+      javax.swing.JSplitPane js = ccue.vassal.VassalHooks.chatSplit(sc);   // core's one door to Vassal's internals (v0.91.0)
+      if (js instanceof VASSAL.tools.swing.SplitPane) sp = (VASSAL.tools.swing.SplitPane) js;
       if (sp != null) {
         sp.showRight();
         final VASSAL.tools.swing.SplitPane split = sp;
@@ -521,6 +525,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuReportIssue")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { BugReports.reportManually(); }
     }));
+    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.privacy.menu")) {   // core PrivacyNotice: "Privacy in short", then Full details
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccue.ui.PrivacyNotice.show(GameModule.getGameModule().getPlayerWindow(), I18n::t); }
+    }));
     if (Edition.GUEST) mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(ccue.ui.GuestIntro.t((k, a) -> I18n.has(k) ? I18n.t(k, a) : null, "intro.menu")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { showGuestWelcome(null); }   // the Guest welcome again (core GuestIntro)
     }));
@@ -528,7 +535,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // application menu's; elsewhere the last item of Help, in place of About VASSAL, core v0.87.0)
     ccue.vassal.ModuleAbout.install(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE"), () -> { if (Edition.GUEST) showGuestScreen(); else showAbout(); });
     // the module's own Dock icon (core DockIcon, standards "The module's own Dock icon"; Mark, 8 Dec 2026): images/ue_tile.png
-    ccue.vassal.DockIcon.install();
+    ccue.vassal.VassalHooks.guard("Dock icon", ccue.vassal.DockIcon::install);
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.panel.copyDebug")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) {
         if (game != null) java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(ccsbue.ui.GamePanel.debugText(game)), null);
@@ -688,8 +695,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
    */
   void quickStart(GameModule gm) {
     try {
-      java.lang.reflect.Field f = GameModule.class.getDeclaredField("wizardSupport"); f.setAccessible(true);
-      f.set(gm, new VASSAL.build.module.WizardSupport() {
+      ccue.vassal.VassalHooks.set(gm, "VASSAL.build.GameModule", "wizardSupport", new VASSAL.build.module.WizardSupport() {
         @Override public void showWelcomeWizard() {
           if (!ViewOptions.on(ViewOptions.Opt.QUICK_START)) { super.showWelcomeWizard(); return; }
           gm.getPlayerWindow().setVisible(true);
@@ -734,8 +740,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         if (!f.exists() || f.equals(now)) continue;
         Properties p = new Properties();
         try (FileInputStream in = new FileInputStream(f)) { p.load(in); }
-        java.lang.reflect.Field sv = VASSAL.preferences.Prefs.class.getDeclaredField("storedValues"); sv.setAccessible(true);
-        Properties stored = (Properties) sv.get(prefs);
+        Properties stored = ccue.vassal.VassalHooks.storedPrefs(prefs);
+        if (stored == null) return;
         for (String k : p.stringPropertyNames()) {
           VASSAL.configure.Configurer c = prefs.getOption(k);
           if (c != null) c.setValue(p.getProperty(k)); else stored.setProperty(k, p.getProperty(k));
@@ -749,9 +755,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   void updateRetire() {
     GameModule gm = GameModule.getGameModule();
     try {
-      java.lang.reflect.Field f = PlayerRoster.class.getDeclaredField("retireButton"); f.setAccessible(true);
       for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) {
-        Object b = f.get(r);
+        Object b = ccue.vassal.VassalHooks.retireButton(r);
         if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); gm.getToolBar().repaint(); }
       }
     } catch (Exception e) { /* leave it as VASSAL shows it */ }
@@ -1407,7 +1412,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));   // the opening deal travels with it
     showGame();
     String ln = logName();
-    SwingUtilities.invokeLater(() -> AutoLog.begin(ln, false));   // every game is logged (Documents/CCSBUE Logs)
+    SwingUtilities.invokeLater(() -> AutoLog.begin(ln, false));   // every game is logged (Documents/C&C Ultimate Edition for Vassal/Samurai Battles)
     if (emailNext) { emailNext = false; SwingUtilities.invokeLater(this::saveForEmail); }
   }
 
@@ -1996,6 +2001,25 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (m != null) return m;
     Decision d = game.decision();
     return d != null && d.side != null ? d.side : game.active();
+  }
+  /** The game's key (CCN's standard, Mark 16 Nov 2026): six hex digits of SHA-256 of its first action (the opening deal
+   *  with its options and seed), the same on every player's computer, in its log's name. "" before the start. */
+  static String gameKey(Game g) {
+    String first = g == null ? "" : g.firstStep();
+    if (first.isEmpty()) return "";
+    try {
+      byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(first.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      StringBuilder h = new StringBuilder(); for (int i = 0; i < 3; i++) h.append(String.format("%02x", d[i]));
+      return h.toString();
+    } catch (java.security.NoSuchAlgorithmException e) { return ""; }
+  }
+  /** A side's player as the log's name gives it: the computer as VarRobot, else the player who took the side, or "Open". */
+  String logPlayer(Side s) {
+    if (game == null) return "Open";
+    ccue.seat.SeatPlayers.Choice c = ccue.seat.SeatPlayers.choice(game.options());
+    if (c != null && s.name().equals(c.side)) return "VarRobot";
+    String n = playerName(s);
+    return n == null || n.trim().isEmpty() ? "Open" : n;
   }
   @Override public String playerName(Side s) {
     String any = null;
