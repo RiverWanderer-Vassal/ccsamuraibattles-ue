@@ -1,5 +1,12 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.44 (29 Dec 2026) - Films made the way every Ultimate Edition module makes them
+- Make the video now uses the film maker shared by all the Ultimate Edition modules: a title card (the battle, its
+  date, the armies, what it takes to win, the scenario's author, when and who played), every move, volley and lost
+  block played out at its real speed with its sounds, the battle log running on below the battlefield, then the result
+  with each side's losses and the credits. Films are made at 1440p. There is no period music for Samurai Battles yet,
+  so the film has its battle sounds only.
+
 0.0.43 (29 Dec 2026) - Moves along their real route; hidden hands built in (switched off for now)
 - Hidden hands, as Ancients and Neptune have them: with online dice the Command cards are dealt online, so neither
   computer holds the other player's hand, and the hands are shown at the end, checked against the cards as dealt.

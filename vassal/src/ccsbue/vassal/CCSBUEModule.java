@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.43";
+  public static final String VERSION = "0.0.44";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1958,7 +1958,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     File base = new File(dir, name.replaceAll("[\\\\/:*?\"<>|]", "-") + " " + new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm").format(new java.util.Date()));
     String vmod = GameModule.getGameModule().getDataArchive().getName();
     List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(),
-        "-Xmx1500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dsegments=" + spec,
+        "-Xmx2500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dsegments=" + spec,
         "-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccsbue.ui.GameFilm", gameFile.getPath(), base.getPath()));
     // core v0.100.0 FilmProgress: "Making Video for Vassal: <battle>", the caption above the bar, Stop beside it
     final Process[] running = { null };
@@ -2046,7 +2046,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     File dir = new File(new File(logDir, "Reports"), (name + " " + level + " " + stamp).replaceAll("[\\\\/:*?\"<>|]", "-"));
     String vmod = GameModule.getGameModule().getDataArchive().getName();
     List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(),
-        "-Xmx1500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dreport=" + level, "-Dvideo=" + (video && GameFilm.available() ? "full" : "none"), "-Dversion=" + VERSION));
+        "-Xmx2500m", "-Djava.awt.headless=true", "-Dccsbue.vmod=" + vmod, "-Dreport=" + level, "-Dvideo=" + (video && GameFilm.available() ? "full" : "none"), "-Dversion=" + VERSION));
     if (players != null) cmd.add("-Dplayers=" + players);
     if (log != null && log.isFile()) cmd.add("-Dvlog=" + log.getPath());
     if (ret != null) cmd.add("-Dreturn=" + ret.getPath());
