@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.41";
+  public static final String VERSION = "0.0.42";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -616,6 +616,17 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** Help (as CCN UE, Mark 10–13 Nov 2026): Player Aids, Battle notes, the Community links in a menu of their own,
    *  Report an issue, and About (which holds the credits, buying the game and the licence). Copy debug details is on
    *  More…, and Rules › (core RuleBooks). */
+  /** Mark's CCSB notebooks once he makes them public: none built in, so the links come only from ai/notebooks.json. */
+  static final ccue.vassal.AiNotebooks AI_NOTEBOOKS = new ccue.vassal.AiNotebooks("ccsb", java.util.Map.of()).refresh();
+  /** The line Ask AI copies: the game, the scenario, and whose turn and phase it is. */
+  String aiContext() {
+    Game g = game;
+    if (g == null || g.scenario == null) return I18n.t("ui.askNb.contextNone");
+    String sc = g.scenario.name + (g.scenario.date == null || g.scenario.date.isEmpty() ? "" : " (" + g.scenario.date + ")");
+    if (g.phase() == Game.Phase.OVER) return I18n.t("ui.askNb.contextOver", sc);
+    String side = g.sideName(g.active());
+    return I18n.t("ui.askNb.context", sc, side == null ? "" : side, g.turn(), I18n.t("ui.panel.phase." + g.phase()));
+  }
   void addHelpMenu() {
     VASSAL.tools.menu.MenuManager mm = VASSAL.tools.menu.MenuManager.getInstance();
     SwingUtilities.invokeLater(this::addToolsMenu);
@@ -632,6 +643,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
         .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
     if (rules != null) mm.addToSection("Documentation.Module", rules);
+    // Help › Ask AI, just after Rules › (core AiNotebooks, standard "Ask AI", as CCA UE and CCN UE): the AI notebook for the
+    // rules and for using the module, with a line saying what is being played copied to paste. Links from
+    // vassal-module-issues ai/notebooks.json ("ccsb"); none built in.
+    mm.addToSection("Documentation.Module", AI_NOTEBOOKS.menu(k -> I18n.t("ui." + k), () -> null, this::aiContext));
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.colours.menu")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccsbue.ui.BoardColours.show(GameModule.getGameModule().getPlayerWindow()); }
     }));

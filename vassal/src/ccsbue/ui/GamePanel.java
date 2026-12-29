@@ -179,6 +179,13 @@ public final class GamePanel extends JPanel {
       if (GAME_VIEW_OPTS.contains(o) || ViewOptions.setupOnly(o) || ViewOptions.PARENT.containsKey(o)) continue;   // sub-options come under their parent
       m.add(optionItem(o, false));
       for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) if (e.getValue() == o) m.add(optionItem(e.getKey(), true));
+      if (o == ViewOptions.Opt.BATTLE_CLOSEUP) {   // its style, a sub-option (core CloseUpCamera, as CCA UE)
+        JMenu cm = new JMenu(SUB_MARK + I18n.t("ui.closeUpStyle")); ButtonGroup cg = new ButtonGroup();
+        for (String st : ViewOptions.CLOSEUP_STYLES) { JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.closeUpStyle." + st), st.equals(ViewOptions.closeUpStyle())); it.addActionListener(ev -> ViewOptions.setCloseUpStyle(st)); cg.add(it); cm.add(it); }
+        cm.setToolTipText(tipHtml(I18n.t("ui.closeUpStyleTip")));
+        cm.setEnabled(ViewOptions.on(o));
+        m.add(cm);
+      }
     }
   }
   static final String SUB_MARK = "\u2514 ";

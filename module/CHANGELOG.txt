@@ -1,5 +1,12 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.42 (29 Dec 2026) - Close-up styles and Ask AI
+- Battle close-up styles (Display › Battle close-up › Close-up style): with the blocks view, the map stays as it is and
+  each fight is shown beside it as two pictures (one by each unit, clear of the dice), a duel panel, or a circle; or
+  the map zooms in, as before. With figures the map always zooms in. No close-up on the tilted battlefield.
+- Help › Ask AI: opens an AI notebook for the rules or for using the module in your browser, and copies a line saying
+  what you are playing to paste ahead of your question. The Samurai Battles notebooks are not linked yet.
+
 0.0.41 (29 Dec 2026) - Tilted battlefield fixes
 - With the tilted battlefield, the battle close-up now frames the two units as you see them, and the combat window
   follows the pointer when you drag it.
