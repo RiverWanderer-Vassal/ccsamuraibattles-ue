@@ -1,5 +1,18 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.50 (29 Dec 2026) - Redo, end-of-step warnings and a new game-over window
+- Battle names, dates, special rules and army names now appear in the chosen language.
+- Built on the shared Ultimate Edition core v0.123.0.
+- Undo and Redo sit side by side as arrows. Redo puts back a step you took back (Cmd/Ctrl+Shift+Z or Ctrl+Y), until
+  you play something new.
+- The button that ends a step now says what is left, for example "Finish combat: 2 units can still battle", with a red
+  mark while anything could still act.
+- The game-over window is the one every Ultimate Edition module now shares: Play again, Swap sides (Match) and Save and
+  exit. Match tie-breaks gain "Objective banners" (banners won from objectives), which you can turn on or off.
+- Beside each game log the module now keeps the battle log as plain text, the computer player's reasons for its moves
+  and a record of any steps taken back, which makes a report clearer.
+- Finished game logs were checked again: they hold no player passwords.
+
 0.0.49 (29 Dec 2026) - Classic games end with their winner
 - Importing a game from the classic module: a unit the classic game destroyed in its last turn now gives the Victory
   Banner the rules give for it. Classic players often stopped without setting the winning banner, so such games came

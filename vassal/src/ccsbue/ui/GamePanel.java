@@ -78,7 +78,17 @@ public final class GamePanel extends JPanel {
   int selectedPos = -1;
   int tourStep = -1; boolean tourShown, wasSetOut;
   final JButton sideButton = new ccue.ui.ReadableButton(I18n.t("ui.panel.changeSide"));
-  final JButton undo = new ccue.ui.ReadableButton(I18n.t("ui.panel.undo"));
+  /** Undo and Redo as core's pair of turning arrows, their hovers saying what each would do (core UndoRedo; standards
+   *  "Undo and Redo"). */
+  final ccue.ui.UndoRedo undoRedo = new ccue.ui.UndoRedo(new ccue.ui.UndoRedo.Host() {
+    public boolean canUndo() { Game g = c.game(); return g != null && g.historySize() > 1 && !g.lastStepRevealed() && c.undoHint() == null; }
+    public String undoWhyNot() { Game g = c.game(); return g == null ? null : g.lastStepRevealed() ? I18n.t("ui.panel.noUndo") : c.undoHint(); }
+    public void requestUndo() { if (!FrontDoor.suppressed(undo)) c.requestUndo(); }
+    public boolean canRedo() { return c.redoSteps() > 0; }
+    public int redoSteps() { return c.redoSteps(); }
+    public void requestRedo() { c.requestRedo(); }
+  }, I18n::t);
+  final JButton undo = undoRedo.undo;
   /** Reset, beside Undo (Back): this phase's steps, or the previous phase's when this one has just begun (core
    *  standards "Back and Reset"; Mark, 3 Dec 2026). */
   final JButton reset = new ccue.ui.ReadableButton(I18n.t("ui.reset.name"));
@@ -215,7 +225,6 @@ public final class GamePanel extends JPanel {
     JButton notes = new ccue.ui.ReadableButton(I18n.t("ui.panel.battleNotes")); notes.addActionListener(e -> BattleNotes.show(this, c.game()));
     JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids")); aids.addActionListener(e -> PlayerAids.toggle(this));   // Battle Notes is its first tab
     sideButton.addActionListener(e -> { c.changeSide(); refresh(); });
-    undo.addActionListener(e -> c.requestUndo());
     reset.addActionListener(e -> resetPhase());
     { // the keyboard standard (cc-ue-core v0.8.0, Mark 13 Nov 2026): Undo on Ctrl+Z (Cmd+Z on a Mac) and PgUp, Player
       // Aids on Esc; nothing else (PgDn is VASSAL's, stepping forward through a log)
@@ -223,6 +232,14 @@ public final class GamePanel extends JPanel {
       im.put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, (GraphicsEnvironment.isHeadless() ? InputEvent.CTRL_DOWN_MASK : Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx())), "ccsbueUndo");
       im.put(KeyStroke.getKeyStroke(KeyEvent.VK_PAGE_UP, 0), "ccsbueUndo");
       am.put("ccsbueUndo", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (!FrontDoor.suppressed(undo)) undo.doClick(); } });
+      int menu = GraphicsEnvironment.isHeadless() ? InputEvent.CTRL_DOWN_MASK : Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();   // Redo: Ctrl+Y, Cmd+Shift+Z, PgDn while there is something to put back
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, menu | InputEvent.SHIFT_DOWN_MASK), "ccsbueRedo");
+      if (menu != InputEvent.META_DOWN_MASK) im.put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, menu), "ccsbueRedo");
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_PAGE_DOWN, 0), "ccsbueRedo");
+      am.put("ccsbueRedo", new AbstractAction() {
+        @Override public void actionPerformed(ActionEvent e) { if (c.redoSteps() > 0) c.requestRedo(); }
+        @Override public boolean isEnabled() { return c != null && c.redoSteps() > 0; }   // else Page Down stays Vassal's (the next step through a log)
+      });
       im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), "ccsbueComment");   // a comment on the last action (test reports; Mark, 16 Nov 2026)
       am.put("ccsbueComment", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (comment != null) comment.run(); } });
     }
@@ -328,7 +345,7 @@ public final class GamePanel extends JPanel {
       m.show(display, 0, -m.getPreferredSize().height);
     });
     // three rows (as CCM): Undo | Reset, Player Aids | Display, More: each button at half width, so no label is cut
-    JPanel ur = new JPanel(new GridLayout(1, 2, 4, 0)); ur.setOpaque(false); ur.add(undo); ur.add(reset);
+    JPanel ur = new JPanel(new GridLayout(1, 2, 4, 0)); ur.setOpaque(false); ur.add(undoRedo.pair()); ur.add(reset);
     JPanel ad = new JPanel(new GridLayout(1, 2, 4, 0)); ad.setOpaque(false); ad.add(aids); ad.add(display);
     p.add(ur); p.add(ad); p.add(more);   // no separate Battle Notes button: it is a tab of Player Aids
     return p;
@@ -607,7 +624,7 @@ public final class GamePanel extends JPanel {
     // buttons by role (#30): never relevant to this role → hidden; this role's but not now → greyed, the hover says why
     boolean obs = c.isObserver();
     flip.setVisible(obs); FrontDoor.available(flip, obs, null); flip.setToolTipText(I18n.t("ui.panel.flipTip"));
-    undo.setVisible(!obs); reset.setVisible(!obs); banner.setVisible(!obs); concede.setVisible(!obs);
+    undo.setVisible(!obs); undoRedo.redo.setVisible(!obs); reset.setVisible(!obs); banner.setVisible(!obs); concede.setVisible(!obs);
     FrontDoor.available(banner, g.historySize() > 0, null);
     Side cs = c.viewSide();
     boolean mayConcede = g.historySize() > 0 && g.phase() != Game.Phase.OVER && c.canAct(cs) && c.canSeeHand(cs);
@@ -623,8 +640,8 @@ public final class GamePanel extends JPanel {
     sideButton.setToolTipText(I18n.t("ui.panel.youArePlaying", c.sideLabel()));
     boolean revealed = g.lastStepRevealed();
     String notMine = revealed || g.historySize() <= 1 ? null : c.undoHint();
+    undoRedo.refresh(g.historySize(), lastStepLine(g));
     FrontDoor.available(undo, g.historySize() > 1 && !revealed && notMine == null, null);
-    undo.setToolTipText(revealed ? I18n.t("ui.panel.noUndo") : notMine != null ? notMine : I18n.t("ui.panel.undoTip"));
     refreshReset(g, notMine);
     refreshPrompt();
     hand.repaint(); table.repaint(); board.repaint(); leftBar.repaint(); rightBar.repaint();
@@ -1098,7 +1115,7 @@ public final class GamePanel extends JPanel {
         int n = 0; for (Piece p : g.pieces()) if ((p.ordered || p.detached) && p.side == d.side && !p.gone) n++;
         if (c.canFinish(d)) {
           boolean more = !d.pieces.isEmpty() && d.max != 0;   // units could still be ordered: Done gives them up
-          JButton done = endButton(I18n.t("ui.panel.doneOrdering", n), more, () -> act(new Action(Action.Type.ORDERS_DONE)));
+          JButton done = endButton(I18n.t("ui.panel.doneOrdering", n), more ? -1 : 0, null, () -> act(new Action(Action.Type.ORDERS_DONE)));
           done.setToolTipText(I18n.t("ui.panel.doneOrderingTip"));
           if (d.options.contains("MUST_ORDER")) FrontDoor.available(done, false, I18n.t("ui.panel.useDiceTip"));   // every die that can order must first
         }
@@ -1109,7 +1126,7 @@ public final class GamePanel extends JPanel {
       }
       case MOVE:
         if (board.selected != null && flashText == null) promptText.setText(I18n.t("ui.panel.moveHint", dp, I18n.piece(g, g.piece(board.selected))));
-        if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishMovement"), !d.pieces.isEmpty(), () -> { board.selected = null; act(new Action(Action.Type.MOVES_DONE)); }).setToolTipText(I18n.t("ui.panel.finishMovementTip"));
+        if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishMovement"), unitsOnly(g, d.pieces), "ui.panel.leftMove", () -> { board.selected = null; act(new Action(Action.Type.MOVES_DONE)); }).setToolTipText(I18n.t("ui.panel.finishMovementTip"));
         else readyButton(g, d);
         if (board.selected != null && g.canUnorder(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.unorder", I18n.piece(g, g.piece(id))), Role.DECLINE, () -> { board.selected = null; act(new Action(Action.Type.UNORDER, String.valueOf(id))); }); }
         if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), Role.OPTIONAL, () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }); }
@@ -1124,7 +1141,7 @@ public final class GamePanel extends JPanel {
         break;
       case COMBAT:
         if (board.selected != null && flashText == null) promptText.setText(I18n.t("ui.panel.combatHint", dp, I18n.piece(g, g.piece(board.selected))));
-        if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishCombat"), !d.pieces.isEmpty(), () -> { board.selected = null; act(new Action(Action.Type.COMBAT_DONE)); });
+        if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishCombat"), unitsOnly(g, d.pieces), "ui.panel.leftBattle", () -> { board.selected = null; act(new Action(Action.Type.COMBAT_DONE)); });
         else readyButton(g, d);
         if (board.selected != null && g.canUnorder(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.unorder", I18n.piece(g, g.piece(id))), Role.DECLINE, () -> { board.selected = null; act(new Action(Action.Type.UNORDER, String.valueOf(id))); }); }
         break;
@@ -1317,10 +1334,24 @@ public final class GamePanel extends JPanel {
   }
   /** The end of a step (Done ordering, Finish movement, Finish combat): Costly while units could still act, Go with a
    *  tick once none can (core standard "Prompt buttons"). */
-  JButton endButton(String s, boolean unitsLeft, Runnable r) {
-    JButton b = button(s, unitsLeft ? Role.COSTLY : Role.GO, r);
+  JButton endButton(String s, boolean unitsLeft, Runnable r) { return endButton(s, unitsLeft ? -1 : 0, null, r); }
+  /** As above, naming what is left (core EndTurnCue: a red stop sign and "2 units can still battle"; the green tick once
+   *  nothing is): {@code left} units could still act ({@code leftKey} words them), -1 some without a count. */
+  JButton endButton(String s, int left, String leftKey, Runnable r) {
+    boolean unitsLeft = left != 0;
+    String label = unitsLeft && left > 0 && leftKey != null ? I18n.t("ui.panel.endLeft", s, I18n.t(leftKey, left)) : s;
+    JButton b = button(label, unitsLeft ? Role.COSTLY : Role.GO, r);
     PromptKit.setRole(b, unitsLeft ? Role.COSTLY : Role.GO, !unitsLeft);
+    if (unitsLeft) { b.setIcon(ccue.ui.EndTurnCue.icon(true, b.getFont().getSize())); b.setForeground(ccue.ui.EndTurnCue.WAIT_TEXT); }
     return b;
+  }
+  /** The pieces still able to act, counted as units (leaders on their own count too); 0 for none. */
+  static int unitsOnly(Game g, java.util.Collection<Integer> ids) { return ids.size(); }
+  /** The last step's first log line, in the player's language (Undo's hover), or null. */
+  static String lastStepLine(Game g) {
+    int last = g.historySize() - 1; java.util.List<ccue.engine.Msg> ms = g.logMsgs();
+    for (int i = 0; i < ms.size(); i++) if (g.logStep(i) == last) return I18n.r(g, ms.get(i));
+    return null;
   }
   /** A card's picture on its button (a Dragon or Command card spent by the choice), or null. */
   static Icon picture(BufferedImage im) { return im == null ? null : PromptKit.picture(im); }

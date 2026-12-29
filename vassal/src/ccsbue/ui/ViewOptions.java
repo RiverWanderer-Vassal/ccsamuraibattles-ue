@@ -56,6 +56,7 @@ public final class ViewOptions {
     TEST_REPORTS(true),
     /** The Match tie-breaks used (Game set-up; core standards, "Game over and what next"), in the Match's order. */
     MATCH_TB_LUCK(true),
+    MATCH_TB_OBJECTIVES(true),
     MATCH_TB_LEADERS(true),
     MATCH_TB_BLOCKS(true);
     public final boolean def;

@@ -81,7 +81,7 @@ public final class BoardCanvas extends JComponent {
       r[0]++; if (w.size() - 1 > Board.distance(w.get(0), w.get(w.size() - 1))) r[1]++;
       boolean ok = w.equals(rec);
       for (int i = 1; i < w.size(); i++) if (Board.distance(w.get(i - 1), w.get(i)) != 1) ok = false;
-      if (!ok) r[2]++;
+      if (!ok) { r[2]++; if (Boolean.getBoolean("trailWhy")) System.err.println("TRAILWRONG " + p.id + " step " + gm.historySize() + " drawn " + w + " recorded " + rec); }
     }
     return r;
   }

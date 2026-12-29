@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.49";
+  public static final String VERSION = "0.0.50";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -991,7 +991,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       try { if (game != null) TestReports.closed(this, AutoLog.current); } catch (RuntimeException | LinkageError e) { e.printStackTrace(); }
       server.close();   // a turn-based game: stop following it
       if (panel != null) panel.closeWindows();   // the game closed: its windows close with it (the log's place is remembered)
-      game = null; scenarioName = null; scenarioText = null; carried.clear(); refusedGame = false;
+      game = null; scenarioName = null; scenarioText = null; carried.clear(); refusedGame = false; redo.clear();
       SwingUtilities.invokeLater(() -> { if (game == null) showFront(); });   // the game closed: back to the front page
       return;
     }
@@ -2449,10 +2449,26 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     List<String> back = new ArrayList<>(h.subList(0, h.size() - 1));
     Decision bd = Game.replay(game.scenario, back).decision();
     if (bd == null || bd.side == null || !canActOn(bd)) { panelFlash(I18n.t("ui.module.undoOwnOnly")); return; }
+    redo.undone(h.get(h.size() - 1), h.size());   // Redo can put it back (core Undo.Redo)
     loadState(scenarioName, back);
     sendAndLogEach(state(back));
+    ccue.vassal.GameFiles.undone(back.size(), new ArrayList<>(h.subList(back.size(), h.size())), myName());   // the .undo file beside the log (core GameFiles)
     server.undone(back.size());
     GameModule.getGameModule().warn(I18n.t("ui.module.undone"));
+  }
+
+  /** The steps undone here, for Redo (core Undo.Redo): a new step or another game clears it by its length. */
+  final ccue.engine.Undo.Redo redo = new ccue.engine.Undo.Redo();
+  @Override public int redoSteps() { return game != null && redo.canRedo(game.historySize()) ? redo.size() : 0; }
+  /** Puts back the last step undone, as a new step: Undo never takes back a roll or a draw, so the step holds neither
+   *  and goes through the usual path (sent, logged, and to a turn-based game's room). */
+  @Override public void requestRedo() {
+    if (game == null) return;
+    int size = game.historySize();
+    String st = redo.redo(size); if (st == null) return;
+    try { act(Action.decode(Action.decode(st).core())); }
+    catch (IllegalArgumentException e) { redo.clear(); panelFlash(I18n.err(game, e)); return; }
+    if (panel != null) panel.refresh();
   }
 
   @Override public void requestOverride(Action a) {
@@ -2555,7 +2571,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       public ccue.seat.SeatPlayer.Seat<Game, Action> seatFor(Game g) { return computerSeatNow(g); }
       public List<String> history(Game g) { return g.encodedHistory(); }
       public Game copy(Game g, List<String> h) { return Game.replay(g.scenario, h); }
-      public void apply(Action a) { computerAct(a); }
+      public void apply(Action a) { Decision d = game.decision(); lastSide = d == null || d.side == null ? "" : d.side.name(); computerAct(a); }
+      // every computer step with its reason, for the .why file beside the log (core GameFiles, v0.123.0)
+      public void reasoned(Game g, Action a, int index, String reason) { ccue.vassal.GameFiles.why(TestReports.key(game), index, lastSide, a.encode(), reason); }
       public boolean busy() { return panel != null && panel.board().busy(); }
       public boolean revealed(Game g, Action a) { return g.lastStepRevealed() || a.type == Action.Type.PLAY_CARD; }
       public void changed() { if (panel != null) panel.refresh(); }
@@ -2593,6 +2611,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     return computerSeat;
   }
   /** The computer's choice, applied here as a player's own action: with secure dice its roll comes from the service. */
+  /** The computer's reason for the choice it is about to make (English), for the .why file. */
+  volatile String lastSide = "";
   void computerAct(Action a) {
     if (game.diceGame() != null && needsRandom(a)) {
       Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
