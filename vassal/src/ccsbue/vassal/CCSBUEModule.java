@@ -54,7 +54,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.54";
+  public static final String VERSION = "0.0.55";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -415,7 +415,42 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ccsbue.ui.GamePanel.changedSettings = from -> ccue.vassal.ChangedSettings.show(gm, changedHost, restorable, prefsApply, from);
     // File > Preferences > "CCSB UE: Display" and "CCSB UE: Game set-up" (persisted by VASSAL); starting values only
     java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
+    final VASSAL.configure.StringEnumConfigurer[] piecesPick = new VASSAL.configure.StringEnumConfigurer[1]; final String[] pieceNames = new String[ViewOptions.PIECES.length];
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+      if (o == ViewOptions.Opt.LABELS || o == ViewOptions.Opt.HOVER_SUMMARY) continue;   // with FIGURES and TOOLTIPS, below
+      if (o == ViewOptions.Opt.FIGURES || o == ViewOptions.Opt.TOOLTIPS) {   // one choice of three (core PieceLook, v0.130.0), kept as the two ticks it replaces
+        boolean pieces = o == ViewOptions.Opt.FIGURES;
+        ViewOptions.Opt o2 = pieces ? ViewOptions.Opt.LABELS : ViewOptions.Opt.HOVER_SUMMARY;
+        VASSAL.configure.BooleanConfigurer a = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), null, o.def), b = new VASSAL.configure.BooleanConfigurer("ccsbue." + o2.name(), null, o2.def);
+        gm.getPrefs().addOption(null, a); gm.getPrefs().addOption(null, b);   // kept, not shown
+        String[] keys = pieces ? new String[] { "BLOCKS", "FIGURES", "LABELS" } : new String[] { "FULL", "SUMMARY", "NONE" };
+        String[] names = new String[3]; for (int i = 0; i < 3; i++) names[i] = I18n.t((pieces ? "ui.pieces." : "ui.prefs.hover.") + keys[i]);
+        VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + (pieces ? "PIECES" : "HOVER_PIECES"), I18n.t(pieces ? "ui.pieces" : "ui.prefs.hoverPieces"), names);
+        gm.getPrefs().addOption(UI_TAB, pick);
+        java.util.function.IntSupplier fromTicks = () -> { boolean x = Boolean.TRUE.equals(a.booleanValue()), y = Boolean.TRUE.equals(b.booleanValue());
+          return pieces ? (x ? 1 : y ? 2 : 0) : (!x ? 2 : y ? 1 : 0); };
+        Runnable toTicks = () -> { int i = Math.max(0, Arrays.asList(names).indexOf(pick.getValueString()));
+          boolean x = pieces ? i == 1 : i != 2, y = pieces ? i == 2 : i == 1;
+          if (!Boolean.valueOf(x).equals(a.booleanValue())) a.setValue(x); if (!Boolean.valueOf(y).equals(b.booleanValue())) b.setValue(y);
+          ViewOptions.setQuiet(o, x); ViewOptions.setQuiet(o2, y); };
+        pick.setValue(names[fromTicks.getAsInt()]); toTicks.run();
+        pick.addPropertyChangeListener(e -> toTicks.run());
+        java.beans.PropertyChangeListener back = e -> { String t = names[fromTicks.getAsInt()]; if (!t.equals(pick.getValueString())) pick.setValue(t); };
+        a.addPropertyChangeListener(back); b.addPropertyChangeListener(back);   // the Quick setup sets the ticks
+        prefsApply.add(toTicks);
+        optCfgs.put(o, pick); restorable.add(new Object[] { pick, names[0] });
+        if (pieces) { piecesPick[0] = pick; System.arraycopy(names, 0, pieceNames, 0, 3); }
+        continue;
+      }
+      if (o == ViewOptions.Opt.STRENGTH_ICONS || o == ViewOptions.Opt.FIGURE_BASES) {   // under one answer of Pieces
+        VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), PREF_SUB_MARK + o.text(), o.def);
+        gm.getPrefs().addOption(UI_TAB, cfg);
+        prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
+        optCfgs.put(o, cfg); restorable.add(new Object[] { cfg, o.def });
+        final String want = pieceNames[o == ViewOptions.Opt.STRENGTH_ICONS ? 2 : 1]; final VASSAL.configure.StringEnumConfigurer pp = piecesPick[0];
+        if (pp != null) subOf(cfg, () -> want.equals(pp.getValueString()), pp);
+        continue;
+      }
       Object[] ch = ViewOptions.choice(o);
       if (ch != null) {   // a choice of two in Preferences too (standards, "The same option, the same words"); stored as before
         VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), null, o.def);

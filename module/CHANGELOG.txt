@@ -1,5 +1,16 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.55 (29 Dec 2026) - Pieces: Blocks, Figures or Labels; hover Full, Summary or None
+- Display and the settings now have one Pieces choice: Blocks, Figures, or Labels. Labels shows each unit as one
+  counter, as in the classic modules: its picture in a frame of the army's colour, the unit type's letters on a tag
+  and its strength on a white disc. Under Labels you can show the strength as small block icons up the side instead.
+- Under Figures you can switch off the coloured base under each unit. Each unit's figures now cast one soft shadow
+  together, never one shadow each.
+- "Hover over pieces" is now one choice: Full (the enlarged piece and its details), Summary (just the unit and its
+  strength) or None.
+- The Quick setup can now pick Labels.
+- Built on the shared Ultimate Edition core v0.138.0; the dice tray button is now the shared one.
+
 0.0.54 (29 Dec 2026) - Victory Banners along the board edge
 - Each side's Victory Banners now lie along its edge of the battlefield, as in Napoleonics: the block of each unit or
   leader taken (with its strength when it fell), an objective's tile with a bright banner (an hourglass while it is held

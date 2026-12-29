@@ -706,6 +706,7 @@ public final class BoardCanvas extends JComponent {
     st.photo = pf == null ? ccue.ui.BoardButtons.PHOTO_NONE : pf.exists() ? ccue.ui.BoardButtons.PHOTO_TAKEN : ccue.ui.BoardButtons.PHOTO_READY;
     st.photoEnd = pf != null && pf.getName().endsWith(" end.jpg");
     st.video = panel != null && gm != null && gm.phase() == Game.Phase.OVER && c.canMakeVideo();
+    st.dice = diceTrayButton(); st.diceOn = st.dice && panel.diceTray.isOpen();   // the dice tray window (core SLOT_DICE, v0.138.0)
     return st;
   }
   java.io.File photoFile() { return panel == null || c == null ? null : c.photoFile(); }
@@ -729,39 +730,18 @@ public final class BoardCanvas extends JComponent {
   Side manualSideHere() { Game gm = g(); if (gm == null) return null; for (Side sd : Side.values()) if (gm.manual(sd) && c.canAct(sd)) return sd; return null; }
   void paintZoomButtons(Graphics2D g) {
     ccue.ui.BoardButtons.paintAll(g, getWidth(), buttons());
-    if (diceTrayButton()) {   // the dice tray in a window of its own, lit while it is open (from CCN, core v0.125.0)
-      Rectangle r = zoomButton(DICE_BUTTON); boolean on = panel.diceTray.isOpen();
-      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-      g.setColor(on ? new Color(255, 214, 120, 235) : new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
-      g.setColor(on ? new Color(0xb0402a) : new Color(0x8c7a52)); g.setStroke(new BasicStroke(on ? 2.2f : 1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
-      diceIcon(g, r);
-    }
   }
-  /** The dice tray window's button: below the battlefield's other buttons. */
-  static final int DICE_BUTTON = ccue.ui.BoardButtons.SLOTS;
+  /** The dice tray window's button (core BoardButtons.SLOT_DICE): while a game is on screen. */
   boolean diceTrayButton() { return panel != null && !film && g() != null; }
-  /** Two dice, drawn: the dice tray window's button. */
-  static void diceIcon(Graphics2D g, Rectangle r) {
-    g.setStroke(new BasicStroke(1.4f));
-    int[][] d = { { r.x + 5, r.y + 11, 12 }, { r.x + 14, r.y + 6, 11 } };
-    for (int[] q : d) {
-      g.setColor(new Color(255, 250, 235)); g.fillRoundRect(q[0], q[1], q[2], q[2], 4, 4);
-      g.setColor(new Color(0x2a1d0a)); g.drawRoundRect(q[0], q[1], q[2], q[2], 4, 4);
-    }
-    g.fillOval(r.x + 7, r.y + 13, 3, 3); g.fillOval(r.x + 12, r.y + 18, 3, 3);
-    g.fillOval(r.x + 18, r.y + 10, 3, 3);
-  }
   /** A brief explanation of the map button under the point, null for none (as CCA UE: "brief explanatory tooltips on
    *  the map buttons"). */
   String buttonTip(Point pt) {
     if (panel == null || film) return null;
-    if (diceTrayButton() && zoomButton(DICE_BUTTON).contains(pt)) return I18n.t("ui.diceTray.title");
     ccue.ui.BoardButtons.State st = buttons(); int i = ccue.ui.BoardButtons.hitAll(getWidth(), pt, st);
     String k = i < 0 ? null : ccue.ui.BoardButtons.tipKey(i, st);
     return k == null ? null : I18n.t(k);
   }
   boolean zoomClick(Point pt) {
-    if (diceTrayButton() && zoomButton(DICE_BUTTON).contains(pt)) { Magnifier.hide(); panel.diceTray.toggle(); repaint(); return true; }
     ccue.ui.BoardButtons.State st = buttons();
     int hit = ccue.ui.BoardButtons.hitAll(getWidth(), pt, st);
     if (hit < 0) return false;
@@ -772,6 +752,7 @@ public final class BoardCanvas extends JComponent {
       case ccue.ui.BoardButtons.SLOT_COMMENT: SwingUtilities.invokeLater(GamePanel.comment); return true;
       case ccue.ui.BoardButtons.SLOT_PHOTO: { java.io.File f = photoFile(); if (f.exists()) panel.note(I18n.t("ui.photo.taken", f.getName())); else c.takePhoto(); repaint(); return true; }
       case ccue.ui.BoardButtons.SLOT_VIDEO: SwingUtilities.invokeLater(c::makeVideo); return true;
+      case ccue.ui.BoardButtons.SLOT_DICE: panel.diceTray.toggle(); repaint(); return true;
       default: break;
     }
     closeUpCancel();
@@ -1156,8 +1137,7 @@ public final class BoardCanvas extends JComponent {
   int edgeBannerAt(Point pt) {
     if (edgeRects.isEmpty() || tilting()) return -1;
     Point2D b = toBoard(pt.x, pt.y);
-    for (int i = edgeRects.size() - 1; i >= 0; i--) if (edgeRects.get(i).contains(b)) return i;
-    return -1;
+    return ccue.ui.EdgeBanners.at(edgeRects, b.getX(), b.getY());   // core v0.138.0
   }
   /** A terrain tile (130 × 150, pointy-topped) on a hex, turned k × 60° clockwise (half a turn more on a turned board). */
   void tile(Graphics2D g, Hex h, String file, int k) {
@@ -1599,6 +1579,7 @@ public final class BoardCanvas extends JComponent {
   }
 
   void paintUnit(Graphics2D g, Piece u, Point2D p, Decision d) {
+    if (ViewOptions.pieces() == ccue.ui.PieceLook.Style.LABELS && !figures() && paintLabelPiece(g, u, p, d)) return;
     BufferedImage im = art(u);
     int n = u.blocks;
     double sc = im == null ? BLOCK : blockScale(u, im);
@@ -1652,14 +1633,18 @@ public final class BoardCanvas extends JComponent {
     double bw = Math.min(R * 1.62, (maxX - minX) + fw * 0.90), bh = R * 0.66;
     Color ac = armyColour(u);
     Ellipse2D baseE = new Ellipse2D.Double(p.getX() - bw / 2, p.getY() + R * 0.22 - bh / 2, bw, bh);
-    g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 105)); g.fill(baseE);
-    g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
+    if (ViewOptions.on(Opt.FIGURE_BASES)) {   // the army's base under the figures (Display › Figure bases)
+      g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 105)); g.fill(baseE);
+      g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
+    }
     base(g, u, new Point2D.Double(p.getX(), baseE.getCenterY()), bw + 8, bh + 8, d);
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
+    List<Shape> feet = new ArrayList<>();   // one shadow for the group, on the ground before any figure (core GroupShadow, v0.135.0)
+    for (double[] o : f) feet.add(ccue.ui.GroupShadow.foot(p.getX() + o[0], p.getY() + o[1] + fh * 0.48, fw));
+    ccue.ui.GroupShadow.paint(g, feet);
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
-      g.setColor(new Color(20, 20, 0, 70)); g.fill(new Ellipse2D.Double(bx - fw * 0.40, by + fh * 0.42, fw * 0.80, fh * 0.12));
       g.drawImage(fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, null);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }
@@ -1667,6 +1652,39 @@ public final class BoardCanvas extends JComponent {
     paintUnitMarks(g, u, fw, fh, frontX, frontY, u.blocks);
   }
 
+  /**
+   * Labels (core PieceLook, v0.130.0; standard "Piece display options"): one counter for the unit, as the classic modules'
+   * counters: its block's sticker in a frame of the army's colour, the unit type's letters on a white tag in the top band,
+   * and the strength on a white disc at the lower right, or (Strength as block icons) one small block for each up the
+   * right-hand edge (standard "Strength on a single block", v0.137.0). False when the art is missing (blocks are drawn).
+   */
+  boolean paintLabelPiece(Graphics2D g, Piece u, Point2D p, Decision d) {
+    BufferedImage pic = sticker(art(u)); if (pic == null) return false;
+    double w = R * 1.12, h = w * 0.95, side = w * 2 / 57.0, band = w * 10 / 57.0;
+    double x = p.getX() - w / 2, y = p.getY() - h / 2 + R * 0.04;
+    base(g, u, new Point2D.Double(p.getX(), p.getY() + R * 0.02), R * 1.55, R * 1.2, d);
+    ccue.ui.PieceLook.labelCounter(g, pic, armyColour(u), x, y, w, h, side, band, null);
+    Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y, band);
+    if (ViewOptions.on(Opt.STRENGTH)) {
+      if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
+      else ccue.ui.PieceLook.labelStrength(g, u.blocks, x + w - w * 0.03, y + h - w * 0.04, w * 0.125);
+    }
+    if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
+    if (u.special != null) star(g, x + side + 9, y + band + 9, 9);
+    return true;
+  }
+  /** A block's sticker, without the block's top and sides (the art is drawn seen a little from above and to the right). */
+  static BufferedImage sticker(BufferedImage im) {
+    if (im == null) return null;
+    return STICKERS.computeIfAbsent(im, a -> {
+      int x = (int) Math.round(a.getWidth() * 0.045), y = (int) Math.round(a.getHeight() * 0.135), w = (int) Math.round(a.getWidth() * 0.82), h = (int) Math.round(a.getHeight() * 0.82);
+      w = Math.min(w, a.getWidth() - x); h = Math.min(h, a.getHeight() - y);
+      BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB); Graphics2D g = out.createGraphics(); g.drawImage(a, -x, -y, null); g.dispose(); return out;
+    });
+  }
+  private static final Map<BufferedImage, BufferedImage> STICKERS = new WeakHashMap<>();
   /** Markers on the front block (special unit gold star, no ranged weapons, bows) and the block count. */
   void paintUnitMarks(Graphics2D g, Piece u, double iw, double ih, double frontX, double frontY, int n) {
     double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
@@ -2037,6 +2055,17 @@ public final class BoardCanvas extends JComponent {
     Game gm = g();
     Piece u = gm.unitAt(hover), l = gm.leaderAt(hover);
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
+    if (ViewOptions.hover() == ccue.ui.PieceLook.Hover.SUMMARY) {   // Hover over pieces: Summary, the unit and its strength only (core PieceLook.Hover)
+      if (u == null && l == null) return;
+      StringBuilder sb = new StringBuilder("<html>");
+      if (u != null) sb.append("<b>").append(I18n.piece(gm, u)).append("</b> &nbsp;").append(I18n.t("ui.board.hover.minBlocks", u.blocks));
+      if (l != null) sb.append(u != null ? "<br>" : "<b>").append(I18n.piece(gm, l)).append(u != null ? "" : "</b>");
+      JLabel lab = new JLabel(sb.append("</html>").toString());
+      lab.setOpaque(true); lab.setBackground(new Color(0xf6f0dc));
+      lab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(sideColor((u != null ? u : l).side), 2), BorderFactory.createEmptyBorder(3, 6, 3, 6)));
+      Magnifier.show(this, "min" + hover, lab, new Point(sp.x + 18, sp.y + 18));
+      return;
+    }
     Magnifier.show(this, hover, Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(hover)), new Point(sp.x + 22, sp.y + 22), buttonsLeft());
   }
 
