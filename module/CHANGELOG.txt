@@ -1,5 +1,12 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.47 (29 Dec 2026) - Ten languages; buttons that show their whole label
+- The module now speaks Danish, Dutch, French, German, Italian, Japanese, Korean, Polish, Simplified Chinese and
+  Spanish (follows your language setting).
+- The small buttons at the bottom left of the game window now sit in three rows (Undo and Reset, Player Aids and
+  Display, More), so no label is cut short in any language.
+- Plain words for dice rolled online, in the privacy notes, the Discord sign-in messages and the set-up page.
+
 0.0.46 (29 Dec 2026) - Films and reports of older games with a Back
 - Games logged before 0.0.45 lost each Back or Reset from their log file. Films and reports now find where the game
   went back and leave out the steps taken back, so those games play through to the end. The log files themselves are
