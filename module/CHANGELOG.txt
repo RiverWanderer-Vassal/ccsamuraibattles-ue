@@ -1,5 +1,16 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.53 (29 Dec 2026) - Dice kept clear of the fight; flags ignored when the retreat is blocked
+- Dice thrown onto the battlefield land as in every Ultimate Edition module: never near the middle of a hex in the
+  fight, never two in one such hex (in two groups if need be), all in view, and their caption never over a unit in the
+  fight. A unit's strength is never covered.
+- With "Flags: ignore by themselves those whose retreat would cost blocks" on, a unit whose full retreat would cost it
+  a block now ignores every flag it may, rather than only as many as needed. A retreat that costs nothing is still your
+  choice.
+- The hover leaves out plain countryside unless something in the hex changes it.
+- The side bars show Dragon cards in hand and Honor & Fortune tokens as small pictures with their numbers.
+- Built on the shared Ultimate Edition core v0.133.0.
+
 0.0.52 (29 Dec 2026) - A unit with nothing left to do goes grey at once; the Rules OFF strip
 - An ordered unit's outline goes grey as soon as it has nothing left it may do this turn (it cannot move, and has no
   enemy to battle), not at the end of the turn. It lights again if it gains one. In the battle phase the units that
