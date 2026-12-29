@@ -210,7 +210,7 @@ public final class GamePanel extends JPanel {
   }
 
   JPanel toolStrip() {
-    JPanel p = new JPanel(new GridLayout(2, 2, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
+    JPanel p = new JPanel(new GridLayout(3, 1, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
     JButton tour = new ccue.ui.ReadableButton(I18n.t("ui.panel.tour")); tour.addActionListener(e -> startTour());
     JButton notes = new ccue.ui.ReadableButton(I18n.t("ui.panel.battleNotes")); notes.addActionListener(e -> BattleNotes.show(this, c.game()));
     JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids")); aids.addActionListener(e -> PlayerAids.toggle(this));   // Battle Notes is its first tab
@@ -327,8 +327,10 @@ public final class GamePanel extends JPanel {
       m.add(dbl);
       m.show(display, 0, -m.getPreferredSize().height);
     });
-    JPanel ur = new JPanel(new GridLayout(1, 2, 3, 0)); ur.setOpaque(false); ur.add(undo); ur.add(reset);
-    p.add(ur); p.add(aids); p.add(display); p.add(more);   // no separate Battle Notes button: it is a tab of Player Aids
+    // three rows (as CCM): Undo | Reset, Player Aids | Display, More: each button at half width, so no label is cut
+    JPanel ur = new JPanel(new GridLayout(1, 2, 4, 0)); ur.setOpaque(false); ur.add(undo); ur.add(reset);
+    JPanel ad = new JPanel(new GridLayout(1, 2, 4, 0)); ad.setOpaque(false); ad.add(aids); ad.add(display);
+    p.add(ur); p.add(ad); p.add(more);   // no separate Battle Notes button: it is a tab of Player Aids
     return p;
   }
 
