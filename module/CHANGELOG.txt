@@ -1,5 +1,16 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.35 (29 Dec 2026) - Tidier menus, light graphics, pass and play
+- Display menu: an option that only matters while another is on sits under it with a └ mark and greys out while that
+  one is off (dice thrown onto the battlefield and ringing the dice, under the combat window). Hovering an option says
+  what it does. The same marks in Settings (core standard, Mark 14 Dec 2026).
+- Light graphics: Settings › Graphics is Automatic, Full or Light. On a computer that draws the battlefield too slowly,
+  Automatic turns off the heavy options (figures, close-ups, thrown dice, animation) and says so once; their menu
+  lines stay ticked but grey, with a note on how to switch them back on (core GraphicsPower).
+- Pass and play (Display menu, off by default): two people playing both sides on one computer. When the decision passes
+  to the other side, the screen is covered until that side's player presses, and only that side's cards are shown
+  face up (core HandOver).
+
 0.0.34 (29 Dec 2026) - One folder for every game, and Help › Privacy
 - Your games now live in Documents/C&C Ultimate Edition for Vassal/Samurai Battles, beside the other C&C Ultimate
   Edition games (Mark, 24 Nov 2026). The first time the module starts, everything in the old Documents/CCSBUE Logs is

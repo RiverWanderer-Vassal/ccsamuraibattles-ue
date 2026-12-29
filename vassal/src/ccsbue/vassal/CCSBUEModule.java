@@ -52,7 +52,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_LOS = "CCSBUEH\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.34";
+  public static final String VERSION = "0.0.1";
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCSBUEModule instance;
@@ -252,7 +252,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** Preferences tabs (UE common elements item 5): look and handling, and what each game starts with. */
   static String PREFS_TAB = "CCSB UE: Game set-up", UI_TAB = "CCSB UE: Display";
   /** Game set-up options (the rest of ViewOptions are Display). */
-  static final java.util.EnumSet<ViewOptions.Opt> GAME_OPTS = java.util.EnumSet.of(ViewOptions.Opt.QUICK_START, ViewOptions.Opt.SOLO_SHOW_HANDS,
+  static final java.util.EnumSet<ViewOptions.Opt> GAME_OPTS = java.util.EnumSet.of(ViewOptions.Opt.QUICK_START, ViewOptions.Opt.SOLO_SHOW_HANDS, ViewOptions.Opt.PASS_AND_PLAY,
     ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.AUTO_LOG, ViewOptions.Opt.YUKI_DRAGON_DECK);
   /**
    * Preferences are starting values: applied when a session starts (a new game, or a save or log opened), never live,
@@ -305,23 +305,55 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
     newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
     // File > Preferences > "CCSB UE: Display" and "CCSB UE: Game set-up" (persisted by VASSAL); starting values only
+    java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
       Object[] ch = ViewOptions.choice(o);
       if (ch != null) {   // a choice of two in Preferences too (standards, "The same option, the same words"); stored as before
         VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), null, o.def);
         gm.getPrefs().addOption(null, stored);   // kept, not shown
         String onT = I18n.t((String) ch[2]), offT = I18n.t((String) ch[3]);
-        VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + o.name() + ".choice", I18n.t((String) ch[1]), new String[] { onT, offT });
+        VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + o.name() + ".choice", (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + I18n.t((String) ch[1]), new String[] { onT, offT });
         gm.getPrefs().addOption(PREFS_TAB, pick);
         pick.setValue(Boolean.TRUE.equals(stored.booleanValue()) ? onT : offT);   // the stored setting decides (the shown words may change with the language)
         ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
         pick.addPropertyChangeListener(e -> { boolean v = onT.equals(pick.getValueString()); stored.setValue(v); ViewOptions.setQuiet(o, v); });
         stored.addPropertyChangeListener(e -> { boolean v = Boolean.TRUE.equals(stored.booleanValue()); ViewOptions.setQuiet(o, v); String t = v ? onT : offT; if (!t.equals(pick.getValueString())) pick.setValue(t); });
+        optCfgs.put(o, pick);
         continue;
       }
-      VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), o.text(), o.def);
+      // a sub-option under its parent with the branch mark (core standard of 14 Dec 2026)
+      VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + o.text(), o.def);
       gm.getPrefs().addOption(GAME_OPTS.contains(o) ? PREFS_TAB : UI_TAB, cfg);
       prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
+      optCfgs.put(o, cfg);
+    }
+    for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) {   // greyed while the parent is off
+      VASSAL.configure.Configurer child = optCfgs.get(e.getKey()), up = optCfgs.get(e.getValue());
+      if (child == null || !(up instanceof VASSAL.configure.BooleanConfigurer)) continue;
+      VASSAL.configure.BooleanConfigurer pc = (VASSAL.configure.BooleanConfigurer) up;
+      subOf(child, () -> Boolean.TRUE.equals(pc.booleanValue()), pc);
+    }
+    // ---- Graphics (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers"; Mark, 17 Dec 2026: "not just
+    // allow - actually turn off and grey out the option to switch it on"): Automatic (light on a computer measured as
+    // slow) / Full / Light; the heavy options greyed with the reason while light, the saved choices kept
+    { final String[] gk = { "AUTO", "FULL", "LIGHT" }; final String[] gn = new String[3];
+      for (int i = 0; i < 3; i++) gn[i] = I18n.t("ui.light." + gk[i]);
+      VASSAL.configure.StringEnumConfigurer gc = new VASSAL.configure.StringEnumConfigurer("ccsbue.GRAPHICS", I18n.t("ui.light.pref"), gn);
+      gc.setValue(gn[0]); gm.getPrefs().addOption(UI_TAB, gc);
+      Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, Arrays.asList(gn).indexOf(gc.getValueString()))]));
+      ap.run(); gc.addPropertyChangeListener(e -> ap.run());
+      // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
+      final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccsbue.GRAPHICS_SLOW", null, false);
+      gm.getPrefs().addOption(null, slow);
+      ccue.ui.GraphicsPower.restore(Boolean.TRUE.equals(slow.booleanValue()));
+      ccue.ui.GraphicsPower.setSaver(v -> SwingUtilities.invokeLater(() -> { slow.setValue(v); try { gm.getPrefs().save(); } catch (IOException ignored) { } }));
+      gc.addPropertyChangeListener(e -> { if (gn[1].equals(gc.getValueString()) && Boolean.TRUE.equals(slow.booleanValue())) slow.setValue(false); });
+      ccue.ui.GraphicsPower.addListener(() -> SwingUtilities.invokeLater(() -> {
+        ViewOptions.lightChanged(); lightPrefs(optCfgs);
+        if (panel != null) panel.refresh();
+        if (ccue.ui.GraphicsPower.light() && panel != null && game != null) gm.warn(I18n.t("ui.light.now"));
+      }));
+      lightPrefs(optCfgs);
     }
     ViewOptions.setSaver(null);   // in-game choices never write back
     // ---- The game's question is hard to miss (core v0.112.0 PromptAttention; Mark, 22 Dec 2026): the prompt strip's gold
@@ -379,6 +411,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     } else computerSeatSetUp(gm);   // play against the computer (core v0.7.0 computer seat), when a computer player is here
     AutoLog.quietPrompts();   // games are logged automatically: no "Start new logfile?" question
     ccue.vassal.VassalHooks.guard("quick start", () -> quickStart(gm));
+    measureGraphics();   // light graphics on a slow computer (core v0.97.0): the drawing timed a few seconds after opening
     SwingUtilities.invokeLater(() -> {
       VASSAL.build.module.ServerConnection sv = gm.getServer();
       if (sv != null) sv.addPropertyChangeListener(VASSAL.build.module.ServerConnection.CONNECTED, ev -> SwingUtilities.invokeLater(this::updateRetire));
@@ -693,6 +726,60 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
    * Straight to the scenario chooser: when the module opens, a new game is started at once instead of VASSAL's welcome
    * wizard (setting, on by default). A player who has not yet given VASSAL a name is asked for it first.
    */
+  static final String PREF_SUB_MARK = "    \u2514 ";
+  /** A sub-option's control greyed while its parent is off, also as the parent changes in the open dialog. */
+  static void subOf(VASSAL.configure.Configurer child, java.util.function.BooleanSupplier parentOn, VASSAL.configure.Configurer parent) {
+    Runnable ap = () -> SwingUtilities.invokeLater(() -> setControlsEnabled(child, parentOn.getAsBoolean() && !lightOff(child)));
+    parent.addPropertyChangeListener(e -> ap.run());
+    for (java.awt.Component x : all(parent.getControls())) {   // the dialog's own control, before OK
+      if (x instanceof javax.swing.AbstractButton) ((javax.swing.AbstractButton) x).addActionListener(e -> ap.run());
+      if (x instanceof JComboBox) ((JComboBox<?>) x).addActionListener(e -> ap.run());
+    }
+    ap.run();
+  }
+  static final String LIGHT_OFF = "ccsbue.lightOff";
+  /** Is this control greyed for light graphics just now (lightPrefs marks it)? */
+  static boolean lightOff(VASSAL.configure.Configurer c) { return c.getControls() instanceof JComponent && Boolean.TRUE.equals(((JComponent) c.getControls()).getClientProperty(LIGHT_OFF)); }
+  static void setControlsEnabled(VASSAL.configure.Configurer c, boolean on) { for (java.awt.Component x : all(c.getControls())) x.setEnabled(on); }
+  /** The component and everything inside it. */
+  static java.util.List<java.awt.Component> all(java.awt.Component c) {
+    java.util.List<java.awt.Component> out = new java.util.ArrayList<>(); if (c == null) return out; out.add(c);
+    if (c instanceof java.awt.Container) for (java.awt.Component k : ((java.awt.Container) c).getComponents()) out.addAll(all(k));
+    return out;
+  }
+  /** Light graphics (core GraphicsPower): each heavy option's control greyed, with the reason as its hover, while the
+   *  computer is judged too slow (its sub-options greyed with it); back as its parent says once it is not. The saved
+   *  values stay. */
+  static void lightPrefs(java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> cfgs) {
+    String tip = "<html><body style='width:340px'>" + ViewOptions.lightTip() + "</body></html>";
+    for (java.util.Map.Entry<ViewOptions.Opt, VASSAL.configure.Configurer> e : cfgs.entrySet()) {
+      ViewOptions.Opt o = e.getKey(), p = ViewOptions.PARENT.get(o);
+      boolean off = ViewOptions.heavyOff(o) || p != null && ViewOptions.heavyOff(p);
+      boolean byParent = p == null || !(cfgs.get(p) instanceof VASSAL.configure.BooleanConfigurer) || Boolean.TRUE.equals(((VASSAL.configure.BooleanConfigurer) cfgs.get(p)).booleanValue());
+      VASSAL.configure.Configurer c = e.getValue();
+      if (c.getControls() instanceof JComponent) ((JComponent) c.getControls()).putClientProperty(LIGHT_OFF, off);
+      for (java.awt.Component x : all(c.getControls())) {
+        if (!(x instanceof JComponent)) continue;
+        JComponent j = (JComponent) x;
+        if (off) { j.setEnabled(false); j.setToolTipText(tip); }
+        else { if (tip.equals(j.getToolTipText())) j.setToolTipText(null); j.setEnabled(byParent); }
+      }
+    }
+  }
+  /** Light graphics (core GraphicsPower; as CCA and CCN): a few seconds after the module opens, a battlefield-like drawing
+   *  at the benchmark size (1440x875) is timed on a background thread. Once per session; never in a film's own process. */
+  static boolean graphicsMeasured;
+  void measureGraphics() {
+    if (graphicsMeasured || Boolean.getBoolean("ccsbue.noGraphicsMeasure") || java.awt.GraphicsEnvironment.isHeadless()) return;
+    graphicsMeasured = true;
+    javax.swing.Timer d = new javax.swing.Timer(4000, e -> {
+      if (GameModule.getGameModule().getPlayerWindow() == null) return;
+      int w = 1440, h = 875;   // the 13" laptop's battlefield, whatever the screen (a 5K screen is drawn by the graphics chip)
+      ccue.ui.GraphicsPower.measure(w, h, ccue.ui.GraphicsPower.typicalFrame(w, h), null);
+    });
+    d.setRepeats(false); d.start();
+  }
+
   void quickStart(GameModule gm) {
     try {
       ccue.vassal.VassalHooks.set(gm, "VASSAL.build.GameModule", "wizardSupport", new VASSAL.build.module.WizardSupport() {
