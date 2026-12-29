@@ -1,5 +1,10 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.49 (29 Dec 2026) - Classic games end with their winner
+- Importing a game from the classic module: a unit the classic game destroyed in its last turn now gives the Victory
+  Banner the rules give for it. Classic players often stopped without setting the winning banner, so such games came
+  out unfinished, with no winner.
+
 0.0.48 (29 Dec 2026) - Games from the classic module
 - Tools › Import a game from the classic module…: opens a log or save of the classic Samurai Battles module (1.3x and
   1.4x) and plays it through this module's rules, so it can be watched, reported and filmed like any game here. The
