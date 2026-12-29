@@ -87,6 +87,8 @@ public interface Controller {
   default boolean canRestart() { return false; }
   default void showGameOver() { }
   default void afterRefresh() { }
+  /** Flags ignored for the player at this retreat question (core FlagIgnore.askForMore): the least they may choose; 0 = any. */
+  default int flagFloor() { return 0; }
   /** Player clocks (core PlayerClocks, standards "Player clocks"; online games from their start): this side's time as
    *  h:mm:ss, or null when the game has no clocks; whether they are paused; Pause / Resume for the table. */
   default String clockText(Side s) { return null; }

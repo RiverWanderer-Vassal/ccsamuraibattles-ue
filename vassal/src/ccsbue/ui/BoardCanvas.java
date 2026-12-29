@@ -1275,12 +1275,13 @@ public final class BoardCanvas extends JComponent {
     Game gm = g();
     if (gm == null || d == null || !RetreatPlan.applies(d) || !c.canActOn(d) || ViewOptions.correction) { retreatEnds = Collections.emptyMap(); retreatKey = null; return; }
     List<String> hist = gm.encodedHistory();
-    String key = hist.size() + ":" + (hist.isEmpty() ? "" : hist.get(hist.size() - 1)) + ":" + d.kind + d.subject;
+    int floor = d.kind == Kind.IGNORE_FLAGS ? c.flagFloor() : 0;   // the automatic flags are the least (core FlagIgnore.askForMore)
+    String key = hist.size() + ":" + (hist.isEmpty() ? "" : hist.get(hist.size() - 1)) + ":" + d.kind + d.subject + ":" + floor;
     if (key.equals(retreatKey)) return;
     retreatKey = key; retreatEnds = Collections.emptyMap();
     Scenario sc = gm.scenario;
-    if (planSync) { retreatEnds = RetreatPlan.of(sc, hist); return; }   // screenshots and tests
-    ccue.engine.Workers.run(() -> RetreatPlan.of(sc, hist), SwingUtilities::invokeLater,   // the shared workers (core Workers)
+    if (planSync) { retreatEnds = RetreatPlan.of(sc, hist, floor); return; }   // screenshots and tests
+    ccue.engine.Workers.run(() -> RetreatPlan.of(sc, hist, floor), SwingUtilities::invokeLater,   // the shared workers (core Workers)
         m -> { if (key.equals(retreatKey)) { retreatEnds = m; repaint(); } }, ex -> { });
   }
   /** Every end hex lit, labelled Stay, the hexes moved, Join leader (must stop there) or the blocks lost; the way to the
@@ -2302,7 +2303,7 @@ public final class BoardCanvas extends JComponent {
   /** The unit's menu when it must decide on flags: retreat in full, or ignore 1 or more (as the prompt's buttons). */
   void ignoreMenu(Decision d, MouseEvent e) {
     JPopupMenu m = new JPopupMenu();
-    for (int i = 0; i <= d.max; i++) { final int n = i; m.add(item(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))))); }
+    for (int i = c.flagFloor(); i <= d.max; i++) { final int n = i; m.add(item(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))))); }
     showMenu(m, e);
   }
 

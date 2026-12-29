@@ -2158,5 +2158,6 @@
  "why.occupied": "Movimiento: una unidad no puede terminar su movimiento en el hexágono de otra unidad",
  "why.onslaughtMissile": "Embestida de infantería: las unidades a distancia que ordena no pueden combatir",
  "why.range": "Esta unidad dispara a {0|one:# hexágono|other:# hexágonos} como máximo",
- "why.terrain": "Terreno: ninguna unidad puede entrar en ese hexágono"
+ "why.terrain": "Terreno: ninguna unidad puede entrar en ese hexágono",
+ "ui.flags.autoMore": "{0} ignora al menos {1|one:# bandera|other:# banderas}: retirarse costaría bloques. Puedes ignorar más."
 }

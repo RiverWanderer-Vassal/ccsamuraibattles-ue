@@ -2158,5 +2158,6 @@
  "why.occupied": "Ruch: jednostka nie może zakończyć ruchu na heksie innej jednostki",
  "why.onslaughtMissile": "Natarcie piechoty: jednostki strzeleckie, którym wydało rozkaz, nie mogą walczyć",
  "why.range": "Ta jednostka strzela najwyżej na {0|one:# heks|other:# heksy}",
- "why.terrain": "Teren: żadna jednostka nie może wejść na ten heks"
+ "why.terrain": "Teren: żadna jednostka nie może wejść na ten heks",
+ "ui.flags.autoMore": "{0} ignoruje co najmniej {1|one:# flagę|few:# flagi|many:# flag|other:# flagi}: odwrót kosztowałby bloki. Możesz zignorować więcej."
 }

@@ -53,25 +53,28 @@ public final class RetreatPlan {
    *  on one hex the one losing fewer blocks, then ignoring more flags (fewer hexes, less Honor), is kept. */
   public static Map<Hex, End> of(Game g) { return of(g, g.scenario, g.encodedHistory()); }
   /** The same from a snapshot of a game's history (taken on the event thread; worked out on another). */
-  public static Map<Hex, End> of(Scenario s, List<String> history) {
-    try { return of(Game.replay(s, history), s, history); } catch (RuntimeException ex) { return new LinkedHashMap<>(); }
+  public static Map<Hex, End> of(Scenario s, List<String> history) { return of(s, history, 0); }
+  /** The same with at least {@code floor} flags ignored at the question now open (the automatic flags: core FlagIgnore.askForMore). */
+  public static Map<Hex, End> of(Scenario s, List<String> history, int floor) {
+    try { return of(Game.replay(s, history), s, history, floor); } catch (RuntimeException ex) { return new LinkedHashMap<>(); }
   }
-  static Map<Hex, End> of(Game g, Scenario s, List<String> base) {
+  static Map<Hex, End> of(Game g, Scenario s, List<String> base) { return of(g, s, base, 0); }
+  static Map<Hex, End> of(Game g, Scenario s, List<String> base, int floor) {
     Map<Hex, End> out = new LinkedHashMap<>();
     Decision d = g.decision();
     if (!applies(d)) return out;
     Piece u = g.piece(d.subject);
     if (u == null || u.hex == null) return out;
-    explore(s, base, u.id, u.hex, u.blocks, new ArrayList<>(), d, -1, out, new int[] { 0 });
+    explore(s, base, u.id, u.hex, u.blocks, new ArrayList<>(), d, -1, out, new int[] { 0 }, floor);
     return out;
   }
 
   static final int MAX_LEAVES = 64;
   static boolean DEBUG = Boolean.getBoolean("ccsb.planDebug");
 
-  private static void explore(Scenario s, List<String> base, int unit, Hex start, int blocks, List<String[]> prefix, Decision d, int ignored, Map<Hex, End> out, int[] leaves) {
+  private static void explore(Scenario s, List<String> base, int unit, Hex start, int blocks, List<String[]> prefix, Decision d, int ignored, Map<Hex, End> out, int[] leaves, int floor) {
     List<String[]> steps = new ArrayList<>();
-    if (d.kind == Decision.Kind.IGNORE_FLAGS) for (int k = 0; k <= d.max; k++) steps.add(new String[] { "IGNORE_FLAGS", String.valueOf(k) });
+    if (d.kind == Decision.Kind.IGNORE_FLAGS) for (int k = prefix.isEmpty() ? Math.min(floor, d.max) : 0; k <= d.max; k++) steps.add(new String[] { "IGNORE_FLAGS", String.valueOf(k) });
     else if (d.kind == Decision.Kind.RETREAT) for (Hex h : d.hexes) steps.add(new String[] { "RETREAT", h.toString() });
     else for (String o : d.options) steps.add(new String[] { "RESPOND", o });
     for (String[] st : steps) {
@@ -86,7 +89,7 @@ public final class RetreatPlan {
         for (String[] a : p) cp.apply(action(a));
       } catch (RuntimeException ex) { if (DEBUG) System.out.println("plan: " + p.size() + " " + ex); continue; }   // not a legal way (should not happen): leave it out
       Decision nd = cp.decision();
-      if (nd != null && nd.subject == unit && (nd.kind == Decision.Kind.RETREAT || ninja(nd))) { explore(s, base, unit, start, blocks, p, nd, ign, out, leaves); continue; }
+      if (nd != null && nd.subject == unit && (nd.kind == Decision.Kind.RETREAT || ninja(nd))) { explore(s, base, unit, start, blocks, p, nd, ign, out, leaves, 0); continue; }
       leaves[0]++;
       Piece cu = cp.piece(unit);
       if (cu == null) continue;

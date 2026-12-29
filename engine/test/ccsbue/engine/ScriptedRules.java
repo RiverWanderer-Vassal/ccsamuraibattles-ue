@@ -19,6 +19,7 @@ public final class ScriptedRules {
     swordIgnores();
     ranged();
     retreatHonor();
+    retreatOntoLoneLeader();
     lackOfHonor();
     leaderChecks();
     loneLeaderAndSeppuku();
@@ -169,6 +170,37 @@ public final class ScriptedRules {
     eq("arquebus at range 2: 2 dice", 2, g3.previewDice(aa3, Board.parse("6,6")));
     attack(g3, aa3, "6,6", "SH");
     eq("arquebus collects no H&F", 0, hf(g3, Side.BOTTOM));
+  }
+
+  /** A unit retreating onto a friendly lone leader's hex stops there and joins him, ignoring the rest of its retreat
+   *  (rule book p.19; Mark 29 Dec 2026: "one final way of preventing loss of blocks"). The other way back is blocked. */
+  static void retreatOntoLoneLeader() {
+    Game probe = gameH(5, 5, "unit: BOTTOM SSP 6,6", "unit: TOP ASP 6,5");
+    List<Board.Hex> rear = probe.board.rearNeighbours(Board.parse("6,5"), Side.TOP);
+    yes("two hexes to retreat to", rear.size() == 2);
+    String lh = rear.get(0).toString(), bh = rear.get(1).toString();
+    Game g = gameH(5, 5, "unit: BOTTOM SSP 6,6", "unit: TOP ASP 6,5", "leader: TOP FOOT " + lh, "unit: TOP ASP " + bh);
+    Piece a = at(g, "6,6"), d = at(g, "6,5");
+    play(g, Card.ORDER_2_CENTER); order(g, a); movesDone(g);
+    attack(g, a, "6,5", "FFFC");   // 3 flags, no hits
+    if (dk(g) == Decision.Kind.IGNORE_FLAGS) act(g, "IGNORE_FLAGS|0");   // supported by the unit beside: it may ignore 1, but needs none
+    if (dk(g) == Decision.Kind.RETREAT) { yes("the leader's hex offered", g.decision().hexes.contains(Board.parse(lh))); act(g, "RETREAT|" + lh); }
+    eq("stopped on the leader's hex after 1 of 3 flags", lh, d.hex.toString());
+    eq("no block lost for the 2 flags left", 4, d.blocks);
+    yes("the leader joined it", g.attachedLeader(d) != null);
+    yes("the retreat is over", dk(g) != Decision.Kind.RETREAT);
+    // the other way open, but it would cost blocks further back: only the leader's hex is offered (a loss-free path must be taken)
+    List<Board.Hex> behind = probe.board.rearNeighbours(Board.parse(bh), Side.TOP);
+    List<String> ls = new ArrayList<>(Arrays.asList("unit: BOTTOM SSP 6,6", "unit: TOP ASP 6,5", "leader: TOP FOOT " + lh));
+    for (Board.Hex x : behind) if (!x.toString().equals(lh)) ls.add("unit: TOP ASP " + x);
+    Game g2 = gameH(5, 5, ls.toArray(new String[0]));
+    Piece a2 = at(g2, "6,6"), d2 = at(g2, "6,5");
+    play(g2, Card.ORDER_2_CENTER); order(g2, a2); movesDone(g2);
+    attack(g2, a2, "6,5", "FFFC");
+    if (dk(g2) == Decision.Kind.IGNORE_FLAGS) act(g2, "IGNORE_FLAGS|0");
+    if (dk(g2) == Decision.Kind.RETREAT) { eq("only the leader's hex offered", Collections.singletonList(Board.parse(lh)), g2.decision().hexes); act(g2, "RETREAT|" + lh); }
+    eq("took the loss-free way to the leader", lh, d2.hex.toString());
+    eq("lost nothing", 4, d2.blocks);
   }
 
   /** H&F lost on retreat: square 2 a hex, +1 a hex with a leader; levies 2 hexes a flag, 2 H&F in all. */

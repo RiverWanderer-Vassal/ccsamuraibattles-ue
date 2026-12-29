@@ -2158,5 +2158,6 @@
  "why.occupied": "Bevægelse: en enhed må ikke slutte sin bevægelse i en anden enheds felt",
  "why.onslaughtMissile": "Infanteristorm: fjernkampsenheder, der får ordre med det, må ikke kæmpe",
  "why.range": "Denne enhed skyder højst {0|one:# felt|other:# felter}",
- "why.terrain": "Terræn: ingen enhed må gå ind i det felt"
+ "why.terrain": "Terræn: ingen enhed må gå ind i det felt",
+ "ui.flags.autoMore": "{0} ser bort fra mindst {1|one:# flag|other:# flag}: tilbagetog ville koste blokke. Du må se bort fra flere."
 }

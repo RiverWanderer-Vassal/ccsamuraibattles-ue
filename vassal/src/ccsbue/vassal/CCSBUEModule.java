@@ -55,7 +55,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_FLARE = "CCSBUEF\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.65";
+  public static final String VERSION = "0.0.66";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -203,6 +203,13 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
   /** The flags decision answered here already (its game, history length). */
   String flagsDoneFor;
+  /** The automatic flags at the retreat question now open (the least the player may choose), and that question's key. */
+  String flagFloorKey; int flagFloor;
+  @Override public int flagFloor() {
+    Game g = game; if (g == null || flagFloorKey == null) return 0;
+    Decision d = g.decision(); if (d == null || d.kind != Decision.Kind.IGNORE_FLAGS || g.encodedHistory().isEmpty()) return 0;
+    return flagFloorKey.equals(g.encodedHistory().get(0) + "#" + g.historySize()) ? Math.min(flagFloor, d.max) : 0;
+  }
   /**
    * Flags answered by themselves (Mark, 16 Nov 2026): a flag that may be ignored, but whose retreat would cost blocks,
    * is ignored; the rest are taken. Worked out by trying each answer on a copy of the game (the retreat played out
@@ -234,6 +241,11 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // so the unit still retreats as far as is free; when a full retreat costs nothing, the player chooses
     int n = ccue.engine.FlagIgnore.fewest(loss, false, false);
     if (n == ccue.engine.FlagIgnore.ASK || n == 0) return;
+    if (ccue.engine.FlagIgnore.askForMore(n, d.max)) {   // core v0.153.0 (Mark: "beyond that, any ignoring is voluntary"): ask at once, the automatic flags the least
+      flagFloorKey = key; flagFloor = n;
+      SwingUtilities.invokeLater(() -> { if (panel != null) panel.refresh(); panelFlash(I18n.t("ui.flags.autoMore", I18n.piece(game, game.piece(unit)), n)); });
+      return;
+    }
     SwingUtilities.invokeLater(() -> {
       Decision now = game == null ? null : game.decision();
       if (now == null || now.kind != Decision.Kind.IGNORE_FLAGS || game.historySize() != g.historySize()) return;

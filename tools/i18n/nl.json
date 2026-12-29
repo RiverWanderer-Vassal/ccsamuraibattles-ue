@@ -2158,5 +2158,6 @@
  "why.occupied": "Beweging: een eenheid mag haar beweging niet eindigen in de hex van een andere eenheid",
  "why.onslaughtMissile": "Infanteriestorm: afstandseenheden die ermee bevolen worden mogen niet vechten",
  "why.range": "Deze eenheid schiet hoogstens {0|one:# hex|other:# hexen} ver",
- "why.terrain": "Terrein: geen eenheid mag die hex betreden"
+ "why.terrain": "Terrein: geen eenheid mag die hex betreden",
+ "ui.flags.autoMore": "{0} negeert minstens {1|one:# vlag|other:# vlaggen}: terugtrekken zou blokken kosten. Je mag er meer negeren."
 }

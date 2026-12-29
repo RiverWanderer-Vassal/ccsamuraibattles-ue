@@ -2158,5 +2158,6 @@
  "why.occupied": "移动：部队不能在另一部队所在的格结束移动",
  "why.onslaughtMissile": "步兵猛攻：由此受命的远程部队不能战斗",
  "why.range": "该部队射程最多{0|other:#格}",
- "why.terrain": "地形：任何部队都不能进入那一格"
+ "why.terrain": "地形：任何部队都不能进入那一格",
+ "ui.flags.autoMore": "{0}至少无视{1|other:#面}旗：撤退会损失方块。你可以无视更多。"
 }

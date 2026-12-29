@@ -2158,5 +2158,6 @@
  "why.occupied": "Movimento: un'unità non può terminare il movimento nell'esagono di un'altra unità",
  "why.onslaughtMissile": "Assalto della fanteria: le unità da tiro che attiva non possono combattere",
  "why.range": "Questa unità tira al massimo a {0|one:# esagono|other:# esagoni}",
- "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono"
+ "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono",
+ "ui.flags.autoMore": "{0} ignora almeno {1|one:# bandiera|other:# bandiere}: ritirarsi costerebbe blocchi. Puoi ignorarne altre."
 }

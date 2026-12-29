@@ -1254,7 +1254,7 @@ public final class GamePanel extends JPanel {
         break;
       }
       case IGNORE_FLAGS:
-        for (int i = 0; i <= d.max; i++) { final int n = i; button(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), i == 0 ? Role.DECLINE : i == d.max ? Role.GO : Role.OPTIONAL, i == 0 ? null : PromptKit.counts(PromptKit.ignoreFlag(), i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n)))); }
+        for (int i = c.flagFloor(); i <= d.max; i++) { final int n = i; button(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), i == 0 ? Role.DECLINE : i == d.max ? Role.GO : Role.OPTIONAL, i == 0 ? null : PromptKit.counts(PromptKit.ignoreFlag(), i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n)))); }
         break;
       case LEADER_RETREAT:
         if (d.options.contains("SEPPUKU")) button(I18n.text().option("SEPPUKU"), Role.COSTLY, () -> act(new Action(Action.Type.LEADER_RETREAT, "SEPPUKU")));

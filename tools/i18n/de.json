@@ -2158,5 +2158,6 @@
  "why.occupied": "Bewegung: Eine Einheit darf ihre Bewegung nicht im Feld einer anderen Einheit beenden",
  "why.onslaughtMissile": "Infanterieansturm: Fernkampfeinheiten, die damit befohlen werden, dürfen nicht kämpfen",
  "why.range": "Diese Einheit schießt höchstens {0|one:# Feld|other:# Felder} weit",
- "why.terrain": "Gelände: Keine Einheit darf dieses Feld betreten"
+ "why.terrain": "Gelände: Keine Einheit darf dieses Feld betreten",
+ "ui.flags.autoMore": "{0} ignoriert mindestens {1|one:# Flagge|other:# Flaggen}: Zurückweichen würde Blöcke kosten. Du darfst weitere ignorieren."
 }
