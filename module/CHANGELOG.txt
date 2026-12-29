@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.69 (29 Dec 2026) - Battle browser: map buttons and the Game pieces list
+- Beside the battle preview a column of buttons: swap the view (the other army at the bottom), tilted 3D or flat,
+  terrain only (hide the units and Leaders), the Game pieces list, and the battlefield in a window of its own.
+- Game pieces lists what to set out for the battle: each side's units by type with how many, its Leaders, and the
+  terrain tiles. It can be saved as a text file.
+
 0.0.68 (29 Dec 2026) - Dice to roll on the button, whole cards on hover, player aids zoom
 - Before a close combat roll the button says how many dice will be rolled, and once you Inspire it counts the extra
   dice ("Roll 4 dice (1 die from Inspire)"). The Inspire button says what it adds.

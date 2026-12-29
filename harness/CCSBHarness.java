@@ -43,6 +43,9 @@ public class CCSBHarness {
     SwingUtilities.invokeAndWait(() -> { JFrame f = gm.getPlayerWindow(); f.setExtendedState(Frame.NORMAL); f.setSize(w, h); f.validate(); });
     idle();
     snap(gm, out + "/1_scenario_browser.png");
+    if (Boolean.getBoolean("mapCheck")) {
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ss = CCSBUEModule.class.getDeclaredMethod("showStart"); ss.setAccessible(true); ss.invoke(m); } catch (Exception e) { e.printStackTrace(log); } });
+      idle(); Thread.sleep(1500); idle(); snap(gm, out + "/m_browser.png"); mapCheck(gm, out); return; }
     String code = System.getProperty("scen", "G15");
     SwingUtilities.invokeAndWait(() -> { try {
         java.lang.reflect.Method s = CCSBUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true);
@@ -403,6 +406,38 @@ public class CCSBHarness {
     java.util.List<String> l = new java.util.ArrayList<>();
     for (Component k : c.getComponents()) { if (k instanceof AbstractButton && k.isShowing() && ((AbstractButton) k).getText() != null && !((AbstractButton) k).getText().isEmpty()) l.add(((AbstractButton) k).getText()); if (k instanceof Container) l.addAll(buttonTexts((Container) k)); }
     return l;
+  }
+  /** -DmapCheck: the browser's map switches (core MapButtons) and the Game pieces list (core PiecesList). */
+  static void mapCheck(GameModule gm, String out) throws Exception {
+    ccsbue.ui.ScenarioBrowser sb = (ccsbue.ui.ScenarioBrowser) find(gm.getPlayerWindow(), ccsbue.ui.ScenarioBrowser.class);
+    if (sb == null) { log.println("RESULT FAIL map: no browser"); return; }
+    java.lang.reflect.Field hf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("mapHost"); hf.setAccessible(true);
+    ccue.ui.MapButtons.Host h = (ccue.ui.MapButtons.Host) hf.get(sb);
+    String[] names = { "SWAP", "TILT", "TERRAIN_ONLY", "LIST" }; StringBuilder res = new StringBuilder(); boolean ok = true;
+    for (String nm : names) {
+      ccue.ui.MapButtons.Kind k = ccue.ui.MapButtons.Kind.valueOf(nm);
+      boolean en = h.enabled(k); ok &= en;
+      SwingUtilities.invokeAndWait(() -> h.press(k)); idle(); Thread.sleep(900); idle();
+      snap(gm, out + "/m_" + nm.toLowerCase() + ".png");
+      res.append(nm).append(en ? " on " : " OFF ");
+      if (!nm.equals("LIST")) { SwingUtilities.invokeAndWait(() -> h.press(k)); idle(); }
+    }
+    java.lang.reflect.Field pf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("pieces"); pf.setAccessible(true);
+    ccue.ui.PiecesList pl = (ccue.ui.PiecesList) pf.get(sb);
+    int entries = 0; for (ccue.ui.PiecesList.Group gr : pl.groups) entries += gr.entries.size();
+    java.lang.reflect.Method tx = Class.forName("ccsbue.ui.ScenarioPieces").getDeclaredMethod("text", Game.class); tx.setAccessible(true);
+    java.lang.reflect.Field sf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("selected"); sf.setAccessible(true);
+    Scenario sel = (Scenario) sf.get(sb);
+    String text = (String) tx.invoke(null, new Game(Scenario.parse(sel.source)));
+    log.println("MAP " + res + "| list groups " + pl.groups.size() + " entries " + entries + " save enabled " + h.enabled(ccue.ui.MapButtons.Kind.SAVE_LIST));
+    log.println("MAP text:\n" + text);
+    SwingUtilities.invokeAndWait(() -> h.press(ccue.ui.MapButtons.Kind.LIST)); idle();
+    SwingUtilities.invokeAndWait(() -> h.press(ccue.ui.MapButtons.Kind.WINDOW)); idle(); Thread.sleep(1200); idle();
+    boolean win = ccue.ui.BattlefieldWindow.isOpen();
+    if (win) { BufferedImage im = new BufferedImage(1200, 800, BufferedImage.TYPE_INT_RGB); SwingUtilities.invokeAndWait(() -> { JFrame f = ccue.ui.BattlefieldWindow.frame(); f.setSize(1200, 800); f.validate(); f.paint(im.getGraphics()); }); javax.imageio.ImageIO.write(im, "png", new File(out + "/m_window.png")); }
+    SwingUtilities.invokeAndWait(() -> h.press(ccue.ui.MapButtons.Kind.WINDOW)); idle();
+    log.println("MAP window opened " + win + " closed " + !ccue.ui.BattlefieldWindow.isOpen());
+    log.println(ok && entries > 3 && text.contains(sel.code) && win && !ccue.ui.BattlefieldWindow.isOpen() ? "RESULT OK map" : "RESULT FAIL map");
   }
   static void tourCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
