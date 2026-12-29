@@ -29,6 +29,19 @@ public class LoadCheck {
     String text001 = (String) Class.forName("ccsbue.ui.Scenarios", true, cl).getMethod("text", String.class).invoke(null, "001");
     System.out.println("LOADCHECK " + GameModule.getGameModule().getGameName() + " " + GameModule.getGameModule().getGameVersion()
         + " | loader " + cl.getClass().getSimpleName() + " | GUEST " + guest + " | scenarios " + scen + " | playable 001 " + (text001 != null));
+    {   // core standard "Art outside images/": images/ holds only ue_tile.png (and about.png), the About picture and the art load
+      java.util.List<String> img = new java.util.ArrayList<>(); int art = 0;
+      try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(a[0])) {
+        for (java.util.Enumeration<? extends java.util.zip.ZipEntry> e = z.entries(); e.hasMoreElements(); ) { String n = e.nextElement().getName();
+          if (n.startsWith("images/") && n.length() > 7) img.add(n.substring(7)); if (n.startsWith("art/") && n.length() > 4) art++; }
+      }
+      img.remove("ue_tile.png"); img.remove("about.png");
+      Method ap = comp.getClass().getDeclaredMethod("aboutPicture"); ap.setAccessible(true);
+      boolean about = ap.invoke(comp) != null;
+      Object cover = Class.forName("ccsbue.ui.Art", true, cl).getMethod("get", String.class).invoke(null, "box cover.JPG");
+      boolean coverOk = cover instanceof java.awt.image.BufferedImage && ((java.awt.image.BufferedImage) cover).getWidth() > 1;
+      System.out.println("LOADCHECK ART " + (img.isEmpty() && about && coverOk && art > 0 ? "OK" : "FAIL") + " | art/ " + art + " | other images/ " + img.size() + " | about picture " + about + " | box cover " + coverOk);
+    }
     if (Boolean.getBoolean("menus")) javax.swing.SwingUtilities.invokeAndWait(() -> {   // the Help menu as the player sees it
       javax.swing.JMenuBar mb = GameModule.getGameModule().getPlayerWindow().getJMenuBar();
       for (int i = 0; i < mb.getMenuCount(); i++) { javax.swing.JMenu mm = mb.getMenu(i); if (mm == null || !mm.getText().equals("Help")) continue;
