@@ -448,18 +448,14 @@ public final class BoardCanvas extends JComponent {
   public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs) { return preview(g, width, flip, seatSide, seatSecs, false, false); }
   /** The same, tilted and/or without its pieces (the browser's map buttons). */
   public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs, boolean tilt, boolean terrainOnly) {
-    Controller stub = new Controller() {
-      public Game game() { return g; }
-      public boolean canAct(Side s) { return false; }
-      public Side viewSide() { return Side.BOTTOM; }
-      public void act(Action a) { }
-      public void requestUndo() { }
-      public void requestOverride(Action a) { }
-    };
-    BoardCanvas bc = new BoardCanvas(null, stub);
-    bc.flipped = flip; bc.previewTilt = tilt; bc.noPieces = terrainOnly;
-    int h = (int) Math.round(width * bc.boardH() / bc.boardW());
-    bc.setSize(width, h);
+    return preview(g, width, flip, seatSide, seatSecs, tilt, terrainOnly, Collections.emptyList());
+  }
+  /** The hexes a browser tour step lights (core TourHighlight blue), drawn into the preview. */
+  public List<Hex> previewLit = Collections.emptyList();
+  /** The same with a tour step's hexes lit. */
+  public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs, boolean tilt, boolean terrainOnly, List<Hex> lit) {
+    BoardCanvas bc = previewCanvas(g, width, flip, tilt, terrainOnly); bc.previewLit = lit == null ? Collections.emptyList() : lit;
+    int h = bc.getHeight();
     BufferedImage im = new BufferedImage(width, h, BufferedImage.TYPE_INT_RGB);
     Graphics2D gr = im.createGraphics(); bc.paintComponent(gr);
     if (seatSide != null && seatSecs != null && !seatSecs.isEmpty()) {
@@ -474,6 +470,33 @@ public final class BoardCanvas extends JComponent {
     }
     gr.dispose();
     return im;
+  }
+  /** A battlefield laid out as the browser's preview picture of that width (for what lies under the pointer there). */
+  public static BoardCanvas previewCanvas(Game g, int width, boolean flip, boolean tilt, boolean terrainOnly) {
+    Controller stub = new Controller() {
+      public Game game() { return g; }
+      public boolean canAct(Side s) { return false; }
+      public Side viewSide() { return Side.BOTTOM; }
+      public void act(Action a) { }
+      public void requestUndo() { }
+      public void requestOverride(Action a) { }
+    };
+    BoardCanvas bc = new BoardCanvas(null, stub);
+    bc.flipped = flip; bc.previewTilt = tilt; bc.noPieces = terrainOnly;
+    int h = (int) Math.round(width * bc.boardH() / bc.boardW());
+    bc.setSize(width, h); bc.layoutView();
+    return bc;
+  }
+  /** The hex under a point of the preview picture (null off the battlefield). */
+  public Hex previewHexAt(Point p) { layoutView(); return hexAt(p); }
+  /** That hex's hover card, as on the battlefield (the piece pictures and the text), or null for plain open ground. */
+  public JComponent previewCard(Hex h) {
+    if (h == null || g() == null) return null;
+    Piece u = noPieces ? null : g().unitAt(h), l = noPieces ? null : g().leaderAt(h);
+    if (u == null && l == null && g().board.terrain(h) == Board.Terrain.CLEAR && !g().board.blocked(h)) return null;
+    if (u == null && l == null) { JLabel t = new JLabel("<html>" + MiniAid.terrain(g(), h) + "</html>"); t.setOpaque(true); t.setBackground(new Color(0xf6f0dc));
+      t.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(0x8c7a52)), BorderFactory.createEmptyBorder(4, 7, 4, 7))); return t; }
+    return Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(h));
   }
 
   /** The hover's rules note: the picked unit over a hex the rules refuse it (cached while the pointer stays); else null. */
@@ -1234,9 +1257,9 @@ public final class BoardCanvas extends JComponent {
   }
 
   void paintHighlights(Graphics2D g) {
-    List<Hex> tour = panel == null ? Collections.emptyList() : panel.tourHexes();
+    List<Hex> tour = panel == null ? previewLit : panel.tourHexes();
     if (!tour.isEmpty()) {
-      double pulse = panel.tourPulse();
+      double pulse = panel == null ? 0 : panel.tourPulse();
       for (Hex h : tour) {
         ccue.ui.TourHighlight.light(g, hexPath(centre(h), R - 3));   // tour highlights are medium blue (core TourHighlight)
         Board.Terrain t = g().board.terrain(h);

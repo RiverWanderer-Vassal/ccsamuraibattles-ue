@@ -109,7 +109,9 @@ public final class ScenarioBrowser extends JPanel {
         zoom = nz; clamp(); repaint();
       });
       java.awt.event.MouseAdapter ma = new java.awt.event.MouseAdapter() {
-        @Override public void mousePressed(java.awt.event.MouseEvent e) { drag = e.getPoint(); }
+        @Override public void mousePressed(java.awt.event.MouseEvent e) { drag = e.getPoint(); hoverTimer.stop(); Magnifier.hide(); }
+        @Override public void mouseMoved(java.awt.event.MouseEvent e) { lastMouse = e.getPoint(); probeAt(e.getPoint()); }
+        @Override public void mouseExited(java.awt.event.MouseEvent e) { hoverHex = null; hoverTimer.stop(); Magnifier.hide(); }
         @Override public void mouseDragged(java.awt.event.MouseEvent e) {
           if (im == null || drag == null) return;
           double s = scale();
@@ -118,13 +120,36 @@ public final class ScenarioBrowser extends JPanel {
         }
         @Override public void mouseClicked(java.awt.event.MouseEvent e) {
           if (fitButton().contains(e.getPoint()) || e.getClickCount() == 2) { fit(); return; }
+          if (!onButton(e.getPoint()) && e.getClickCount() == 1) { lastMouse = e.getPoint(); hoverHex = null; probeAt(e.getPoint()); hoverTimer.stop(); showCard(); }   // a click shows the card at once
           if (zoomButton(true).contains(e.getPoint())) step(1.4);
           else if (zoomButton(false).contains(e.getPoint())) step(1 / 1.4);
         }
       };
       addMouseListener(ma); addMouseMotionListener(ma);
     }
-    void setImage(BufferedImage i) { im = i; fit(); }
+    /** The battlefield as laid out in the picture, for the hover card of what lies under the pointer (null: none). */
+    BoardCanvas probe; Board.Hex hoverHex; Point lastMouse;
+    final javax.swing.Timer hoverTimer = new javax.swing.Timer(450, e -> showCard());
+    { hoverTimer.setRepeats(false); }
+    /** The point of the picture under a point of the pane. */
+    Point toImage(int mx, int my) {
+      double s = scale(); double w = im.getWidth() * s, h = im.getHeight() * s;
+      double x = getWidth() / 2.0 - cx * w, y = getHeight() / 2.0 - cy * h;
+      return new Point((int) Math.round((mx - x) / s), (int) Math.round((my - y) / s));
+    }
+    boolean onButton(Point p) { return zoomButton(true).contains(p) || zoomButton(false).contains(p) || fitButton().contains(p); }
+    void probeAt(Point p) {
+      Board.Hex h = probe == null || im == null || onButton(p) ? null : probe.previewHexAt(toImage(p.x, p.y));
+      if (!Objects.equals(h, hoverHex)) { hoverHex = h; Magnifier.hide(); if (h != null) hoverTimer.restart(); else hoverTimer.stop(); }
+    }
+    void showCard() {
+      if (hoverHex == null || probe == null || lastMouse == null || !isShowing() || !ViewOptions.on(ViewOptions.Opt.TOOLTIPS)) return;
+      JComponent card = probe.previewCard(hoverHex); if (card == null) return;
+      Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
+      Magnifier.show(this, "preview" + hoverHex, card, new Point(sp.x + 22, sp.y + 22));
+    }
+    @Override public String getToolTipText(java.awt.event.MouseEvent e) { return hoverHex == null ? I18n.t("ui.browser.previewTip") : null; }
+    void setImage(BufferedImage i) { im = i; hoverHex = null; Magnifier.hide(); fit(); }
     /** The same map changed (a map button): the zoom and the place kept. */
     void replaceImage(BufferedImage i) { boolean was = im != null; im = i; if (!was) fit(); else { clamp(); repaint(); } }
     /** The map's switches under its zoom buttons (core MapButtons). */
@@ -368,7 +393,8 @@ public final class ScenarioBrowser extends JPanel {
     JScrollPane ds = new JScrollPane(details); ds.setBorder(null); ds.getViewport().setOpaque(false); ds.setOpaque(false);
     ds.getVerticalScrollBar().setUnitIncrement(16); ds.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
     JPanel lower = new JPanel(new BorderLayout(10, 8)); lower.setOpaque(false);
-    lower.add(ds, BorderLayout.CENTER);
+    lowerCards.setOpaque(false); lowerCards.add(ds, "details"); lowerCards.add(tourCard(), "tour");
+    lower.add(lowerCards, BorderLayout.CENTER);
     lower.setPreferredSize(new Dimension(400, 230)); lower.setMinimumSize(new Dimension(200, 90));
     boxPanel.setOpaque(false); lower.add(boxPanel, BorderLayout.EAST);   // the GMT box the scenario comes from (Mark, 15 Nov 2026)
     preview.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.LIST, ccue.ui.MapButtons.Kind.SAVE_LIST, ccue.ui.MapButtons.Kind.WINDOW));
@@ -388,7 +414,10 @@ public final class ScenarioBrowser extends JPanel {
     for (JButton x : new JButton[] { notes, online, feedback }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
     JPanel obRow = new JPanel(new BorderLayout(6, 0)); obRow.setOpaque(false);
     JPanel eastRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)); eastRow.setOpaque(false); eastRow.add(feedback); eastRow.add(online);
-    obRow.add(row(notes), BorderLayout.CENTER); obRow.add(eastRow, BorderLayout.EAST);
+    for (int i = 0; i < Tour.NAMES.length; i++) { final int mode = i; JButton b = new Flat(I18n.t("ui.browser.tours." + Tour.NAMES[i]));
+      b.setToolTipText(tip(I18n.t("ui.browser.tours." + Tour.NAMES[i] + "Tip"))); b.setBorder(new EmptyBorder(6, 9, 6, 9));
+      b.addActionListener(e -> startTour(mode)); tourButtons[i] = b; }
+    obRow.add(row(notes, tourButtons[0], tourButtons[1], tourButtons[2], tourButtons[3]), BorderLayout.CENTER); obRow.add(eastRow, BorderLayout.EAST);
     right.add(obRow, BorderLayout.SOUTH);
     add(right, BorderLayout.CENTER);
 
@@ -573,9 +602,61 @@ public final class ScenarioBrowser extends JPanel {
     }
     final Side fs = side; final String fsecs = secs;
     final boolean flip = (fs == Side.TOP) != swapView, tilt = previewTilt, bare = terrainOnly;
+    final List<Board.Hex> lit = tourMode >= 0 && s == selected ? tourLit() : Collections.emptyList();
+    if (!lit.isEmpty()) return BoardCanvas.preview(new Game(Scenario.parse(s.source)), 1600, flip, fs, fsecs, tilt, bare, lit);   // a tour step: not kept
     return previews.computeIfAbsent(s.code + "|" + s.name + "|" + side + "|" + secs + "|" + flip + tilt + bare, k -> BoardCanvas.preview(new Game(Scenario.parse(s.source)), 1600, flip, fs, fsecs, tilt, bare));
   }
-  void refreshPreview() { if (selected != null) { BufferedImage im = previewImage(selected); preview.setImage(im); if (big != null) big.replaceImage(im); if (listOn) pieces.show(new Game(Scenario.parse(selected.source))); } }
+  /** The battlefield laid out as the preview picture is now (for the hover cards); null in the Guest Module (a picture from the web). */
+  BoardCanvas probeFor(Scenario s) {
+    if (Edition.GUEST || s == null) return null;
+    JRadioButton top = sideButtons.get(TOP); boolean flip = (top != null && top.isSelected()) != swapView;
+    return BoardCanvas.previewCanvas(new Game(Scenario.parse(s.source)), 1600, flip, previewTilt, terrainOnly);
+  }
+
+  // ---- the map tours (core standard "The scenario browser": Units, Leaders, Terrain, Objectives, as CCN UE's chooser)
+  final JButton[] tourButtons = new JButton[Tour.NAMES.length];
+  final JPanel lowerCards = new JPanel(new CardLayout());
+  int tourMode = -1, tourIdx; List<Tour.Step> tourSteps = Collections.emptyList();
+  final JEditorPane tourText = new JEditorPane("text/html", "");
+  final JButton tourBack = new Flat(I18n.t("ui.panel.tourBack")), tourNext = new Flat(I18n.t("ui.panel.tourNext")), tourClose = new Flat(I18n.t("ui.panel.tourEnd"));
+  JComponent tourCard() {
+    JPanel p = new JPanel(new BorderLayout(10, 6)); p.setOpaque(false);
+    for (JEditorPane ep : new JEditorPane[] { tourText }) { ep.setEditable(false); ep.setOpaque(false); ep.setBorder(null);
+      ep.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE); ep.setFont(new JLabel().getFont()); ep.setForeground(INK); }
+    JScrollPane ts = new JScrollPane(tourText); ts.setBorder(null); ts.setOpaque(false); ts.getViewport().setOpaque(false); ts.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+    p.add(ts, BorderLayout.CENTER);
+    tourBack.addActionListener(e -> tourGo(tourIdx - 1)); tourNext.addActionListener(e -> tourGo(tourIdx + 1)); tourClose.addActionListener(e -> endTour());
+    for (JButton b : new JButton[] { tourBack, tourNext, tourClose }) b.setBorder(new EmptyBorder(5, 10, 5, 10));
+    JPanel bs = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0)); bs.setOpaque(false); bs.add(tourBack); bs.add(tourNext); bs.add(tourClose);
+    p.add(bs, BorderLayout.SOUTH);
+    return p;
+  }
+  void startTour(int mode) {
+    if (selected == null || Edition.GUEST) return;
+    if (listOn) setList(false);
+    tourMode = mode; tourSteps = Tour.steps(new Game(Scenario.parse(selected.source)), mode);
+    ((CardLayout) lowerCards.getLayout()).show(lowerCards, "tour");
+    tourGo(0);
+  }
+  List<Board.Hex> tourLit() { return tourMode < 0 || tourIdx >= tourSteps.size() ? Collections.emptyList() : tourSteps.get(tourIdx).lit; }
+  void tourGo(int i) {
+    if (tourSteps.isEmpty()) { endTour(); return; }
+    if (i >= tourSteps.size()) { endTour(); return; }
+    tourIdx = Math.max(0, i); Tour.Step st = tourSteps.get(tourIdx);
+    tourText.setText("<html><body>" + I18n.t("ui.browser.tours.step", I18n.t("ui.browser.tours." + Tour.NAMES[tourMode]), tourIdx + 1, tourSteps.size(), st.text)
+        + (st.card.isEmpty() ? "" : "<table cellpadding=5 cellspacing=0 bgcolor='#f6f0dc' style='margin-top:5px;border:1px solid #8c7a52'><tr><td>" + st.card + "</td></tr></table>") + "</body></html>");
+    tourText.setCaretPosition(0);
+    tourBack.setEnabled(tourIdx > 0); tourNext.setText(I18n.t(tourIdx == tourSteps.size() - 1 ? "ui.panel.tourEnd" : "ui.panel.tourNext"));
+    BufferedImage im = previewImage(selected); preview.replaceImage(im); if (big != null) big.replaceImage(im);
+    lowerCards.revalidate(); lowerCards.repaint();
+  }
+  void endTour() {
+    if (tourMode < 0) return;
+    tourMode = -1; tourSteps = Collections.emptyList();
+    ((CardLayout) lowerCards.getLayout()).show(lowerCards, "details");
+    if (selected != null) { BufferedImage im = previewImage(selected); preview.replaceImage(im); if (big != null) big.replaceImage(im); }
+  }
+  void refreshPreview() { if (selected != null) { BufferedImage im = previewImage(selected); preview.setImage(im); preview.probe = probeFor(selected); if (big != null) { big.replaceImage(im); big.probe = preview.probe; } if (listOn) pieces.show(new Game(Scenario.parse(selected.source))); } }
 
   // ---- the map's switches (core standard "The scenario browser", the map; core MapButtons and PiecesList, v0.157.0):
   // under the zoom buttons the other side's view, tilted or flat, Terrain only, the Game pieces list and saving it, and
@@ -587,7 +668,7 @@ public final class ScenarioBrowser extends JPanel {
   FitImage big;
   void mapChanged() {
     if (selected == null) return;
-    BufferedImage im = previewImage(selected); preview.replaceImage(im); if (big != null) big.replaceImage(im);
+    BufferedImage im = previewImage(selected); preview.replaceImage(im); preview.probe = probeFor(selected); if (big != null) { big.replaceImage(im); big.probe = preview.probe; }
     repaintButtons();
   }
   void repaintButtons() { if (preview.buttons != null) preview.buttons.repaint(); if (listButtons != null) listButtons.repaint(); if (big != null && big.buttons != null) big.buttons.repaint(); }
@@ -636,7 +717,7 @@ public final class ScenarioBrowser extends JPanel {
   }
   void toggleWindow() {
     if (big != null) { ccue.ui.BattlefieldWindow.close(true); return; }
-    big = new FitImage();
+    big = new FitImage(); big.probe = preview.probe;
     big.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.WINDOW));
     if (selected != null) big.setImage(previewImage(selected));
     ccue.ui.BattlefieldWindow.show(SwingUtilities.getWindowAncestor(this), big, selected == null ? "" : name(selected), () -> { big = null; repaintButtons(); });
@@ -737,11 +818,12 @@ public final class ScenarioBrowser extends JPanel {
     JRadioButton here = whereButtons.get(HERE); if (here != null) here.doClick();
   }
   void select(Scenario s) {
+    if (tourMode >= 0 && s != selected) endTour();
     selected = s; soloEnable(); seatsEnable(); optionalEnable();
     updateStart();
     online.setEnabled(BattleNotes.scenarioUrl(s) != null);
     for (Map.Entry<String, JRadioButton> e : sideButtons.entrySet()) e.getValue().setText(sideText(e.getKey(), s));
-    preview.setImage(previewImage(s)); if (big != null) big.setImage(previewImage(s));
+    preview.setImage(previewImage(s)); preview.probe = probeFor(s); if (big != null) { big.setImage(previewImage(s)); big.probe = preview.probe; }
     if (listOn) pieces.show(new Game(Scenario.parse(s.source)));
     repaintButtons();
     String d = designer(s);
