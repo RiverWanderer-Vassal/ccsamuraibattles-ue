@@ -123,7 +123,15 @@ public class CCSBHarness {
     // results timeline: play on after the reload, undo once, then check the .times and .seats files
     for (int i = 0; i < 12 && m.game() != null && m.game().phase() != Game.Phase.OVER; i++)
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
-    SwingUtilities.invokeAndWait(() -> m.requestUndo()); idle();
+    // a Back that takes (one that a die or a card drawn refuses is tried again after the next action)
+    boolean undoTook = false;
+    for (int tries = 0; tries < 12 && !undoTook && m.game() != null && m.game().phase() != Game.Phase.OVER; tries++) {
+      int before0 = m.game().historySize();
+      SwingUtilities.invokeAndWait(() -> m.requestUndo()); idle();
+      undoTook = m.game() != null && m.game().historySize() < before0;
+      if (!undoTook) SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+    }
+    log.println("UNDO took=" + undoTook);
     for (int i = 0; i < 3 && m.game() != null && m.game().phase() != Game.Phase.OVER; i++)
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
     idle();
@@ -131,7 +139,18 @@ public class CCSBHarness {
     timelineCheck(logs);
     List<String> lf = new ArrayList<>(); listFiles(logs, lf);
     log.println("AUTO LOGS " + lf);
-    log.println(same && logSame && !trailBad ? "RESULT OK" : "RESULT MISMATCH");
+    // the log file holds the game as played, the step taken back included (a logged compound lost its parts on the
+    // second write: a Back reached the file as its version line alone)
+    Thread.sleep(2500); idle();
+    List<File> all = new ArrayList<>(); collectAll(logs, all);
+    File newest = null; for (File fl : all) if (fl.getName().endsWith(".vlog") && (newest == null || fl.lastModified() > newest.lastModified())) newest = fl;
+    boolean logHist = false;
+    if (newest != null && m.game() != null) {
+      ccue.results.GameLog gl = ccue.results.GameLog.read(newest.toPath(), "CCSBUES", "CCSBUEA");
+      logHist = gl != null && gl.history.equals(m.game().encodedHistory());
+      log.println("LOGHISTORY " + newest.getName() + " file " + (gl == null ? "none" : gl.history.size() + " undos " + gl.undos) + " game " + m.game().historySize() + " equal=" + logHist);
+    } else log.println("LOGHISTORY no log file");
+    log.println(same && logSame && !trailBad && logHist && undoTook ? "RESULT OK" : "RESULT MISMATCH");
     log.println("DONE");
     Runtime.getRuntime().halt(0);
   }
@@ -229,6 +248,7 @@ public class CCSBHarness {
     java.lang.reflect.Field a = CCSBUEModule.class.getDeclaredField("PREFS_TAB"), b = CCSBUEModule.class.getDeclaredField("UI_TAB");
     a.setAccessible(true); b.setAccessible(true); return a.get(null) + " | " + b.get(null);
   }
+  static void collectAll(File d, List<File> out) { File[] k = d.listFiles(); if (k == null) return; for (File f : k) { if (f.isDirectory()) collectAll(f, out); else out.add(f); } }
   static void listFiles(File d, List<String> out) { File[] k = d.listFiles(); if (k == null) return; for (File f : k) { if (f.isDirectory()) listFiles(f, out); else out.add(d.getName() + "/" + f.getName() + " (" + f.length() + " bytes)"); } }
   static boolean browserShown(GameModule gm) { final boolean[] b = { false }; try { SwingUtilities.invokeAndWait(() -> b[0] = find(gm.getPlayerWindow(), "ScenarioBrowser")); } catch (Exception e) { } return b[0]; }
   static boolean find(Container c, String cls) { for (Component k : c.getComponents()) { if (k.getClass().getSimpleName().equals(cls) && k.isShowing()) return true; if (k instanceof Container && find((Container) k, cls)) return true; } return false; }
