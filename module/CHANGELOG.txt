@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+Next release
+- Turn-based games, Discord sign-in and the welcome texts now say "online dice" and "kept online" in plain words, in
+  every language, instead of naming Fair Play, secure dice or the server.
+
 0.0.62 (29 Dec 2026) - Privacy window fixed
 - Help › Privacy…: the Close button and the summary showed text names (such as ui.about.close) in place of words; the
   summary and Full details now read properly in every language, and say "Online dice".
