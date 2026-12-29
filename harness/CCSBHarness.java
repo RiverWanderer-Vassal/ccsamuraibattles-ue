@@ -147,7 +147,8 @@ public class CCSBHarness {
     boolean logHist = false;
     if (newest != null && m.game() != null) {
       ccue.results.GameLog gl = ccue.results.GameLog.read(newest.toPath(), "CCSBUES", "CCSBUEA");
-      logHist = gl != null && gl.history.equals(m.game().encodedHistory());
+      ccsbue.ui.LogRead lr = ccsbue.ui.LogRead.read(newest.toPath());   // as films and reports read it
+      logHist = gl != null && gl.history.equals(m.game().encodedHistory()) && lr != null && lr.history.equals(m.game().encodedHistory()) && lr.dropped == 0;
       log.println("LOGHISTORY " + newest.getName() + " file " + (gl == null ? "none" : gl.history.size() + " undos " + gl.undos) + " game " + m.game().historySize() + " equal=" + logHist);
     } else log.println("LOGHISTORY no log file");
     log.println(same && logSame && !trailBad && logHist && undoTook ? "RESULT OK" : "RESULT MISMATCH");
