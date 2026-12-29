@@ -1,5 +1,21 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.60 (29 Dec 2026) - Start here; scenario FAQ; opponent's moves shown in order; sharper pictures
+- Start here (Start Screen): a first battle chosen for you, with a hint at each step of your first game. Hints can be
+  turned off, and the button stops glowing once you have played it.
+- Battle Notes show the scenario's FAQ where commandsandcolors.net has official answers (Sekigahara, East of Mt. Nangu).
+- When your opponent plays online, each of their steps waits until the one before has been shown on your board (dice
+  landed, hits fallen, moves made), so you always see the cause before the effect.
+- Manual: Manual tools › Pieces off the battlefield… lists your lost pieces; drag one onto an empty hex to bring it back.
+- Alt + click (Option + click on a Mac) is the pointer again; the red rings from 0.0.59 are gone.
+- Sharper icons, box covers and close-up pictures on high-resolution screens.
+- A click on a box cover is never lost while the mouse moves slightly.
+- Long labels and prompt texts wrap onto a second line instead of being cut short.
+- Hex labels (retreat distances and the like) have a clearer plate.
+- Tour highlights on the battlefield are now blue, as in the other Ultimate Edition modules.
+- Retreat plans are worked out in the background, so the board never pauses.
+- Built on the shared Ultimate Edition core v0.150.0.
+
 0.0.59 (29 Dec 2026) - Battle notes in your language; Alt-click rings; softer figure edges
 - Battle notes now appear in the chosen language.
 - Alt + click (Option + click on a Mac) on a hex shows red rings there with your name for a moment, on your board and on

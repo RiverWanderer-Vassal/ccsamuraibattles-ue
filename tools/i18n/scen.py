@@ -31,8 +31,13 @@ def english():
         for ln in lines:
             if ln.startswith('code:'): code = ln[5:].strip()
         if not code: continue
+        faqs = 0
         for ln in lines:
             ln = ln.strip()
+            if ln.lower().startswith('#faq:'):   # "#faq: author | date | text": the text is translated
+                p = ln[5:].split('|', 2); faqs += 1
+                out['scen.%s.faq.%d' % (code, faqs)] = (p[2] if len(p) == 3 else ln[5:]).strip()
+                continue
             if not ln or ln.startswith('#') or ':' not in ln: continue
             k, v = ln.split(':', 1); k, v = k.strip(), v.strip()
             if k in ('name', 'date') and v: out['scen.%s.%s' % (code, k)] = v

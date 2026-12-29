@@ -55,7 +55,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_FLARE = "CCSBUEF\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.59";
+  public static final String VERSION = "0.0.60";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -371,6 +371,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   };
 
   @Override public void addTo(Buildable parent) {
+    ccsbue.ui.BoardCanvas.stepsWaiting = this::stepsWaiting;   // the board is busy while steps wait their turn
     instance = this;
     AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };   // the log's name (CCN's standard; core LogNames)
     ccue.ui.GraphicsCards.start();   // the graphics card, read in the background for reports (core v0.141.0; no window)
@@ -555,6 +556,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       ScenarioBrowser.loadChoice = () -> { Object v = gm.getPrefs().getValue("ccsbue.START_CHOICE"); return v == null || v.toString().isEmpty() ? null : v.toString(); };
       ScenarioBrowser.storeChoice = c -> { gm.getPrefs().setValue("ccsbue.START_CHOICE", c); savePrefs(); };
     }
+    if (updatesPublished()) {   // a check for a new version at start-up (core ModuleUpdate; on by default; released builds only)
+      updateCheckPref = new VASSAL.configure.BooleanConfigurer("ccsbue.UPDATE_CHECK", st("update.checkPref"), Boolean.TRUE);
+      gm.getPrefs().addOption(PREFS_TAB, updateCheckPref);
+    }
     quickSetup = ccue.vassal.QuickSetupLink.install("ccsbue", PREFS_TAB, I18n::t);   // core Quick setup: the answers, and the name shown in games
     for (Runnable r : prefsApply) r.run();   // the session's starting values
     new javax.swing.Timer(1000, e -> startWatch()).start();   // seats change while a battle waits to start: Start follows (#30)
@@ -711,6 +716,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
         .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
     if (rules != null) mm.addToSection("Documentation.Module", rules);
+    // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
+    if (updatesPublished()) mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(st("update.menu")) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { showUpdate(); }
+    }));
     // Help › Ask AI, just after Rules › (core AiNotebooks, standard "Ask AI", as CCA UE and CCN UE): the AI notebook for the
     // rules and for using the module, with a line saying what is being played copied to paste. Links from
     // vassal-module-issues ai/notebooks.json ("ccsb"); none built in.
@@ -780,7 +789,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     java.awt.image.BufferedImage im = aboutPicture();
     if (im == null) { JLabel t = new JLabel("Commands & Colors: Samurai Battles", SwingConstants.CENTER); t.setForeground(new Color(0xe8c870)); t.setFont(t.getFont().deriveFont(Font.BOLD, 26f)); return t; }
     int ww = Math.min(w, im.getWidth()), h = im.getHeight() * ww / im.getWidth();
-    return new JLabel(new ImageIcon(im.getScaledInstance(ww, h, java.awt.Image.SCALE_SMOOTH)));
+    return new JLabel(ccue.ui.SharpIcon.of(im, ww, h));   // sharp on scaled screens (core SharpIcon)
   }
   /** Help › About and the Mac's About: the slim About (core FrontDoor.about; standards "The Start Screen and About",
    *  as CCN UE and CCA UE): the picture, the version, Credits, Buy the game, Licence and Close. The start verbs are on
@@ -869,6 +878,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), Edition.GUEST ? this::guestOpen : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile())));
     if (!Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.report"), st("start.reportTip"), () -> showReportDialog(null)).always());
     s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.learn"), I18n.t("ui.front.learnTip"), this::learn).always());
+    if (!Edition.GUEST && !startHereNever()) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.first.button"), I18n.t("ui.first.buttonTip"), this::showStartHere));
     s.defaultVerb = 0;   // Back to the game, else New game (Guest: Browse scenarios); Enter presses it
     if (!Edition.GUEST) s.buttons.add(ccue.ui.QuickSetup.aboutButton(I18n::t, this::openQuickSetup));
     s.buttons.add(ccue.ui.FrontDoor.Action.staying(st("start.about"), st("start.aboutTip"), this::showAbout));
@@ -1096,7 +1106,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
   @Override public Command getRestoreCommand() {
     if (game == null) return new NullCommand();
-    Command c = state(game.encodedHistory());
+    Command c = state(historyWithQueued());   // a save holds every step received, shown or not
     if (game.historySize() == 0 && pendingOptions != null) c = c.append(new SetupCmd(scenarioName, pendingOptions));   // set out, not started: its options travel too (#30)
     if (hostId != null) c = c.append(new TableCmd("HOST", hostId, ""));   // a joiner learns whose order the table follows (#51)
     if (!seatNames.isEmpty()) c = c.append(new SeatsCmd(seatNames));   // the seat record travels with the game
@@ -1450,6 +1460,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   void onCheck(CheckCmd k) {
     if (game == null || testNoCheck || refusedGame) return;
     noteVersion(k.from, k.name, k.version);
+    showAll();   // the check is of every step received, shown or not
     TableCheck.Result r = check.compare(game.encodedHistory(), k.n, k.list, k.state);
     switch (r) {
       case SAME: receiveFailed = null; return;
@@ -1596,6 +1607,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   void loadState(String scen, List<String> history) {
     rebuildWhy = null;
+    showQueue.clear();   // the whole game comes with the state: steps still waiting are in it or replaced
     if (!versionOk()) return;   // #47: a game this module is too old for
     String text = textFor(scen);
     if (text == null) { GameModule.getGameModule().warn(I18n.t(Edition.GUEST ? "ui.guest.noText" : "ui.module.unknownScenario", scen)); return; }
@@ -1627,7 +1639,51 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     });
   }
 
+  // ---------------------------------------------------------------- steps shown in turn (cause before effect)
+  /**
+   * Steps from the other player wait their turn: each is applied only once the board has taken in and shown the one
+   * before (dice landed, hits fallen, moves made, sounds heard). Core's ccue.show.StepQueue (standards "A cause is seen
+   * before its effect"), as CCM and CCA: a step not yet taken in is given 1.5 s, more than 24 waiting are applied at once,
+   * a step never waits more than 9 s. On the event thread; only while Animation is on.
+   */
+  final ccue.show.StepQueue<ActionCmd> showQueue = stepQueue();
+  ccue.show.StepQueue<ActionCmd> stepQueue() {
+    long[] notTakenSince = { 0 };
+    ccue.show.StepQueue.Gate gate = () -> {
+      if (panel == null || game == null) return false;
+      ccsbue.ui.BoardCanvas b = panel.board();
+      if (b == null) return false;
+      if (!b.caughtUp()) {
+        long now = System.currentTimeMillis();
+        if (notTakenSince[0] == 0) notTakenSince[0] = now;
+        return now - notTakenSince[0] < 1500;
+      }
+      notTakenSince[0] = 0;
+      return b.animating() || ccsbue.ui.Sounds.pending();
+    };
+    return new ccue.show.StepQueue<ActionCmd>(gate, c -> { notTakenSince[0] = 0; applyReceived(c); }, 24, 300, System::currentTimeMillis).maxWait(9000);
+  }
+  /** Steps are waiting their turn (the board counts as busy meanwhile). */
+  public boolean stepsWaiting() { return showQueue.waiting(); }
+  /** Every step waiting applied now, in order: before a save, a check of the table, an undo, a state or this player's own step. */
+  void showAll() { if (SwingUtilities.isEventDispatchThread()) showQueue.flush(); }
+  /** The game's steps with those still waiting their turn (core StepQueue.pending): a save holds them without applying them. */
+  List<String> historyWithQueued() {
+    List<ActionCmd> q = showQueue.pending();
+    List<String> h = game.encodedHistory();
+    if (q.isEmpty()) return h;
+    h = new ArrayList<>(h); for (ActionCmd c : q) h.add(c.action);
+    return h;
+  }
+
   void receive(ActionCmd c) {
+    if (game != null && !refusedGame && panel != null && SwingUtilities.isEventDispatchThread()
+        && ccsbue.ui.ViewOptions.on(ccsbue.ui.ViewOptions.Opt.ANIMATION) && (showQueue.waiting() || !panel.board().caughtUp() || panel.board().animating())) { showQueue.offer(c); return; }
+    showAll();
+    applyReceived(c);
+  }
+  /** One step from the other player, applied here. */
+  void applyReceived(ActionCmd c) {
     refusedWhy = null;
     if (refusedGame) return;
     if (game == null) { GameModule.getGameModule().warn(I18n.t("ui.module.actionBeforeSetup")); return; }
@@ -1735,7 +1791,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** Results recording lives in AutoLog (core's TimelineRecorder): these keep CCA's call sites. */
   void timelineBegan() { startedHere = false; }
   /** After an action was applied here: made on this computer (local) or received. */
-  void timelineAction(boolean local) { AutoLog.actionApplied(game, local); }
+  void timelineAction(boolean local) { AutoLog.actionApplied(game, local); if (firstCode != null && game != null && game.historySize() > 0) SwingUtilities.invokeLater(this::firstBattleHints); }
   /** The seats this computer's player holds from now on. */
   void recordSeats() { if (game != null && !observer()) AutoLog.seats(this, game.historySize()); }
   void afterStart() {
@@ -1847,15 +1903,84 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
   /** The Start Screen in the module's own window (core FrontDoor.card, as CCN UE and CCA UE). */
   void showFront() {
+    checkForUpdate();
     TestReports.startUp();   // a game Vassal closed under last time: its report offered (once a session)
     if (Edition.GUEST) { showGuestFront(); return; }
     showFrontCard();
+  }
+  /** A newer released version, once the start-up check has found one (core ModuleUpdate). */
+  ccue.vassal.ModuleUpdate.Release newerRelease;
+  boolean updateChecked;
+  VASSAL.configure.BooleanConfigurer updateCheckPref;
+  static String updateBuild() { return Edition.GUEST ? "guest" : "full"; }
+  /** Released to the public, so Update this module and the start-up check are offered: the Guest only, as CCN and CCM
+   *  (the full build goes to testers by hand). */
+  static boolean updatesPublished() { return Edition.GUEST; }
+  /** The start-up check for a newer version (on by default, in the module's settings), once a session. */
+  void checkForUpdate() {
+    if (updateChecked || java.awt.GraphicsEnvironment.isHeadless() || !updatesPublished()) return;
+    updateChecked = true;
+    if (updateCheckPref != null && !Boolean.TRUE.equals(updateCheckPref.getValue())) return;
+    ccue.vassal.ModuleUpdate.checkAtStart(DISCORD_ASSET, updateBuild(), VERSION, r -> { newerRelease = r; GameModule.getGameModule().warn(st("start.updateLine", r.version) + " " + st("update.menu")); });
+  }
+  /** Help › Update this module… (core ModuleUpdate). */
+  void showUpdate() {
+    ccue.vassal.ModuleUpdate.showDialog(GameModule.getGameModule().getPlayerWindow(), DISCORD_ASSET, updateBuild(), VERSION, newerRelease, (k, x) -> st(k, x));
+  }
+  // ---------------------------------------------------------------- Start here (core StartHere, v0.146.0/v0.150.0)
+  /** The starter battles: small, even battles of the base game. */
+  static final String[] STARTERS = { "G01", "G02" };
+  static boolean pref(String k) { Object v = GameModule.getGameModule().getPrefs().getValue(k); return v != null && Boolean.parseBoolean(v.toString()); }
+  static void setPref(String k, boolean v) { ensurePref(k); GameModule.getGameModule().getPrefs().setValue(k, v); savePrefs(); }
+  static void ensurePref(String k) { if (GameModule.getGameModule().getPrefs().getOption(k) == null) GameModule.getGameModule().getPrefs().addOption(null, new VASSAL.configure.BooleanConfigurer(k, null, Boolean.FALSE)); }
+  boolean startHereNever() { ensurePref("ccsbue.FIRST_NEVER"); return pref("ccsbue.FIRST_NEVER"); }
+  boolean firstBattleDone() { ensurePref("ccsbue.FIRST_DONE"); return pref("ccsbue.FIRST_DONE"); }
+  boolean hintsOn() { ensurePref("ccsbue.FIRST_NOHINTS"); return !pref("ccsbue.FIRST_NOHINTS"); }
+  /** A Start here battle is under way: its hints follow the game. */
+  String firstCode; ccue.ui.StartHere.Hints hints;
+  void showStartHere() {
+    ccue.ui.StartHere.Host h = new ccue.ui.StartHere.Host();
+    h.words = I18n::t;
+    h.rulesStep = false; h.moduleStep = false;   // no lessons yet: the battle step alone
+    List<ccue.ui.StartHere.Starter> st = new ArrayList<>();
+    for (String code : STARTERS) {
+      String tx = Scenarios.all().get(code); if (tx == null) continue; Scenario sc = Scenario.parse(tx);
+      st.add(new ccue.ui.StartHere.Starter(code, "<html><b>" + Lobby.esc(I18n.has("scen." + code + ".name") ? I18n.t("scen." + code + ".name") : sc.name) + "</b> · " + I18n.t("ui.first.scenario", sc.banners) + "</html>"));
+    }
+    h.starters = st;
+    h.play = code -> { firstCode = code; showStart(); if (browser != null) browser.firstBattle(code); };
+    h.hintsOn = this::hintsOn;
+    h.setHints = v -> setPref("ccsbue.FIRST_NOHINTS", !v);
+    h.never = () -> { setPref("ccsbue.FIRST_NEVER", true); showFrontCard(); };
+    h.windowKey = "ccsb.starthere";
+    ccue.ui.StartHere.show(GameModule.getGameModule().getPlayerWindow(), h);
+  }
+  /** After a game starts: a Start here battle against the computer gets its hint window. */
+  void firstBattleHints() {
+    if (firstCode == null || game == null || !firstCode.equals(game.scenario.code)) { firstCode = null; return; }
+    firstCode = null; setPref("ccsbue.FIRST_DONE", true);
+    if (!hintsOn() || java.awt.GraphicsEnvironment.isHeadless()) return;
+    final Game g0 = game;
+    hints = new ccue.ui.StartHere.Hints(GameModule.getGameModule().getPlayerWindow(), I18n::t, () -> hintText(g0), () -> game == g0 && g0.phase() == Game.Phase.OVER,
+        () -> { }, () -> setPref("ccsbue.FIRST_NOHINTS", true), null, () -> hints = null);
+    hints.start();
+  }
+  /** The hint for the step in hand, or null when the game is gone. */
+  String hintText(Game g0) {
+    if (game != g0 || panel == null || !panel.isShowing()) return null;
+    if (g0.phase() == Game.Phase.OVER) return I18n.t("ui.first.hint.OVER");
+    Decision d = g0.decision();
+    if (d == null || d.side == null || !canAct(d.side)) return I18n.t("ui.first.hint.WAIT");
+    String k = "ui.first.hint." + d.kind.name();
+    String goal = I18n.t("ui.first.goal", g0.scenario.banners);
+    return (I18n.has(k) ? I18n.t(k) : I18n.t("ui.first.hint.OTHER")) + "<br><br>" + goal;
   }
   void showFrontCard() {
     checkServerGames();
     if (frontCard != null) holder.remove(frontCard);
     frontCard = ccue.ui.FrontDoor.card(frontSpec(), null);
     holder.add(frontCard, "front");
+    if (!Edition.GUEST && !startHereNever() && !firstBattleDone()) ccue.ui.StartHere.goldFrame(frontCard, I18n.t("ui.first.button"));   // a new player: Start here framed in gold
     show("front");
     maximiseOnce();
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
@@ -2426,6 +2551,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
 
   @Override public void act(Action a) {
+    showAll();   // never on a position missing a step already received
     Decision d = game.decision();
     boolean concede = a.type == Action.Type.CONCEDE && canAct(Side.valueOf(a.arg(0))) && canSeeHand(Side.valueOf(a.arg(0)));
     boolean note = a.type == Action.Type.NOTE && a.args.size() > 1 && canAct(Side.valueOf(a.arg(1))) && (!"VISIT".equals(a.arg(0)) || canSeeHand(Side.valueOf(a.arg(1))));
@@ -2534,6 +2660,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     return undoSeen;
   }
   @Override public void requestUndo() {
+    showAll();   // Back takes back the last step received too, never one still waiting
     if (game == null || game.historySize() <= 1) return;
     if (!ccue.engine.PlayFlow.undoAllowed(game.option("TOUCH_MOVE"))) { panelFlash(I18n.t("ui.module.undoTouchMove")); return; }   // touch move: nothing is taken back (core PlayFlow)
     if (game.lastStepRevealed()) { panelFlash(I18n.t("ui.module.undoRevealed")); return; }

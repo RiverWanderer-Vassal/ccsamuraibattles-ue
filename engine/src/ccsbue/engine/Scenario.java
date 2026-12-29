@@ -114,6 +114,8 @@ public final class Scenario {
   /** Scenario rule switches, e.g. MARIAN_LEGIONS:BOTTOM, SACRED_BAND, FORDABLE_RIVERS. */
   public final Set<String> options = new TreeSet<>();
   public final List<String> specialRules = new ArrayList<>();
+  /** The scenario's FAQ (core RuleTags.faqHtml): {author, date (may be empty), text}, from its #faq: lines. */
+  public final List<String[]> faqs = new ArrayList<>();
   /** What still needs encoding by hand before the scenario plays as published (TODO lines, odd set-ups). */
   public final List<String> problems = new ArrayList<>();
   /** The scenario plays as published: no TODO left in its conversion, a set-up the rules engine accepts. */
@@ -127,6 +129,11 @@ public final class Scenario {
     for (String raw : text.split("\n")) {
       String line = raw.trim();
       if (line.startsWith("# TODO")) { s.problems.add(line.substring(7).trim()); continue; }
+      if (line.regionMatches(true, 0, "#faq:", 0, 5)) {   // "#faq: author | date | text": a ruling on this scenario, shown after its special rules (a comment, so older modules skip it; as CCN UE)
+        String[] p = line.substring(5).split("\\|", 3);
+        if (p.length == 3) s.faqs.add(new String[] { p[0].trim(), p[1].trim(), p[2].trim() }); else s.faqs.add(new String[] { "", "", line.substring(5).trim() });
+        continue;
+      }
       if (line.isEmpty() || line.startsWith("#")) continue;
       int k = line.indexOf(':');
       if (k < 0) throw new IllegalArgumentException("Bad scenario line: " + line);

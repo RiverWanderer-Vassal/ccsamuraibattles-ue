@@ -232,6 +232,7 @@ public final class Text {
     if (part.equals("name")) fb = sc.name;
     else if (part.startsWith("rule.")) { int n = Integer.parseInt(part.substring(5)); fb = n <= sc.specialRules.size() ? sc.specialRules.get(n - 1) : ""; }
     else if (part.equals("date")) fb = sc.date;
+    else if (part.startsWith("faq.")) { int n = Integer.parseInt(part.substring(4)); fb = n <= sc.faqs.size() ? sc.faqs.get(n - 1)[2] : ""; }
     return scenarioText(sc, part, fb);
   }
 

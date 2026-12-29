@@ -195,6 +195,7 @@ public final class BoardCanvas extends JComponent {
   void animateMoves() {
     Game gm = g(); if (gm == null) return;
     int hs = gm.historySize();
+    offBoard.refresh();
     boolean small = lastPosHistory >= 0 && hs > lastPosHistory && hs - lastPosHistory <= 3;
     noteLosses(gm, small);
     Map<Integer, List<Hex>> forcedNow = small ? forcedRetreats(gm, lastPosHistory, lastLogSize) : Collections.emptyMap();
@@ -306,7 +307,13 @@ public final class BoardCanvas extends JComponent {
   /** Delayed combat animations still to start. */
   int pendingAnims;
   /** Something is still being animated (moves, combat volleys, lost blocks): the battlefield must not be turned yet. */
-  public boolean busy() { return !anims.isEmpty() || !moving.isEmpty() || !forced.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || camera.active(); }
+  public boolean busy() { return !film && stepsWaiting.getAsBoolean() || animating(); }
+  /** Something still moving, falling or being shown on the board (the step queue's gate). */
+  public boolean animating() { return !anims.isEmpty() || !moving.isEmpty() || !forced.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || camera.active(); }
+  /** Steps from the other player are waiting their turn (CCSBUEModule.showQueue): the board counts as busy meanwhile. */
+  public static java.util.function.BooleanSupplier stepsWaiting = () -> false;
+  /** The board has taken in the game's last step (its position was read after it). */
+  public boolean caughtUp() { Game gm = g(); return gm == null || lastPosHistory == gm.historySize(); }
 
   void animateNewRolls() {
     Game gm = g(); if (gm == null) return;
@@ -496,7 +503,6 @@ public final class BoardCanvas extends JComponent {
       @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
       @Override public void mousePressed(MouseEvent e) {
         hoverTimer.stop(); Magnifier.hide();
-        altAt = e.isAltDown() && SwingUtilities.isLeftMouseButton(e) ? e.getPoint() : null;   // a flare if released where pressed
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null; aidPress = null;
         if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.grab(toBoard(e.getX(), e.getY()).getX(), toBoard(e.getX(), e.getY()).getY(), e.getPoint())) { pressAt = null; return; }   // the landed card
@@ -517,10 +523,6 @@ public final class BoardCanvas extends JComponent {
         pressAt = e.getPoint(); dragged = false;   // a left press acts on release, unless the map was dragged meanwhile
       }
       @Override public void mouseReleased(MouseEvent e) {
-        if (altAt != null) {   // Alt / Option + click: a flare here and for the other players (core Flares, v0.147.0)
-          Point a = altAt; altAt = null;
-          if (e.isAltDown() && a.distance(e.getPoint()) < 5 && g() != null && !film) { Hex fh = hexAt(e.getPoint()); if (fh != null) { c.flare(fh); return; } }
-        }
         if (losDragging) { losDragging = false; losReleased(e); return; }
         if (landing.holding()) { landing.release(e.getPoint()); return; }
         if (manualDrag != null) {   // #32: dropped: to that hex, as one logged move; on its own hex, nothing
@@ -538,6 +540,21 @@ public final class BoardCanvas extends JComponent {
       }
     };
     addMouseListener(m); addMouseMotionListener(m);
+    // Manual: a piece dragged in from Pieces off the battlefield (core OffBoardPalette) is brought back where it is dropped
+    setTransferHandler(new TransferHandler() {
+      @Override public boolean canImport(TransferHandler.TransferSupport ts) { return ts.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.stringFlavor); }
+      @Override public boolean importData(TransferHandler.TransferSupport ts) {
+        try {
+          String v = (String) ts.getTransferable().getTransferData(java.awt.datatransfer.DataFlavor.stringFlavor);
+          if (v == null || !v.startsWith(OFF_FLAVOR) || g() == null) return false;
+          Piece p = g().piece(Integer.parseInt(v.substring(OFF_FLAVOR.length())));
+          Hex to = hexAt(ts.getDropLocation().getDropPoint());
+          if (p == null || !p.gone || to == null) return false;
+          if (p.isLeader() ? g().leaderAt(to) != null : g().unitAt(to) != null) { if (panel != null) panel.flash(I18n.t("ui.manual.offBoardTaken")); return false; }
+          manual("BACK", String.valueOf(p.id), to.toString()); return true;
+        } catch (Exception ex) { return false; }
+      }
+    });
     MouseAdapter zoom = new MouseAdapter() {
       Point drag;
       boolean panButton(MouseEvent e) { return SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e)); }
@@ -800,9 +817,9 @@ public final class BoardCanvas extends JComponent {
   /** Cmd (Mac) or Ctrl (others) held while drawing: the thread goes to the other players too. */
   void losModifiers(MouseEvent e) { if (los != null) los.shared = LosThread.shareDown(e); }
   /** Another player's thread (shared with Cmd / Ctrl): shown with his name for a while, then it fades. */
-  /** Flares (Alt / Option + click; core Flares, v0.147.0): rings at a hex with the player's name, for 2.6 s. */
+  /** Flares (core Flares): rings at a hex with a player's name, for 2.6 s, drawn when another player's module sends one.
+   *  Alt / Option + click is the pointer (Pointer.java), never a flare (core thread, 29 Dec 2026: the flare row withdrawn). */
   final ccue.ui.Flares<Hex> flares = new ccue.ui.Flares<>();
-  Point altAt;
   final javax.swing.Timer flareTimer = new javax.swing.Timer(30, e -> { if (!flares.prune(System.currentTimeMillis())) ((javax.swing.Timer) e.getSource()).stop(); repaint(); });
   public void flareAt(Hex h, String who) { if (h == null) return; flares.add(h, who, System.currentTimeMillis()); flareTimer.start(); repaint(); }
   void paintFlares(Graphics2D g) { if (!flares.isEmpty()) flares.paint(g, this::centre, R, System.currentTimeMillis()); }
@@ -1216,9 +1233,7 @@ public final class BoardCanvas extends JComponent {
     List<Hex> tour = panel == null ? Collections.emptyList() : panel.tourHexes();
     if (!tour.isEmpty()) {
       for (Hex h : tour) {
-        Path2D hp = hexPath(centre(h), R - 3);
-        g.setColor(new Color(255, 215, 60, 95)); g.fill(hp);
-        g.setColor(new Color(255, 200, 30)); g.setStroke(new BasicStroke(5f)); g.draw(hp);
+        ccue.ui.TourHighlight.light(g, hexPath(centre(h), R - 3));   // tour highlights are medium blue (core TourHighlight)
       }
       return;
     }
@@ -1265,11 +1280,8 @@ public final class BoardCanvas extends JComponent {
     retreatKey = key; retreatEnds = Collections.emptyMap();
     Scenario sc = gm.scenario;
     if (planSync) { retreatEnds = RetreatPlan.of(sc, hist); return; }   // screenshots and tests
-    Thread t = new Thread(() -> {
-      Map<Hex, RetreatPlan.End> m = RetreatPlan.of(sc, hist);
-      SwingUtilities.invokeLater(() -> { if (key.equals(retreatKey)) { retreatEnds = m; repaint(); } });
-    }, "ccsb-retreat-plan");
-    t.setDaemon(true); t.start();
+    ccue.engine.Workers.run(() -> RetreatPlan.of(sc, hist), SwingUtilities::invokeLater,   // the shared workers (core Workers)
+        m -> { if (key.equals(retreatKey)) { retreatEnds = m; repaint(); } }, ex -> { });
   }
   /** Every end hex lit, labelled Stay, the hexes moved, Join leader (must stop there) or the blocks lost; the way to the
    *  hex under the pointer drawn from the unit. */
@@ -1305,12 +1317,10 @@ public final class BoardCanvas extends JComponent {
     head.lineTo(b.getX() - L * Math.cos(ang + 0.45), b.getY() - L * Math.sin(ang + 0.45)); head.closePath();
     g.fill(head);
   }
-  /** A small dark label with light text (an end hex's distance, Stay, Join leader). */
+  /** A hex label (an end hex's distance, Stay, Join leader): core HexLabel, the look of the dice labels, centred on (x, y). */
   void tagAt(Graphics2D g, String s, double x, double y) {
-    Font f = new Font("SansSerif", Font.BOLD, (int) Math.max(11, R * 0.26)); g.setFont(f);
-    FontMetrics fm = g.getFontMetrics(); int w = fm.stringWidth(s) + 10, h = fm.getHeight();
-    g.setColor(new Color(40, 28, 10, 215)); g.fill(new RoundRectangle2D.Double(x - w / 2.0, y - h / 2.0, w, h, 8, 8));
-    g.setColor(Color.WHITE); g.drawString(s, (float) (x - w / 2.0 + 5), (float) (y - h / 2.0 + fm.getAscent()));
+    double h = Math.max(16, R * 0.36);
+    ccue.ui.HexLabel.paint(g, x, y - h / 2, h, null, s, null);
   }
   /** A forced retreat before it moves: the unit ringed and its one way drawn. */
   void paintForced(Graphics2D g) {
@@ -1999,10 +2009,16 @@ public final class BoardCanvas extends JComponent {
     drawClipped(g, I18n.r(g(), r.result), x + 15, y + h - 13, w - 30);
   }
 
+  /** A line in a fixed place: smaller type down to 9 pt, then wrapped round its baseline (core TextFit: wrap, never truncate). */
   static void drawClipped(Graphics2D g, String s, double x, double y, double w) {
+    if (s == null) return;
+    Font f0 = g.getFont();
+    while (g.getFontMetrics().stringWidth(s) > w && g.getFont().getSize2D() > 9) g.setFont(g.getFont().deriveFont(g.getFont().getSize2D() - 0.5f));
     FontMetrics fm = g.getFontMetrics();
-    if (fm.stringWidth(s) > w) { while (s.length() > 2 && fm.stringWidth(s + "…") > w) s = s.substring(0, s.length() - 1); s = s + "…"; }
-    g.drawString(s, (float) x, (float) y);
+    List<String> ls = ccue.ui.TextFit.lines(fm, s, (int) Math.max(1, w));
+    double lh = fm.getAscent() + fm.getDescent() - 2, y0 = y - (ls.size() - 1) * lh / 2;
+    for (int i = 0; i < ls.size(); i++) g.drawString(ls.get(i), (float) x, (float) (y0 + i * lh));
+    g.setFont(f0);
   }
   static void drawCentred(Graphics2D g, String s, double x, double y, int halo) {
     FontMetrics fm = g.getFontMetrics(); float sx = (float) (x - fm.stringWidth(s) / 2.0);
@@ -2356,7 +2372,7 @@ public final class BoardCanvas extends JComponent {
     if (a == null || d == null || a.hex == null) return false;
     int n = gm.previewDice(a, h), dist = Board.distance(a.hex, h);
     ccue.ui.RollPreview.Spec s = new ccue.ui.RollPreview.Spec(dist <= 1 ? I18n.t("ui.roll.preview.close", I18n.piece(gm, a), I18n.piece(gm, d)) : I18n.t("ui.roll.preview.ranged", I18n.piece(gm, a), I18n.piece(gm, d), dist), n);
-    for (Face f : gm.previewHits(a, h)) s.hit(new ImageIcon(face(f).getScaledInstance(22, 22, Image.SCALE_SMOOTH)), I18n.t("face." + f.name()));
+    for (Face f : gm.previewHits(a, h)) s.hit(ccue.ui.SharpIcon.of(face(f), 22, 22), I18n.t("face." + f.name()));
     if (d.isLeader()) s.why(I18n.t("ui.roll.preview.leader"));
     else if (d.kind != null && !d.kind.bodyguard()) s.flags(I18n.t("ui.roll.preview.flags", I18n.piece(gm, d), d.kind.retreat));
     previewAt = gm.historySize();
@@ -2374,6 +2390,25 @@ public final class BoardCanvas extends JComponent {
   public static java.util.function.Consumer<JPopupMenu> testMenus;
   void showMenu(JPopupMenu m, MouseEvent e) { if (testMenus != null) testMenus.accept(m); else m.show(this, e.getX(), e.getY()); }
   /** A change made in Manual: at once, logged, with "Manual" as its reason. */
+  /** The drag's text before a piece's id (Pieces off the battlefield). */
+  static final String OFF_FLAVOR = "ccsbue-offboard:";
+  /** Manual: the pieces off the battlefield of the armies this player has in Manual, to drag back onto a hex (core v0.131.0). */
+  public final ccue.ui.OffBoardPalette offBoard = new ccue.ui.OffBoardPalette(new ccue.ui.OffBoardPalette.Host() {
+    @Override public String title() { return I18n.t("ui.manual.offBoard"); }
+    @Override public String how() { return I18n.t("ui.manual.offBoardHow"); }
+    @Override public String none() { return I18n.t("ui.manual.offBoardNone"); }
+    @Override public String flavor() { return OFF_FLAVOR; }
+    @Override public List<ccue.ui.OffBoardPalette.Group> groups() {
+      List<ccue.ui.OffBoardPalette.Group> out = new ArrayList<>(); Game gm = g(); if (gm == null) return out;
+      for (Side sd : Side.values()) {
+        if (!gm.manual(sd) || !c.canAct(sd)) continue;
+        List<ccue.ui.OffBoardPalette.Entry> l = new ArrayList<>();
+        for (Piece p : gm.pieces()) if (p.side == sd && p.gone) l.add(new ccue.ui.OffBoardPalette.Entry(p.id, art(p), I18n.piece(gm, p), I18n.t("ui.manual.offBoardTip", I18n.piece(gm, p)), false));
+        if (!l.isEmpty()) out.add(new ccue.ui.OffBoardPalette.Group(I18n.side(gm, sd), sideColor(sd), l));
+      }
+      return out;
+    }
+  });
   void manual(String op, String... args) {
     List<String> a = new ArrayList<>(); a.add(op); a.addAll(Arrays.asList(args)); a.add("Manual");
     act(new Action(Action.Type.OVERRIDE, a.toArray(new String[0])));
