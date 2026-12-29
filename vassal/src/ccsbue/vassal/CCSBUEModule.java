@@ -52,9 +52,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_POINTER = "CCSBUEX\t", P_POINTMARK = "CCSBUEM\t";
   /** A line of sight thread shared with Cmd / Ctrl (core LosThread): who, from, to. Never logged; older modules skip it. */
   static final String P_LOS = "CCSBUEH\t";
+  static final String P_FLARE = "CCSBUEF\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.58";
+  public static final String VERSION = "0.0.59";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -821,6 +822,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     a.closeLabel = I18n.t("ui.module.close");
     a.footerRight = ccue.vassal.ModuleAbout.vassalBadge(new Color(0x9aa4c0));   // Vassal's badge, footer right
     JDialog d = ccue.ui.FrontDoor.about(owner, a);
+    {   // Play in your language (core LanguageRow, v0.148.0): each language by its own name; a click says, in it, how to switch
+      JComponent row = ccue.ui.LanguageRow.row(I18n.t("ui.alpha.langs"), ccue.ui.LanguageRow.LANGS,
+          code -> ccsbue.engine.Text.of(code).t("ui.alpha.langHow", ccue.setup.Settings.where()),
+          ccue.ui.FrontDoor.NAVY, new Color(0x9aa4c0), ccue.ui.FrontDoor.GOLD);
+      d.getContentPane().add(row); d.pack(); d.setLocationRelativeTo(owner);
+    }
     ccsbue.ui.AboutLinks.apply(d);   // the policy's name clickable
     ccue.ui.OneWindow.track("ccsb.about", d);
   }
@@ -1108,6 +1115,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (c instanceof PointMarkCmd) { PointMarkCmd p = (PointMarkCmd) c; return P_POINTMARK + p.who + "\t" + p.where + "\t" + p.x + "\t" + p.y; }
     if (c instanceof ReplyCmd) { ReplyCmd r = (ReplyCmd) c; return P_REPLY + r.id + "\t" + r.accepted; }
     if (c instanceof GuestCmd) return P_GUEST + ((GuestCmd) c).id;
+    if (c instanceof FlareCmd) return P_FLARE + ((FlareCmd) c).hex + "\t" + ((FlareCmd) c).who;
     if (c instanceof LosCmd) { LosCmd l = (LosCmd) c; return P_LOS + l.who + "\t" + l.from + "\t" + l.to; }
     if (c instanceof ClocksCmd) { ClocksCmd k = (ClocksCmd) c; return P_CLOCKS + k.game.replace('\t', ' ') + "\t" + k.record + "\t" + (k.said ? "1" : "0"); }
     if (c instanceof SeatsCmd) { List<String> e = new ArrayList<>(); for (Map.Entry<String, String> x : ((SeatsCmd) c).names.entrySet()) e.add(x.getKey() + "\u0001" + x.getValue()); return P_SEATS + String.join("\u0002", e); }
@@ -1129,6 +1137,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     }
     if (s.startsWith(P_REQUEST)) { String[] p = s.substring(P_REQUEST.length()).split("\t", 4); return new RequestCmd(p[0], p[1], p[2], p.length > 3 ? p[3] : ""); }
     if (s.startsWith(P_GUEST)) return new GuestCmd(s.substring(P_GUEST.length()));
+    if (s.startsWith(P_FLARE)) { String[] p = s.substring(P_FLARE.length()).split("\t", 2); return new FlareCmd(p[0], p.length > 1 ? p[1] : ""); }
     if (s.startsWith(P_LOS)) { String[] p = s.substring(P_LOS.length()).split("\t", -1); return p.length < 3 ? null : new LosCmd(p[0], p[1], p[2]); }
     if (s.startsWith(P_CLOCKS)) { String[] p = s.substring(P_CLOCKS.length()).split("\t", -1); return p.length < 3 ? null : new ClocksCmd(p[0], p[1], "1".equals(p[2])); }
     if (s.startsWith(P_SEATS)) {
@@ -1526,6 +1535,23 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     }
     @Override protected Command myUndoCommand() { return null; }
     @Override public boolean isLoggable() { return false; }
+  }
+  /** A flare from another player (P_FLARE; core Flares, v0.147.0): shown on this board at that hex. Never logged. */
+  public static final class FlareCmd extends Command {
+    final String hex, who;
+    FlareCmd(String hex, String who) { this.hex = hex; this.who = who == null ? "" : who; }
+    @Override protected void executeCommand() {
+      if (instance == null || instance.panel == null || instance.replayingLog()) return;
+      try { Board.Hex h = Board.parse(hex); SwingUtilities.invokeLater(() -> { if (instance.panel != null) instance.panel.board().flareAt(h, who); }); } catch (RuntimeException e) { }
+    }
+    @Override protected Command myUndoCommand() { return null; }
+    @Override public boolean isLoggable() { return false; }
+  }
+  /** Alt / Option + click: a flare here at once, and to the other players online. */
+  @Override public void flare(Board.Hex h) {
+    if (panel == null || h == null) return;
+    String who = myName(); panel.board().flareAt(h, who);
+    try { VASSAL.build.module.ServerConnection sv = GameModule.getGameModule().getServer(); if (sv != null && sv.isConnected()) sv.sendToOthers(new FlareCmd(h.toString(), who)); } catch (RuntimeException e) { }
   }
   /** A line of sight thread drawn with Cmd / Ctrl held: to the other players online (core LosThread). */
   @Override public void shareLos(Board.Hex from, Board.Hex to) {
