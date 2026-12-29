@@ -1273,7 +1273,7 @@ public final class GamePanel extends JPanel {
           if (fsPlay) { flash(I18n.t("ui.panel.soloFirstStrike")); SwingUtilities.invokeLater(() -> act(new Action(Action.Type.RESPOND, "FIRST_STRIKE"))); return; }
           hideFs = true;
         }
-        for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) button(respondLabel(o), o.equals("STAND") ? Role.DECLINE : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o)));
+        for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) wholeCardOnHover(button(respondLabel(o), o.equals("STAND") ? Role.DECLINE : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
         if (reactionPause(g, d)) addSkipButtons(g, d);
         break;
       }
@@ -1284,13 +1284,20 @@ public final class GamePanel extends JPanel {
         if (d.options.contains("SEPPUKU")) button(I18n.text().option("SEPPUKU"), Role.COSTLY, () -> act(new Action(Action.Type.LEADER_RETREAT, "SEPPUKU")));
         break;
       case CHOOSE: case END_CHOICE:
-        for (String o : d.options) button(I18n.text().option(o), "END_TURN".equals(o) ? Role.GO : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o)));
+        for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) ? Role.GO : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
         break;
       case PREROLL:
-        for (String o : d.options) button(o.equals("ROLL") ? I18n.t("ui.panel.rollDice") : I18n.text().option(o), o.equals("ROLL") ? Role.GO : o.equals("INSPIRE") ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(o.equals("INSPIRE") ? new Action(Action.Type.INSPIRE) : new Action(Action.Type.RESPOND, o)));
+        // the dice to roll on the button itself, Inspire's extra dice named (Mark 29 Dec 2026: the +1 die "should explicitly
+        // add to the dice to be rolled"); Inspire says what it adds; a Dragon card's whole face on hover
+        for (String o : d.options) {
+          String label = o.equals("ROLL") ? (d.dice <= 0 ? I18n.t("ui.panel.rollDice") : d.bonusDice > 0 ? I18n.t("ui.panel.rollNInspired", d.dice, d.bonusDice) : I18n.t("ui.panel.rollN", d.dice))
+              : o.equals("INSPIRE") ? I18n.t(d.bonusDice > 0 ? "ui.panel.inspireMore" : "ui.panel.inspirePlus", Math.max(1, d.inspireGain)) : I18n.text().option(o);
+          JButton b = button(label, o.equals("ROLL") ? Role.GO : o.equals("INSPIRE") ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(o.equals("INSPIRE") ? new Action(Action.Type.INSPIRE) : new Action(Action.Type.RESPOND, o)));
+          wholeCardOnHover(b, o);
+        }
         break;
       case DRAGON: case DRAGON_DISCARD:
-        for (String o : d.options) button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(o)), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.DRAGON, o)));
+        for (String o : d.options) wholeCardOnHover(button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(o)), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.DRAGON, o))), o);
         button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.noDragon" : "ui.panel.keepDragons"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
         if (reactionPause(g, d)) addSkipButtons(g, d);
         break;
@@ -1475,6 +1482,23 @@ public final class GamePanel extends JPanel {
   }
   /** A card's picture on its button (a Dragon or Command card spent by the choice), or null. */
   static Icon picture(BufferedImage im) { return im == null ? null : PromptKit.picture(im); }
+  /** A button that plays or spends a card shows the whole card while the pointer is on it (Mark 29 Dec 2026: "mouseover
+   *  the button - see the whole card"), above the button, as a hand card shows. */
+  void wholeCardOnHover(JButton b, String o) {
+    BufferedImage im = null;
+    try { im = CardFaces.image(Dragon.valueOf(o)); } catch (IllegalArgumentException e) { }
+    if (im == null) try { im = CardFaces.image(Card.valueOf(o)); } catch (IllegalArgumentException e) { }
+    if (im == null) return;
+    final BufferedImage card = im;
+    b.addMouseListener(new MouseAdapter() {
+      @Override public void mouseEntered(MouseEvent e) {
+        if (!b.isShowing()) return;
+        Point p = b.getLocationOnScreen(); int w = 260, h = (int) Math.round(w * card.getHeight() / (double) card.getWidth());
+        Magnifier.show(b, "cardbtn" + o, Magnifier.card(card, w), new Point(p.x, Math.max(0, p.y - h - 10)));
+      }
+      @Override public void mouseExited(MouseEvent e) { if (("cardbtn" + o).equals(Magnifier.key())) Magnifier.hide(); }
+    });
+  }
   static Icon optionIcon(String o) {
     try { return picture(CardFaces.image(Dragon.valueOf(o))); } catch (IllegalArgumentException e) { }
     try { return picture(CardFaces.image(Card.valueOf(o))); } catch (IllegalArgumentException e) { }

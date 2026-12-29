@@ -542,6 +542,10 @@ final class Combat {
       o.add(0, "ROLL");
       Decision dd = g.dec(Decision.Kind.PREROLL, a.side, "prompt.preRoll", Msg.p(a), Msg.p(d), dice(g, a, d));
       dd.options.addAll(o); dd.subject = a.id;
+      dd.dice = dice(g, a, d);
+      dd.bonusDice = close() && seq.inspired.contains(a.id) ? seq.inspireDice.getOrDefault(a.id, 1) : 0;
+      boolean plus = false; for (Piece l : inspirers(g, a)) if (g.scenario.leaderRule(l, "inspireplus")) plus = true;
+      dd.inspireGain = plus ? 2 : 1;
       return dd;
     }
 

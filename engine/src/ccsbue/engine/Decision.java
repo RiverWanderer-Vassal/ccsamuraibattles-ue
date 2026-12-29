@@ -42,6 +42,7 @@ public final class Decision {
   public final List<String> options = new ArrayList<>();
   public int max;             // IGNORE_FLAGS maximum, or remaining selections
   public int freeMax = -1;    // IGNORE_FLAGS: of max, those from support, a leader, the unit itself or terrain (not a Dragon card); -1 = all of max
+  public int dice, bonusDice, inspireGain;   // PREROLL: the dice to roll now, of them those Inspire added, and what one more Inspire adds
   public boolean canDecline;  // DECLINE allowed
   /** The piece this decision is about (the retreating unit, the advancing unit, the defender...), or 0. */
   public int subject;

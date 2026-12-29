@@ -54,6 +54,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
+    if (Boolean.getBoolean("rollCheck")) { rollCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
       ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.BATTLE_CLOSEUP, true); ccsbue.ui.ViewOptions.setCloseUpStyle(System.getProperty("closeup")); });
     SwingUtilities.invokeAndWait(() -> m.startGame());
@@ -368,6 +369,41 @@ public class CCSBHarness {
    *  hold banners; a shot flat and tilted, and every banner won has its place and hover. */
   /** -DtourCheck (with -Dscen=G03 or another battle whose rule names a river on a field with fords or bridges): the river
    *  step's two phases (core TourPhases): river alone, then fords and bridges added and flashing, second line in. */
+  /** -DrollCheck: a close combat's pre-roll question: "Roll N dice" with Inspire's extra dice counted on the button, and
+   *  a card button's whole card on hover (Mark 29 Dec 2026). */
+  static void rollCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "roll"); GameModule.getGameModule().setUserId("roll"); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    boolean found = false;
+    for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER; i++) {
+      Decision d = m.game().decision();
+      if (d != null && d.kind == Decision.Kind.PREROLL && d.options.contains("INSPIRE")) { found = true; break; }
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act.type == Action.Type.INSPIRE) act = new Action(Action.Type.RESPOND, "ROLL"); try { m.act(act); } catch (IllegalArgumentException e) { } });
+    }
+    if (!found) { log.println("RESULT FAIL roll: no inspire question"); return; }
+    idle(); Thread.sleep(1500); idle();
+    java.util.List<String> before = buttonTexts(gm.getPlayerWindow());
+    snap(gm, out + "/r1_preroll.png");
+    int d0 = m.game().decision().dice;
+    SwingUtilities.invokeAndWait(() -> m.act(new Action(Action.Type.INSPIRE))); idle();
+    for (int i = 0; i < 6 && m.game().decision() != null && m.game().decision().kind != Decision.Kind.PREROLL; i++) { log.println("ROLL between: " + m.game().decision().kind); SwingUtilities.invokeAndWait(() -> { try { m.act(new Action(Action.Type.DECLINE)); } catch (IllegalArgumentException e) { } }); idle(); }   // a Dragon card window between
+    Thread.sleep(1200); idle();
+    Decision d1 = m.game().decision();
+    java.util.List<String> after = buttonTexts(gm.getPlayerWindow());
+    snap(gm, out + "/r2_inspired.png");
+    log.println("ROLL before " + before + " dice " + d0 + " | after " + after + " dice " + (d1 == null ? -1 : d1.dice) + " bonus " + (d1 == null ? -1 : d1.bonusDice));
+    boolean ok = d1 != null && d1.kind == Decision.Kind.PREROLL && d1.dice > d0 && d1.bonusDice > 0
+        && before.stream().anyMatch(t -> t.startsWith("Roll " + d0)) && after.stream().anyMatch(t -> t.startsWith("Roll " + d1.dice) && t.contains("Inspire"));
+    log.println(ok ? "RESULT OK roll" : "RESULT FAIL roll");
+  }
+  static java.util.List<String> buttonTexts(Container c) {
+    java.util.List<String> l = new java.util.ArrayList<>();
+    for (Component k : c.getComponents()) { if (k instanceof AbstractButton && k.isShowing() && ((AbstractButton) k).getText() != null && !((AbstractButton) k).getText().isEmpty()) l.add(((AbstractButton) k).getText()); if (k instanceof Container) l.addAll(buttonTexts((Container) k)); }
+    return l;
+  }
   static void tourCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
     ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pf.get(m);
