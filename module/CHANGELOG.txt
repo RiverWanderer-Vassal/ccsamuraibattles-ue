@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.36 (29 Dec 2026) - Shared core v0.119.0
+- Up to date with the shared core v0.119.0 (tournament schedules, for when Samurai Battles has a tournament). Nothing
+  changes in play.
+
 0.0.35 (29 Dec 2026) - Tidier menus, light graphics, pass and play
 - Display menu: an option that only matters while another is on sits under it with a └ mark and greys out while that
   one is off (dice thrown onto the battlefield and ringing the dice, under the combat window). Hovering an option says

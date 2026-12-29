@@ -12,12 +12,14 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd); V=${VASSAL_LIB:-$("$(dirname "$0")/vassal-lib.sh")}
 [ -d "$V" ] || { echo "VASSAL lib not found at $V: set VASSAL_LIB"; exit 1; }
-VER=${1:-0.0.1}; GUEST=""; [ "$2" = "--guest" ] && GUEST=1
+# default version: the one in the source (CCSBUEModule.VERSION), never a made-up one
+VER=${1:-$(sed -n 's/.*public static final String VERSION = "\([^"]*\)".*/\1/p' "$(cd "$(dirname "$0")/.." && pwd)/vassal/src/ccsbue/vassal/CCSBUEModule.java")}; GUEST=""; [ "$2" = "--guest" ] && GUEST=1
 GUEST_SCENARIOS='^(G01)$'   # the scenarios the Guest lists: the first (Mark to choose more)
 OUT=CCSamuraiBattlesUltimate.vmod; [ -n "$GUEST" ] && OUT=CCSamuraiBattlesUltimate-Guest.vmod
 bash "$ROOT/tools/core-drift-check.sh"   # core/ exactly as its tag, or no build (cc-ue-core docs/repo-standard.md, Mark 29 Dec 2026)
 [ -d "$ROOT/art" ] || { echo "art/ missing: run python3 -I tools/build_art.py <v4 module dir> art"; exit 1; }
-sed -i "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java
+# -i.bak works with both GNU sed and the Mac's own sed
+sed -i.bak "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java && rm -f $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java.bak
 rm -rf $ROOT/build/mod $ROOT/build/vmod && mkdir -p $ROOT/build/mod $ROOT/build/vmod/images $ROOT/build/vmod/sounds
 javac -Xlint:-options --release 11 -cp "$V/*" -d $ROOT/build/mod $(find $ROOT/engine/src $ROOT/core $ROOT/vassal/src -name '*.java') 2>&1 | grep -v "Picked up\|^Note" || true
 compgen -G "$ROOT/engine/src/ccsbue/scenarios/*.txt" >/dev/null || bash $ROOT/tools/get-scenarios.sh
@@ -41,7 +43,7 @@ for f in $ROOT/art/*; do [ -n "$GUEST" ] && [[ "${f,,}" == *.pdf ]] && continue;
 find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" $ROOT/module/buildFile.xml > $ROOT/build/vmod/buildFile.xml
 sed "s/@VERSION@/$VER/; s/@DATE@/$(date +%s)000/" $ROOT/module/moduledata > $ROOT/build/vmod/moduledata
-[ -n "$GUEST" ] && sed -i 's|<description>[^<]*</description>|<description>Ultimate Edition - Guest</description>|' $ROOT/build/vmod/moduledata
+[ -n "$GUEST" ] && sed -i.bak 's|<description>[^<]*</description>|<description>Ultimate Edition - Guest</description>|' $ROOT/build/vmod/moduledata && rm -f $ROOT/build/vmod/moduledata.bak
 rm -f $ROOT/build/$OUT
 # the full licence texts travel with every copy of the module (LICENSE-FAN-MODULE.md, section 1.4; Mark, 12 Dec 2026)
 (cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt $ROOT/LICENSE-FAN-MODULE.md $ROOT/LICENSE-LGPL-2.1.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images sounds ccsbue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt LICENSE-FAN-MODULE.md LICENSE-LGPL-2.1.txt)
@@ -54,6 +56,8 @@ if command -v xvfb-run >/dev/null 2>&1; then
   echo "$LC"
   WANT="GUEST false"; [ -n "$GUEST" ] && WANT="GUEST true"
   echo "$LC" | grep -q "$WANT" || { echo "WRONG EDITION UNDER VASSAL'S LOADER, build refused"; rm -f $ROOT/build/$OUT; exit 1; }
+else
+  echo "LOADCHECK SKIPPED: no xvfb-run here; load the module in Vassal (or harness/loadcheck/LoadCheck) before delivering"
 fi
 if [ -n "$GUEST" ]; then   # the Guest Module can set up nothing: no set-up class, no playable scenario
   BAD=$(unzip -Z1 $ROOT/build/$OUT | grep -E '^ccsbue/scenarios/|^ccsbue/vassal/Setup|^ccsbue/ui/Standalone' || true)
