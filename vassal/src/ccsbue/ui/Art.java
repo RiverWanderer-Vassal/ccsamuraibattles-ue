@@ -10,7 +10,7 @@ import javax.imageio.ImageIO;
 
 /** Image cache. The loader maps a file name (e.g. "car_inf_hv.png") to a stream: VASSAL's archive, or a folder. */
 public final class Art {
-  private static Function<String, InputStream> loader = n -> Art.class.getResourceAsStream("/images/" + n);
+  private static Function<String, InputStream> loader = n -> { InputStream in = Art.class.getResourceAsStream("/art/" + n); return in != null ? in : Art.class.getResourceAsStream("/images/" + n); };
   private static final Map<String, BufferedImage> cache = new HashMap<>();
   private static final BufferedImage MISSING = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 

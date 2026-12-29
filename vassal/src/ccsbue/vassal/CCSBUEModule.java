@@ -406,6 +406,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     Art.setLoader(name -> {   // sounds from sounds/ (core repo standard), falling back to images/ for older builds
       boolean sound = name.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(wav|mp3)$");
       if (sound) try { return gm.getDataArchive().getInputStream("sounds/" + name); } catch (IOException e) { /* an older module: images/ */ }
+      try { return gm.getDataArchive().getInputStream("art/" + name); } catch (IOException e) { /* an older module: images/ */ }   // core standard "Art outside images/"
       try { return gm.getDataArchive().getInputStream("images/" + name); } catch (IOException e) { return null; }
     });
     ccue.vassal.VassalHooks.guard("old settings", () -> migratePrefs(gm));   // settings carried over from the module's old name (core v0.6.4 names)
@@ -793,7 +794,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   java.awt.image.BufferedImage aboutPicture;
   java.awt.image.BufferedImage aboutPicture() {
     if (aboutPicture != null) return aboutPicture;
-    for (String f : new String[] { "images/about.png", "images/box cover.JPG" }) {   // an about picture if built, else the box cover
+    for (String f : new String[] { "images/about.png", "art/box cover.JPG", "images/box cover.JPG" }) {   // an about picture if built, else the box cover
       try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream(f)) { aboutPicture = javax.imageio.ImageIO.read(in); }   // closed once read
       catch (IOException | RuntimeException ex) { aboutPicture = null; }
       if (aboutPicture != null) break;
