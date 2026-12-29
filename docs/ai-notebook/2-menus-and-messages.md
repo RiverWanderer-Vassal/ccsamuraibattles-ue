@@ -188,7 +188,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## intro.data
 
 - Your data [intro.data.head]
-- Like most online games, the module sends a little standard information: the dice of games played with Fair Play (kept without your name), a check for a newer version, and, when you choose to send one as a game closes or after a crash, a test report with its log and the players' comments (the game files kept private). Anything you choose to send with a problem report goes too. It is used only to improve the module and so that your feedback reaches us, and it is never sold. [intro.data.text]
+- Like most online games, the module sends a little standard information: the dice of games played with online dice (kept without your name), a check for a newer version, and, when you choose to send one as a game closes or after a crash, a test report with its log and the players' comments (the game files kept private). Anything you choose to send with a problem report goes too. It is used only to improve the module and so that your feedback reaches us, and it is never sold. [intro.data.text]
 
 ## intro.look
 
@@ -228,7 +228,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - F8 [intro.tip.commentKey]
 - Rest the pointer on a unit, a Leader, a hex or a card to see its rules: how it moves and battles, and what the terrain does. [intro.tip.hover]
 - Hover [intro.tip.hoverKey]
-- On the Start Screen: it lists the games open on the server. Pick one and take the free side. The chat works as in any Vassal module. [intro.tip.join]
+- On the Start Screen: it lists the games open online. Pick one and take the free side. The chat works as in any Vassal module. [intro.tip.join]
 - Join a game [intro.tip.joinKey]
 - Something wrong? Send it from here with the game attached. No account needed. [intro.tip.report]
 - Help › Report an issue [intro.tip.reportKey]
@@ -1392,8 +1392,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.discord
 
-- Asking the server… [ui.discord.checking]
-- The server could not be asked ({0}). [ui.discord.failed]
+- Checking… [ui.discord.checking]
+- Discord could not be reached ({0}). [ui.discord.failed]
 - Sign in with Discord [ui.discord.link]
 - Approve in your browser, then press Refresh. [ui.discord.linkOpened]
 - Linked to Discord as {0}. [ui.discord.linkedAs]
@@ -1404,7 +1404,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - No notes [ui.discord.modeNone]
 - New games: [ui.discord.newGames]
 - Discord is not linked. [ui.discord.notLinked]
-- Discord notes are not switched on on the server yet. [ui.discord.notSetUp]
+- Discord notes are not available yet. [ui.discord.notSetUp]
 - Refresh [ui.discord.refresh]
 - {0} {1} – {2} {3} [ui.discord.score]
 - Your sign-in and your notes go through the Vassal Integration Services Discord server: join it with the button on the page that opens when you sign in. Each turn-based game opens a channel there that names itself (for example "CCSB · Nagashino · Mark v Geoff · Game 1"). When it is your move, only you are pinged in it, with a button back into the game; others hear nothing unless they choose to follow the channel. A game with no channel sends you a direct message instead. The channel closes 48 hours after the game ends. Chatting there is optional. Anticipated moves are never shown. [ui.discord.shareServer]
@@ -1641,8 +1641,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Saved: {0}Your opponent moves first: send him this file now. [ui.front.emailSavedThem]
 - Saved: {0}You move first: play your turn, then save and send the file to your opponent. [ui.front.emailSavedYou]
 - Rules FAQ [ui.front.faq]
-- Online play uses the Vassal game server, as set in Vassal's Preferences (Server). [ui.front.foot]
-- Online play uses Direct Connection (peer to peer), as set in Vassal's Preferences (Server): the host gives his address to the player who joins. [ui.front.footDirect]
+- Online play uses the Vassal game server, as set in Preferences (Server). [ui.front.foot]
+- Online play uses Direct Connection (peer to peer), as set in Preferences (Server): the host gives their address to the player who joins. [ui.front.footDirect]
 - Join [ui.front.join]
 - A game someone is hosting online: join it or watch [ui.front.joinLine]
 - The open CCSB UE games on the server, yours first. One click goes in; then take a seat, or watch. [ui.front.joinTip]
@@ -1753,7 +1753,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.join
 
-- Your Vassal password is the same as {0}'s, who holds the {1} seat at this table, so Vassal cannot tell you apart. You are watching for now. To play, choose a password of your own in Vassal's Preferences (where your name is set), then Join again. [ui.join.samePassword]
+- Your Vassal password is the same as {0}'s, who holds the {1} seat at this table, so Vassal cannot tell you apart. You are watching for now. To play, choose a password of your own in Preferences (where your name is set), then Join again. [ui.join.samePassword]
 - Same password [ui.join.samePasswordTitle]
 
 ## ui.landing
@@ -1774,7 +1774,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.lobby
 
 - (not known yet: see Vassal's server window) [ui.lobby.addressUnknown]
-- Could not connect. Check your internet connection, and the server settings in Vassal's Preferences. [ui.lobby.cannotConnect]
+- Could not connect. Check your internet connection, and the server settings in Preferences. [ui.lobby.cannotConnect]
 - Connecting… [ui.lobby.connecting]
 - Direct Connection (no server): give your opponent this address. He uses Join and types it in. [ui.lobby.directHost]
 - The host's address (as he gives it, for example 81.2.3.4:5050): [ui.lobby.directJoin]
@@ -2414,7 +2414,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 - Overall Commander [ui.seat.O]
 - This game's {1} seat was taken by {0}, and your Vassal password matches theirs. Are you {0}? [ui.seat.areYou]
-- This game's {1} seat is {0}'s; Vassal gave it to you only because your password matches theirs. You are watching. To play, choose a password of your own in Vassal's Preferences (where your name is set), then open the game again and take your seat. [ui.seat.notYours]
+- This game's {1} seat is {0}'s; Vassal gave it to you only because your password matches theirs. You are watching. To play, choose a password of your own in Preferences (where your name is set), then open the game again and take your seat. [ui.seat.notYours]
 
 ## ui.server
 
@@ -2429,20 +2429,20 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Both sides of this game are taken. [ui.server.full]
 - {0}, {1} (game {2}) [ui.server.listLine]
 - Turn-based games… [ui.server.menu]
-- Your turn-based games, held on the server, or a code from your opponent: open one and play your part. No files to swap. [ui.server.menuTip]
-- No game on the server has that code. [ui.server.noRoom]
-- The game could not be held on the server ({0}): it goes on with log files sent by email. [ui.server.notOpened]
+- Your turn-based games, kept online, or a code from your opponent: open one and play your part. No files to swap. [ui.server.menuTip]
+- No turn-based game has that code. [ui.server.noRoom]
+- The turn-based game could not be opened online ({0}): it goes on with log files sent by email. [ui.server.notOpened]
 - Nothing was answered for you in this game. [ui.server.nothingAssumed]
-- This turn-based game is held on the server: no files to swap.Give your opponent this code. They open it with Turn-based games… (Tools menu, or the Start Screen). [ui.server.opened]
+- This turn-based game is kept online: no files to swap.Give your opponent this code. They open it with Turn-based games… (Tools menu, or the Start Screen). [ui.server.opened]
 - You ran out of time for this move: your opponent may now claim the game. Play your move to carry on. [ui.server.outOfTimeMe]
 - {0} ran out of time for their move. Claim the game (out of time) in the Tools menu ends it as your win; or wait for them to play. [ui.server.outOfTimeThem]
 - Open which game? [ui.server.pick]
 - Playing back {0} moves made since you last had this game. [ui.server.playBack]
 - Playing back 1 move made since you last had this game. [ui.server.playBack1]
-- The server refused a move ({0}). This game is brought into line with the server. [ui.server.refused]
-- This game was removed from the server after a long time with no move, so it has left your list. [ui.server.removed]
-- Removed from the server after a long time with no move, and from your list: {0}. [ui.server.removedChat]
-- Your move did not reach the server ({0}); the module keeps trying. [ui.server.sendFailed]
+- A move was not accepted ({0}). This game is brought back in line with the game kept online. [ui.server.refused]
+- This game was removed after a long time with no move, so it has left your list. [ui.server.removed]
+- Removed after a long time with no move, and from your list: {0}. [ui.server.removedChat]
+- Your move did not get through ({0}); the module keeps trying. [ui.server.sendFailed]
 - 1 day [ui.server.timer1]
 - 3 days [ui.server.timer3]
 - 30 days [ui.server.timer30]
@@ -2450,7 +2450,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - How long may each player take over a move? Half way, the player to move gets a Discord reminder; when the time runs out, the opponent may claim the game. [ui.server.timerAsk]
 - Move timer: {0} days a move. This move is due by {1}. [ui.server.timerChat]
 - Move timer [ui.server.timerTitle]
-- the server can't be reached [ui.server.unreachable]
+- the turn-based games can't be reached [ui.server.unreachable]
 - Your move: {0} turn-based games [ui.server.waiting]
 - Your move: 1 turn-based game [ui.server.waiting1]
 - Your move in {0} turn-based games: Tools › Turn-based games… [ui.server.waitingChat]
@@ -2461,20 +2461,20 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.signin
 
 - Discord's own sign-in page opens in your web browser, not in the Discord app. If it asks for your Discord password and you don't have it to hand, choose Log in with QR Code there and scan the code with the Discord app on your phone. [ui.signin.browser]
-- Asking the server… [ui.signin.checking]
+- Checking… [ui.signin.checking]
 - Close [ui.signin.close]
-- The server could not be asked ({0}). [ui.signin.failed]
+- Discord could not be reached ({0}). [ui.signin.failed]
 - Sign in with Discord [ui.signin.link]
 - Sign in with Discord… [ui.signin.menu]
-- Sign in with Discord: Fair Play dice know who started a game, as the Vassal Integration Services server's rules need. [ui.signin.menuTip]
-- Discord sign-in is not switched on on the server yet. [ui.signin.notSetUp]
+- Sign in with Discord: online dice know who started a game, as the Vassal Integration Services rules need. [ui.signin.menuTip]
+- Discord sign-in is not available yet. [ui.signin.notSetUp]
 - Not signed in with Discord. [ui.signin.notSignedIn]
 - Approve in your browser. This window sees it by itself and closes. [ui.signin.opened]
 - Refresh [ui.signin.refresh]
 - Signed in with Discord as {0}. [ui.signin.signedInAs]
 - Sign in with Discord [ui.signin.title]
 - Unlink [ui.signin.unlink]
-- Fair Play dice use your Discord account to know who started a game. Only your Discord name and id are kept, never your Vassal name or password. Unlink signs this account out on every computer. [ui.signin.why]
+- Online dice use your Discord account to know who started a game. Only your Discord name and id are kept, never your Vassal name or password. Unlink signs this account out on every computer. [ui.signin.why]
 
 ## ui.table
 
