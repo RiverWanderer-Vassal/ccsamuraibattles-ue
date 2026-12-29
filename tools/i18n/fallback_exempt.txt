@@ -1,0 +1,3 @@
+# Keys that look like { "key", "English" } pairs in the game Java but are not player text (one per line; * = prefix).
+ccsbue.vmod                # a system property name (GameFilm, GameReport)
+commandsandcolors.net      # a site name (GameFilm)
