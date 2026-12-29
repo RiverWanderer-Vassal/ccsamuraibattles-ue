@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.41 (29 Dec 2026) - Tilted battlefield fixes
+- With the tilted battlefield, the battle close-up now frames the two units as you see them, and the combat window
+  follows the pointer when you drag it.
+
 0.0.40 (29 Dec 2026) - Cards by their pictures, the chat where you want it, a layout for each set of screens
 - Order One Unit's two cards drawn, and Wise Advisor's cards to take back, open in a window of their own showing each
   card at a readable size: click the one you want. Move the window anywhere; "Show the cards…" brings it back.

@@ -70,7 +70,7 @@ public final class BoardCanvas extends JComponent {
   public void hoverForTest(Hex h) { hover = h; }
   /** Test harness: put every landed card away, as a click does. */
   /** The harness's check of the tilted battlefield: "tilted=<on> hits=<a>/<b> round=<worst board-unit error>", where a of
-   *  the b occupied hexes are found again by a click at their pieces' foot, and round is toBoard(toScreen(p)) - p. */
+   *  the b occupied hexes are found again by a click at their pieces' foot (or meet a piece standing in front), and round is toBoard(toScreen(p)) - p. */
   public String tiltCheckForTest() {
     Game gm = g(); if (gm == null) return "no game";
     int n = 0, hit = 0; double worst = 0;
@@ -79,7 +79,8 @@ public final class BoardCanvas extends JComponent {
       worst = Math.max(worst, back.distance(c0));
       if (gm.unitAt(h) == null) continue;
       n++; Point at = new Point((int) Math.round(s0.getX()), (int) Math.round(s0.getY() - 2));
-      if (h.equals(hexAt(at))) hit++;
+      Hex got = hexAt(at);   // or a piece standing in front of it, nearer the player, whose picture covers that spot
+      if (h.equals(got) || got != null && gm.unitAt(got) != null && centre(got).getY() > c0.getY()) hit++;
     }
     return "tilted=" + tilting() + " hits=" + hit + "/" + n + " round=" + String.format(java.util.Locale.ROOT, "%.4f", worst);
   }
@@ -297,11 +298,12 @@ public final class BoardCanvas extends JComponent {
     if (!ViewOptions.on(Opt.BATTLE_CLOSEUP) || !ViewOptions.on(Opt.WHEEL_ZOOM) || getWidth() <= 0 || getHeight() <= 0 || a == null || b == null) return;
     if (cuPhase == 0) cuSaved = new double[] { userZoom, panX, panY };
     int sh = shelfH();
-    double vh = getHeight() - sh, fit = Math.min(getWidth() / boardW(), vh / boardH());
+    if (tilting()) { tiltSetup(); a = tilt.toTilt(a.getX(), a.getY()); b = tilt.toTilt(b.getX(), b.getY()); }   // tilted: framed as the board is seen
+    double vh = getHeight() - sh, fit = Math.min(getWidth() / viewW(), vh / viewH());
     double mx = (a.getX() + b.getX()) / 2, my = (a.getY() + b.getY()) / 2;
     double span = Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY())) + R * 4;   // both units and a hex around them
     double z = Math.max(1, Math.min(4, Math.min(CU_ZOOM, Math.min(getWidth(), vh) / (fit * span))));
-    double sc = fit * z, cx = (getWidth() - boardW() * sc) / 2, cy = sh > 0 ? getHeight() - sh - boardH() * sc : (getHeight() - boardH() * sc) / 2;
+    double sc = fit * z, cx = (getWidth() - viewW() * sc) / 2, cy = sh > 0 ? getHeight() - sh - viewH() * sc : (getHeight() - viewH() * sc) / 2;
     cuFrom = new double[] { userZoom, panX, panY };
     cuTo = new double[] { z, getWidth() / 2.0 - mx * sc - cx, vh / 2.0 - my * sc - cy };
     cuT0 = System.currentTimeMillis(); cuPhase = 1; cuUntil = cuT0 + CU_IN + CombatAnim.DUR + CU_HOLD;
@@ -454,7 +456,8 @@ public final class BoardCanvas extends JComponent {
         if (cwPress != null && cwBounds != null) {   // move the combat window (it stays where it is put)
           if (!cwMoved && cwPress.distance(e.getPoint()) < 4) return;
           cwMoved = true; setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
-          cwPos = new Point2D.Double(cwBounds.getX() + (e.getX() - cwPress.x) / scale, cwBounds.getY() + (e.getY() - cwPress.y) / scale);
+          double k = scaleAt(new Point2D.Double(cwBounds.getCenterX(), cwBounds.getCenterY()));   // screen pixels per board unit where it stands
+          cwPos = new Point2D.Double(cwBounds.getX() + (e.getX() - cwPress.x) / k, cwBounds.getY() + (e.getY() - cwPress.y) / k);
           cwPress = e.getPoint(); repaint(); return;
         }
         if (aidPress != null) {   // move a pinned aid (it keeps its place beside its unit)
