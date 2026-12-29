@@ -14,14 +14,14 @@ import javax.imageio.ImageIO;
 /**
  * The Guest Module's scenario maps (Mark, 15 Nov 2026): not carried in the module (it would be far too large) but
  * fetched from the scenario's page on commandsandcolors.net the first time it is browsed, and kept in
- * <CCSBUE Logs>/cache/<code>.png (or .jpg). The page's map is its largest picture (at least 400 pixels wide). A page with
+ * <logs folder>/cache/<code>.png (or .jpg). The page's map is its largest picture (at least 400 pixels wide). A page with
  * no map is remembered (<code>.none) for a week so it is not asked again on every visit. Offline: no picture, the
  * scenario's details still show.
  */
 public final class MapCache {
   private MapCache() { }
   /** The cache folder (set by the module: the logs folder's cache). */
-  public static File dir = new File(System.getProperty("user.home"), "Documents/CCSBUE Logs/cache");
+  public static File dir = new File(ccue.vassal.LogFolders.forGame("Samurai Battles", "CCSBUE Logs"), "cache");
   private static final ExecutorService POOL = Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "ccsbue-maps"); t.setDaemon(true); return t; });
   private static final Set<String> asking = ConcurrentHashMap.newKeySet();
 

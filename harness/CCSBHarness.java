@@ -108,7 +108,7 @@ public class CCSBHarness {
     for (int i = 0; i < 3 && m.game() != null && m.game().phase() != Game.Phase.OVER; i++)
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
     idle();
-    File logs = new File(System.getProperty("user.home"), "Documents/CCSBUE Logs");
+    File logs = ccue.vassal.LogFolders.of("Samurai Battles");
     timelineCheck(logs);
     List<String> lf = new ArrayList<>(); listFiles(logs, lf);
     log.println("AUTO LOGS " + lf);
@@ -179,7 +179,7 @@ public class CCSBHarness {
     for (int i = 0; i < 60 && sent.size() < 2; i++) Thread.sleep(250);
     log.println("REPORT RELAY files " + sent);
     relay.stop(0); if (relayWas == null) System.clearProperty("ccue.reportRelay"); else System.setProperty("ccue.reportRelay", relayWas);
-    File rep = new File(System.getProperty("user.home"), "Documents/CCSBUE Logs/Reports");
+    File rep = new File(ccue.vassal.LogFolders.of("Samurai Battles"), "Reports");
     List<String> lf = new ArrayList<>(); listFiles(rep, lf); log.println("REPORT FILES " + lf);
     File[] dirs = rep.listFiles(); if (dirs != null) Arrays.sort(dirs); File last = dirs == null || dirs.length == 0 ? null : dirs[dirs.length - 1];
     if (last != null) for (File f : last.listFiles()) if (f.getName().endsWith(".zip")) {

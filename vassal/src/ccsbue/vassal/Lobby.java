@@ -42,8 +42,7 @@ final class Lobby {
   /** The connection the player chose in VASSAL is Direct Connection (peer to peer: no rooms, no server). */
   static boolean direct() {
     try {   // VASSAL builds the connection afresh on each connect from the server chosen in its preferences
-      java.lang.reflect.Method m = VASSAL.chat.ServerAddressBook.class.getDeclaredMethod("getCurrentServerProperties"); m.setAccessible(true);
-      Properties p = (Properties) m.invoke(VASSAL.chat.ServerAddressBook.getInstance());
+      Properties p = ccue.vassal.VassalHooks.serverProperties(VASSAL.chat.ServerAddressBook.getInstance());   // core's one door (v0.91.0)
       if (p != null && p.getProperty(VASSAL.chat.ChatServerFactory.TYPE_KEY) != null) return VASSAL.chat.peer2peer.P2PClientFactory.P2P_TYPE.equals(p.getProperty(VASSAL.chat.ChatServerFactory.TYPE_KEY));
     } catch (Exception | LinkageError e) { }
     ServerConnection s = server();
@@ -60,8 +59,7 @@ final class Lobby {
       }
     } catch (RuntimeException | LinkageError e) { }
     try {
-      java.lang.reflect.Method m = VASSAL.chat.ServerAddressBook.class.getDeclaredMethod("getCurrentServerProperties"); m.setAccessible(true);
-      Properties p = (Properties) m.invoke(VASSAL.chat.ServerAddressBook.getInstance());
+      Properties p = ccue.vassal.VassalHooks.serverProperties(VASSAL.chat.ServerAddressBook.getInstance());   // core's one door (v0.91.0)
       String v = p == null ? null : p.getProperty(VASSAL.chat.peer2peer.P2PClientFactory.P2P_LISTEN_PORT);
       if (v != null && !v.isEmpty()) return v;
     } catch (Exception | LinkageError e) { }
@@ -166,8 +164,7 @@ final class Lobby {
       if (!a.contains(":")) a = a + ":5050";
       ChatServerConnection c = chat(); Object d = c instanceof HybridClient ? ((HybridClient) c).getDelegate() : c;
       if (!(d instanceof VASSAL.chat.peer2peer.P2PClient)) return false;
-      java.lang.reflect.Field f = VASSAL.chat.peer2peer.P2PClient.class.getDeclaredField("ppm"); f.setAccessible(true);
-      org.litesoft.p2pchat.PendingPeerManager ppm = (org.litesoft.p2pchat.PendingPeerManager) f.get(d);
+      org.litesoft.p2pchat.PendingPeerManager ppm = (org.litesoft.p2pchat.PendingPeerManager) ccue.vassal.VassalHooks.pendingPeers(d);
       if (ppm == null) return false;
       ppm.addNewPeer(org.litesoft.p2pchat.PeerInfo.deFormat(a + " " + a));
       GameModule.getGameModule().warn(I18n.t("ui.lobby.directSent", a));

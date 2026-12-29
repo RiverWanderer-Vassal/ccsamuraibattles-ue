@@ -243,7 +243,7 @@ public class LobbyHarness {
         Method w = CCSBUEModule.class.getDeclaredMethod("whereNext", String.class); w.setAccessible(true); w.invoke(m, "EMAIL");
       } catch (Exception e) { e.printStackTrace(log); } });
       Thread.sleep(4000);
-      File dir = new File(new File(System.getProperty("user.home"), "Documents/CCSBUE Logs"), m.game().scenario.name + " - " + m.game().scenario.date);
+      File dir = new File(ccue.vassal.LogFolders.of("Samurai Battles"), m.game().scenario.name + " - " + m.game().scenario.date);
       File[] saved = dir.listFiles((d, n) -> n.endsWith(" - by email.vsav"));
       File f = null; if (saved != null) for (File x : saved) if (x.lastModified() >= before - 1000) f = x;
       log.println("EMAIL: started history " + m.game().historySize() + "; saved " + (f == null ? "none" : f.getName() + " (" + f.length() + " bytes)"));
