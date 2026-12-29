@@ -2,6 +2,12 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.64 (29 Dec 2026) - Retreat flags: only as many as needed
+- When retreating in full would cost blocks, a unit now ignores only as many flags as it needs to lose no more blocks,
+  and still retreats as far as it can for free (before, it ignored every flag it could). Any further ignoring is your
+  choice. When a full retreat costs nothing, you still choose.
+- Built on the shared Ultimate Edition core v0.152.0.
+
 0.0.63 (29 Dec 2026) - Plain words for online play
 - Turn-based games, Discord sign-in and the welcome texts now say "online dice" and "kept online" in plain words, in
   every language, instead of naming Fair Play, secure dice or the server.
