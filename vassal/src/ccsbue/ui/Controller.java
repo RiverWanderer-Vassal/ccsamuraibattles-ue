@@ -100,6 +100,8 @@ public interface Controller {
   default void takePhoto() { }
   /** A line of sight thread drawn with Cmd / Ctrl held: to the other players online (never logged). */
   default void shareLos(ccsbue.engine.Board.Hex from, ccsbue.engine.Board.Hex to) { }
+  /** Alt / Option + click (core Flares): rings here at once, and on the other players' boards online. */
+  default void flare(ccsbue.engine.Board.Hex h) { }
   /** The computer player's step bar (core BotStepBar: Pause, Next move, Auto, speed), or null with no computer player. */
   default ccue.ui.BotStepBar.Host botSteps() { return null; }
 }

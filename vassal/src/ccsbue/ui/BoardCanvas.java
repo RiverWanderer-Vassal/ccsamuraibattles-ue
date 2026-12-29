@@ -496,6 +496,7 @@ public final class BoardCanvas extends JComponent {
       @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
       @Override public void mousePressed(MouseEvent e) {
         hoverTimer.stop(); Magnifier.hide();
+        altAt = e.isAltDown() && SwingUtilities.isLeftMouseButton(e) ? e.getPoint() : null;   // a flare if released where pressed
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null; aidPress = null;
         if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.grab(toBoard(e.getX(), e.getY()).getX(), toBoard(e.getX(), e.getY()).getY(), e.getPoint())) { pressAt = null; return; }   // the landed card
@@ -516,6 +517,10 @@ public final class BoardCanvas extends JComponent {
         pressAt = e.getPoint(); dragged = false;   // a left press acts on release, unless the map was dragged meanwhile
       }
       @Override public void mouseReleased(MouseEvent e) {
+        if (altAt != null) {   // Alt / Option + click: a flare here and for the other players (core Flares, v0.147.0)
+          Point a = altAt; altAt = null;
+          if (e.isAltDown() && a.distance(e.getPoint()) < 5 && g() != null && !film) { Hex fh = hexAt(e.getPoint()); if (fh != null) { c.flare(fh); return; } }
+        }
         if (losDragging) { losDragging = false; losReleased(e); return; }
         if (landing.holding()) { landing.release(e.getPoint()); return; }
         if (manualDrag != null) {   // #32: dropped: to that hex, as one logged move; on its own hex, nothing
@@ -795,6 +800,12 @@ public final class BoardCanvas extends JComponent {
   /** Cmd (Mac) or Ctrl (others) held while drawing: the thread goes to the other players too. */
   void losModifiers(MouseEvent e) { if (los != null) los.shared = LosThread.shareDown(e); }
   /** Another player's thread (shared with Cmd / Ctrl): shown with his name for a while, then it fades. */
+  /** Flares (Alt / Option + click; core Flares, v0.147.0): rings at a hex with the player's name, for 2.6 s. */
+  final ccue.ui.Flares<Hex> flares = new ccue.ui.Flares<>();
+  Point altAt;
+  final javax.swing.Timer flareTimer = new javax.swing.Timer(30, e -> { if (!flares.prune(System.currentTimeMillis())) ((javax.swing.Timer) e.getSource()).stop(); repaint(); });
+  public void flareAt(Hex h, String who) { if (h == null) return; flares.add(h, who, System.currentTimeMillis()); flareTimer.start(); repaint(); }
+  void paintFlares(Graphics2D g) { if (!flares.isEmpty()) flares.paint(g, this::centre, R, System.currentTimeMillis()); }
   public void losFrom(String who, Hex from, Hex to) {
     String k = who == null || who.isEmpty() ? "?" : who;
     losShared.remove(k);
@@ -877,6 +888,7 @@ public final class BoardCanvas extends JComponent {
     for (CombatAnim a : anims) a.paint(g, R);
     if (!vignette()) paintCombatWindow(g);
     if (panel != null && !film) { landing.update(g()); landing.paint(g); }
+    if (panel != null && !film) paintFlares(g);
     if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
   }
   /** What is drawn at screen scale over the battlefield, flat or tilted. */
@@ -979,7 +991,7 @@ public final class BoardCanvas extends JComponent {
     } finally { ug.dispose(); }
     if (panel != null && !film) {   // uppermost, lying on the board: the pieces standing in front never hide it (core standard "The line of sight on top")
       ProjectingGraphics lg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
-      try { paintLosThreads(lg); } finally { lg.dispose(); }
+      try { paintFlares(lg); paintLosThreads(lg); } finally { lg.dispose(); }
     }
   }
 
@@ -1654,9 +1666,13 @@ public final class BoardCanvas extends JComponent {
     List<Shape> feet = new ArrayList<>();   // one shadow for the group, on the ground before any figure (core GroupShadow, v0.135.0)
     for (double[] o : f) feet.add(ccue.ui.GroupShadow.foot(p.getX() + o[0], p.getY() + o[1] + fh * 0.48, fw));
     ccue.ui.GroupShadow.paint(g, feet);
+    ccue.ui.GroupShadow.Edges edges = new ccue.ui.GroupShadow.Edges();   // figure on figure: each later figure's faint edge on those drawn (core v0.149.0)
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
-      g.drawImage(fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, null);
+      int fx = (int) (bx - fw / 2), fy = (int) (by - fh / 2);
+      edges.before(g, fig, fx, fy, (int) fw, (int) fh);
+      g.drawImage(fig, fx, fy, (int) fw, (int) fh, null);
+      edges.after(fig, fx, fy, (int) fw, (int) fh);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }
     g.setComposite(old);

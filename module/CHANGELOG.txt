@@ -1,5 +1,14 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.59 (29 Dec 2026) - Battle notes in your language; Alt-click rings; softer figure edges
+- Battle notes now appear in the chosen language.
+- Alt + click (Option + click on a Mac) on a hex shows red rings there with your name for a moment, on your board and on
+  your opponent's when you play online: a quick way to point something out.
+- Figures view: each figure lays a very faint edge on the figures behind it in its unit, so a unit's figures stand apart.
+- About: "Play in your language" lists the module's 11 languages; click one to see, in that language, how to switch.
+- Comments on a game have a new kind, "The computer opponent", for notes about its play.
+- Built on the shared Ultimate Edition core v0.149.0.
+
 0.0.58 (29 Dec 2026) - Touch move, Random side, hand corrections, End turn before the draw, clicks that move on
 - New games: once a turn's fighting is over, its player presses End turn (draw) before the Command card is drawn, so a
   slip can still be taken back until then. Games started with earlier versions go on as before.
