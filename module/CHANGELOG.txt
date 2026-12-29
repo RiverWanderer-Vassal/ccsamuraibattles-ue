@@ -1,5 +1,16 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.38 (29 Dec 2026) - Turn-based games and Discord notes, as the 12 Days
+- New game › Turn-based (in place of By email): play by turns at your own pace, every move kept online, no files to
+  swap. Your opponent opens the game with Turn-based games… (Tools menu or the Start Screen), by its code or, signed in
+  with Discord, from an invitation by name. Each player may be given a move timer (1, 3, 7 or 30 days a move); when it
+  runs out the opponent may claim the game.
+- The Start Screen says "Your move: N turn-based games" while any wait for you, and the Dock icon shows the count.
+- Tools › Sign in with Discord… now also sets your Discord notes: when it is your move you are pinged in the game's own
+  channel on the Vassal Integration Services Discord server, with a button back into the game.
+- Without an internet connection for the online dice, Turn-based falls back to the first turn saved as a file to send,
+  as By email did.
+
 0.0.37 (29 Dec 2026) - Movement signs, rules notes, dice record, player clocks
 - Movement signs: while a picked unit's reachable hexes show, a Stop sign marks where the terrain stops its move and a
   No Battle sign where it could not battle after moving there (Display menu; core standard).

@@ -102,7 +102,12 @@ public final class Sounds {
     int at = delay + gap; play(name, at); return at;
   }
 
+  /** When the last sound already scheduled starts (ms clock): moves from a turn-based game's server wait for it, so a
+   *  turn's sounds never ring before the hits of the fight before it (as CCN UE). */
+  static volatile long pendingUntil;
+  public static boolean pending() { return System.currentTimeMillis() < pendingUntil; }
   public static void play(String name, int delayMs) {
+    pendingUntil = Math.max(pendingUntil, System.currentTimeMillis() + Math.max(0, delayMs) + 150);
     if (delayMs <= 0) { start(name); return; }
     javax.swing.Timer t = new javax.swing.Timer(delayMs, e -> start(name)); t.setRepeats(false); t.start();
   }
