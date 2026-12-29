@@ -1906,7 +1906,7 @@
  "ui.privacy.serverHead": "Journaux du serveur",
  "ui.privacy.sum.address": "Notre serveur oublie votre adresse internet sous 3 jours.",
  "ui.privacy.sum.ask": "Des questions sur vos données ? Demandez via Aide › Signaler un problème (choisissez « Demande »).",
- "ui.privacy.sum.dice": "Dés sécurisés : les jets de chaque partie sont conservés 12 mois, sans votre nom, pour que les joueurs puissent les vérifier.",
+ "ui.privacy.sum.dice": "Dés en ligne : les jets de chaque partie sont conservés 12 mois, sans votre nom, pour que les joueurs puissent les vérifier.",
  "ui.privacy.sum.discord": "Parties au tour par tour : vous vous connectez avec Discord. Votre nom et votre numéro Discord sont conservés tant que vous jouez, et oubliés après un an sans utilisation. Une partie est supprimée 60 jours après son dernier coup.",
  "ui.privacy.sum.files": "Les fichiers de partie envoyés pour l'assistance sont conservés en privé et vus uniquement par ceux qui corrigent les modules.",
  "ui.privacy.sum.kept": "Votre progression et les boîtes GMT que vous dites posséder sont conservées avec votre connexion Discord, et supprimées après un an sans utilisation.",

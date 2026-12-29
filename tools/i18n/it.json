@@ -1906,7 +1906,7 @@
  "ui.privacy.serverHead": "Registri del server",
  "ui.privacy.sum.address": "Il nostro server dimentica il tuo indirizzo internet entro 3 giorni.",
  "ui.privacy.sum.ask": "Domande sui tuoi dati? Chiedi da Aiuto › Segnala un problema (scegli «Richiesta»).",
- "ui.privacy.sum.dice": "Dadi sicuri: i tiri di ogni partita sono conservati per 12 mesi, senza il tuo nome, perché i giocatori possano verificarli.",
+ "ui.privacy.sum.dice": "Dadi online: i tiri di ogni partita sono conservati per 12 mesi, senza il tuo nome, perché i giocatori possano verificarli.",
  "ui.privacy.sum.discord": "Partite a turni: accedi con Discord. Il tuo nome e numero Discord sono conservati finché giochi e dimenticati dopo un anno senza uso. Una partita è cancellata 60 giorni dopo l'ultima mossa.",
  "ui.privacy.sum.files": "I file di partita inviati per assistenza sono conservati in privato e visti solo da chi corregge i moduli.",
  "ui.privacy.sum.kept": "I tuoi progressi e le scatole GMT che dichiari di possedere sono conservati con il tuo accesso Discord e cancellati dopo un anno senza uso.",

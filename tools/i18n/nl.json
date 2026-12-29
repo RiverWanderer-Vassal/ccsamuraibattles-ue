@@ -1906,7 +1906,7 @@
  "ui.privacy.serverHead": "Servergegevens",
  "ui.privacy.sum.address": "Onze server vergeet je internetadres binnen 3 dagen.",
  "ui.privacy.sum.ask": "Vragen over je gegevens? Vraag het via Help › Probleem melden (kies 'Verzoek').",
- "ui.privacy.sum.dice": "Beveiligde dobbelstenen: de worpen van elke partij worden 12 maanden bewaard, zonder je naam, zodat de spelers ze kunnen controleren.",
+ "ui.privacy.sum.dice": "Online dobbelstenen: de worpen van elke partij worden 12 maanden bewaard, zonder je naam, zodat de spelers ze kunnen controleren.",
  "ui.privacy.sum.discord": "Beurtpartijen: je logt in met Discord. Je Discord-naam en -nummer worden bewaard zolang je speelt en na een jaar zonder gebruik vergeten. Een partij wordt 60 dagen na de laatste zet verwijderd.",
  "ui.privacy.sum.files": "Spelbestanden die je voor hulp stuurt worden privé bewaard en alleen gezien door wie de modules repareert.",
  "ui.privacy.sum.kept": "Je voortgang en de GMT-dozen die je zegt te hebben worden bij je Discord-aanmelding bewaard en na een jaar zonder gebruik verwijderd.",

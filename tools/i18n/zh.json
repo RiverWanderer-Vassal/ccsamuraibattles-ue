@@ -1906,7 +1906,7 @@
  "ui.privacy.serverHead": "服务器记录",
  "ui.privacy.sum.address": "我们的服务器会在 3 天内忘记你的网络地址。",
  "ui.privacy.sum.ask": "对你的数据有疑问？请通过 帮助 › 报告问题（选择“请求”）提出。",
- "ui.privacy.sum.dice": "安全骰子：每局的掷骰结果保存 12 个月，不含你的名字，供玩家核对。",
+ "ui.privacy.sum.dice": "在线骰子：每局的掷骰结果保存 12 个月，不含你的名字，供玩家核对。",
  "ui.privacy.sum.discord": "回合制对局：你用 Discord 登录。你的 Discord 名称和编号在你游戏期间保存，一年未使用即被删除。对局在最后一步后 60 天删除。",
  "ui.privacy.sum.files": "为求助而发送的对局文件私下保存，只有修复模块的人能看到。",
  "ui.privacy.sum.kept": "你的进度和你所说拥有的 GMT 盒装随你的 Discord 登录保存，一年未使用即删除。",

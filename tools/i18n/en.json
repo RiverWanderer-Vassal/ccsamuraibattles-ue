@@ -1906,7 +1906,7 @@
  "ui.privacy.serverHead": "Server records",
  "ui.privacy.sum.address": "Our server forgets your internet address within 3 days.",
  "ui.privacy.sum.ask": "Questions about your data? Ask through Help › Report an issue (choose \"Request\").",
- "ui.privacy.sum.dice": "Secure dice: each game's rolls are kept for 12 months, without your name, so the players can check them.",
+ "ui.privacy.sum.dice": "Online dice: each game's rolls are kept for 12 months, without your name, so the players can check them.",
  "ui.privacy.sum.discord": "Turn-based games: you sign in with Discord. Your Discord name and number are kept while you play, and forgotten after a year without use. A game is deleted 60 days after its last move.",
  "ui.privacy.sum.files": "Game files you send for support are kept privately, seen only by those fixing the modules.",
  "ui.privacy.sum.kept": "Your progress and the GMT boxes you say you own are kept with your Discord sign-in, and deleted once a year passes without use.",
