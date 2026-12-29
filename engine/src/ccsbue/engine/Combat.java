@@ -475,6 +475,7 @@ final class Combat {
           if (maxIgnore > 0) {
             Decision dd = g.dec(Decision.Kind.IGNORE_FLAGS, d.side, "prompt.ignoreFlags", Msg.p(d), flags, maxIgnore);
             dd.max = maxIgnore; dd.subject = d.id;
+            dd.freeMax = ignoreAll ? Math.min(maxIgnore, Math.min(flags, Math.min(2, bolster(g, a, d)))) : maxIgnore;   // a Dragon card's "ignore all" is spent: the player's choice
             return dd;
           }
           ignored = 0; stage = 7; return run(g);

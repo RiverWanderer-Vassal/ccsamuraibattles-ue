@@ -329,6 +329,7 @@ public final class GameFilm {
     Art.setLoader(n -> {   // sounds from sounds/ (as the module's own loader), else images/ (older builds, and the art)
       try {
         java.util.zip.ZipEntry e = n.toLowerCase(Locale.ROOT).matches(".*\\.(wav|mp3)$") ? z.getEntry("sounds/" + n) : null;
+        if (e == null) e = z.getEntry("art/" + n);   // art/ (core standard "Art outside images/"), images/ in older builds
         if (e == null) e = z.getEntry("images/" + n);
         return e == null ? null : z.getInputStream(e);
       } catch (IOException ex) { return null; }

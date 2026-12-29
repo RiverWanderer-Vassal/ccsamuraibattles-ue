@@ -20,7 +20,7 @@ bash "$ROOT/tools/core-drift-check.sh"   # core/ exactly as its tag, or no build
 [ -d "$ROOT/art" ] || { echo "art/ missing: run python3 -I tools/build_art.py <v4 module dir> art"; exit 1; }
 # -i.bak works with both GNU sed and the Mac's own sed
 sed -i.bak "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java && rm -f $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java.bak
-rm -rf $ROOT/build/mod $ROOT/build/vmod && mkdir -p $ROOT/build/mod $ROOT/build/vmod/images $ROOT/build/vmod/sounds
+rm -rf $ROOT/build/mod $ROOT/build/vmod && mkdir -p $ROOT/build/mod $ROOT/build/vmod/images $ROOT/build/vmod/art $ROOT/build/vmod/sounds
 javac -Xlint:-options --release 11 -cp "$V/*" -d $ROOT/build/mod $(find $ROOT/engine/src $ROOT/core $ROOT/vassal/src -name '*.java') 2>&1 | grep -v "Picked up\|^Note" || true
 compgen -G "$ROOT/engine/src/ccsbue/scenarios/*.txt" >/dev/null || bash $ROOT/tools/get-scenarios.sh
 mkdir -p $ROOT/build/mod/ccsbue/i18n $ROOT/build/mod/ccsbue/scenarios
@@ -38,7 +38,7 @@ fi
 # the square UE tile (core standards, "The module's own Dock icon"; Mark, 8 Dec 2026): the Dock icon, the legacy About
 # Screen's image and the buildFile's aboutImage; drawn from the box cover when art/ has none, so no build needs a manual step
 [ -f "$ROOT/art/ue_tile.png" ] || python3 "$ROOT/tools/build_ue_tile.py" "$ROOT/art/box cover.JPG" "$ROOT/art/ue_tile.png" || { echo "art/ue_tile.png missing and could not be drawn from art/box cover.JPG"; exit 1; }
-for f in $ROOT/art/*; do lf=$(printf %s "$f" | tr A-Z a-z); [ -n "$GUEST" ] && [[ "$lf" == *.pdf ]] && continue; case "$lf" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; *) cp "$f" $ROOT/build/vmod/images/ ;; esac; done   # sounds as they are, never re-encoded
+for f in $ROOT/art/*; do lf=$(printf %s "$f" | tr A-Z a-z); [ -n "$GUEST" ] && [[ "$lf" == *.pdf ]] && continue; case "$lf" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; */ue_tile.png|*/about.png) cp "$f" $ROOT/build/vmod/images/ ;; *) cp "$f" $ROOT/build/vmod/art/ ;; esac; done   # core standard "Art outside images/": Vassal tiles only what is in images/   # sounds as they are, never re-encoded
 # no GMT rule book in the module (GMT's Fan Creation Policy; Mark, 12 Dec 2026): Help › Rules opens GMT's published copies
 find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" $ROOT/module/buildFile.xml > $ROOT/build/vmod/buildFile.xml
@@ -46,7 +46,7 @@ sed "s/@VERSION@/$VER/; s/@DATE@/$(date +%s)000/" $ROOT/module/moduledata > $ROO
 [ -n "$GUEST" ] && sed -i.bak 's|<description>[^<]*</description>|<description>Ultimate Edition - Guest</description>|' $ROOT/build/vmod/moduledata && rm -f $ROOT/build/vmod/moduledata.bak
 rm -f $ROOT/build/$OUT
 # the full licence texts travel with every copy of the module (LICENSE-FAN-MODULE.md, section 1.4; Mark, 12 Dec 2026)
-(cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt $ROOT/LICENSE-FAN-MODULE.md $ROOT/LICENSE-LGPL-2.1.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images sounds ccsbue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt LICENSE-FAN-MODULE.md LICENSE-LGPL-2.1.txt)
+(cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt $ROOT/LICENSE-FAN-MODULE.md $ROOT/LICENSE-LGPL-2.1.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images art sounds ccsbue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt LICENSE-FAN-MODULE.md LICENSE-LGPL-2.1.txt)
 ls -la $ROOT/build/$OUT
 python3 -I $ROOT/tools/package-check.py $ROOT/build/$OUT || { rm -f $ROOT/build/$OUT; exit 1; }
 # Load it as a player would (VASSAL's own class loader, nothing on the classpath): the edition must be the one built.

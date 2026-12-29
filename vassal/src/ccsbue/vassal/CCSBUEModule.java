@@ -55,7 +55,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_FLARE = "CCSBUEF\t";
   /** This module's version: the build's, or for tests the one in -Dccsbue.test.version. */
   static String version() { return System.getProperty("ccsbue.test.version", VERSION); }
-  public static final String VERSION = "0.0.64";
+  public static final String VERSION = "0.0.65";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -218,20 +218,16 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     String key = g.encodedHistory().get(0) + "#" + g.historySize();
     if (key.equals(flagsDoneFor)) return;
     flagsDoneFor = key;
-    int unit = d.subject, max = d.max; int[] loss = new int[max + 1];
+    // only flags ignored for free (support, a leader, the unit itself, terrain) are answered here; a Dragon card's are the player's (Mark, 29 Dec 2026)
+    int unit = d.subject, max = d.freeMax < 0 ? d.max : Math.min(d.max, d.freeMax); if (max <= 0) return;
+    int[] loss = new int[max + 1];
     List<String> h = g.encodedHistory();
     for (int k = 0; k <= max; k++) {
       try {
         Game c = Game.replay(g.scenario, h);
         int before = c.piece(unit).blocks;
         c.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
-        for (int i = 0; i < 30; i++) {
-          Decision x = c.decision();
-          if (x == null || x.kind != Decision.Kind.RETREAT || x.subject != unit || x.hexes.isEmpty()) break;
-          c.apply(new Action(Action.Type.RETREAT, x.hexes.get(0).toString()));
-        }
-        Piece u = c.piece(unit);
-        loss[k] = before - (u.gone ? 0 : u.blocks);
+        loss[k] = bestRetreatLoss(c, unit, before, 0, new int[] { 400 });   // the retreat that loses least (its hexes stay the player's)
       } catch (RuntimeException e) { return; }   // anything unexpected: the player answers
     }
     // core FlagIgnore.fewest (v0.152.0, Mark's rule): the fewest flags that lose no more blocks than ignoring all it may,
@@ -244,6 +240,23 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       try { act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))); panelFlash(I18n.t("ui.flags.auto", I18n.piece(game, game.piece(unit)), n)); }
       catch (IllegalArgumentException ex) { /* the player answers */ }
     });
+  }
+  /** The fewest blocks the unit can lose retreating from here, trying each retreat hex (budget: games replayed). */
+  public static int bestRetreatLoss(Game c, int unit, int before, int depth, int[] budget) {
+    Decision x = c.decision();
+    if (depth >= 12 || x == null || x.kind != Decision.Kind.RETREAT || x.subject != unit || x.hexes.isEmpty()) {
+      Piece u = c.piece(unit); return before - (u.gone ? 0 : u.blocks);
+    }
+    int best = Integer.MAX_VALUE;
+    List<String> h = c.encodedHistory();
+    for (int i = 0; i < x.hexes.size(); i++) {
+      Game n = i == x.hexes.size() - 1 || budget[0] <= 0 ? c : Game.replay(c.scenario, h);
+      if (n != c) budget[0]--;
+      n.apply(new Action(Action.Type.RETREAT, x.hexes.get(i).toString()));
+      best = Math.min(best, bestRetreatLoss(n, unit, before, depth + 1, budget));
+      if (n == c) break;   // the last choice (or out of budget) used this copy itself
+    }
+    return best;
   }
   boolean replayingLog() { GameModule gm = GameModule.getGameModule(); return gm != null && gm.getBasicLogger() != null && gm.getBasicLogger().isReplaying(); }
   final Map<String, Action> pendingOverrides = new HashMap<>();
@@ -393,6 +406,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     Art.setLoader(name -> {   // sounds from sounds/ (core repo standard), falling back to images/ for older builds
       boolean sound = name.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(wav|mp3)$");
       if (sound) try { return gm.getDataArchive().getInputStream("sounds/" + name); } catch (IOException e) { /* an older module: images/ */ }
+      try { return gm.getDataArchive().getInputStream("art/" + name); } catch (IOException e) { /* an older module: images/ */ }   // core standard "Art outside images/"
       try { return gm.getDataArchive().getInputStream("images/" + name); } catch (IOException e) { return null; }
     });
     ccue.vassal.VassalHooks.guard("old settings", () -> migratePrefs(gm));   // settings carried over from the module's old name (core v0.6.4 names)
@@ -780,7 +794,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   java.awt.image.BufferedImage aboutPicture;
   java.awt.image.BufferedImage aboutPicture() {
     if (aboutPicture != null) return aboutPicture;
-    for (String f : new String[] { "images/about.png", "images/box cover.JPG" }) {   // an about picture if built, else the box cover
+    for (String f : new String[] { "images/about.png", "art/box cover.JPG", "images/box cover.JPG" }) {   // an about picture if built, else the box cover
       try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream(f)) { aboutPicture = javax.imageio.ImageIO.read(in); }   // closed once read
       catch (IOException | RuntimeException ex) { aboutPicture = null; }
       if (aboutPicture != null) break;
