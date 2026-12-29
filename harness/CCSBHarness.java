@@ -121,6 +121,19 @@ public class CCSBHarness {
     log.println("TRAIL checked " + trail[0] + " (" + trail[1] + " not straight), wrong " + trail[2]);
     final boolean trailBad = trail[2] > 0 || !landingOk || !changedOk;
     snap(gm, out + "/5_after_play.png");
+    if (m.game().phase() != Game.Phase.OVER) { // Rules OFF (core RulesOff): the strip with the reason while a side plays in Manual
+      java.lang.reflect.Field pfR = CCSBUEModule.class.getDeclaredField("panel"); pfR.setAccessible(true);
+      ccsbue.ui.BoardCanvas bcR = ((ccsbue.ui.GamePanel) pfR.get(m)).board();
+      Side ms = m.game().active();
+      SwingUtilities.invokeAndWait(() -> { try { m.act(new Action(Action.Type.OVERRIDE, "MANUAL", ms.name(), "1", "harness check")); } catch (RuntimeException e) { log.println("RULESOFF refused " + e); } });
+      idle(); Thread.sleep(500); SwingUtilities.invokeAndWait(() -> bcR.paintImmediately(0, 0, bcR.getWidth(), bcR.getHeight()));
+      java.lang.reflect.Field rs = ccsbue.ui.BoardCanvas.class.getDeclaredField("rulesStrip"); rs.setAccessible(true);
+      Object strip = rs.get(bcR);
+      snap(gm, out + "/5c_rules_off.png");
+      SwingUtilities.invokeAndWait(() -> { try { m.act(new Action(Action.Type.OVERRIDE, "MANUAL", ms.name(), "0", "-", "STAND")); } catch (RuntimeException e) { log.println("RULESOFF back refused " + e); } });
+      idle();
+      log.println("RULESOFF manual " + ms + " strip " + strip + " back " + !m.game().manual(ms));
+    }
     { // the banner track (core BannerTrack) and the dice tray window (core DiceTrayWindow), drawn on their own
       java.lang.reflect.Field pfW = CCSBUEModule.class.getDeclaredField("panel"); pfW.setAccessible(true);
       ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pfW.get(m);

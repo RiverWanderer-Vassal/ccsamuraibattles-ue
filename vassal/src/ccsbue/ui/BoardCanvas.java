@@ -474,7 +474,7 @@ public final class BoardCanvas extends JComponent {
       @Override public void mouseMoved(MouseEvent e) {
         lastMouse = e.getPoint();
         if (!losDragging) setCursor(losMode ? Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR) : Cursor.getDefaultCursor());
-        String bt = buttonTip(e.getPoint());   // the map's buttons, + and - too (as CCA UE)
+        String bt = rulesStrip != null && rulesStrip.contains(e.getPoint()) && manualSideHere() != null ? I18n.t("ui.rulesOff.stripTip") : buttonTip(e.getPoint());   // the map's buttons, + and - too (as CCA UE)
         setToolTipText(bt);
         if (bt != null) { if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; }
         if (shelfHover(e.getPoint())) return;
@@ -496,6 +496,7 @@ public final class BoardCanvas extends JComponent {
         if (SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e))) return;   // pan
         if (SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) { contextMenu(e, h); return; }
         if (SwingUtilities.isLeftMouseButton(e) && zoomClick(e.getPoint())) { pressAt = null; return; }
+        if (SwingUtilities.isLeftMouseButton(e) && rulesStrip != null && rulesStrip.contains(e.getPoint()) && manualSideHere() != null) { pressAt = null; Side ms = manualSideHere(); SwingUtilities.invokeLater(() -> panel.backToRules(ms)); return; }   // the padlock: the rules back on
         if (losMode && SwingUtilities.isLeftMouseButton(e)) {   // the line of sight thread: from the hex pressed to the hex released on
           pressAt = null; losDragging = true; los = h == null ? null : new LosThread<>(h); losModifiers(e); repaint(); return;
         }
@@ -707,6 +708,22 @@ public final class BoardCanvas extends JComponent {
   java.io.File photoFile() { return panel == null || c == null ? null : c.photoFile(); }
   /** The comment button shows once the game has an action to comment on. */
   public boolean commentButton() { return GamePanel.comment != null && g() != null && g().historySize() > 0; }
+  /** The Rules OFF strip as last drawn (screen); a click on it offers the rules back (core standard "The Rules OFF strip
+   *  turns the rules back on"). */
+  Rectangle rulesStrip;
+  /** The reason given when the rules were last turned off (the MANUAL override's reason), or null. */
+  String rulesOffReason() {
+    Game gm = g(); if (gm == null) return null;
+    List<String> h = gm.encodedHistory();
+    for (int i = h.size() - 1; i >= 0; i--) {
+      String e = h.get(i); if (!e.startsWith("OVERRIDE|MANUAL|")) continue;
+      try { Action a = Action.decode(e); if (!"0".equals(a.arg(2)) && a.args.size() > 3) { String w = a.arg(3).trim(); return w.isEmpty() || "-".equals(w) ? null : w; } } catch (RuntimeException x) { }
+      return null;
+    }
+    return null;
+  }
+  /** The side this screen can turn the rules back on for (in Manual, and its own), or null. */
+  Side manualSideHere() { Game gm = g(); if (gm == null) return null; for (Side sd : Side.values()) if (gm.manual(sd) && c.canAct(sd)) return sd; return null; }
   void paintZoomButtons(Graphics2D g) {
     ccue.ui.BoardButtons.paintAll(g, getWidth(), buttons());
     if (diceTrayButton()) {   // the dice tray in a window of its own, lit while it is open (from CCN, core v0.125.0)
@@ -879,6 +896,9 @@ public final class BoardCanvas extends JComponent {
       sg.setColor(Color.BLACK); sg.setStroke(new BasicStroke(2f)); sg.drawOval(manualDragAt.x - r, manualDragAt.y - r, 2 * r, 2 * r);
       sg.setFont(new Font("SansSerif", Font.BOLD, 11)); String t = I18n.piece(g(), p); sg.drawString(t, manualDragAt.x - sg.getFontMetrics().stringWidth(t) / 2, manualDragAt.y + r + 13);
     }
+    rulesStrip = null;
+    if (panel != null && !film && g() != null && g().anyManual() && g().phase() != Game.Phase.OVER)   // never in a film (Mark, 2 Dec 2026)
+      rulesStrip = ccue.ui.RulesOff.paint(sg, getWidth(), getHeight(), I18n.t("ui.rulesOff.strip"), rulesOffReason());   // core v0.131.0
     if (panel != null && !film) paintZoomButtons(sg);   // not on the scenario browser's preview
     if (panel != null && !film && c.recorder() != null && c.recorder().recording()) paintRec(sg);
     sg.dispose();
@@ -1248,34 +1268,27 @@ public final class BoardCanvas extends JComponent {
     Hex tgt = bt == null ? null : (Hex) bt[2];
     Integer aim = selected != null && d != null && d.kind == Kind.COMBAT ? selected : null;
     Set<Hex> drawn = new HashSet<>();
-    if (tgt != null) { BoardColours.outline(g, in -> hexPath(centre(tgt), R - in), BoardColours.TARGET, true); drawn.add(tgt); }
-    else if (def > 0 && gm.piece(def).hex != null) { Hex h = gm.piece(def).hex; BoardColours.outline(g, in -> hexPath(centre(h), R - in), BoardColours.TARGET, true); drawn.add(h); }
+    if (tgt != null) { ccue.ui.UnitStates.paint(g, hexPath(centre(tgt), R), ccue.ui.UnitStates.State.TARGET, false, false, R); drawn.add(tgt); }
+    else if (def > 0 && gm.piece(def).hex != null) { Hex h = gm.piece(def).hex; ccue.ui.UnitStates.paint(g, hexPath(centre(h), R), ccue.ui.UnitStates.State.TARGET, false, false, R); drawn.add(h); }
     for (Piece p : gm.pieces()) {
       if (p.gone || p.hex == null || p.side != gm.active() || drawn.contains(p.hex)) continue;
       if (p.isLeader() && gm.unitAt(p.hex) != null) continue;   // the unit's outline stands for both
-      Color c = stateColour(gm, p, d, ph, att, aim);
-      if (c == null) continue;
+      ccue.ui.UnitStates.State st = state(gm, p, ph, att, aim);
+      if (st == null) continue;
       Hex h = p.hex; drawn.add(h);
-      BoardColours.outline(g, in -> hexPath(centre(h), R - in), c, false);
+      ccue.ui.UnitStates.paint(g, hexPath(centre(h), R), st, selected != null && selected == p.id, false, R);
     }
   }
-  /** The outline colour of one of the active side's pieces, or null for none. */
-  Color stateColour(Game gm, Piece p, Decision d, Game.Phase ph, int att, Integer aim) {
-    if (p.id == att || (aim != null && aim == p.id)) return BoardColours.ATTACKING;
+  /** The state outline of one of the active side's pieces (core UnitStates, v0.129.0), or null for none. Done (grey) as
+   *  soon as it has no legal action left, not at the end of the turn. */
+  ccue.ui.UnitStates.State state(Game gm, Piece p, Game.Phase ph, int att, Integer aim) {
+    if (p.id == att || (aim != null && aim == p.id)) return ccue.ui.UnitStates.State.ATTACKING;
     if (!p.ordered && !p.detached) return null;
-    boolean cand = d != null && d.pieces.contains(p.id);
+    if (ccue.ui.UnitStates.done(true, gm.isSpent(p), false)) return ccue.ui.UnitStates.State.DONE;
     switch (ph) {
-      case ORDER: return BoardColours.ORDERED;
-      case MOVE: case MOVE2: {
-        boolean canMove = cand && d.kind == Kind.MOVE, canBattle = ph == Game.Phase.MOVE && !p.isLeader() && !p.battled && !p.noBattle;
-        if (!canMove && !canBattle) return BoardColours.FINISHED;
-        return p.moved > 0 ? BoardColours.MOVED : BoardColours.ORDERED;
-      }
-      case COMBAT: {
-        boolean can = d != null && d.kind == Kind.COMBAT ? cand : !p.isLeader() && !p.battled && !p.noBattle;
-        if (!can) return BoardColours.FINISHED;
-        return p.moved > 0 ? BoardColours.BATTLE_MOVED : BoardColours.BATTLE;
-      }
+      case ORDER: return ccue.ui.UnitStates.State.ORDERED;
+      case MOVE: case MOVE2: return p.moved > 0 ? ccue.ui.UnitStates.State.MOVED : ccue.ui.UnitStates.State.ORDERED;
+      case COMBAT: return p.moved > 0 ? ccue.ui.UnitStates.State.CAN_BATTLE_MOVED : ccue.ui.UnitStates.State.CAN_BATTLE;
       default: return null;
     }
   }
