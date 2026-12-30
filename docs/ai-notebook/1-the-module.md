@@ -1,14 +1,14 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.75: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.76: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.168.0 (15a07ef)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.169.0 (f45ca49)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.75; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.168.0 (15a07ef))
+- **Version:** 0.0.76; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.169.0 (f45ca49))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 
@@ -16,33 +16,12 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.75
+### What is new in 0.0.76
 
 ```
-0.0.75 (30 Dec 2026) - Solo play, one first run
-- Playing both sides yourself against a person, the battle browser (and Quick setup) now offers three ways to handle
-  the two hands under "Solo cards": Open hands as before; GMT's CDG Solo System with the Commands & Colors: Samurai
-  Battles playsheet (Pack 1, Ken Kuhn); and Richard Borg's Power of Three, as in Mark's own Samurai Battles module.
-- CDG Solo System: each side's cards lie in slots A to E down the hand column, A and B face up, with second cards in
-  slots by the Command difference, and the Dragon cards face up beside them. The Fate Die is rolled at the start of
-  every turn and only the cards it allows can be played; face-down cards are turned up in the slots it names, the
-  played slot is refilled face down, and when all five are face up and none can be played, slot A is discarded and
-  cards are drawn until one can be. A First Strike face up on the other side's display answers a Close Combat. Seppuku,
-  a lost Personal Challenge or a captured command tent costs a random face-up card and 1 from the Max Hand Size, with
-  the slots adjusted as the playsheet says; Tedorigawa's Oda lose 1 Max Hand Size when they may not draw. Shogun (and
-  every reshuffle) takes the face-down cards from both displays. Order One Unit refills its slot with one card, face
-  up. At the end of a turn a side with 2 or fewer Honor & Fortune tokens takes the 2 tokens.
-- Power of Three: each side holds three cards it has not seen until its own turn; play one, keep one, the rest are
-  discarded and two are drawn (three after Order One Unit). A First Strike may be played from any card held.
-- Help › Rules links the Power of Three rules on GMT's site, beside the CDG Solo System rules and playsheets.
-- The first start opens one window at a time: Quick setup, then the Start Screen, then Start here for a new player.
-  Start here's battle now begins at once against the computer, with your side chosen at random; its battles are
-  chosen by rule (always against the computer, never a tournament round), the First Samurai Skirmish first.
-- Quick setup no longer speaks of lessons (Samurai Battles has none): it points to Start here's first battle.
-- The Privacy window says that tournament schedules are downloaded once a day (nothing about you is sent).
-- On the GMT-style map, no Leader's name lies over another's (Uesugi and Takeda battles with Leaders side by side).
-- Help and Tools are built as in the other Ultimate Editions: Player Aids comes after Ask AI, this battle's page
-  comes first in Community, and Copy debug details stays on More… only.
+0.0.76 (30 Dec 2026) - Leader names beside their stars
+- On the GMT-style map, every Leader's name sits beside his own star (on two lines, or a little smaller, where room
+  is short), never over another side's units.
 ```
 
 ### Materials in the module
