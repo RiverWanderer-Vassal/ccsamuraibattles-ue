@@ -1,5 +1,13 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.72 (30 Dec 2026) - GMT view of every battle in the browser
+- A new button on the battle browser's map (under the zoom buttons) shows the battle as GMT's scenario book prints
+  its maps: white hexes in a tan frame, the battle's terrain, the dotted section lines, each unit's block sticker
+  with its type, Leaders as stars with their names, place names and each army's name on its ribbon. Every battle has
+  one, the fan battles too. Pointing at a piece still shows its card, the map tours light their hexes on it, and the
+  same button goes back to the painted battlefield.
+- The privacy window's Full details now say the same as its summary about online dice.
+
 0.0.71 (30 Dec 2026) - Blocks standing on the tilted battlefield
 - In the tilted 3D view every block stands on the ground inside its own hex, each with a crisp shadow, as on the
   back of the GMT box; rear blocks show a strip beside the block in front, and an attached Leader stands on his own

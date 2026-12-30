@@ -652,7 +652,10 @@ public final class BoardCanvas extends JComponent {
   double userZoom = 1, panX, panY;
   Point pressAt; boolean dragged;
   /** Fit the board to the window, apply the wheel zoom and keep the board in view when zoomed. */
+  /** The browser's GMT view (SetupSheet): the sheet's tan frame, in board units, fills the width; null otherwise. */
+  java.awt.geom.Rectangle2D sheetFrame;
   void layoutView() {
+    if (sheetFrame != null) { scale = getWidth() / sheetFrame.getWidth(); ox = -sheetFrame.getX() * scale; oy = -sheetFrame.getY() * scale; return; }
     if (!ViewOptions.on(Opt.WHEEL_ZOOM)) { userZoom = 1; panX = panY = 0; }
     int sh = shelfH();
     double fit = Math.min(getWidth() / viewW(), (getHeight() - sh) / viewH());

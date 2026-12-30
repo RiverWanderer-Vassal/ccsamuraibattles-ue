@@ -1,4 +1,4 @@
-# Translations (CCM UE)
+# Translations (CCSB UE)
 
 The module speaks the 11 languages of the UE family: English plus da de es fr it ja ko nl pl zh. Vassal's own language
 setting picks the language (`CCSBUEModule` → `ccsbue.ui.I18n`); `ccsbue.engine.Text` reads

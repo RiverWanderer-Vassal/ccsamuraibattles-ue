@@ -397,7 +397,7 @@ public final class ScenarioBrowser extends JPanel {
     lower.add(lowerCards, BorderLayout.CENTER);
     lower.setPreferredSize(new Dimension(400, 230)); lower.setMinimumSize(new Dimension(200, 90));
     boxPanel.setOpaque(false); lower.add(boxPanel, BorderLayout.EAST);   // the GMT box the scenario comes from (Mark, 15 Nov 2026)
-    preview.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.LIST, ccue.ui.MapButtons.Kind.SAVE_LIST, ccue.ui.MapButtons.Kind.WINDOW));
+    preview.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.VIEW, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.LIST, ccue.ui.MapButtons.Kind.SAVE_LIST, ccue.ui.MapButtons.Kind.WINDOW));
     previewCards.setOpaque(false); previewCards.add(preview, "map"); previewCards.add(listCard(), "list");
     JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, previewCards, lower);
     split.setResizeWeight(0.65); split.setOneTouchExpandable(true); split.setBorder(null); split.setOpaque(false); split.setDividerSize(8);
@@ -603,13 +603,25 @@ public final class ScenarioBrowser extends JPanel {
     final Side fs = side; final String fsecs = secs;
     final boolean flip = (fs == Side.TOP) != swapView, tilt = previewTilt, bare = terrainOnly;
     final List<Board.Hex> lit = tourMode >= 0 && s == selected ? tourLit() : Collections.emptyList();
+    if (sheetView) {   // GMT's view (core SheetMap): the sheet as the scenario book prints its maps
+      if (!lit.isEmpty()) return SetupSheet.render(new Game(Scenario.parse(s.source)), 1600, flip, bare, lit);
+      return previews.computeIfAbsent("sheet|" + s.code + "|" + s.name + "|" + flip + bare, k -> SetupSheet.render(new Game(Scenario.parse(s.source)), 1600, flip, bare, Collections.emptyList()));
+    }
     if (!lit.isEmpty()) return BoardCanvas.preview(new Game(Scenario.parse(s.source)), 1600, flip, fs, fsecs, tilt, bare, lit);   // a tour step: not kept
     return previews.computeIfAbsent(s.code + "|" + s.name + "|" + side + "|" + secs + "|" + flip + tilt + bare, k -> BoardCanvas.preview(new Game(Scenario.parse(s.source)), 1600, flip, fs, fsecs, tilt, bare));
   }
   /** The battlefield laid out as the preview picture is now (for the hover cards); null in the Guest Module (a picture from the web). */
+  static BufferedImage vassalLogo;
+  static boolean vassalLogoTried;
+  /** Vassal's own logo, from its engine (null in a build without it): the VIEW button's way back to the battlefield. */
+  static BufferedImage vassalLogo() {
+    if (!vassalLogoTried) { vassalLogoTried = true; try { java.net.URL u = ScenarioBrowser.class.getClassLoader().getResource("images/VASSAL-256x256.png"); if (u != null) vassalLogo = javax.imageio.ImageIO.read(u); } catch (Exception e) { vassalLogo = null; } }
+    return vassalLogo;
+  }
   BoardCanvas probeFor(Scenario s) {
     if (Edition.GUEST || s == null) return null;
     JRadioButton top = sideButtons.get(TOP); boolean flip = (top != null && top.isSelected()) != swapView;
+    if (sheetView) { BoardCanvas bc = SetupSheet.probe(new Game(Scenario.parse(s.source)), 1600, flip); bc.noPieces = terrainOnly; return bc; }
     return BoardCanvas.previewCanvas(new Game(Scenario.parse(s.source)), 1600, flip, previewTilt, terrainOnly);
   }
 
@@ -662,6 +674,8 @@ public final class ScenarioBrowser extends JPanel {
   // under the zoom buttons the other side's view, tilted or flat, Terrain only, the Game pieces list and saving it, and
   // the battlefield in its own window, each named on hover and acting on the press
   boolean swapView, previewTilt, terrainOnly, listOn;
+  /** GMT's view: the battle drawn as the scenario book prints its maps (core SheetMap), for this Vassal session. */
+  static boolean sheetView;
   final ScenarioPieces pieces = new ScenarioPieces();
   final JPanel previewCards = new JPanel(new CardLayout());
   /** The battlefield in its own window (core BattlefieldWindow), with the same switches less the list; null when closed. */
@@ -677,6 +691,7 @@ public final class ScenarioBrowser extends JPanel {
     @Override public void press(ccue.ui.MapButtons.Kind k) {
       switch (k) {
         case SWAP: swapView = !swapView; mapChanged(); break;
+        case VIEW: sheetView = !sheetView; mapChanged(); break;
         case TILT: previewTilt = !previewTilt; mapChanged(); break;
         case TERRAIN_ONLY: terrainOnly = !terrainOnly; mapChanged(); break;
         case LIST: setList(!listOn); break;
@@ -688,18 +703,22 @@ public final class ScenarioBrowser extends JPanel {
     @Override public boolean enabled(ccue.ui.MapButtons.Kind k) {
       if (selected == null) return false;
       switch (k) {
-        case SWAP: case TILT: case TERRAIN_ONLY: return !Edition.GUEST;   // the Guest's map is a picture from commandsandcolors.net
+        case TILT: return !Edition.GUEST && !sheetView;   // the printed sheet is flat
+        case SWAP: case VIEW: case TERRAIN_ONLY: return !Edition.GUEST;   // the Guest's map is a picture from commandsandcolors.net
         case SAVE_LIST: return listOn;
         default: return true;
       }
     }
     @Override public boolean on(ccue.ui.MapButtons.Kind k) { return k == ccue.ui.MapButtons.Kind.LIST && listOn || k == ccue.ui.MapButtons.Kind.TILT && previewTilt; }
     @Override public boolean terrainOnly() { return terrainOnly; }
+    @Override public boolean sheetShown() { return sheetView; }
+    @Override public BufferedImage vassalLogo() { return ScenarioBrowser.vassalLogo(); }
     @Override public boolean tilted() { return previewTilt; }
     @Override public boolean windowOpen() { return big != null; }
     @Override public String tip(ccue.ui.MapButtons.Kind k) {
       switch (k) {
         case SWAP: return ccue.ui.Tip.wrap(I18n.t("ui.browser.btn.swap"));
+        case VIEW: return ccue.ui.Tip.wrap(I18n.t(sheetView ? "ui.browser.btn.toVassal" : "ui.browser.btn.toGmt"));
         case TILT: return ccue.ui.Tip.wrap(I18n.t(previewTilt ? "ui.browser.btn.flat" : "ui.browser.btn.tilt"));
         case TERRAIN_ONLY: return ccue.ui.Tip.wrap(I18n.t(terrainOnly ? "ui.browser.btn.showPieces" : "ui.browser.btn.terrainOnly"));
         case LIST: return ccue.ui.Tip.wrap(I18n.t(listOn ? "ui.browser.btn.listOff" : "ui.browser.btn.listOn"));
@@ -718,7 +737,7 @@ public final class ScenarioBrowser extends JPanel {
   void toggleWindow() {
     if (big != null) { ccue.ui.BattlefieldWindow.close(true); return; }
     big = new FitImage(); big.probe = preview.probe;
-    big.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.WINDOW));
+    big.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.VIEW, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.WINDOW));
     if (selected != null) big.setImage(previewImage(selected));
     ccue.ui.BattlefieldWindow.show(SwingUtilities.getWindowAncestor(this), big, selected == null ? "" : name(selected), () -> { big = null; repaintButtons(); });
     repaintButtons();
@@ -732,7 +751,7 @@ public final class ScenarioBrowser extends JPanel {
     out.addActionListener(e -> pieces.zoomBy(1 / 1.2)); in.addActionListener(e -> pieces.zoomBy(1.2)); fit.addActionListener(e -> pieces.fitZoom());
     zoom.add(out); zoom.add(in); zoom.add(fit);
     JScrollPane sp = new JScrollPane(pieces); sp.getVerticalScrollBar().setUnitIncrement(24); sp.setBorder(BorderFactory.createLineBorder(new Color(0x8c7a52)));
-    listButtons = new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.LIST, ccue.ui.MapButtons.Kind.SAVE_LIST, ccue.ui.MapButtons.Kind.WINDOW);
+    listButtons = new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.VIEW, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.LIST, ccue.ui.MapButtons.Kind.SAVE_LIST, ccue.ui.MapButtons.Kind.WINDOW);
     JPanel east = new JPanel(new BorderLayout()); east.setOpaque(false); east.setBorder(new EmptyBorder(100, 2, 0, 2)); east.add(listButtons, BorderLayout.NORTH);
     p.add(zoom, BorderLayout.NORTH); p.add(sp, BorderLayout.CENTER); p.add(east, BorderLayout.EAST);
     return p;
