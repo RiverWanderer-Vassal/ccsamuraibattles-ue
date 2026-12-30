@@ -458,6 +458,12 @@ public final class Game {
   public int overrideCount() { return overrides; }
   public String sideName(Side s) { return scenario.sideName.get(s); }
   public List<Piece> pieces() { return Collections.unmodifiableList(pieces); }
+  /** Save scenario may be used (core standards scenario.save): the game is not over and no Command card has been played. */
+  public boolean beforeFirstCard() {
+    if (phase() == Phase.OVER) return false;
+    for (Action a : history) if (a.type == Action.Type.PLAY_CARD) return false;
+    return true;
+  }
   public Piece piece(int id) { for (Piece p : pieces) if (p.id == id) return p; throw new IllegalArgumentException("No piece " + id); }
   public int historySize() { return history.size(); }
   public List<Face> cardDice() { return Collections.unmodifiableList(cardDice); }

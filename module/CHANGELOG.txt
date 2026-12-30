@@ -1,5 +1,15 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.77 (30 Dec 2026) - Your own scenarios
+- Save scenario…: under More… › Manual, before the first Command card is played, save the battle as it stands (with
+  any changes made in Manual) as a scenario of your own, with its name and designer. No players or seats are saved.
+- New scenario… in the battle browser opens the scenario editor, on an empty battlefield or a copy of the battle chosen:
+  paint terrain, place units, Leaders and each side's command tent, name places, and set each side's name, block
+  colour, cards, Dragon cards, Honor & Fortune tokens and who moves first. Special rules, objectives and turned rivers
+  go in under Scenario text….
+- Your scenarios are kept in Documents/CCSBUE Scenarios and listed in the browser under My scenarios. Your opponent
+  does not need the file: the game carries it.
+
 0.0.76 (30 Dec 2026) - Leader names beside their stars
 - On the GMT-style map, every Leader's name sits beside his own star (on two lines, or a little smaller, where room
   is short), never over another side's units.

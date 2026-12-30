@@ -436,6 +436,10 @@ public final class ScenarioBrowser extends JPanel {
     for (JButton x : new JButton[] { notes, online, feedback }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
     JPanel obRow = new JPanel(new BorderLayout(6, 0)); obRow.setOpaque(false);
     JPanel eastRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)); eastRow.setOpaque(false); eastRow.add(feedback); eastRow.add(online);
+    if (onNewScenario != null && !browseOnly) {   // New scenario… (Full module only; core standards scenario.new, as Medieval and CCN UE): an empty battlefield or a copy of the one chosen
+      JButton ns = new Flat(I18n.t("ui.browser.newScenario")); ns.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip"))); ns.setBorder(new EmptyBorder(6, 9, 6, 9));
+      ns.addActionListener(e -> newScenario()); eastRow.add(ns, 0);
+    }
     for (int i = 0; i < Tour.NAMES.length; i++) { final int mode = i; JButton b = new Flat(I18n.t("ui.browser.tours." + Tour.NAMES[i]));
       b.setToolTipText(tip(I18n.t("ui.browser.tours." + Tour.NAMES[i] + "Tip"))); b.setBorder(new EmptyBorder(6, 9, 6, 9));
       b.addActionListener(e -> startTour(mode)); tourButtons[i] = b; }
@@ -888,7 +892,7 @@ public final class ScenarioBrowser extends JPanel {
     switch (by) {
       case 1: { List<String> a = new ArrayList<>(); for (Side sd : Side.values()) a.add(army(s, sd)); Collections.sort(a); return String.join(I18n.t("ui.browser.versus"), a); }
       case 2: return ScenarioGroups.yearKey(Scenarios.year(s));
-      default: return GROUPS.boxKey(s.collection, designer(s), null);
+      default: return GROUPS.boxKey(s.collection, designer(s), ccsbue.engine.ScenarioWriter.saved(s) ? I18n.t("ui.browser.myScenarios") : null);   // the player's own (Save scenario, New scenario), last
     }
   }
   static String groupLabel(String k, int by) {
@@ -897,6 +901,16 @@ public final class ScenarioBrowser extends JPanel {
     return k;
   }
 
+  /** New scenario (Full module only): opens the editor on a scenario text, or on a blank battlefield (null). */
+  public static java.util.function.Consumer<String> onNewScenario;
+  void newScenario() {
+    if (onNewScenario == null) return;
+    if (selected == null) { onNewScenario.accept(null); return; }
+    Object[] opts = { I18n.t("ui.browser.newBlank"), I18n.t("ui.browser.newCopy", I18n.has("scen." + selected.code + ".name") ? I18n.t("scen." + selected.code + ".name") : selected.name) };
+    int k = JOptionPane.showOptionDialog(this, I18n.t("ui.browser.newFrom"), I18n.t("ui.browser.newScenario"), JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opts, opts[1]);
+    if (k < 0) return;
+    onNewScenario.accept(k == 0 ? null : selected.source);
+  }
   /** Presses Start, when it can be pressed (Start here's battle begins at once, core v0.167.0). */
   public void pressStart() { if (start.isEnabled()) start.doClick(); }
   /** Start here's battle step (core StartHere): this battle picked, a side at random, against the computer, here. */

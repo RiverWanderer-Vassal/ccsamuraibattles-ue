@@ -36,8 +36,16 @@ public final class Scenarios {
       String t = read(DIR + f[0] + ".txt");
       if (t != null) texts.put(f[0], t);
     }
+    for (String t : userTexts.get()) {   // the player's own (Save scenario, New scenario; Full module only), after the module's
+      try { Scenario sc = Scenario.parse(t); if (!sc.code.isEmpty() && !texts.containsKey(sc.code)) texts.put(sc.code, t); } catch (RuntimeException e) { }
+    }
     return texts;
   }
+  private static java.util.function.Supplier<List<String>> userTexts = Collections::emptyList;
+  /** Where the player's own scenarios come from (core standards scenario.save / scenario.new). */
+  public static synchronized void setUserTexts(java.util.function.Supplier<List<String>> s) { userTexts = s; texts = null; }
+  /** Reads the scenarios again (after one is saved). */
+  public static synchronized void reload() { texts = null; }
   /** Where the scenarios are read from: the library, or in the Guest Module its browse catalogue (#20). */
   static final String DIR = Edition.GUEST ? "ccsbue/browse/" : "ccsbue/scenarios/";
   /** The scenario's playable text by its code, or null (always null in the Guest Module: it has browse texts only). */

@@ -55,6 +55,17 @@ public class CCSBHarness {
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
+    if (Boolean.getBoolean("saveScenario")) {   // -DsaveScenario: More… › Manual › Save scenario… on the set-out battle (core standards scenario.save); the dialogs are answered OK
+      java.io.File dir = new java.io.File(new java.io.File(System.getProperty("user.home"), "Documents"), "CCSBUE Scenarios");
+      int before = dir.list() == null ? 0 : dir.list().length;
+      boolean offered = m.canSaveScenario() && m.game().beforeFirstCard();
+      Thread t = new Thread(() -> { try { SwingUtilities.invokeAndWait(m::saveScenario); } catch (Exception e) { e.printStackTrace(log); } }); t.start();
+      t.join(20000);
+      int after = dir.list() == null ? 0 : dir.list().length;
+      long mine = ccsbue.ui.Scenarios.all().values().stream().filter(x -> ccsbue.engine.ScenarioWriter.saved(ccsbue.engine.Scenario.parse(x))).count();
+      log.println("RESULT " + (offered && after == before + 1 && mine >= 1 ? "OK" : "FAIL") + " save scenario: offered " + offered + ", files " + before + " -> " + after + ", listed " + mine);
+      return;
+    }
     if (Boolean.getBoolean("tiltShot")) {   // -DtiltShot: the tilted battlefield, blocks standing on the ground (core StandingBlocks)
       SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, true));
       idle(); Thread.sleep(3000); idle(); snap(gm, out + "/t_tilted.png");
