@@ -405,7 +405,8 @@ public final class ScenarioBrowser extends JPanel {
     add(left, BorderLayout.WEST);
 
     // ---- the middle: heading, battlefield, details with the GMT box, then the notes and the page online
-    JPanel right = new JPanel(new BorderLayout(6, 6)); right.setOpaque(false);
+    // the middle column laid out by core (BrowserColumn, v0.186.0: Napoleonics' layout for every game; Mark, 30 Dec 2026)
+    JPanel right = new JPanel(new ccue.ui.BrowserColumn()); right.setOpaque(false);
     details.setEditable(false); details.setOpaque(false); details.setBorder(null); details.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
     details.setFont(new JLabel().getFont()); details.setForeground(INK);
     details.addHyperlinkListener(e -> { if (e.getEventType() == javax.swing.event.HyperlinkEvent.EventType.ACTIVATED) try { Desktop.getDesktop().browse(e.getURL().toURI()); } catch (Exception ignored) { } });
@@ -422,11 +423,11 @@ public final class ScenarioBrowser extends JPanel {
     // the map as large as the column allows (core BrowserMapFit, Napoleonics' rule); no army cards under it here
     ccue.ui.BrowserMapFit.install(split, previewCards, () -> preview.im, () -> 0,
         () -> details.getFontMetrics(details.getFont()).getHeight(), () -> 4);
-    right.add(split, BorderLayout.CENTER);
+    right.add(split, ccue.ui.BrowserColumn.SPLIT);
     heading.setVerticalAlignment(SwingConstants.TOP);
     JPanel north = new JPanel(new BorderLayout(0, 4)); north.setOpaque(false); north.add(heading, BorderLayout.CENTER);
     tourBar.setVisible(false); north.add(tourBar, BorderLayout.SOUTH);   // the tournament part above the map (core TournamentBar)
-    right.add(north, BorderLayout.NORTH);
+    right.add(north, ccue.ui.BrowserColumn.HEAD);
     online.addActionListener(e -> { String u = selected == null ? null : BattleNotes.scenarioUrl(selected); if (u != null) try { Desktop.getDesktop().browse(new java.net.URI(u)); } catch (Exception ex) { } });
     JButton notes = new Flat(I18n.t("ui.panel.battleNotes"));
     notes.setToolTipText(tip(I18n.t("ui.browser.notesTip")));
@@ -436,26 +437,20 @@ public final class ScenarioBrowser extends JPanel {
     feedback.setToolTipText(tip(ccue.vassal.Feedback.t("ui.feedback.buttonTip")));
     feedback.addActionListener(e -> ccue.vassal.Feedback.open(SwingUtilities.getWindowAncestor(feedback), ccue.vassal.Feedback.CATALOGUE, selected == null ? null : selected.name + (selected.code.isEmpty() ? "" : " (" + selected.code + ")")));
     for (JButton x : new JButton[] { notes, online, feedback }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
-    JPanel obRow = new JPanel(new BorderLayout(6, 0)); obRow.setOpaque(false);
     JPanel eastRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)); eastRow.setOpaque(false); eastRow.add(feedback); eastRow.add(online);
-    if (onNewScenario != null && !browseOnly) {   // New scenario… (Full module only; core standards scenario.new, as Medieval and CCN UE): an empty battlefield or a copy of the one chosen
-      JButton ns = new Flat(I18n.t("ui.browser.newScenario")); ns.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip"))); ns.setBorder(new EmptyBorder(6, 9, 6, 9));
-      ns.addActionListener(e -> newScenario()); eastRow.add(ns, 0);
-    }
     for (int i = 0; i < Tour.NAMES.length; i++) { final int mode = i; JButton b = new Flat(I18n.t("ui.browser.tours." + Tour.NAMES[i]));
       b.setToolTipText(tip(I18n.t("ui.browser.tours." + Tour.NAMES[i] + "Tip"))); b.setBorder(new EmptyBorder(6, 9, 6, 9));
       b.addActionListener(e -> startTour(mode)); tourButtons[i] = b; }
-    // one wrapping row: in a narrow window (a MacBook's ~1280 points) the right-hand group took the whole width and the
-    // battle's buttons (Battle notes, Units, Leaders, Terrain, Objectives) vanished; now the buttons wrap onto more lines
-    JPanel allRow = row(notes, tourButtons[0], tourButtons[1], tourButtons[2], tourButtons[3]);
-    for (Component x : eastRow.getComponents()) allRow.add(x);
-    obRow.add(allRow, BorderLayout.CENTER);
-    allRow.addComponentListener(new java.awt.event.ComponentAdapter() {   // its wrapped height follows its new width: lay out again
-      @Override public void componentResized(java.awt.event.ComponentEvent e) {
-        if (allRow.getPreferredSize().height != allRow.getHeight()) SwingUtilities.invokeLater(() -> { obRow.revalidate(); obRow.getParent().revalidate(); });
-      }
-    });
-    right.add(obRow, BorderLayout.SOUTH);
+    JPanel toursRow = row(notes, tourButtons[0], tourButtons[1], tourButtons[2], tourButtons[3]);
+    if (onNewScenario != null && !browseOnly) {   // New scenario… (Full module only; core standards scenario.new, as Medieval and CCN UE): an empty battlefield or a copy of the one chosen
+      JButton ns = new Flat(I18n.t("ui.browser.newScenario")); ns.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip"))); ns.setBorder(new EmptyBorder(6, 9, 6, 9));
+      ns.addActionListener(e -> newScenario()); toursRow.add(ns);
+    }
+    // Feedback and the scenario's page wrap on with the tour buttons rather than as ENDS beside them: this game's page button
+    // is long ("Scenario page on commandsandcolors.net"), and beside it the tour buttons stood one per line at ~1280 points,
+    // squeezing the map (core thread told, 30 Dec 2026)
+    for (Component x : eastRow.getComponents()) toursRow.add(x);
+    right.add(toursRow, ccue.ui.BrowserColumn.TOURS);
     add(right, BorderLayout.CENTER);
 
     // ---- the right: your game (players, where, options), Start at the foot

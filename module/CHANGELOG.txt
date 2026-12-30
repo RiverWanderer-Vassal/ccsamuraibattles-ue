@@ -24,8 +24,8 @@ Next build
 - A double-click on one of your units ends movement whenever your army has a battle to fight next, even when that unit
   has none.
 - Greyed buttons in the prompt are easier to read.
-- In a narrow window the scenario browser's buttons (Battle notes, Units, Leaders, Terrain, Objectives) no longer
-  disappear: the buttons wrap onto a second line, and the map gets the room it needs.
+- The scenario browser's middle column is laid out as in Napoleonics. In a narrow window its buttons (Battle notes,
+  Units, Leaders, Terrain, Objectives) no longer disappear: they wrap onto a second line, and the map gets the room it needs.
 - The full privacy notice says what commandsandcolors.net sees when the module reads its pages.
 
 0.0.80 (30 Dec 2026) - Log the result
