@@ -39,6 +39,8 @@ fi
 # the square UE tile (core standards, "The module's own Dock icon"; Mark, 8 Dec 2026): the Dock icon, the legacy About
 # Screen's image and the buildFile's aboutImage; drawn from the box cover when art/ has none, so no build needs a manual step
 [ -f "$ROOT/art/ue_tile.png" ] || python3 "$ROOT/tools/build_ue_tile.py" "$ROOT/art/box cover.JPG" "$ROOT/art/ue_tile.png" || { echo "art/ue_tile.png missing and could not be drawn from art/box cover.JPG"; exit 1; }
+# the films' Japanese music (CC0 / public domain recordings, tools/make_film_music.py --jp), kept in the repo
+cp $ROOT/module/film-music/*.wav $ROOT/build/vmod/sounds/ || { echo "module/film-music/*.wav missing"; exit 1; }
 for f in $ROOT/art/*; do lf=$(printf %s "$f" | tr A-Z a-z); [ -n "$GUEST" ] && [[ "$lf" == *.pdf ]] && continue; case "$lf" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; */ue_tile.png|*/about.png) cp "$f" $ROOT/build/vmod/images/ ;; *) cp "$f" $ROOT/build/vmod/art/ ;; esac; done   # core standard "Art outside images/": Vassal tiles only what is in images/   # sounds as they are, never re-encoded
 # no GMT rule book in the module (GMT's Fan Creation Policy; Mark, 12 Dec 2026): Help › Rules opens GMT's published copies
 find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'

@@ -14,5 +14,8 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE) - cre
 - MM01 by Mark McG, published via commandsandcolors.net.
 - Samurai Naginata and Samurai No-Dachi unit blocks and rules: the commandsandcolors.net unit pages (GMT Edition, custom).
 - Card flip, dice, shuffle and marching sounds from the v2 module.
+- Film music (tools/make_film_music.py): Sakura Sakura (anonymous Edo-period folk melody, public domain) and new pieces,
+  played on CC0 samples from VCSL and VSCO-2 CE (Versilian Studios), a shakuhachi recording (Wikimedia Commons, CC0) and a
+  rin bell and temple gong (Wikimedia Commons, public domain).
 - Battle sounds (cavalry gallop and charge, clash of blades, arrows, a unit eliminated): CCA UE's, mixed from CC0
   recordings (OpenGameArt; no credit required) and CCN UE's gallop and collapse. Arquebus fire: CCN UE's musket shot.

@@ -720,7 +720,7 @@ public class CCSBHarness {
     idle();
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
     for (int i = 0; i < 2000 && m.game().phase() != Game.Phase.OVER && (m.game().banners(Side.TOP) < 2 || m.game().banners(Side.BOTTOM) < 3); i++)
-      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
     idle(); Thread.sleep(2500); idle();
     ccsbue.ui.BoardCanvas bc = (ccsbue.ui.BoardCanvas) find(gm.getPlayerWindow(), ccsbue.ui.BoardCanvas.class);
     snap(gm, out + "/8_edge_banners.png"); snapBoard(gm, out + "/8z_blocks_x3.png", 3);
@@ -736,6 +736,9 @@ public class CCSBHarness {
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_NAME_PLATES, true); idle(); Thread.sleep(500); snapBoard(gm, out + "/9n_names_x3.png", 3);
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_STANDARD, true); idle(); Thread.sleep(500); snapBoard(gm, out + "/9s_standards_x3.png", 3);
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_STANDARD, false); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_NAME_PLATES, false);
+    ccsbue.ui.ViewOptions.setPieceKey("ONE_BLOCK"); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9o_one_block.png"); snapBoard(gm, out + "/9o_one_block_x3.png", 3);
+    log.println("ONE BLOCK pieces " + ccsbue.ui.ViewOptions.pieces() + " oneBlock " + ccsbue.ui.ViewOptions.oneBlock());
+    ccsbue.ui.ViewOptions.setPieceKey("LABELS");
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH_ICONS, true); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9b_labels_icons.png");
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());

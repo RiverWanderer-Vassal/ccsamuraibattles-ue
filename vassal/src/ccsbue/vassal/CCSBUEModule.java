@@ -461,33 +461,36 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // Preferences, four tabs (persisted by VASSAL); starting values only. Vassal makes a tab at its first option, so the
     // Manual options come first after the display tab's first rows, then Setup, then System (core SettingsTabs order)
     java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
-    final VASSAL.configure.StringEnumConfigurer[] piecesPick = new VASSAL.configure.StringEnumConfigurer[1]; final String[] pieceNames = new String[ViewOptions.PIECES.length];
+    final VASSAL.configure.StringEnumConfigurer[] piecesPick = new VASSAL.configure.StringEnumConfigurer[1]; final String[] pieceNames = new String[ViewOptions.PIECE_KEYS.length];
     java.util.List<ViewOptions.Opt> optOrder = new ArrayList<>(MANUAL_OPTS);
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) if (!MANUAL_OPTS.contains(o)) optOrder.add(o);
     for (ViewOptions.Opt o : optOrder) {
-      if (o == ViewOptions.Opt.LABELS || o == ViewOptions.Opt.HOVER_SUMMARY) continue;   // with FIGURES and TOOLTIPS, below
+      if (o == ViewOptions.Opt.LABELS || o == ViewOptions.Opt.ONE_BLOCK || o == ViewOptions.Opt.HOVER_SUMMARY) continue;   // with FIGURES and TOOLTIPS, below
       if (o == ViewOptions.Opt.FIGURES || o == ViewOptions.Opt.TOOLTIPS) {   // one choice of three (core PieceLook, v0.130.0), kept as the two ticks it replaces
         boolean pieces = o == ViewOptions.Opt.FIGURES;
         ViewOptions.Opt o2 = pieces ? ViewOptions.Opt.LABELS : ViewOptions.Opt.HOVER_SUMMARY;
         VASSAL.configure.BooleanConfigurer a = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), null, o.def), b = new VASSAL.configure.BooleanConfigurer("ccsbue." + o2.name(), null, o2.def);
-        gm.getPrefs().addOption(null, a); gm.getPrefs().addOption(null, b);   // kept, not shown
-        String[] keys = pieces ? new String[] { "BLOCKS", "FIGURES", "LABELS" } : new String[] { "FULL", "SUMMARY", "NONE" };
-        String[] names = new String[3]; for (int i = 0; i < 3; i++) names[i] = I18n.t((pieces ? "ui.pieces." : "ui.prefs.hover.") + keys[i]);
+        VASSAL.configure.BooleanConfigurer c1 = pieces ? new VASSAL.configure.BooleanConfigurer("ccsbue." + ViewOptions.Opt.ONE_BLOCK.name(), null, false) : null;
+        gm.getPrefs().addOption(null, a); gm.getPrefs().addOption(null, b); if (c1 != null) gm.getPrefs().addOption(null, c1);   // kept, not shown
+        String[] keys = pieces ? ViewOptions.PIECE_KEYS : new String[] { "FULL", "SUMMARY", "NONE" };
+        String[] names = new String[keys.length]; for (int i = 0; i < keys.length; i++) names[i] = I18n.t((pieces ? "ui.pieces." : "ui.prefs.hover.") + keys[i]);
         VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + (pieces ? "PIECES" : "HOVER_PIECES"), I18n.t(pieces ? "ui.pieces" : "ui.prefs.hoverPieces"), names);
         gm.getPrefs().addOption(UI_TAB, pick);
         java.util.function.IntSupplier fromTicks = () -> { boolean x = Boolean.TRUE.equals(a.booleanValue()), y = Boolean.TRUE.equals(b.booleanValue());
-          return pieces ? (x ? 1 : y ? 2 : 0) : (!x ? 2 : y ? 1 : 0); };
+          boolean z = c1 != null && Boolean.TRUE.equals(c1.booleanValue());
+          return pieces ? (x ? 1 : y ? 2 : z ? 3 : 0) : (!x ? 2 : y ? 1 : 0); };
         Runnable toTicks = () -> { int i = Math.max(0, Arrays.asList(names).indexOf(pick.getValueString()));
           boolean x = pieces ? i == 1 : i != 2, y = pieces ? i == 2 : i == 1;
           if (!Boolean.valueOf(x).equals(a.booleanValue())) a.setValue(x); if (!Boolean.valueOf(y).equals(b.booleanValue())) b.setValue(y);
-          ViewOptions.setQuiet(o, x); ViewOptions.setQuiet(o2, y); };
+          ViewOptions.setQuiet(o, x); ViewOptions.setQuiet(o2, y);
+          if (c1 != null) { boolean z = i == 3; if (!Boolean.valueOf(z).equals(c1.booleanValue())) c1.setValue(z); ViewOptions.setQuiet(ViewOptions.Opt.ONE_BLOCK, z); } };
         pick.setValue(names[fromTicks.getAsInt()]); toTicks.run();
         pick.addPropertyChangeListener(e -> toTicks.run());
         java.beans.PropertyChangeListener back = e -> { String t = names[fromTicks.getAsInt()]; if (!t.equals(pick.getValueString())) pick.setValue(t); };
-        a.addPropertyChangeListener(back); b.addPropertyChangeListener(back);   // the Quick setup sets the ticks
+        a.addPropertyChangeListener(back); b.addPropertyChangeListener(back); if (c1 != null) c1.addPropertyChangeListener(back);   // the Quick setup sets the ticks
         prefsApply.add(toTicks);
         optCfgs.put(o, pick); restorable.add(new Object[] { pick, names[0] });
-        if (pieces) { piecesPick[0] = pick; System.arraycopy(names, 0, pieceNames, 0, 3); }
+        if (pieces) { piecesPick[0] = pick; System.arraycopy(names, 0, pieceNames, 0, names.length); }
         continue;
       }
       if (o == ViewOptions.Opt.STRENGTH_ICONS || o == ViewOptions.Opt.FIGURE_BASES) {   // under one answer of Pieces
