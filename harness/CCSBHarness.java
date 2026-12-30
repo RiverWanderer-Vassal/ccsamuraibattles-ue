@@ -19,6 +19,7 @@ import javax.swing.*;
  *   xvfb-run java -cp <VASSAL lib>/*:build/harness CCSBHarness <vmod> <out dir> <steps>   (-Dscen=G15 -Dw=1440 -Dh=810)
  */
 public class CCSBHarness {
+  @SuppressWarnings("unchecked") static <T extends Component> List<T> findAll(Container c, Class<T> k) { List<T> l = new ArrayList<>(); if (c == null) return l; for (Component x : c.getComponents()) { if (k.isInstance(x)) l.add((T) x); if (x instanceof Container) l.addAll(findAll((Container) x, k)); } return l; }
   static PrintStream log;
   public static void main(String[] a) throws Exception {
     if (System.getProperty("ccsbue.testReports") == null) System.setProperty("ccsbue.testReports", "off");   // no alpha notice or reports from the harness
@@ -50,6 +51,17 @@ public class CCSBHarness {
         JTabbedPane tp = (JTabbedPane) find(ed.getDialog(), JTabbedPane.class); StringBuilder b0 = new StringBuilder();
         for (int i = 0; tp != null && i < tp.getTabCount(); i++) b0.append(i == 0 ? "" : " | ").append(tp.getTitleAt(i)); t[0] = b0.toString(); });
       log.println("PREFS tabs: " + t[0]);
+      String[] pk = new String[1];   // the Pieces choice offers One block and sets the view
+      SwingUtilities.invokeAndWait(() -> { StringBuilder b1 = new StringBuilder();
+        for (JComboBox<?> cb : findAll(gm.getPrefs().getEditor().getDialog(), JComboBox.class)) {
+          int n = cb.getItemCount(); int ob = -1; for (int i = 0; i < n; i++) if (String.valueOf(cb.getItemAt(i)).startsWith("One block")) ob = i;
+          if (ob < 0) continue;
+          b1.append(n).append(" answers; ");
+          cb.setSelectedIndex(ob); b1.append("oneBlock=").append(ccsbue.ui.ViewOptions.oneBlock()).append(" pieces=").append(ccsbue.ui.ViewOptions.pieces());
+          cb.setSelectedIndex(0); b1.append("; back oneBlock=").append(ccsbue.ui.ViewOptions.oneBlock()).append(" pieces=").append(ccsbue.ui.ViewOptions.pieces());
+        }
+        pk[0] = b1.toString(); });
+      log.println("PREFS pieces: " + pk[0]);
       log.println(t[0].contains("Game Display | Game Manual | Game Setup | Game System") && !t[0].contains("CCSB") ? "RESULT OK tabs" : "RESULT FAIL tabs");
       return;
     }
