@@ -445,7 +445,16 @@ public final class ScenarioBrowser extends JPanel {
     for (int i = 0; i < Tour.NAMES.length; i++) { final int mode = i; JButton b = new Flat(I18n.t("ui.browser.tours." + Tour.NAMES[i]));
       b.setToolTipText(tip(I18n.t("ui.browser.tours." + Tour.NAMES[i] + "Tip"))); b.setBorder(new EmptyBorder(6, 9, 6, 9));
       b.addActionListener(e -> startTour(mode)); tourButtons[i] = b; }
-    obRow.add(row(notes, tourButtons[0], tourButtons[1], tourButtons[2], tourButtons[3]), BorderLayout.CENTER); obRow.add(eastRow, BorderLayout.EAST);
+    // one wrapping row: in a narrow window (a MacBook's ~1280 points) the right-hand group took the whole width and the
+    // battle's buttons (Battle notes, Units, Leaders, Terrain, Objectives) vanished; now the buttons wrap onto more lines
+    JPanel allRow = row(notes, tourButtons[0], tourButtons[1], tourButtons[2], tourButtons[3]);
+    for (Component x : eastRow.getComponents()) allRow.add(x);
+    obRow.add(allRow, BorderLayout.CENTER);
+    allRow.addComponentListener(new java.awt.event.ComponentAdapter() {   // its wrapped height follows its new width: lay out again
+      @Override public void componentResized(java.awt.event.ComponentEvent e) {
+        if (allRow.getPreferredSize().height != allRow.getHeight()) SwingUtilities.invokeLater(() -> { obRow.revalidate(); obRow.getParent().revalidate(); });
+      }
+    });
     right.add(obRow, BorderLayout.SOUTH);
     add(right, BorderLayout.CENTER);
 

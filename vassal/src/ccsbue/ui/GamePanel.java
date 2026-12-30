@@ -1380,11 +1380,16 @@ public final class GamePanel extends JPanel {
         if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), Role.OPTIONAL, () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }); }
         for (int id : d.pieces) { Piece r = g.piece(id); if (r.hex == null) button(I18n.t("ui.panel.enter", I18n.piece(g, r)), Role.OPTIONAL, () -> { board.selected = id; board.repaint(); refresh(); }); }
         for (String o : d.options) if (o.startsWith("DRAGON:")) {   // Katchu Keiba Victor / Spirit of Haya-Ji on the selected unit
+          // only the card on the button, greyed until a unit it fits is selected; the hover says what to select, then names
+          // the unit (Mark 30 Dec 2026: "the button mouseover could indicate that a unit has to be selected. The button livens
+          // up when a unit is selected, so I do not think it necessary to have that text in the button"; core v0.182.0 row)
           Dragon x = Dragon.valueOf(o.substring(7));
           Piece sel = board.selected == null ? null : g.piece(board.selected);
-          boolean ok = sel != null && !sel.isLeader() && sel.ordered && !sel.moveDone && (x != Dragon.KATCHU_KEIBA_VICTOR || sel.kind.cavalry());
-          JButton b = button(I18n.t("ui.panel.playDragonOn", I18n.text().option(o), ok ? I18n.piece(g, sel) : I18n.t("ui.panel.selectedUnit")), Role.OPTIONAL, picture(CardFaces.image(x)), () -> { if (board.selected != null) act(new Action(Action.Type.DRAGON, x.name(), String.valueOf(board.selected))); });
-          FrontDoor.available(b, ok, I18n.t("ui.panel.selectedUnit"));
+          boolean ok = dragonFits(g, x, sel);
+          JButton b = ccue.ui.UnitMenu.forUnit(button(I18n.text().dragon(x), Role.OPTIONAL, picture(CardFaces.image(x)), () -> { if (board.selected != null) act(new Action(Action.Type.DRAGON, x.name(), String.valueOf(board.selected))); }));
+          String need = I18n.t(x == Dragon.KATCHU_KEIBA_VICTOR ? "ui.panel.dragonPickCavalry" : "ui.panel.dragonPickUnit");
+          if (ok) b.setToolTipText(I18n.t("ui.panel.playDragonOn", I18n.text().dragon(x), I18n.piece(g, sel)));
+          FrontDoor.available(b, ok, need);
         }
         break;
       case COMBAT:
@@ -1634,6 +1639,25 @@ public final class GamePanel extends JPanel {
   static Icon picture(BufferedImage im) { return im == null ? null : PromptKit.picture(im); }
   /** A button that plays or spends a card shows the whole card while the pointer is on it (Mark 29 Dec 2026: "mouseover
    *  the button - see the whole card"), above the button, as a hand card shows. */
+  /** A movement Dragon card (Katchu Keiba Victor, Spirit of Haya-Ji) fits this unit: ordered, not yet moved, cavalry for Katchu Keiba Victor. */
+  static boolean dragonFits(Game g, Dragon x, Piece u) {
+    return u != null && !u.isLeader() && g.dragonMoveTargets(x).contains(u);   // the engine's own test
+  }
+
+  /** What a Dragon card's "?" says (core CardHelp; Mark 30 Dec 2026, as CCN's Tactician cards): when it is played, what
+   *  it costs, and how to play it in the module. */
+  static JComponent dragonHelp(Dragon x) {
+    String how = x.window != Dragon.Window.MOVEMENT ? I18n.t("ui.dragonHelp.how")
+        : I18n.t(x == Dragon.KATCHU_KEIBA_VICTOR ? "ui.dragonHelp.howMoveCavalry" : "ui.dragonHelp.howMove");
+    JLabel l = new JLabel("<html><div style='width:300px'><b>" + BattleNotes.esc(I18n.text().dragon(x)) + "</b><br><br>"
+        + I18n.t("ui.dragonWhen." + x.window.name()) + "<br>" + (x.cost == 0 ? I18n.t("ui.dragonHelp.free") : I18n.t("ui.dragonHelp.cost", x.cost))
+        + "<br><br>" + how + "<br><br><i>" + I18n.t("ui.dragonHelp.effect") + "</i></div></html>");
+    l.setOpaque(true); l.setBackground(new Color(0x2a1d0a)); l.setForeground(new Color(250, 230, 170));
+    l.setFont(new Font("SansSerif", Font.PLAIN, 12));
+    l.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(240, 200, 60)), BorderFactory.createEmptyBorder(8, 10, 9, 10)));
+    return l;
+  }
+
   void wholeCardOnHover(JButton b, String o) {
     BufferedImage im = null;
     try { im = CardFaces.image(Dragon.valueOf(o)); } catch (IllegalArgumentException e) { }
@@ -1880,6 +1904,8 @@ public final class GamePanel extends JPanel {
   final class HandBar extends JComponent {
     final List<Rectangle> rects = new ArrayList<>(); final List<Card> cards = new ArrayList<>(); final List<Integer> handPos = new ArrayList<>();
     final List<Rectangle> drects = new ArrayList<>(); final List<Dragon> dcards = new ArrayList<>();
+    /** Each face-up Dragon card's "?" (core CardHelp), by its index in drects. */
+    final Map<Integer, Rectangle> dhelps = new HashMap<>();
     static final int CW = 62, CH = 91, W = ccue.ui.CardSizes.COLUMN_MIN_W, ZOOM_W = ccue.ui.CardSizes.ZOOM_W, GAP = 4;
     /** Card size (as CCN UE, Mark 4 Nov 2026): the cards grow as the column is widened by its divider, up to the zoomed
      *  size (then hovering no longer zooms them), or until the whole hand would no longer fit with a small gap between
@@ -1900,6 +1926,12 @@ public final class GamePanel extends JPanel {
       setPreferredSize(new Dimension(W, 600));
       MouseAdapter zoom = new MouseAdapter() {
         @Override public void mouseMoved(MouseEvent e) {
+          int hj = dhit(e.getPoint());   // a Dragon card's "?": how to play it in the module, whatever the zoom setting
+          if (hj >= 0 && dhelps.containsKey(hj) && dhelps.get(hj).contains(e.getPoint())) {
+            Rectangle r = drects.get(hj); Point p = new Point(r.x, r.y); SwingUtilities.convertPointToScreen(p, HandBar.this);
+            Magnifier.show(HandBar.this, "dhelp" + hj + dcards.get(hj), dragonHelp(dcards.get(hj)), horizontal || handWin != null ? new Point(p.x, p.y + r.height + 8) : new Point(p.x + w(), Math.max(0, p.y - 120)));
+            return;
+          }
           if (!ViewOptions.on(ViewOptions.Opt.CARD_ZOOM) || zoomed()) { Magnifier.hide(); return; }   // already as large as the zoom
           int j = dhit(e.getPoint());
           if (j >= 0) {
@@ -1928,12 +1960,14 @@ public final class GamePanel extends JPanel {
           if (SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) { cardMenu(e); return; }
           if (winR != null && winR.contains(e.getPoint()) && handWin == null) { detachHand(); return; }
           int j = dhit(e.getPoint());
+          if (j >= 0 && dhelps.containsKey(j) && dhelps.get(j).contains(e.getPoint())) return;   // the "?" only explains the card
           if (j >= 0 && d != null && c.canAct(d.side) && d.side == handSide()) {   // a Dragon card offered now: play (or discard) it
             Dragon dc = dcards.get(j);
             if ((d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD) && d.options.contains(dc.name())) act(new Action(Action.Type.DRAGON, dc.name()));
             else if (d.kind == Kind.RESPOND && d.options.contains(dc.name())) act(new Action(Action.Type.RESPOND, dc.name()));
             else if (d.kind == Kind.PREROLL && d.options.contains(dc.name())) act(new Action(Action.Type.RESPOND, dc.name()));
-            else if (d.kind == Kind.MOVE && d.options.contains("DRAGON:" + dc.name()) && board.selected != null) act(new Action(Action.Type.DRAGON, dc.name(), String.valueOf(board.selected)));
+            else if (d.kind == Kind.MOVE && d.options.contains("DRAGON:" + dc.name()) && board.selected != null && dragonFits(g, dc, g.piece(board.selected))) act(new Action(Action.Type.DRAGON, dc.name(), String.valueOf(board.selected)));
+            else if (d.kind == Kind.MOVE && d.options.contains("DRAGON:" + dc.name())) flash(I18n.t(dc == Dragon.KATCHU_KEIBA_VICTOR ? "ui.panel.dragonPickCavalry" : "ui.panel.dragonPickUnit"));
             else flash(I18n.t("ui.panel.cannotPlayDragon", I18n.text().dragon(dc)));
             return;
           }
@@ -2008,7 +2042,7 @@ public final class GamePanel extends JPanel {
       gr.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       gr.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
       gr.setColor(new Color(0x23222a)); gr.fillRect(0, 0, getWidth(), getHeight());
-      rects.clear(); cards.clear(); handPos.clear(); drects.clear(); dcards.clear(); slotOf.clear(); upOf.clear();
+      rects.clear(); cards.clear(); handPos.clear(); drects.clear(); dcards.clear(); dhelps.clear(); slotOf.clear(); upOf.clear();
       Game g = c.game(); if (g == null) { gr.dispose(); return; }
       Side s = handSide();
       List<Card> h = shown(g, s);
@@ -2050,6 +2084,7 @@ public final class GamePanel extends JPanel {
           if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
           boolean hot = d != null && d.side == s && c.canAct(s) && (d.options.contains(dh.get(k).name()) || d.options.contains("DRAGON:" + dh.get(k).name()));
           if (hot) { gr.setColor(GOLD); gr.setStroke(new BasicStroke(2.5f)); gr.drawRoundRect(r.x, r.y, r.width, r.height, 6, 6); }
+          if (up) dhelps.put(drects.size(), ccue.ui.CardHelp.paint(gr, r, r.width, k == nd - 1 ? r.height : dstep));
           drects.add(r); dcards.add(dh.get(k));
         }
       }
@@ -2096,6 +2131,7 @@ public final class GamePanel extends JPanel {
         if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
         boolean hot = d != null && d.side == s && c.canAct(s) && (d.options.contains(dh.get(k).name()) || d.options.contains("DRAGON:" + dh.get(k).name()));
         if (hot) { gr.setColor(GOLD); gr.setStroke(new BasicStroke(2.5f)); gr.drawRoundRect(r.x, r.y, r.width, r.height, 6, 6); gr.setStroke(new BasicStroke(1f)); }
+        if (up) dhelps.put(drects.size(), ccue.ui.CardHelp.paint(gr, r, k == nd - 1 ? r.width : stepX, r.height));
         drects.add(r); dcards.add(dh.get(k));
       }
       return areaW + 8;
@@ -2242,6 +2278,8 @@ public final class GamePanel extends JPanel {
           if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
           boolean hot = d != null && d.side == s && c.canAct(s) && (d.options.contains(dh.get(k).name()) || d.options.contains("DRAGON:" + dh.get(k).name()));
           if (hot) { gr.setColor(GOLD); gr.setStroke(new BasicStroke(2.5f)); gr.drawRoundRect(r.x, r.y, r.width, r.height, 6, 6); gr.setStroke(new BasicStroke(1f)); }
+          boolean last = k == nd - 1 || step <= 0;
+          dhelps.put(drects.size(), ccue.ui.CardHelp.paint(gr, r, across && !last ? step : r.width, !across && !last ? step : r.height));
           drects.add(r); dcards.add(dh.get(k));
         }
       }
