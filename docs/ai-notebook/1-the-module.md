@@ -1,13 +1,13 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.76: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.77: module description and reuse guide
 
 Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.169.0 (f45ca49)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.76; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Version:** 0.0.77; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.169.0 (f45ca49))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
@@ -16,12 +16,18 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.76
+### What is new in 0.0.77
 
 ```
-0.0.76 (30 Dec 2026) - Leader names beside their stars
-- On the GMT-style map, every Leader's name sits beside his own star (on two lines, or a little smaller, where room
-  is short), never over another side's units.
+0.0.77 (30 Dec 2026) - Your own scenarios
+- Save scenario…: under More… › Manual, before the first Command card is played, save the battle as it stands (with
+  any changes made in Manual) as a scenario of your own, with its name and designer. No players or seats are saved.
+- New scenario… in the battle browser opens the scenario editor, on an empty battlefield or a copy of the battle chosen:
+  paint terrain, place units, Leaders and each side's command tent, name places, and set each side's name, block
+  colour, cards, Dragon cards, Honor & Fortune tokens and who moves first. Special rules, objectives and turned rivers
+  go in under Scenario text….
+- Your scenarios are kept in Documents/CCSBUE Scenarios and listed in the browser under My scenarios. Your opponent
+  does not need the file: the game carries it.
 ```
 
 ### Materials in the module
@@ -44,7 +50,7 @@ Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the 
 
 **Data resources:** `ccsbue/i18n (.properties)` 21; `ccsbue/scenarios (.tsv)` 2; `ccsbue/scenarios (.txt)` 104
 
-**Translations (keys per language):** da 2363, de 2363, en 1937, es 2363, fr 2363, it 2363, ja 2363, ko 2363, nl 2363, pl 2363, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2363
+**Translations (keys per language):** da 2420, de 2420, en 1994, es 2420, fr 2420, it 2420, ja 2420, ko 2420, nl 2420, pl 2420, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2420
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 52 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 

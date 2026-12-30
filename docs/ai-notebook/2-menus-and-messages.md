@@ -1242,6 +1242,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Show only scenarios of about this length, judged by the banners needed to win. [ui.browser.lenTip]
 - You're in the server's Main Room: a game started here isn't sent to anyone. Create or join a game room first, or disconnect to play on this computer. [ui.browser.mainRoom]
 - My scenarios [ui.browser.myScenarios]
+- An empty battlefield [ui.browser.newBlank]
+- A copy of {0} [ui.browser.newCopy]
+- Start from: [ui.browser.newFrom]
+- New scenario… [ui.browser.newScenario]
+- Make a scenario of your own in the editor: from an empty battlefield, or from a copy of the battle chosen here. [ui.browser.newScenarioTip]
 - No scenario matches. [ui.browser.noMatch]
 - This scenario is not yet rules-complete [ui.browser.notReadyStart]
 - Scenarios with special rules the module does not enforce yet: listed to look at, not to play [ui.browser.notReadyTip]
@@ -1534,6 +1539,52 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} · 1 die [ui.duel.die]
 - Range {0} [ui.duel.range]
 - Ranged Combat, range {0} [ui.duel.ranged]
+
+## ui.editor
+
+- Not a playable scenario yet: {0} [ui.editor.bad]
+- Banners to win: [ui.editor.banners]
+- Bottom side [ui.editor.bottom]
+- Cards: [ui.editor.cards]
+- Close [ui.editor.close]
+- Blocks: [ui.editor.colour]
+- Blue [ui.editor.colour.blue]
+- Brown [ui.editor.colour.brown]
+- Gray [ui.editor.colour.gray]
+- Green [ui.editor.colour.green]
+- Orange [ui.editor.colour.orange]
+- Purple [ui.editor.colour.purple]
+- Red [ui.editor.colour.red]
+- Tan [ui.editor.colour.tan]
+- Commander: [ui.editor.commander]
+- {0} units, {1} Leaders, {2} terrain hexes [ui.editor.counts]
+- Date: [ui.editor.date]
+- Dragon cards: [ui.editor.dragons]
+- Dragon cards each side holds at the start. [ui.editor.dragonsTip]
+- Moves first [ui.editor.first]
+- Honor & Fortune: [ui.editor.honor]
+- Honor & Fortune tokens each side has at the start. [ui.editor.honorTip]
+- Pick a tool, then click a hex. Right-click removes the pieces there. A Terrain click with Countryside clears the hex. A unit or Leader takes the art of its side's block colour. Each side has one command tent: the Command tent tool moves it. Rivers can be turned and special rules added under Scenario text…. [ui.editor.howTo]
+- Name of this place (empty removes it): [ui.editor.labelAsk]
+- Leader: [ui.editor.leaderKind]
+- Leader's name: [ui.editor.leaderName]
+- Give the scenario a name first. [ui.editor.needName]
+- Save [ui.editor.save]
+- Side: [ui.editor.side]
+- Name: [ui.editor.sideName]
+- Terrain: [ui.editor.terrain]
+- Scenario text… [ui.editor.text]
+- The whole scenario as text: special rules, objectives, rivers and anything the tools don't cover. [ui.editor.textTip]
+- Scenario editor [ui.editor.title]
+- Tool: [ui.editor.tool]
+- Remove pieces [ui.editor.tool.erase]
+- Place name [ui.editor.tool.label]
+- Leader [ui.editor.tool.leader]
+- Command tent [ui.editor.tool.tent]
+- Terrain [ui.editor.tool.terrain]
+- Unit [ui.editor.tool.unit]
+- Top side [ui.editor.top]
+- Unit: [ui.editor.unit]
 
 ## ui.email
 
@@ -2543,6 +2594,18 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 - RULES OFF — changes are made by hand [ui.rulesOff.strip]
 - Click to turn the rules back on [ui.rulesOff.stripTip]
+
+## ui.scenario
+
+- {0} (my version) [ui.scenario.copyOf]
+- Designer: [ui.scenario.designer]
+- Scenario name: [ui.scenario.name]
+- Save scenario… [ui.scenario.save]
+- The scenario could not be saved: {0} [ui.scenario.saveFailed]
+- Only before the first Command card is played. [ui.scenario.saveLate]
+- Saved in Documents/CCSBUE Scenarios. No players or seats are saved. [ui.scenario.saveNote]
+- Save the battle as it stands, with any changes made in Manual, as a scenario of your own. No players or seats are saved. It is listed in the scenario browser under My scenarios. [ui.scenario.saveTip]
+- "{0}" is saved: {1} It is in the scenario browser under My scenarios. [ui.scenario.saved]
 
 ## ui.seat
 
