@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.72";
+  public static final String VERSION = "0.0.73";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -614,7 +614,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     aids.setToolTipText(I18n.t("ui.module.playerAidsTip"));
     PlayerAids.game = () -> game;
     aids.addActionListener(e -> PlayerAids.show(gm.getPlayerWindow()));
-    gm.getToolBar().add(aids);
+    gm.getToolBar().add(aids); PreGameBar.game.add(aids); PreGameBar.toolbar = gm.getToolBar(); PreGameBar.apply();   // no bar, no Vassal buttons, no chat off the battlefield (as CCN UE)
     // #50 (Mark, 14 Nov 2026): no Play online or Resync on the toolbar. Hosting and joining go through New game › Online
     // and Join; Get the game from… and Join a game… are on the More… menu during a game.
   }
@@ -674,11 +674,11 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       offer.addActionListener(e -> { if (game != null) OnlineOffer.open(GameModule.getGameModule().getPlayerWindow(), game.scenario, mySide() == Side.TOP ? 1 : 0); }); mine.add(offer);
       final JMenu toolsMenu = tools;
       toolsMenu.addMenuListener(new javax.swing.event.MenuListener() {   // Claim only when the opponent ran out of time
-        @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setVisible(server.mayClaim()); offer.setEnabled(game != null && game.winner() == null && !computerGame() && !OnlineOffer.channels().isEmpty()); }
+        @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setEnabled(server.mayClaim()); offer.setEnabled(game != null && game.winner() == null && !computerGame() && !OnlineOffer.channels().isEmpty()); }
         @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
         @Override public void menuCanceled(javax.swing.event.MenuEvent e) { }
       });
-      claim.setVisible(false);
+      claim.setEnabled(false);
       if (!Edition.GUEST) { JMenuItem it = new JMenuItem(st("start.report") + "…"); it.setToolTipText(ccue.ui.BrowserLook.tip(st("start.reportTip"))); it.addActionListener(e -> showReportDialog(null)); mine.add(it); }
       if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.film.fromLog")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.film.fromLogTip"))); it.addActionListener(e -> videoFromLog()); mine.add(it); }
       if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.classic.menu")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.classic.menuTip"))); it.addActionListener(e -> importClassic()); mine.add(it); }
@@ -903,16 +903,20 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       ccue.ui.FrontDoor.Action a = ccue.ui.FrontDoor.Action.staying(label, tip, () -> { if (nw > 0) server.chooseWaiting(holder); else server.choose(gm.getPlayerWindow()); });
       turnBasedVerb = nw > 0 ? a.always() : a;
     }
+    // Start here (core standard "First battle path"): first until the player has finished a battle, then second, after
+    // New game (as CCN UE); never in the Guest Module
+    ccue.ui.FrontDoor.Action startHere = !Edition.GUEST && !startHereNever() ? ccue.ui.FrontDoor.Action.staying(I18n.t("ui.first.button"), I18n.t("ui.first.buttonTip"), this::showStartHere) : null;
+    if (startHere != null && !busy && !firstBattleDone()) s.verbs.add(startHere);
     if (Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.guest.browse"), I18n.t("ui.guest.browseTip"), this::showStart));
     else s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.newGame"), I18n.t("ui.front.newGameTip"), this::newGame));
+    if (startHere != null && (busy || firstBattleDone())) s.verbs.add(startHere);
     s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), Edition.GUEST ? this::guestJoin
         : () -> Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; })));
     s.verbs.add(turnBasedVerb);
     s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), Edition.GUEST ? this::guestOpen : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile())));
     if (!Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.report"), st("start.reportTip"), () -> showReportDialog(null)).always());
     s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.learn"), I18n.t("ui.front.learnTip"), this::learn).always());
-    if (!Edition.GUEST && !startHereNever()) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.first.button"), I18n.t("ui.first.buttonTip"), this::showStartHere));
-    s.defaultVerb = 0;   // Back to the game, else New game (Guest: Browse scenarios); Enter presses it
+    s.defaultVerb = 0;   // Back to the game, else Start here for a new player, else New game (Guest: Browse scenarios); Enter presses it
     if (!Edition.GUEST) s.buttons.add(ccue.ui.QuickSetup.aboutButton(I18n::t, this::openQuickSetup));
     s.buttons.add(ccue.ui.FrontDoor.Action.staying(st("start.about"), st("start.aboutTip"), this::showAbout));
     if (!busy) s.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.quit"), I18n.t("ui.front.quitTip"), () -> {
@@ -1840,6 +1844,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     boolean team = tablePlayers() > 2;
     return team ? I18n.t("ui.panel.startBySeat", s.name, army, I18n.t("ui.seat." + s.pos)) : I18n.t("ui.panel.startBy", s.name, army);
   }
+  @Override public Boolean toursOff() { return Edition.GUEST ? null : Tours.off(); }
+  @Override public void setToursOff(boolean off) { Tours.setOff(off); }
   @Override public boolean tourWanted() { return !Edition.GUEST && scenarioName != null && Tours.wanted(scenarioName); }
   /** "Start game" on the set-out battlefield or at the end of the tour (the full module only). */
   @Override public void startGame() {
@@ -2057,7 +2063,6 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     holder.add(frontCard, "front");
     if (!Edition.GUEST && !startHereNever() && !firstBattleDone()) ccue.ui.StartHere.goldFrame(frontCard, I18n.t("ui.first.button"));   // a new player: Start here framed in gold
     show("front");
-    maximiseOnce();
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
     if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
     if (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall)) { newInstall = false; SwingUtilities.invokeLater(this::openQuickSetup); }   // a new install: the Quick setup first, the Start Screen behind it (the Guest has its welcome instead; Quick setup… stays on its Start Screen)
@@ -2160,7 +2165,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   // ---------------------------------------------------------------- UI
 
-  void show(String card) { ccue.ui.ChatPlace.offBoard = !"game".equals(card);   // core v0.158.0: Window › Chat greyed off the battlefield
+  void show(String card) { PreGameBar.card(card);   // the toolbar, Vassal's buttons and the chat on the battlefield only (as CCN UE); Window › Chat greyed elsewhere
+    shownCard = card; SwingUtilities.invokeLater(() -> fitWindow(card));
     SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed); ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint(); }
 
   ScenarioBrowser browser;
@@ -2170,6 +2176,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     startCard = new JPanel(new GridBagLayout());
     startCard.setBackground(new Color(0x2b2a33));
     ScenarioBrowser[] ref = new ScenarioBrowser[1];
+    // beside Start: the same Join and Open as the Start Screen's
+    ScenarioBrowser.onJoin = Edition.GUEST ? null : () -> Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; });
+    ScenarioBrowser.onOpen = Edition.GUEST ? null : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile());
     ScenarioBrowser b = new ScenarioBrowser(Scenarios.all().values(), currentChoice(), takenChoices(), VERSION,
         (code, side) -> {
           claimSide(side);
@@ -2184,12 +2193,40 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     GridBagConstraints bc = new GridBagConstraints(); bc.gridy = 0; bc.anchor = GridBagConstraints.WEST; bc.insets = new Insets(8, 10, 0, 10);
     startCard.add(ccue.ui.FrontDoor.backButton(st("start.back"), st("start.backTip"), this::showFront), bc);   // ‹ Start Screen (core standards, "The Start Screen and About")
     GridBagConstraints gc = new GridBagConstraints(); gc.gridy = 1; gc.fill = GridBagConstraints.BOTH; gc.weightx = gc.weighty = 1; gc.insets = new Insets(6, 10, 10, 10);
-    b.setPreferredSize(new Dimension(960, 640));
+    Dimension nat = b.getPreferredSize();   // the browser's own size: what its layout needs, at least 960 x 640 (the window fits it, within the screen)
+    b.setPreferredSize(new Dimension(Math.max(960, nat.width), Math.max(640, nat.height)));
     startCard.add(b, gc);
     holder.add(startCard, "start");
     show("start");
-    maximiseOnce();
   }
+  /** The card the window shows now. */
+  String shownCard;
+  /**
+   * The window fits the page it shows (core standard "launch fit", as CCN UE's fitWindow; Mark, 9 Dec 2026): the Start
+   * Screen and the browser get the room they ask for, no more than the screen's usable area, the window centred on its
+   * screen. At launch this is the size; later the window only grows to fit a page, never shrinking what the player made
+   * bigger. The battlefield asks for the whole screen (maximised once). Waits until the kept screen layouts are back.
+   */
+  void fitWindow(String card) {
+    if (!ScreenLayoutsCcsb.started) return;   // ScreenLayoutsCcsb calls again once the kept layouts are back
+    if ("game".equals(card)) { maximiseOnce(); return; }
+    JFrame w = GameModule.getGameModule().getPlayerWindow();
+    if (w == null || !w.isShowing() || (w.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0 && launchFitted) return;
+    Component page = "start".equals(card) ? startCard : "front".equals(card) ? frontCard : null;
+    if (page == null || holder.getWidth() <= 0) return;
+    Dimension want = page.getPreferredSize(), now = w.getSize();
+    int ww = now.width - holder.getWidth() + want.width, wh = now.height - holder.getHeight() + want.height;
+    GraphicsConfiguration gc = w.getGraphicsConfiguration();
+    Rectangle scr = gc.getBounds(); Insets si = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+    Rectangle use = new Rectangle(scr.x + si.left, scr.y + si.top, scr.width - si.left - si.right, scr.height - si.top - si.bottom);
+    ww = Math.min(ww, use.width); wh = Math.min(wh, use.height);
+    if (launchFitted) { ww = Math.max(ww, now.width); wh = Math.max(wh, now.height); if (ww == now.width && wh == now.height) return; }
+    launchFitted = true;
+    if ((w.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0) w.setExtendedState(Frame.NORMAL);
+    w.setBounds(use.x + (use.width - ww) / 2, use.y + (use.height - wh) / 2, ww, wh);
+    w.validate();
+  }
+  boolean launchFitted;
   void maximiseOnce() {
     if (windowSized) return;
     windowSized = true;
@@ -2497,6 +2534,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     panel.refresh();
     show("game");
     maximiseOnce();
+    if (firstCode != null) SwingUtilities.invokeLater(this::firstBattleHints);   // a Start here battle: its hint window from the first move, before any action (review, 30 Dec 2026)
   }
 
   // ---------------------------------------------------------------- Controller

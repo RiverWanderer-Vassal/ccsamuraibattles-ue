@@ -45,6 +45,8 @@ final class ScreenLayoutsCcsb {
       ScreenLayouts.start("ccsbue");
       lastSig = ScreenLayouts.signature();
       started = true;
+      PreGameBar.apply();   // the kept chat place may have just opened the chat: none on the Start Screen
+      if (m.shownCard != null) m.fitWindow(m.shownCard);   // the launch size: the page shown, within the screen
     });
     t.start();
   }

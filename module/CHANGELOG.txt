@@ -1,5 +1,17 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.73 (30 Dec 2026) - Start Screen and browser as in the other Ultimate Editions
+- The Start Screen and the battle browser show no Vassal buttons, toolbar or chat; they come back on the
+  battlefield. At start-up the window fits the page it shows, within the screen.
+- Start here is the first button until you have played a battle, and its hint window shows from the first move.
+- Quick setup no longer promises a lesson: Start here offers a small battle against the computer instead.
+- Beside Start in the browser: Join an open game… and Open a file….
+- The same words as the other games: Real-time (was Online) and Turn-based, Online dice, Find a copy (was Buy the
+  game), and "Ultimate Edition for Vassal" in the title.
+- A tour now has a "Don't show these in future games" tick (turn tours back on in Preferences).
+- Tools › Claim the game is greyed, not hidden, when it does not apply.
+- The log no longer says "Start pressed by newbie" when no player name is set.
+
 0.0.72 (30 Dec 2026) - GMT view of every battle in the browser
 - A new button on the battle browser's map (under the zoom buttons) shows the battle as GMT's scenario book prints
   its maps: white hexes in a tan frame, the battle's terrain, the dotted section lines, each unit's block sticker
