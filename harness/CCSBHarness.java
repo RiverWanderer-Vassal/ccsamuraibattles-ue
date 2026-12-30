@@ -44,6 +44,16 @@ public class CCSBHarness {
     idle();
     snap(gm, out + "/1_scenario_browser.png");
     if (Boolean.getBoolean("menuDump")) { idle(); Thread.sleep(1500); menuDump(gm, out); log.println("RESULT OK menus"); return; }
+    if (Boolean.getBoolean("prefsTabs")) {   // -DprefsTabs: the Settings tabs in order (core SettingsTabs: Game Display, Game Manual, Game Setup, Game System)
+      String[] t = new String[1];
+      SwingUtilities.invokeAndWait(() -> { VASSAL.preferences.PrefsEditor ed = gm.getPrefs().getEditor(); ed.initDialog(gm.getPlayerWindow());
+        JTabbedPane tp = (JTabbedPane) find(ed.getDialog(), JTabbedPane.class); StringBuilder b0 = new StringBuilder();
+        for (int i = 0; tp != null && i < tp.getTabCount(); i++) b0.append(i == 0 ? "" : " | ").append(tp.getTitleAt(i)); t[0] = b0.toString(); });
+      log.println("PREFS tabs: " + t[0]);
+      log.println(t[0].contains("Game Display | Game Manual | Game Setup | Game System") && !t[0].contains("CCSB") ? "RESULT OK tabs" : "RESULT FAIL tabs");
+      return;
+    }
+    if (Boolean.getBoolean("fixedCheck")) { fixedCheck(gm, m, out); return; }
     if (Boolean.getBoolean("mapCheck")) {
       SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ss = CCSBUEModule.class.getDeclaredMethod("showStart"); ss.setAccessible(true); ss.invoke(m); } catch (Exception e) { e.printStackTrace(log); } });
       idle(); Thread.sleep(1500); idle(); snap(gm, out + "/m_browser.png"); mapCheck(gm, out); return; }
@@ -453,6 +463,92 @@ public class CCSBHarness {
       if (c instanceof JMenu) { dumpMenu(b, (JMenu) c, ind + "  "); continue; }
       if (c instanceof JMenuItem) { JMenuItem it = (JMenuItem) c; b.append(ind).append("  ").append(it.getText()).append(it.isEnabled() ? "" : " (greyed)").append(it.getToolTipText() == null ? "" : "  [tip: " + it.getToolTipText().replaceAll("<[^>]+>", "").replaceAll("\\s+", " ").trim() + "]").append("\n"); }
     }
+  }
+  /** -DfixedCheck: fixed buttons (core FixedButtons, v0.173.0): FixedButtons.moved over every browser tour and the
+   *  battle's set-out tour, page by page; then a played game, where no answer may move while one dialogue lasts. */
+  static void fixedCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ss = CCSBUEModule.class.getDeclaredMethod("showStart"); ss.setAccessible(true); ss.invoke(m); } catch (Exception e) { e.printStackTrace(log); } });
+    idle(); Thread.sleep(1500); idle();
+    ccsbue.ui.ScenarioBrowser sb = (ccsbue.ui.ScenarioBrowser) find(gm.getPlayerWindow(), ccsbue.ui.ScenarioBrowser.class);
+    if (sb == null) { log.println("RESULT FAIL fixed: no browser"); return; }
+    java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);
+    java.lang.reflect.Method go = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("tourGo", int.class); go.setAccessible(true);
+    java.lang.reflect.Method et = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("endTour"); et.setAccessible(true);
+    java.lang.reflect.Field ss = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("tourSteps"); ss.setAccessible(true);
+    java.lang.reflect.Field tpf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("tourPlaces"); tpf.setAccessible(true);
+    ccue.ui.FixedButtons tb = (ccue.ui.FixedButtons) tpf.get(sb);
+    boolean ok = true; int pages = 0;
+    for (int left = 0; left < 2; left++) for (int mode = 0; mode < 4; mode++) { final int m0 = mode, l0 = left;
+      List<String> moved = new ArrayList<>(); int[] n = new int[1];
+      SwingUtilities.invokeAndWait(() -> { try {
+        ccsbue.ui.GamePanel.setAnswersLeft(l0 == 1);
+        st.invoke(sb, m0); @SuppressWarnings("unchecked") List<?> steps = (List<?>) ss.get(sb); n[0] = steps.size();
+        List<Runnable> rs = new ArrayList<>(); for (int i = 0; i < steps.size(); i++) { final int k = i; rs.add(() -> { try { go.invoke(sb, k); } catch (Exception e) { throw new RuntimeException(e); } }); }
+        for (int i = steps.size() - 2; i >= 0; i--) { final int k = i; rs.add(() -> { try { go.invoke(sb, k); } catch (Exception e) { throw new RuntimeException(e); } }); }   // and back again
+        moved.addAll(ccue.ui.FixedButtons.moved(tb, Math.max(400, tb.getParent().getWidth()), rs));
+      } catch (Exception e) { e.printStackTrace(log); moved.add("error " + e); } });
+      pages += n[0];
+      if (mode == 3 && left == 0) { idle(); snap(gm, out + "/f_browser_objectives.png"); }
+      log.println("FIXED browser tour " + ccsbue.ui.Tour.NAMES[mode] + (left == 1 ? " (left-handed)" : "") + ": " + n[0] + " pages, moved " + moved);
+      ok &= moved.isEmpty() && n[0] > 0;
+    }
+    SwingUtilities.invokeAndWait(() -> { try { et.invoke(sb); ccsbue.ui.GamePanel.setAnswersLeft(false); } catch (Exception e) { e.printStackTrace(log); } }); idle();
+    // the battle's own tour, set out and not started
+    String code = System.getProperty("scen", "G15");
+    SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Method s = CCSBUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true);
+        s.invoke(m, code, new TreeSet<String>()); } catch (Exception e) { e.printStackTrace(log); } });
+    idle(); Thread.sleep(800); idle();
+    java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
+    ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pf.get(m);
+    java.lang.reflect.Method ts = ccsbue.ui.GamePanel.class.getDeclaredMethod("tourSteps", Game.class); ts.setAccessible(true);
+    java.lang.reflect.Field tsf = ccsbue.ui.GamePanel.class.getDeclaredField("tourStep"); tsf.setAccessible(true);
+    java.lang.reflect.Field ff = ccsbue.ui.GamePanel.class.getDeclaredField("fixed"); ff.setAccessible(true);
+    ccue.ui.FixedButtons fb = (ccue.ui.FixedButtons) ff.get(gp);
+    @SuppressWarnings("unchecked") List<String[]> gsteps = (List<String[]>) ts.invoke(gp, m.game());
+    for (int left = 0; left < 2; left++) { final int l0 = left;
+      List<String> moved = new ArrayList<>();
+      SwingUtilities.invokeAndWait(() -> { try {
+        ccsbue.ui.GamePanel.setAnswersLeft(l0 == 1);
+        List<Runnable> rs = new ArrayList<>();
+        for (int i = 0; i < gsteps.size(); i++) { final int k = i; rs.add(() -> { try { tsf.setInt(gp, k); } catch (Exception e) { } gp.refresh(); }); }
+        for (int i = gsteps.size() - 2; i >= 0; i--) { final int k = i; rs.add(() -> { try { tsf.setInt(gp, k); } catch (Exception e) { } gp.refresh(); }); }
+        moved.addAll(ccue.ui.FixedButtons.moved(fb, Math.max(400, fb.getParent().getWidth()), rs));
+      } catch (Exception e) { e.printStackTrace(log); moved.add("error " + e); } });
+      log.println("FIXED battle tour" + (left == 1 ? " (left-handed)" : "") + ": " + gsteps.size() + " pages, places " + fb.places().keySet() + ", moved " + moved);
+      ok &= moved.isEmpty() && gsteps.size() > 1;
+    }
+    SwingUtilities.invokeAndWait(() -> { ccsbue.ui.GamePanel.setAnswersLeft(false); try { tsf.setInt(gp, 0); } catch (Exception e) { } gp.refresh(); }); idle(); Thread.sleep(400);
+    snap(gm, out + "/f_tour_first.png");
+    SwingUtilities.invokeAndWait(() -> { try { tsf.setInt(gp, gsteps.size() - 1); } catch (Exception e) { } gp.refresh(); }); idle(); Thread.sleep(400);
+    snap(gm, out + "/f_tour_last.png");
+    String[] lastPage = new String[1]; SwingUtilities.invokeAndWait(() -> { StringBuilder b = new StringBuilder(); for (Component c : fb.getComponents()) if (c instanceof JButton) b.append('[').append(ccue.ui.PromptKit.text((JButton) c)).append(c.isEnabled() ? "" : " greyed").append(']'); lastPage[0] = b.toString(); });
+    log.println("FIXED tour last page: " + lastPage[0]);
+    ok &= lastPage[0].contains("greyed");
+    // a played game: within one dialogue (the same name) no place may move
+    SwingUtilities.invokeAndWait(() -> { try { tsf.setInt(gp, -1); } catch (Exception e) { } m.startGame(); });
+    idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    int steps = 0, kept = 0, moves = 0, relaid = 0; String lastName = null; java.util.Map<String, Rectangle> lastPlaces = null; String lastKind = null; List<String> bad = new ArrayList<>();
+    for (int i = 0; i < Integer.getInteger("fixedSteps", 400) && m.game().phase() != Game.Phase.OVER; i++) {
+      Object[] snapNow = new Object[3];
+      SwingUtilities.invokeAndWait(() -> { gp.refresh(); fb.setSize(Math.max(400, fb.getParent().getWidth()), Math.max(40, fb.getPreferredSize().height)); fb.doLayout();
+        snapNow[0] = fb.dialogue(); snapNow[1] = fb.places(); Decision d = m.game().decision(); snapNow[2] = d == null ? "none" : d.kind + ":" + d.side; });
+      String name = (String) snapNow[0]; @SuppressWarnings("unchecked") java.util.Map<String, Rectangle> pl = (java.util.Map<String, Rectangle>) snapNow[1];
+      if (name != null && name.equals(lastName) && lastPlaces != null) {
+        for (java.util.Map.Entry<String, Rectangle> e : pl.entrySet()) { Rectangle was = lastPlaces.get(e.getKey());
+          if (was != null && (was.x != e.getValue().x || was.width != e.getValue().width)) { moves++; if (bad.size() < 5) bad.add(name + " " + e.getKey() + " " + was.x + "->" + e.getValue().x); } }
+        kept++;
+      } else if (snapNow[2].equals(lastKind)) { relaid++; if (relaid <= 8 && lastPlaces != null) log.println("FIXED relaid " + snapNow[2] + ": " + lastPlaces.keySet() + " -> " + pl.keySet()); }
+      lastName = name; lastPlaces = pl; lastKind = (String) snapNow[2]; steps++;
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+      if (i % 40 == 0) idle();
+    }
+    log.println("FIXED game: " + steps + " steps, " + kept + " in the same dialogue as the step before, " + moves + " moves " + bad + ", laid out afresh within one kind " + relaid + " times");
+    ok &= moves == 0;
+    log.println(ok ? "RESULT OK fixed (" + pages + " browser tour pages)" : "RESULT FAIL fixed");
   }
   /** -DmapCheck: the browser's map switches (core MapButtons) and the Game pieces list (core PiecesList). */
   static void mapCheck(GameModule gm, String out) throws Exception {

@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.78";
+  public static final String VERSION = "0.0.79";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -375,9 +375,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   public static String getConfigureTypeName() { return "CCSB Ultimate Edition rules engine"; }
   @Override public void removeFrom(Buildable parent) { ccue.vassal.UeDiscordStatus.stop(); }
 
-  /** The module's tab in VASSAL's Preferences. */
-  /** Preferences tabs (UE common elements item 5): look and handling, and what each game starts with. */
-  static String PREFS_TAB = "CCSB UE: Game set-up", UI_TAB = "CCSB UE: Display";
+  /** The four Settings tabs, the same in every UE game and in this order (core SettingsTabs, standard "Settings in four
+   *  tabs"; Mark, 30 Dec 2026): Game Display, Game Manual, Game Setup, Game System; no tab named after the module. */
+  static String UI_TAB = "Game Display", MANUAL_TAB = "Game Manual", PREFS_TAB = "Game Setup", SYSTEM_TAB = "Game System";
+  /** The Manual tab's options (core "Play levels are core"). */
+  static final java.util.EnumSet<ViewOptions.Opt> MANUAL_OPTS = java.util.EnumSet.of(ViewOptions.Opt.MANUAL_CLICKOMATIC, ViewOptions.Opt.MANUAL_HINTS, ViewOptions.Opt.MANUAL_HOVER);
+  static String tabOf(ViewOptions.Opt o) { return GAME_OPTS.contains(o) ? PREFS_TAB : MANUAL_OPTS.contains(o) ? MANUAL_TAB : UI_TAB; }
   /** Game set-up options (the rest of ViewOptions are Display). */
   static final java.util.EnumSet<ViewOptions.Opt> GAME_OPTS = java.util.EnumSet.of(ViewOptions.Opt.QUICK_START, ViewOptions.Opt.SOLO_SHOW_HANDS, ViewOptions.Opt.PASS_AND_PLAY,
     ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.AUTO_LOG, ViewOptions.Opt.YUKI_DRAGON_DECK);
@@ -392,8 +395,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   final ccue.vassal.ChangedSettings.Host changedHost = new ccue.vassal.ChangedSettings.Host() {
     public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
     public String where(String key) {
-      for (ViewOptions.Opt o : GAME_OPTS) if (key.startsWith("ccsbue." + o.name())) return PREFS_TAB;
-      return key.equals("ccsbue.DICE_URL") ? PREFS_TAB : UI_TAB;
+      for (ViewOptions.Opt o : ViewOptions.Opt.values()) if (key.equals("ccsbue." + o.name()) || key.startsWith("ccsbue." + o.name() + ".")) return tabOf(o);
+      if (key.equals("ccsbue.DICE_URL") || key.equals("ccsbue.UPDATE_CHECK")) return SYSTEM_TAB;
+      return key.startsWith("ccsbue.AI_") ? PREFS_TAB : UI_TAB;
     }
     public String name(VASSAL.configure.Configurer c) { String n = c.getName(); return n == null ? null : n.replace(PREF_SUB_MARK, "").trim().replaceAll(":$", ""); }
     public String prefix() { return "ccsbue."; }
@@ -417,7 +421,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       try { return f.exists() ? new FileInputStream(f) : null; } catch (IOException e) { return null; }
     });
     I18n.setLanguage(VASSAL.i18n.Resources.getLocale().getLanguage());
-    PREFS_TAB = I18n.t("ui.prefs.tabGame"); UI_TAB = I18n.t("ui.prefs.tabUi");
+    UI_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.DISPLAY, I18n::t); MANUAL_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.MANUAL, I18n::t);
+    PREFS_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.SETUP, I18n::t); SYSTEM_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.SYSTEM, I18n::t);
     gm.addCommandEncoder(this);
     gm.getGameState().addGameComponent(this);
     Art.setLoader(name -> {   // sounds from sounds/ (core repo standard), falling back to images/ for older builds
@@ -446,17 +451,20 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (chat != null) ccue.vassal.ChatLog.install(chat);
     // VASSAL's chat where the player chose: below the game, beside it, in its own window or folded to the typing line
     // (core ChatPlace, standard "Where the chat sits", as CCA UE and CCN UE)
-    gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccsbue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
+    gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccsbue", UI_TAB, I18n::t, holder), BorderLayout.CENTER);
     ScreenLayoutsCcsb.install(this, gm);   // a layout for each set of screens (core ScreenLayouts; standard "A layout for each set of screens")
     ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
     newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
     // What I've changed (core ChangedSettings, v0.128.0): first on the display tab, and in the Display… menu
     gm.getPrefs().addOption(UI_TAB, new ccue.vassal.ChangedSettings.Row(gm, changedHost, restorable, prefsApply));
     ccsbue.ui.GamePanel.changedSettings = from -> ccue.vassal.ChangedSettings.show(gm, changedHost, restorable, prefsApply, from);
-    // File > Preferences > "CCSB UE: Display" and "CCSB UE: Game set-up" (persisted by VASSAL); starting values only
+    // Preferences, four tabs (persisted by VASSAL); starting values only. Vassal makes a tab at its first option, so the
+    // Manual options come first after the display tab's first rows, then Setup, then System (core SettingsTabs order)
     java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
     final VASSAL.configure.StringEnumConfigurer[] piecesPick = new VASSAL.configure.StringEnumConfigurer[1]; final String[] pieceNames = new String[ViewOptions.PIECES.length];
-    for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+    java.util.List<ViewOptions.Opt> optOrder = new ArrayList<>(MANUAL_OPTS);
+    for (ViewOptions.Opt o : ViewOptions.Opt.values()) if (!MANUAL_OPTS.contains(o)) optOrder.add(o);
+    for (ViewOptions.Opt o : optOrder) {
       if (o == ViewOptions.Opt.LABELS || o == ViewOptions.Opt.HOVER_SUMMARY) continue;   // with FIGURES and TOOLTIPS, below
       if (o == ViewOptions.Opt.FIGURES || o == ViewOptions.Opt.TOOLTIPS) {   // one choice of three (core PieceLook, v0.130.0), kept as the two ticks it replaces
         boolean pieces = o == ViewOptions.Opt.FIGURES;
@@ -497,7 +505,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         gm.getPrefs().addOption(null, stored);   // kept, not shown
         String onT = I18n.t((String) ch[2]), offT = I18n.t((String) ch[3]);
         VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + o.name() + ".choice", (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + I18n.t((String) ch[1]), new String[] { onT, offT });
-        gm.getPrefs().addOption(PREFS_TAB, pick);
+        gm.getPrefs().addOption(tabOf(o), pick);
         pick.setValue(Boolean.TRUE.equals(stored.booleanValue()) ? onT : offT);   // the stored setting decides (the shown words may change with the language)
         ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
         pick.addPropertyChangeListener(e -> { boolean v = onT.equals(pick.getValueString()); stored.setValue(v); ViewOptions.setQuiet(o, v); });
@@ -507,7 +515,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       }
       // a sub-option under its parent with the branch mark (core standard of 14 Dec 2026)
       VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + o.text(), o.def);
-      gm.getPrefs().addOption(GAME_OPTS.contains(o) ? PREFS_TAB : UI_TAB, cfg);
+      gm.getPrefs().addOption(tabOf(o), cfg);
       prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
       optCfgs.put(o, cfg); restorable.add(new Object[] { cfg, o.def });
     }
@@ -570,7 +578,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
       if (System.getProperty("ccsbue.diceUrl") != null) DiceService.url = System.getProperty("ccsbue.diceUrl");   // the module's own test setting (core reads -Dccue.diceUrl)
       VASSAL.configure.StringConfigurer du = new VASSAL.configure.StringConfigurer("ccsbue.DICE_URL", I18n.t("ui.module.diceUrl"), DiceService.HOME);
-      gm.getPrefs().addOption(PREFS_TAB, du);
+      gm.getPrefs().addOption(SYSTEM_TAB, du);
       prefsApply.add(() -> { if (System.getProperty("ccsbue.diceUrl") == null && du.getValueString() != null && !du.getValueString().trim().isEmpty()) DiceService.url = du.getValueString().trim(); });
       prefsApply.add(ccue.vassal.FairPlaySignIn::checkAtStart);   // signed in with Discord? new games then tell Fair Play who started them (core v0.95.0)
     }
@@ -601,9 +609,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     }
     if (updatesPublished()) {   // a check for a new version at start-up (core ModuleUpdate; on by default; released builds only)
       updateCheckPref = new VASSAL.configure.BooleanConfigurer("ccsbue.UPDATE_CHECK", st("update.checkPref"), Boolean.TRUE);
-      gm.getPrefs().addOption(PREFS_TAB, updateCheckPref);
+      gm.getPrefs().addOption(SYSTEM_TAB, updateCheckPref);
     }
-    quickSetup = ccue.vassal.QuickSetupLink.install("ccsbue", PREFS_TAB, I18n::t);   // core Quick setup: the answers, and the name shown in games
+    quickSetup = ccue.vassal.QuickSetupLink.install("ccsbue", SYSTEM_TAB, I18n::t);   // core Quick setup: the answers, and the name shown in games
     for (Runnable r : prefsApply) r.run();   // the session's starting values
     new javax.swing.Timer(1000, e -> startWatch()).start();   // seats change while a battle waits to start: Start follows (#30)
     new javax.swing.Timer(5000, e -> heartbeat()).start();
@@ -679,7 +687,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       // Find an opponent (core v0.145.0 Offer and Join): the battle on the board up in a room of its own online
       JMenuItem offer = tl.item(I18n.t("ui.offer.menu"), ccue.ui.BrowserLook.tip(I18n.t("ui.offer.menuTip")), () -> { if (game != null) OnlineOffer.open(GameModule.getGameModule().getPlayerWindow(), game.scenario, mySide() == Side.TOP ? 1 : 0); });
       if (!Edition.GUEST) {
-        tl.item(st("start.report") + "…", ccue.ui.BrowserLook.tip(st("start.reportTip")), () -> showReportDialog(null));
+        tl.gameReport((k) -> st(k), () -> showReportDialog(null));   // Make a Game Report… (core v0.172.0; Mark, 30 Dec 2026)
         tl.item(I18n.t("ui.film.fromLog"), ccue.ui.BrowserLook.tip(I18n.t("ui.film.fromLogTip")), this::videoFromLog);
         tl.item(I18n.t("ui.classic.menu"), ccue.ui.BrowserLook.tip(I18n.t("ui.classic.menuTip")), this::importClassic);
       }
@@ -833,7 +841,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     catch (IOException | RuntimeException ex) { return null; }
   }
   /** The Start Screen (core FrontDoor.card; standards "The Start Screen and About", as CCN UE and CCA UE): the picture,
-   *  the version, What's new, the verbs (Back to the game while one is in progress; New game, Join, Open, Learn; the
+   *  the version, What's new, the verbs (Back to the game while one is in progress; Browse scenarios, Join, Open, Learn; the
    *  Guest: Browse scenarios, Join, Open, Learn), then About… and Quit. */
   private ccue.ui.FrontDoor.Action turnBasedVerb;
   ccue.ui.FrontDoor.Spec frontSpec() {
@@ -859,8 +867,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // New game (as CCN UE); never in the Guest Module
     ccue.ui.FrontDoor.Action startHere = !Edition.GUEST && !startHereNever() ? ccue.ui.FrontDoor.Action.staying(I18n.t("ui.first.button"), I18n.t("ui.first.buttonTip"), this::showStartHere) : null;
     if (startHere != null && !busy && !firstBattleDone()) s.verbs.add(startHere);
-    if (Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.guest.browse"), I18n.t("ui.guest.browseTip"), this::showStart));
-    else s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.newGame"), I18n.t("ui.front.newGameTip"), this::newGame));
+    // the first verb is Browse scenarios, never "New game" (core v0.172.0 StartStrings; Mark, 30 Dec 2026)
+    if (Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.browse"), I18n.t("ui.guest.browseTip"), this::showStart));
+    else s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.browse"), st("start.browseTip"), this::newGame));
     if (startHere != null && (busy || firstBattleDone())) s.verbs.add(startHere);
     s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), Edition.GUEST ? this::guestJoin
         : () -> Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; })));
@@ -2501,7 +2510,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     c.discordAsset = DISCORD_ASSET;
     c.libraryProject = null;
     c.moduleUrl = ccue.vassal.UeDiscordStatus.releasesPage("ccsb");   // Get the module: the Guest's releases page
-    c.prefsTab = PREFS_TAB;
+    c.prefsTab = SYSTEM_TAB;
     c.strings = I18n::t;
     c.game = new ccue.vassal.UeDiscordStatus.Game() {
       boolean inBattle() { return game != null && panel != null && panel.isShowing(); }
