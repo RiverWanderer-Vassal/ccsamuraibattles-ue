@@ -1,8 +1,8 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
-0.0.85 (30 Dec 2026) - Leader symbols as on GMT's Reference Card
-- A Leader's symbol is drawn larger, white with a clear black outline, as on GMT's Reference Card: a circle for a foot
-  Leader, a star for a mounted Leader and a diamond for an Army Commander (Mark, 30 Dec 2026). It shows so in every view.
+0.0.86 (30 Dec 2026) - Leader labels fitted
+- In the Labels view a Leader's picture now fits inside its edge without being stretched, and no longer shows a strip
+  of the block's side.
 
 0.0.84 (30 Dec 2026) - Labels: units edged like their Leaders
 - In the Labels view a unit has the same 1 mm edge in its army's colour all round as its Leader (Mark, 30 Dec 2026);

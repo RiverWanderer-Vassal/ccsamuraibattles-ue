@@ -1847,17 +1847,30 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceSizes.Kind kind = labelKind(l); double upm = labelUpm();
     double w = kind.wMm * upm, h = kind.hMm * upm, x = p.getX() - w / 2, y = p.getY() - h / 2;
     Color army = armyColour(l);
-    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, true, army, FRAME_MM));
+    // the picture fitted inside the frame without stretching (core onBlock: the label less 1 mm all round)
+    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.onBlock(a, kind.wMm, kind.hMm));
+    double side = FRAME_MM * upm;
     if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
     g.setColor(new Color(0, 0, 0, 70)); g.fill(new Rectangle2D.Double(x + 2.5, y + 2.5, w, h));
     Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-    g.drawImage(face, (int) Math.round(x), (int) Math.round(y), (int) Math.round(w), (int) Math.round(h), null);
+    g.setColor(army); g.fill(new Rectangle2D.Double(x, y, w, h));
+    g.drawImage(face, (int) Math.round(x + side), (int) Math.round(y + side), (int) Math.round(w - 2 * side), (int) Math.round(h - 2 * side), null);
     if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
     if (!ViewOptions.on(Opt.LEADER_NAMES) || l.name == null || l.name.isEmpty()) return;
     g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
     drawCentred(g, I18n.piece(g(), l), p.getX(), y - 3, 3);   // above the pieces, never on them (core v0.195.0)
   }
+  /** A Leader block's face alone: inside its 3 px frame, without the block's top (11 px) and right side (11 px), as
+   *  the module's Leader stickers draw them (62 px wide). */
+  static BufferedImage leaderFace(BufferedImage im) {
+    if (im == null) return null;
+    return LEADER_FACES.computeIfAbsent(im, a -> {
+      int f = Math.max(1, (int) Math.round(a.getWidth() * 3 / 62.0)), side = (int) Math.round(a.getWidth() * 11 / 62.0);
+      return a.getSubimage(f, side, a.getWidth() - side - f, a.getHeight() - side - f);
+    });
+  }
+  private static final Map<BufferedImage, BufferedImage> LEADER_FACES = new WeakHashMap<>();
   /** A block's sticker, without the block's top and sides (the art is drawn seen a little from above and to the right). */
   static BufferedImage sticker(BufferedImage im) {
     if (im == null) return null;
@@ -1886,7 +1899,7 @@ public final class BoardCanvas extends JComponent {
 
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
-    if (labels() && im != null) { paintLabelLeader(g, l, p, attached, d, sticker(im)); return; }
+    if (labels() && im != null) { paintLabelLeader(g, l, p, attached, d, leaderFace(im)); return; }
     double sc = im == null ? (attached ? LEADER_ATTACHED : LEADER_ALONE) : trueScale(l, im);   // one true size, attached or alone
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
