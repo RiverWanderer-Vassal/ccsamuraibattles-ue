@@ -31,7 +31,7 @@ import VASSAL.command.CommandEncoder;
 import VASSAL.command.NullCommand;
 
 /**
- * Commands & Colors: Samurai Battles Ultimate Edition — the rules-enforced game, hosted in VASSAL.
+ * Commands & Colors: Samurai Battles - Ultimate Edition for Vassal — the rules-enforced game, hosted in VASSAL.
  *
  * VASSAL provides the window, chat, server play, PBEM logs and save files; the rules engine (ccsbue.engine) holds the
  * game. Every player input is one engine Action, carried in an {@link ActionCmd} with the dice and draws its
@@ -60,7 +60,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String P_TIMES = "CCSB6T\t";
   public static final String VERSION = "0.0.80";
   /** The module's full name, as the version messages give it. */
-  static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
+  static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
    *  Mark, 29 Dec 2026: "the same level of integration as 12 days"). */
   final ServerPlay server = new ServerPlay(this);
@@ -757,7 +757,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
     if (updatesPublished()) h.item(ccue.vassal.ModuleMenus.Place.UPDATE, st("update.menu"), this::showUpdate);
     // About where the system puts it (core ModuleAbout): the macOS application menu's, elsewhere the last item of Help
-    h.about(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE"), () -> { if (Edition.GUEST) showGuestScreen(); else showAbout(); });
+    h.about(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal"), () -> { if (Edition.GUEST) showGuestScreen(); else showAbout(); });
     h.install();
     // the module's own Dock icon (core DockIcon, standards "The module's own Dock icon"; Mark, 8 Dec 2026): images/ue_tile.png
     ccue.vassal.VassalHooks.guard("Dock icon", ccue.vassal.DockIcon::install);
@@ -812,7 +812,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     java.awt.Window owner = GameModule.getGameModule().getPlayerWindow();
     ccue.ui.FrontDoor.AboutSpec a = new ccue.ui.FrontDoor.AboutSpec();
     a.t = I18n::t;
-    a.title = Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE");
+    a.title = Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal");
     a.name = "Commands & Colors: Samurai Battles";
     a.picture = aboutPicture();
     a.versionLine = Edition.GUEST ? I18n.t("ui.guest.title", VERSION) : I18n.t("ui.browser.version", VERSION);
@@ -1020,28 +1020,35 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
 
   /** Names the module had before (VASSAL keeps each module's preferences under its name), newest first. */
-  static final String[] OLD_NAMES = { "Commands & Colors: Samurai Battles UE", "Commands & Colors: Samurai Battles - UE" };
+  static final String[] OLD_NAMES = { "Commands & Colors: Samurai Battles Ultimate Edition", "Commands & Colors: Samurai Battles UE", "Commands & Colors: Samurai Battles - UE" };
   /**
-   * The module is named "Commands & Colors: Samurai Battles Ultimate Edition" (core v0.6.4 names): once, its preferences
+   * The module is named "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal" (Mark, 30 Dec 2026; before that "… Ultimate Edition", core v0.6.4 names): once, its preferences
    * (player name and password, display settings) are carried over from the old name. As CCA UE's migratePrefs.
    */
   static void migratePrefs(GameModule gm) {
     try {
       VASSAL.preferences.Prefs prefs = gm.getPrefs();
       File now = prefs.getFile();
-      if (now == null || now.exists() && prefs.getStoredValue("ccsbue.QUICK_START") != null) return;   // already has this module's settings
+      if (now == null) return;
+      Properties mine = new Properties();   // what is saved under the module's name now
+      if (now.exists()) try (FileInputStream in = new FileInputStream(now)) { mine.load(in); }
+      for (String k : mine.stringPropertyNames()) if (k.startsWith("ccsbue.")) return;   // already has this module's settings
       for (String old : OLD_NAMES) {
         File f = new File(now.getParentFile(), VASSAL.preferences.Prefs.sanitize(old));
         if (!f.exists() || f.equals(now)) continue;
         Properties p = new Properties();
         try (FileInputStream in = new FileInputStream(f)) { p.load(in); }
+        // written to the new file at once: Vassal's Prefs.save() reads the file again and keeps only what is in it or
+        // registered by then, so values held only in memory would be lost; anything already saved under the new name wins
+        Properties merged = new Properties(); merged.putAll(p); merged.putAll(mine);
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(now)) { merged.store(out, null); }
         Properties stored = ccue.vassal.VassalHooks.storedPrefs(prefs);
-        if (stored == null) return;
         for (String k : p.stringPropertyNames()) {
+          if (mine.containsKey(k)) continue;
           VASSAL.configure.Configurer c = prefs.getOption(k);
-          if (c != null) c.setValue(p.getProperty(k)); else stored.setProperty(k, p.getProperty(k));
+          if (c != null) c.setValue(p.getProperty(k)); else if (stored != null) stored.setProperty(k, p.getProperty(k));
         }
-        return;
+        return;   // the old file is left as it was, so an older build still finds its settings
       }
     } catch (Exception | LinkageError e) { /* the settings start afresh */ }
   }
