@@ -1,5 +1,10 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.89 (30 Dec 2026) - Foot Leaders closer in, smaller name plates
+- In the Blocks view a foot Leader or Army Commander stands a little further into his hex, as his block is narrower
+  (Mark, 30 Dec 2026).
+- Leader name plates are smaller and stay inside the Leader's own hex, clear of other pieces.
+
 0.0.88 (30 Dec 2026) - One strength number size, Leader names on plates, Leaders as standards
 - A unit's strength is the same bold number at one size (6.3 mm) in the Labels and Blocks views, on the front block
   (the front-right one when two stand side by side); the Figures view keeps the small black disc. The edge banners and
