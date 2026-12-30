@@ -19,6 +19,9 @@ Next build
   These two are the accepted way and the default. Dice luck, objective banners and Leaders lost are still offered, but start
   unticked while they are under review (Mark, 30 Dec 2026). Your earlier ticks are not carried over: tick them again if
   you both want them.
+- Labels at the same sizes in every game, per piece type (Mark chose medium): foot units 21 mm, mounted units 24 mm, a
+  foot Leader on a tall 14 x 18 mm block and a mounted Leader on 18 x 22 mm, his portrait filling it, in front of his
+  unit, and the strength as a bold numeral at the lower right.
 
 0.0.81 (30 Dec 2026) - Dragon card help, cards and blocks at true size, Back and Reset in the prompt
 - Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
