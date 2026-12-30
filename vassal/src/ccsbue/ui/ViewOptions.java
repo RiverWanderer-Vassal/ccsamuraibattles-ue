@@ -47,7 +47,11 @@ public final class ViewOptions {
      *  until its player takes the computer. Off by default. */
     PASS_AND_PLAY(false),
     SOLO_RANDOM_FIRST_STRIKE(false),
-    LEADER_NAMES(true),
+    /** Leader names on a cream plate above the Leader (core LeaderName, v0.199.0). Off by default (Mark 30 Dec 2026);
+     *  named LEADER_NAME_PLATES since then (LEADER_NAMES before), as Vassal keeps every setting from its first save. */
+    LEADER_NAME_PLATES(false),
+    /** Leaders shown as a standard (his head in a medal on a staff) rather than his block (core LeaderMark; Mark 30 Dec 2026). */
+    LEADER_STANDARD(false),
     AUTO_LOG(true),
     PLACE_LABELS(true),
     /** Victory Banners along the board's edge (core EdgeBanners, v0.134.0; core standard, from CCN UE): each side's

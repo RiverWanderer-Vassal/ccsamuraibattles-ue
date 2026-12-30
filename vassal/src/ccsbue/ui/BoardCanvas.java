@@ -1169,7 +1169,7 @@ public final class BoardCanvas extends JComponent {
               double w = im.getWidth() * sc, h = im.getHeight() * sc, ix = r.getCenterX() - w / 2, iy = r.getMaxY() - h;
               g2.drawImage(im, (int) Math.round(ix), (int) Math.round(iy), (int) Math.round(w), (int) Math.round(h), null);
               hit = new Rectangle2D.Double(ix, iy, w, h);
-              if (!p.isLeader() && (Integer) mk[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) ccue.ui.BannerTrack.badge(g2, String.valueOf(mk[1]), hit.getBounds(), f, labels());
+              if (!p.isLeader() && (Integer) mk[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) ccue.ui.BannerTrack.badge(g2, String.valueOf(mk[1]), hit.getBounds(), f, !figures());
             }
           } else if (obj >= 0) ccue.ui.EdgeBanners.objective(g2, objectiveTile(gm, obj), vb, r, (Boolean) mk[3]);
           else if (vb != null) {
@@ -1822,7 +1822,7 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y + side, tagH);
     if (ViewOptions.on(Opt.STRENGTH)) {
       if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
-      else ccue.ui.PieceSizes.numeralOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, h, false);   // Labels keep Medieval's numeral (core v0.197.0; Mark 30 Dec 2026)
+      else ccue.ui.PieceSizes.numeralMm(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, upm);   // Medieval's numeral at its one size (core v0.199.0; Mark 30 Dec 2026)
     }
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
     if (u.special != null) star(g, x + side + 9, y + side + tagH + 9, 9);
@@ -1863,9 +1863,8 @@ public final class BoardCanvas extends JComponent {
     g.setColor(army); g.fill(new Rectangle2D.Double(x, y, w, h));
     g.drawImage(face, (int) Math.round(x + side), (int) Math.round(y + side), (int) Math.round(w - 2 * side), (int) Math.round(h - 2 * side), null);
     if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
-    if (!ViewOptions.on(Opt.LEADER_NAMES) || l.name == null || l.name.isEmpty()) return;
-    g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
-    drawCentred(g, I18n.piece(g(), l), p.getX(), y - 3, 3);   // above the pieces, never on them (core v0.195.0)
+    if (!ViewOptions.on(Opt.LEADER_NAME_PLATES) || l.name == null || l.name.isEmpty()) return;
+    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), y, upm, null);   // a cream plate above him (core v0.199.0)
   }
   /** A Leader block's face alone: inside its 3 px frame, without the block's top (11 px) and right side (11 px), as
    *  the module's Leader stickers draw them (62 px wide). */
@@ -1891,9 +1890,13 @@ public final class BoardCanvas extends JComponent {
   void paintUnitMarks(Graphics2D g, Piece u, double iw, double ih, double frontX, double frontY, int n) {
     double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
     if (u.special != null) { star(g, mx + 9, my + 9, 9); mx += 18; }
-    if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right
-      // the one strength style for every game: Napoleonics' small black disc, 7.5 mm (core PieceSizes, v0.196.0; Mark, 30 Dec 2026)
-      ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, labelUpm());
+    if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, on the front (front-right) block
+      BufferedImage im = figures() ? null : blockArt(u); double[] lr = im == null ? null : BlockFaces.label(im);
+      if (lr == null) ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, labelUpm());   // Figures: the small black disc (core v0.196.0)
+      else {   // blocks: Medieval's numeral at its one size, 6.3 mm, in the label's lower right (core numeralMm, v0.199.0; Mark 30 Dec 2026)
+        double k = iw / im.getWidth(), bx = frontX - iw / 2, by = frontY - ih / 2;
+        ccue.ui.PieceSizes.numeralMm(g, n, bx + lr[0] * k, by + lr[1] * k, lr[2] * k, lr[3] * k, lr[4] * k);
+      }
     }
   }
   static void star(Graphics2D g, double x, double y, double r) {
@@ -1903,8 +1906,21 @@ public final class BoardCanvas extends JComponent {
     g.setColor(new Color(255, 205, 50)); g.fill(s); g.setColor(new Color(90, 60, 0)); g.setStroke(new BasicStroke(1.2f)); g.draw(s);
   }
 
+  /** A Leader as a standard (core LeaderMark; Mark 30 Dec 2026: the standard is a Leader display option in every view): his
+   *  head in a medal of his army's colour on a staff, behind his unit with the medal above its blocks. */
+  void paintLeaderStandard(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d, BufferedImage im) {
+    double bw = ccue.ui.PieceSizes.Kind.FOOT.wMm * labelUpm(), dia = ccue.ui.LeaderMark.medal(bw, attached);
+    double[] m = ccue.ui.LeaderMark.stand(p.getX(), p.getY() + bw * 0.5, dia, attached ? p.getY() - bw * 0.6 : Double.NaN);
+    if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + bw * 0.5), dia * 1.4, R * 0.4, d);
+    BufferedImage lf = leaderFace(im); int hs = (int) Math.round(lf.getWidth() * 0.62), hx = Math.max(0, Math.min(lf.getWidth() - hs, (int) Math.round(lf.getWidth() * 0.56) - hs / 2));
+    BufferedImage face = ccue.ui.LeaderMark.face("ccsb-std:" + artFile(l), lf.getSubimage(hx, (int) Math.round(lf.getHeight() * 0.04), hs, hs), 0.0);   // his head and shoulders
+    ccue.ui.LeaderMark.standard(g, face, armyColour(l), m[0], m[1], dia, m[2]);
+    if (ViewOptions.on(Opt.LEADER_NAME_PLATES) && l.name != null && !l.name.isEmpty())
+      ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15), new Color(0x2a1d0a), m[0], m[1], dia);
+  }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
+    if (ViewOptions.on(Opt.LEADER_STANDARD) && !figures() && im != null) { paintLeaderStandard(g, l, p, attached, d, im); return; }
     if (labels() && im != null) { paintLabelLeader(g, l, p, attached, d, leaderFace(im)); return; }
     im = blockArt(l);
     double sc = im == null ? (attached ? LEADER_ATTACHED : LEADER_ALONE) : trueScale(l, im);   // one true size, attached or alone
@@ -1922,9 +1938,8 @@ public final class BoardCanvas extends JComponent {
     if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
     }
-    if (!ViewOptions.on(Opt.LEADER_NAMES) || l.name == null || l.name.isEmpty()) return;
-    g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
-    drawCentred(g, I18n.piece(g(), l), p.getX(), attached ? p.getY() - ih / 2 - 3 : p.getY() + ih / 2 + 15, 3);
+    if (!ViewOptions.on(Opt.LEADER_NAME_PLATES) || l.name == null || l.name.isEmpty()) return;
+    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), p.getY() - ih / 2, labelUpm(), null);   // a cream plate above him (core v0.199.0)
   }
 
   void paintTargetsInfo(Graphics2D g) {
