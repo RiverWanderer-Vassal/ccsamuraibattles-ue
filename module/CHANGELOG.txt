@@ -10,6 +10,9 @@ Next build
 - The hand in a window of its own is titled with whose hand it is ("Uesugi hand") and has a band of that army's colour
   inside its edge, in place of the side's box beside the cards.
 - Mounted units standing in a single file on the tilted battlefield keep the same spacing as in every Ultimate Edition game.
+- Blocks are drawn at their true size against the board's hexes, as in every Ultimate Edition game: foot units and the
+  Bodyguard 16 mm, cavalry 21 mm, Leaders 16 or 21 mm wide (a hex is 54 mm). They were about a quarter too big. A unit of
+  many blocks is arranged to fit its hex, never drawn smaller.
 
 0.0.80 (30 Dec 2026) - Log the result
 - The game-over window has a Log result… button that opens the battle's page on commandsandcolors.net, with a hover
