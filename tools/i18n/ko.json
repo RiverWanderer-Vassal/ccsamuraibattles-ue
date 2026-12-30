@@ -2176,6 +2176,8 @@
  "ui.privacy.useHead": "이용 방법",
  "ui.privacy.why": "턴제 게임은 플레이어 이름과 수와 함께 마지막 수로부터 60일 후까지 저희 서버에 보관됩니다. 턴제 게임을 하려면 Discord로 로그인하며, 서버는 내 좌석을 알고 게임 알림을 보내기 위해 Discord 이름과 계정 번호를 보관하고, 1년 동안 턴제 게임을 사용하지 않으면 잊습니다. 알림은 Discord 메시지로 오거나, 저희 Discord 서버의 게임 채널에 올라오며 그 서버의 회원은 플레이어 이름, 전투, 누구 턴인지를 볼 수 있습니다. 채널은 게임이 끝나고 48시간 후에 닫힙니다. Discord 상태에 플레이 중인 게임과 전투가 표시될 수도 있습니다. 모듈은 이를 저희 서버가 아니라 내 컴퓨터의 Discord 앱에 알리며, Discord 설정에서 숨기지 않으면 Discord가 다른 사람에게 보여 줍니다.",
  "ui.privacy.whyHead": "턴제 게임과 Discord",
+ "ui.privacy.site": "게임이 끝나면 모듈은 commandsandcolors.net(우리가 운영하지 않는 사이트)에서 그 전투의 공개 페이지를 읽어 결과를 보여 주고 내 게임이 이미 기록되었는지 확인합니다. 참가 신청한 토너먼트의 경우에는 내 코드를 찾기 위해 신청 페이지를 읽습니다. 나나 내 게임에 관한 정보는 아무것도 보내지 않지만, 다른 웹사이트와 마찬가지로 이 사이트는 내 인터넷 주소를 볼 수 있습니다.",
+ "ui.privacy.siteHead": "commandsandcolors.net",
  "ui.redo.keys": "Ctrl+Y 또는 Page Down",
  "ui.redo.keysMac": "Cmd+Shift+Z 또는 Page Down",
  "ui.redo.many": "되돌린 단계({0}개)를 하나씩, 진행했던 그대로 복원합니다.",

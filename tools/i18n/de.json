@@ -2176,6 +2176,8 @@
  "ui.privacy.useHead": "Wie es verwendet wird",
  "ui.privacy.why": "Rundenbasierte Spiele werden mit den Namen der Spieler und den Zügen auf unserem Server aufbewahrt, bis 60 Tage nach dem letzten Zug. Du meldest dich mit Discord an, um sie zu spielen, und der Server speichert deinen Discord-Namen und deine Kontonummer, damit er deine Plätze kennt und dir Spielnachrichten senden kann; er vergisst sie, wenn du ein Jahr lang keine rundenbasierten Spiele nutzt. Nachrichten kommen per Discord-Direktnachricht oder in einem Spielkanal auf unserem Discord-Server, in dem seine Mitglieder die Namen der Spieler, die Schlacht und wer am Zug ist sehen können. Der Kanal wird 48 Stunden nach Spielende geschlossen. Dein Discord-Status kann außerdem das Spiel und die Schlacht zeigen, die du spielst. Das Modul teilt es der Discord-App auf deinem eigenen Computer mit, nicht unserem Server, und Discord zeigt es anderen, außer du blendest es in Discords Einstellungen aus.",
  "ui.privacy.whyHead": "Rundenbasierte Spiele und Discord",
+ "ui.privacy.site": "Wenn eine Partie endet, liest das Modul die öffentliche Seite der Schlacht auf commandsandcolors.net (eine Seite, die wir nicht betreiben), um ihre Ergebnisse zu zeigen und zu sehen, ob deine Partie dort schon eingetragen ist, und bei einem Turnier, für das du dich angemeldet hast, liest es die Anmeldeseite, um deinen Code zu finden; nichts über dich oder deine Partie wird gesendet, aber wie jede Website sieht die Seite deine Internetadresse.",
+ "ui.privacy.siteHead": "commandsandcolors.net",
  "ui.redo.keys": "Strg+Y oder Bild ab",
  "ui.redo.keysMac": "Cmd+Umschalt+Z oder Bild ab",
  "ui.redo.many": "Stellt die zurückgenommenen Schritte ({0}) einzeln wieder her, genau so, wie sie gespielt wurden.",
