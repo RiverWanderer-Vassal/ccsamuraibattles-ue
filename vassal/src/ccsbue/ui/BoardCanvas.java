@@ -1742,7 +1742,6 @@ public final class BoardCanvas extends JComponent {
     double frontX = Double.NaN, frontY = 0;
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
-      g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
       if (im != null) g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null);
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
@@ -1820,7 +1819,6 @@ public final class BoardCanvas extends JComponent {
     base(g, u, new Point2D.Double(p.getX(), p.getY() + R * 0.02), R * 1.55, R * 1.2, d);
     // the picture without the sticker's own thin frame, inside a frame in the army's colour as wide as the Leaders'
     BufferedImage face = UNIT_FACES.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, false, null, 0));
-    g.setColor(new Color(0, 0, 0, 90)); g.fill(new Rectangle2D.Double(x + 3, y + 3, w, h));   // lying on the table: a little shadow
     g.setColor(armyColour(u)); g.fill(new Rectangle2D.Double(x, y, w, h));
     Object ip0 = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
@@ -1866,7 +1864,6 @@ public final class BoardCanvas extends JComponent {
     BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.onBlock(a, kind.wMm, kind.hMm));
     double side = FRAME_MM * upm;
     if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
-    g.setColor(new Color(0, 0, 0, 70)); g.fill(new Rectangle2D.Double(x + 2.5, y + 2.5, w, h));
     Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
     g.setColor(army); g.fill(new Rectangle2D.Double(x, y, w, h));
@@ -1943,7 +1940,6 @@ public final class BoardCanvas extends JComponent {
       double[] r = standBlock(g, uprightAt, foot, im, sc);
       p = new Point2D.Double(r[0] + r[2] / 2, r[1] + r[3] / 2); ih = r[3];
     } else {
-    g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2 + 3, p.getY() - ih / 2 + 3, iw, ih));
     if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
     }
