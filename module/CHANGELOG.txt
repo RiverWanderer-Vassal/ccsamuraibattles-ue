@@ -1,5 +1,13 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.88 (30 Dec 2026) - One strength number size, Leader names on plates, Leaders as standards
+- A unit's strength is the same bold number at one size (6.3 mm) in the Labels and Blocks views, on the front block
+  (the front-right one when two stand side by side); the Figures view keeps the small black disc. The edge banners and
+  the Banner track follow the view (Mark, 30 Dec 2026).
+- Leader names are off by default; turned on, each name sits on a cream plate above the Leader.
+- New Display option "Leaders as standards": a Leader shows as his head in a medal of his army's colour on a staff,
+  in place of his block.
+
 0.0.87 (30 Dec 2026) - Blocks as GMT's: 1 mm margin, Leader blocks at true size
 - In the Blocks view each label fills its block less 1 mm of the block's colour all round, with no outline of its own,
   as in Napoleonics (Mark, 30 Dec 2026).

@@ -732,6 +732,9 @@ public class CCSBHarness {
     // the Pieces choices (core PieceLook, v0.130.0): Labels with the number, Labels with block icons, Figures with one shadow each
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.LABELS); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9_labels.png");
     snapBoard(gm, out + "/9z_labels_x3.png", 3);
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_NAME_PLATES, true); idle(); Thread.sleep(500); snapBoard(gm, out + "/9n_names_x3.png", 3);
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_STANDARD, true); idle(); Thread.sleep(500); snapBoard(gm, out + "/9s_standards_x3.png", 3);
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_STANDARD, false); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_NAME_PLATES, false);
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH_ICONS, true); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9b_labels_icons.png");
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());

@@ -36,7 +36,7 @@ final class BannerTrack {
       @Override public Color sideColor() { return panel.board.sideColor(s); }
       @Override public int needed() { Game g = g(); return g == null ? 0 : g.bannersNeeded(s); }
       @Override public BufferedImage banner() { return BoardCanvas.bannerImage(g(), s); }
-      @Override public boolean numeral() { return ViewOptions.pieces() == ccue.ui.PieceLook.Style.LABELS; }   // the strength as the board shows it (core v0.197.1)
+      @Override public boolean numeral() { return ViewOptions.pieces() != ccue.ui.PieceLook.Style.FIGURES; }   // the strength as the board shows it: the numeral but in Figures (core v0.199.0)
       @Override public void decorate(JDialog d) { d.getRootPane().putClientProperty("ccsbue.keep", true); }
       @Override public List<ccue.ui.BannerTrack.Slot> won() {
         Game g = g(); List<ccue.ui.BannerTrack.Slot> r = new ArrayList<>(); if (g == null) return r;
