@@ -13,8 +13,8 @@ Next build
 - Blocks are drawn at their true size against the board's hexes, as in every Ultimate Edition game: foot units and the
   Bodyguard 16 mm, cavalry 21 mm, Leaders 16 or 21 mm wide (a hex is 54 mm). They were about a quarter too big. A unit of
   many blocks is arranged to fit its hex, never drawn smaller.
-- Finish movement and Finish combat keep a plain label: red with "!" while units can still act, green when none can,
-  and how many can still move or battle shows when you hover over the button. The prompt names the button you see
+- Done ordering, Finish movement and Finish combat keep a plain label: red with "!" while units can still act, green
+  when none can; how many are ordered, or can still move or battle, shows when you hover over the button. The prompt names the button you see
   ("then Finish movement"), never "Done".
 
 0.0.80 (30 Dec 2026) - Log the result

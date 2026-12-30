@@ -780,11 +780,11 @@ public final class GamePanel extends JPanel {
   static boolean gameWindow(Window active, Window main) { return ccue.ui.BattlefieldWindow.isActive() || ccue.ui.KeyRouter.ownedBy(active, main); }
   /** F12: the phase's finish button, when one shows. */
   void finishKey() {
-    String done = I18n.t("ui.panel.doneOrdering", "\u0000"); done = done.substring(0, Math.max(0, done.indexOf('\u0000')));
+    String done = I18n.t("ui.panel.doneOrdering");
     for (Component x : fixed.getComponents()) {
       if (!(x instanceof JButton) || !x.isVisible() || !x.isEnabled()) continue;
       String t = ccue.ui.PromptKit.text((JButton) x);
-      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || !done.isEmpty() && t.startsWith(done)) { ((JButton) x).doClick(); return; }
+      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || t.equals(done)) { ((JButton) x).doClick(); return; }
     }
   }
   @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); }
@@ -1361,8 +1361,10 @@ public final class GamePanel extends JPanel {
         int n = 0; for (Piece p : g.pieces()) if ((p.ordered || p.detached) && p.side == d.side && !p.gone) n++;
         if (c.canFinish(d)) {
           boolean more = !d.pieces.isEmpty() && d.max != 0;   // units could still be ordered: Done gives them up
-          JButton done = endButton(I18n.t("ui.panel.doneOrdering", n), more ? -1 : 0, null, () -> act(new Action(Action.Type.ORDERS_DONE)));
-          done.setToolTipText(I18n.t("ui.panel.doneOrderingTip"));
+          // a plain label, red with "!" while units could still be ordered; how many are ordered in the hover (Mark 30 Dec 2026:
+          // "same for ordering buttons as for movement and combat")
+          JButton done = endButton(I18n.t("ui.panel.doneOrdering"), more ? -1 : 0, null, () -> act(new Action(Action.Type.ORDERS_DONE)));
+          done.setToolTipText("<html>" + I18n.t("ui.panel.orderedSoFar", n) + "<br>" + I18n.t("ui.panel.doneOrderingTip") + "</html>");
           if (d.options.contains("MUST_ORDER")) FrontDoor.available(done, false, I18n.t("ui.panel.useDiceTip"));   // every die that can order must first
         }
         else readyButton(g, d);
