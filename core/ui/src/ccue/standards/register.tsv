@@ -20,6 +20,7 @@ tours.dontShow	Tours: "Don't show these in future games"	text	[Dd]on.t show thes
 stride.core	Figures walk (core Stride)	code	Stride\.	v0.162.0	ccnue,ccaue,ccmue,ccsbue
 community.label	"(Community)" wherever a Community scenario is offered	text	\(Community\)	v0.162.0
 ruleTags.core	Battle Notes rule tags and FAQ (core RuleTags)	code	RuleTags\.	v0.162.0	ccnue,ccaue,ccmue,ccsbue
+# ruleTags.core: Ancients excepted (its standards-exceptions.txt, PR 84). Mark, 30 Dec 2026: "if they do not existing on cca .net then we shan't have them, shall we ?"
 where.realTime	Same words: Where › Here / Real-time / Turn-based	text	(?m)^Real-time$	v0.162.0
 vassalTools.hidden	Tools: Vassal's Load Continuation, Refresh Counters and Debug Window hidden	code	hideVassalTools|VassalHooks\.hide|ModuleMenus\.Tools	v0.162.0
 pregame.bar	The pre-game bar (no Vassal buttons or chat before a game)	code	PreGameBar	v0.162.0
