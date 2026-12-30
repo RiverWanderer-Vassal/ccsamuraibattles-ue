@@ -13,6 +13,10 @@ public final class ViewOptions {
      *  sticker in a frame of the army's colour, the unit type's letters on a tag above and the strength on a white disc.
      *  With FIGURES, the one Pieces choice (Blocks, Figures, Labels). */
     LABELS(false),
+    /** Pieces as One block (as the other games; core PieceSizes): each unit one block at GMT's size, its label 1 mm in
+     *  with no outline, Medieval's numeral, the Leader's block behind at the upper right. A fourth Pieces answer, kept as
+     *  its own tick (off with FIGURES and LABELS). */
+    ONE_BLOCK(false),
     /** Labels: the strength as block icons up the counter's side rather than a number (core standard "Strength on a single
      *  block", v0.137.0). */
     STRENGTH_ICONS(false),
@@ -132,19 +136,25 @@ public final class ViewOptions {
   public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
   static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); PARENT.put(Opt.EDGE_BANNER_STRENGTH, Opt.EDGE_BANNERS); }
   /** The ticks shown only as part of a three-way choice (Pieces, Hover over pieces) or under one of its answers. */
-  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.FIGURE_BASES);
+  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.ONE_BLOCK, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.FIGURE_BASES);
   /** Sub-options of one answer of a three-way choice: shown under it, greyed unless that answer is chosen. */
-  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS ? pieces() == ccue.ui.PieceLook.Style.LABELS : o == Opt.FIGURE_BASES ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
+  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS ? pieces() == ccue.ui.PieceLook.Style.LABELS && !oneBlock() : o == Opt.FIGURE_BASES ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
 
   // ---- Pieces and Hover over pieces (core PieceLook, v0.130.0): one choice each, kept as the ticks they replace
 
   /** The Pieces choices this game's art allows (no Counters: the classic Samurai Battles module's pieces are these blocks). */
   public static final ccue.ui.PieceLook.Style[] PIECES = { ccue.ui.PieceLook.Style.BLOCKS, ccue.ui.PieceLook.Style.FIGURES, ccue.ui.PieceLook.Style.LABELS };
   /** The pieces drawn now (Figures fall back to Blocks on light graphics). */
-  public static ccue.ui.PieceLook.Style pieces() { return on(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) && !raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
+  public static ccue.ui.PieceLook.Style pieces() { return on(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : (raw(Opt.LABELS) || raw(Opt.ONE_BLOCK)) && !raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
+  /** One block: the Labels places and sizes, each piece drawn as its block (pieces() answers LABELS for it). */
+  public static boolean oneBlock() { return raw(Opt.ONE_BLOCK) && !raw(Opt.LABELS) && !on(Opt.FIGURES); }
+  /** The Pieces answers by key: Blocks, Figures, Labels, One block. */
+  public static final String[] PIECE_KEYS = { "BLOCKS", "FIGURES", "LABELS", "ONE_BLOCK" };
+  public static String pieceKeyRaw() { return raw(Opt.FIGURES) ? "FIGURES" : raw(Opt.LABELS) ? "LABELS" : raw(Opt.ONE_BLOCK) ? "ONE_BLOCK" : "BLOCKS"; }
+  public static void setPieceKey(String k) { set(Opt.FIGURES, k.equals("FIGURES")); set(Opt.LABELS, k.equals("LABELS")); set(Opt.ONE_BLOCK, k.equals("ONE_BLOCK")); }
   /** The player's own Pieces choice. */
   public static ccue.ui.PieceLook.Style piecesRaw() { return raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
-  public static void setPieces(ccue.ui.PieceLook.Style st) { set(Opt.FIGURES, st == ccue.ui.PieceLook.Style.FIGURES); set(Opt.LABELS, st == ccue.ui.PieceLook.Style.LABELS); }
+  public static void setPieces(ccue.ui.PieceLook.Style st) { set(Opt.FIGURES, st == ccue.ui.PieceLook.Style.FIGURES); set(Opt.LABELS, st == ccue.ui.PieceLook.Style.LABELS); set(Opt.ONE_BLOCK, false); }
   public static ccue.ui.HoverLevel hover() { return ccue.ui.HoverLevel.of(raw(Opt.TOOLTIPS), raw(Opt.TOOLTIPS) && raw(Opt.HOVER_SUMMARY)); }   // core HoverLevel, v0.139.0
   public static void setHover(ccue.ui.HoverLevel h) { set(Opt.TOOLTIPS, h != ccue.ui.HoverLevel.NONE); set(Opt.HOVER_SUMMARY, h == ccue.ui.HoverLevel.SUMMARY); }
   /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */

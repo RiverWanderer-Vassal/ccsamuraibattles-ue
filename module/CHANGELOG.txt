@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+Next build
+- New Pieces choice "One block, its strength as a number", as in the other games: each unit one block at GMT's size with its
+  strength on the label, the Leader's block behind it at the upper right.
+- Battle films open with Japanese period music (Sakura Sakura on the koto, battle drums with conch calls, or a koto
+  danmono, with a real shakuhachi) and end on a temple gong (Mark, 30 Dec 2026).
+
 0.0.91 (30 Dec 2026) - Narrower end-of-battle window, no flat shadows
 - The window at the end of a battle opens at a sensible width, with its opening lines wrapped (Mark, 30 Dec 2026).
 - Its first line says how the last banner was won and by which unit's attack, and no longer repeats the heading.

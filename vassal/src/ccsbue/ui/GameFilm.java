@@ -233,6 +233,15 @@ public final class GameFilm {
     for (String kv : spec.split("\\|")) { int i = kv.indexOf('='); if (i <= 0) continue;
       try { String n = kv.substring(i + 1).trim(); if (!n.isEmpty()) PLAYERS.put(Side.valueOf(kv.substring(0, i).trim()), n); } catch (IllegalArgumentException e) { } }
   }
+  /** The opening pieces (module/film-music): Sakura Sakura on the koto, battle drums with conch calls, a koto danmono. */
+  static final String[] MUSIC = { "sakura", "jindaiko", "danmono" };
+  static boolean musicOn() { String m = System.getProperty("music", "auto").trim().toLowerCase(java.util.Locale.ROOT); return !(m.equals("none") || m.equals("0") || m.equals("off")); }
+  /** The opening's piece: -Dmusic=&lt;a piece&gt;, else one of the three, the same every time for a battle. */
+  static String intro(Scenario sc) {
+    String m = System.getProperty("music", "auto").trim().toLowerCase(java.util.Locale.ROOT);
+    if (java.util.Arrays.asList(MUSIC).contains(m)) return m;
+    return MUSIC[Math.floorMod((sc == null || sc.code == null ? "" : sc.code).hashCode(), MUSIC.length)];
+  }
   static String designer(Scenario sc) { return sc.designer == null || sc.designer.isEmpty() ? GAME_DESIGNER : sc.designer; }
   /** The scenario's collection, any trailing designer taken off; a community scenario says where it comes from. */
   static String collectionLine(Scenario sc) {
@@ -500,9 +509,19 @@ public final class GameFilm {
     @Override public List<String[]> openingLines() { return GameFilm.openingLines(g()); }
     @Override public List<String[]> resultLines() { return GameFilm.resultLines(g()); }
     @Override public List<String[]> creditLines() { return GameFilm.creditLines(g()); }
-    /** No period music yet for Samurai Battles: the film has its battle sounds only. */
-    @Override public String music(String kind, String not) { return null; }
-    @Override public float musicDb() { return -14f; }
+    /** Japanese period music (Mark, 30 Dec 2026: "use any of the japanese music as appropriate"; tools/make_film_music.py
+     *  --jp): the opening by battle, an interlude a different piece, the temple gong at the end. */
+    @Override public String music(String kind, String not) {
+      if (!musicOn()) return null;
+      switch (kind) {
+        case "intro": return "film_intro_" + intro(g().scenario) + ".wav";
+        case "interlude": { String m = "film_intro_" + intro(g().scenario) + ".wav"; if (!m.equals(not)) return m;
+          return "film_intro_" + MUSIC[(java.util.Arrays.asList(MUSIC).indexOf(intro(g().scenario)) + 1) % MUSIC.length] + ".wav"; }
+        case "end": return "0".equals(System.getProperty("endsound")) ? null : "film_end.wav";
+        default: return null;
+      }
+    }
+    @Override public float musicDb() { return -4f; }
     @Override public List<Object[]> heard() { return heard; }
     @Override public float[] decode(String name, int rate) { byte[] d = Sounds.data(name); return d == null ? null : ccue.film.SoundMix.decode(d, rate); }
     @Override public void mark(BufferedImage im, double alpha, double scale) { watermark(im, alpha); }
