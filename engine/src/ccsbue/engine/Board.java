@@ -29,8 +29,15 @@ public final class Board {
   }
 
   private static final Map<Long, Hex> HEXES = new HashMap<>();
+  /** Hexes on and near any battlefield, made once: hex() is asked millions of times a turn by the turn planner, from
+   *  several threads (a plain HashMap is not safe for that). Others (far off the board) are made on demand, under a lock. */
+  private static final int GRID_MIN = -4, GRID_SIZE = 48;
+  private static final Hex[][] GRID = new Hex[GRID_SIZE][GRID_SIZE];
+  static { for (int c = 0; c < GRID_SIZE; c++) for (int r = 0; r < GRID_SIZE; r++) GRID[c][r] = new Hex(c + GRID_MIN, r + GRID_MIN); }
   public static Hex hex(int c, int r) {
-    return HEXES.computeIfAbsent(((long) c << 32) | (r & 0xffffffffL), k -> new Hex(c, r));
+    int gc = c - GRID_MIN, gr = r - GRID_MIN;
+    if (gc >= 0 && gc < GRID_SIZE && gr >= 0 && gr < GRID_SIZE) return GRID[gc][gr];
+    synchronized (HEXES) { return HEXES.computeIfAbsent(((long) c << 32) | (r & 0xffffffffL), k -> new Hex(c, r)); }
   }
   public static Hex parse(String s) { String[] p = s.trim().split(","); return hex(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim())); }
 
@@ -99,6 +106,11 @@ public final class Board {
     }
     if (x < 1 && r % 2 == 1) return null;
     return fromX(x, r);
+  }
+  /** The turn planner's copies (GameCopy): the same tiles, labels, blocked hexes and ramparts as {@code o}. */
+  void copyFrom(Board o) {
+    terrain.clear(); terrain.putAll(o.terrain); labels.clear(); labels.putAll(o.labels);
+    blocked.clear(); blocked.addAll(o.blocked); copyRamparts(o);
   }
   void copyRamparts(Board o) { ramparts.clear(); for (Map.Entry<Hex, Set<Hex>> e : o.ramparts.entrySet()) ramparts.put(e.getKey(), new HashSet<>(e.getValue())); }
   /** Fortified hexsides of a hex (the neighbours across them). */

@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+Next build - a stronger Varrobot
+- Varrobot plans its turns: for each card in hand and three styles of turn, it plays the game out on private copies for
+  its own turn, your reply and its next turn, a few times with different dice and with your hand dealt again from the
+  cards it has not seen (it never peeks), then plays the best. It won 59% of 1,248 test games against the old Varrobot,
+  attacking more. Same planner as Medieval's.
+
 0.0.91 (30 Dec 2026) - Narrower end-of-battle window, no flat shadows
 - The window at the end of a battle opens at a sensible width, with its opening lines wrapped (Mark, 30 Dec 2026).
 - Its first line says how the last banner was won and by which unit's attack, and no longer repeats the heading.

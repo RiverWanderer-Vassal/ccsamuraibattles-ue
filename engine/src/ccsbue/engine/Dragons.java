@@ -415,9 +415,11 @@ final class Dragons {
   // =============================================================== small procedures
 
   /** Pick one of these pieces, then act on it. */
+  /** What a Pick or Choice does next: Serializable, so the turn planner can copy a game waiting on one (GameCopy). */
+  interface Then<T> extends Consumer<T>, java.io.Serializable {}
   static final class Pick implements Game.Proc {
-    final Side side; final List<Integer> ids; final String key; final Consumer<Piece> then; boolean done;
-    Pick(Side s, List<Integer> ids, String key, Consumer<Piece> then) { side = s; this.ids = ids; this.key = key; this.then = then; }
+    final Side side; final List<Integer> ids; final String key; final Then<Piece> then; boolean done;
+    Pick(Side s, List<Integer> ids, String key, Then<Piece> then) { side = s; this.ids = ids; this.key = key; this.then = then; }
     @Override public Decision run(Game g) {
       if (done || ids.isEmpty()) return null;
       Decision d = g.dec(Decision.Kind.SELECT_PIECE, side, key, side);
@@ -432,8 +434,8 @@ final class Dragons {
   }
   /** Choose one of these options, then act on it. */
   static final class Choice implements Game.Proc {
-    final Side side; final String key; final List<String> opts; final Consumer<String> then; boolean done;
-    Choice(Side s, String key, List<String> opts, Consumer<String> then) { side = s; this.key = key; this.opts = opts; this.then = then; }
+    final Side side; final String key; final List<String> opts; final Then<String> then; boolean done;
+    Choice(Side s, String key, List<String> opts, Then<String> then) { side = s; this.key = key; this.opts = opts; this.then = then; }
     @Override public Decision run(Game g) {
       if (done || opts.isEmpty()) return null;
       Decision d = g.dec(Decision.Kind.CHOOSE, side, key, side);

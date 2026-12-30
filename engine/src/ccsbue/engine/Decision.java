@@ -7,7 +7,7 @@ import ccue.engine.Side;
 import java.util.*;
 
 /** What the engine is waiting for: who must act, what kind of input, and the legal choices. */
-public final class Decision {
+public final class Decision implements java.io.Serializable {
   public enum Kind {
     PLAY_CARD,        // active player plays a Command card (cards = hand)
     ORDER,            // select units/leaders to order (pieces = orderable), ORDERS_DONE to finish

@@ -29,8 +29,18 @@ import java.util.*;
  */
 public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   static double w(String k, double d) { String v = System.getProperty("ai." + k); return v == null ? d : Double.parseDouble(v); }
-  static final double W_DANGER = w("danger", 0.6), W_SUPPORT = w("support", 0.15), W_CLOSER = w("closer", 0.08), W_BANNER = w("banner", 2.5),
+  double W_DANGER = w("danger", 0.6), W_SUPPORT = w("support", 0.15), W_CLOSER = w("closer", 0.08), W_BANNER = w("banner", 2.5),
     W_BACK = w("back", 0.9), MIN_ATTACK = w("minAttack", -0.3), W_URGE = w("urge", 0.03), URGE_FROM = w("urgeFrom", 8);
+  /** Number of stances {@link TurnPlanner} weighs for each card. */
+  static final int STANCES = 3;
+  /** The bot in one of the turn's stances, as Medieval's: 0 the plain bot, 1 assault (close in, accept risk), 2 advance
+   *  together (closer, supported). The weights above are per bot so a stance can vary them; the defaults are the plain bot's. */
+  static HeuristicBot stance(int i) {
+    HeuristicBot b = new HeuristicBot();
+    if (i == 1) { b.W_DANGER = 0.25; b.W_BACK = 0.6; b.W_CLOSER = 0.25; b.MIN_ATTACK = -1.0; }
+    if (i == 2) { b.W_DANGER = 0.35; b.W_CLOSER = 0.3; b.W_SUPPORT = 0.3; }
+    return b;
+  }
 
   private String reason = "";
   public String reason() { return reason; }
@@ -66,9 +76,9 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
 
   // ================================================================ dice and hits
 
-  static Combat.Strike.Type closeType(Hex from, Hex to) { return Board.distance(from, to) > 1 ? Combat.Strike.Type.RANGED : Combat.Strike.Type.CLOSE; }
+  Combat.Strike.Type closeType(Hex from, Hex to) { return Board.distance(from, to) > 1 ? Combat.Strike.Type.RANGED : Combat.Strike.Type.CLOSE; }
   /** The engine's dice for a strike by {@code a} standing on {@code from} (moved there if it is not its hex) at {@code d}. */
-  static int dice(Game g, Piece a, Hex from, Piece d, Combat.Strike.Type type) {
+  int dice(Game g, Piece a, Hex from, Piece d, Combat.Strike.Type type) {
     Hex ah = a.hex; int am = a.moved;
     try {
       if (!from.equals(ah)) { a.hex = from; a.moved = Math.max(1, am + Board.distance(ah, from)); }
@@ -76,23 +86,23 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     } finally { a.hex = ah; a.moved = am; }
   }
   /** Chance one die hits {@code d}: its symbol (not a Bodyguard); swords in Close Combat, or at range from an arquebus. */
-  static double hitP(Piece a, Piece d, boolean close) {
+  double hitP(Piece a, Piece d, boolean close) {
     if (d.isLeader()) return 1 / 6.0;
     double p = d.kind.bodyguard() ? 0 : 1 / 6.0;
     if (close || (a.kind != null && a.kind.arquebus() && !d.kind.bodyguard())) p += 1 / 6.0;
     return p;
   }
   /** Chance of at least k hits from n dice of probability p each. */
-  static double atLeast(int n, double p, int k) {
+  double atLeast(int n, double p, int k) {
     if (k <= 0) return 1; if (k > n) return 0;
     double t = 0;
     for (int i = k; i <= n; i++) t += choose(n, i) * Math.pow(p, i) * Math.pow(1 - p, n - i);
     return t;
   }
-  static double choose(int n, int k) { double c = 1; for (int i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; }
+  double choose(int n, int k) { double c = 1; for (int i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; }
 
   /** A strike's worth to the attacker: hits (capped at the blocks), a banner's chance, less the battle back and its banner. */
-  static double attackValue(Game g, Piece a, Hex from, Piece d) {
+  double attackValue(Game g, Piece a, Hex from, Piece d) {
     boolean close = Board.distance(from, d.hex) == 1;
     int n = dice(g, a, from, d, close ? Combat.Strike.Type.CLOSE : Combat.Strike.Type.RANGED);
     if (n == 0) return -0.5;
@@ -112,7 +122,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   }
 
   /** The best strike a unit could make from a hex (Close Combat if an enemy is next to it, else ranged), and at whom. */
-  static double bestShot(Game g, Piece p, Hex h, boolean mayBattle) {
+  double bestShot(Game g, Piece p, Hex h, boolean mayBattle) {
     if (!mayBattle || p.isLeader() || p.kind == null) return 0;
     double best = 0; boolean adj = false;
     for (Hex n : g.board.neighbours(h)) {
@@ -131,7 +141,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   }
 
   /** What the enemy could put on this unit standing on {@code h} next turn (hits, and banner risk), roughly. */
-  static double danger(Game g, Piece p, Hex h) {
+  double danger(Game g, Piece p, Hex h) {
     if (p.isLeader()) return 0;
     Hex ph = p.hex; double t = 0;
     try {
@@ -145,12 +155,12 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     } finally { p.hex = ph; }
     return 0.5 * t;   // the enemy orders only some of its units
   }
-  static int distEnemy(Game g, Hex h, Side s) { int d = 99; for (Piece e : g.units(s.other())) d = Math.min(d, Board.distance(e.hex, h)); return d; }
-  static int friends(Game g, Hex h, Side s, Piece self) { int n = 0; for (Hex x : g.board.neighbours(h)) { Piece u = g.unitAt(x); if (u != null && u.side == s && u != self) n++; } return n; }
+  int distEnemy(Game g, Hex h, Side s) { int d = 99; for (Piece e : g.units(s.other())) d = Math.min(d, Board.distance(e.hex, h)); return d; }
+  int friends(Game g, Hex h, Side s, Piece self) { int n = 0; for (Hex x : g.board.neighbours(h)) { Piece u = g.unitAt(x); if (u != null && u.side == s && u != self) n++; } return n; }
   /** The pull toward the enemy grows after the opening, so two cautious players do not face each other for ever. */
-  static double closer(Game g, Side s) { return W_CLOSER + W_URGE * Math.max(0, g.sideTurns(s) - URGE_FROM); }
+  double closer(Game g, Side s) { return W_CLOSER + W_URGE * Math.max(0, g.sideTurns(s) - URGE_FROM); }
   /** A hex's worth to a unit: its best strike less the danger, with support and ground gained. */
-  static double hexValue(Game g, Piece p, Hex h, boolean mayBattle) {
+  double hexValue(Game g, Piece p, Hex h, boolean mayBattle) {
     double v = bestShot(g, p, h, mayBattle) - W_DANGER * danger(g, p, h) + W_SUPPORT * Math.min(2, friends(g, h, p.side, p));
     int de = distEnemy(g, h, p.side);
     if (!(p.missile() && de >= 2 && de <= p.range())) v -= closer(g, p.side) * Math.min(8, de);
@@ -161,7 +171,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   // ================================================================ cards and orders
 
   /** A unit's worth to order this turn: the best strike it could reach, or getting a weak unit out of danger. */
-  static double unitPotential(Game g, Piece p) {
+  double unitPotential(Game g, Piece p) {
     if (p.isLeader() || p.hex == null || p.kind == null) return 0;
     double best = bestShot(g, p, p.hex, true);
     int move = Math.max(1, p.kind.moveBattle);
@@ -176,9 +186,9 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     double esc = p.blocks <= 2 ? 0.4 * danger(g, p, p.hex) : 0;
     return Math.max(best, esc) + 0.1;
   }
-  static double topSum(List<Double> vals, int n) { vals.sort(Collections.reverseOrder()); double t = 0; for (int i = 0; i < Math.min(n, vals.size()); i++) t += vals.get(i); return t; }
+  double topSum(List<Double> vals, int n) { vals.sort(Collections.reverseOrder()); double t = 0; for (int i = 0; i < Math.min(n, vals.size()); i++) t += vals.get(i); return t; }
 
-  static double cardScore(Game g, Side s, Card c, Map<Piece, Double> pot) {
+  double cardScore(Game g, Side s, Card c, Map<Piece, Double> pot) {
     List<Piece> us = g.units(s);
     int cmd = Math.max(1, g.command(s));
     List<Double> v = new ArrayList<>();
@@ -358,5 +368,5 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     return new Action(Action.Type.BONUS_ATTACK, best.toString());
   }
 
-  static String label(Piece p) { return p == null ? "?" : p.isLeader() ? p.name : p.kind.name + " [" + p.blocks + "] at " + p.hex; }
+  String label(Piece p) { return p == null ? "?" : p.isLeader() ? p.name : p.kind.name + " [" + p.blocks + "] at " + p.hex; }
 }
