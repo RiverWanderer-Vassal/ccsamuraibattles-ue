@@ -731,6 +731,7 @@ public class CCSBHarness {
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, false);
     // the Pieces choices (core PieceLook, v0.130.0): Labels with the number, Labels with block icons, Figures with one shadow each
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.LABELS); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9_labels.png");
+    snapBoard(gm, out + "/9z_labels_x3.png", 3);
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH_ICONS, true); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9b_labels_icons.png");
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());
@@ -854,6 +855,22 @@ public class CCSBHarness {
   static boolean browserShown(GameModule gm) { final boolean[] b = { false }; try { SwingUtilities.invokeAndWait(() -> b[0] = find(gm.getPlayerWindow(), "ScenarioBrowser")); } catch (Exception e) { } return b[0]; }
   static boolean find(Container c, String cls) { for (Component k : c.getComponents()) { if (k.getClass().getSimpleName().equals(cls) && k.isShowing()) return true; if (k instanceof Container && find((Container) k, cls)) return true; } return false; }
   static void idle() throws Exception { for (int i = 0; i < 6; i++) { SwingUtilities.invokeAndWait(() -> { }); Thread.sleep(150); } }
+  /** The battlefield alone, painted at a larger scale, to see the pieces' edges. */
+  static void snapBoard(GameModule gm, String f, double k) throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      try {
+        java.awt.Component b = findIn(gm.getPlayerWindow().getRootPane(), ccsbue.ui.BoardCanvas.class);
+        if (b == null) return;
+        BufferedImage im = new BufferedImage((int) (b.getWidth() * k), (int) (b.getHeight() * k), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = im.createGraphics(); g.scale(k, k); b.paint(g); g.dispose();
+        ImageIO.write(im, "png", new File(f));
+      } catch (Exception e) { e.printStackTrace(); }
+    });
+  }
+  static java.awt.Component findIn(java.awt.Container c, Class<?> t) {
+    for (java.awt.Component x : c.getComponents()) { if (t.isInstance(x)) return x; if (x instanceof java.awt.Container) { java.awt.Component r = findIn((java.awt.Container) x, t); if (r != null) return r; } }
+    return null;
+  }
   static void snap(GameModule gm, String f) throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       try {

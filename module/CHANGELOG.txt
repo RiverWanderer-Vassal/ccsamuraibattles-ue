@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.84 (30 Dec 2026) - Labels: units edged like their Leaders
+- In the Labels view a unit has the same 1 mm edge in its army's colour all round as its Leader (Mark, 30 Dec 2026);
+  the unit's type sits just inside the top edge.
+
 0.0.83 (30 Dec 2026) - Match tie-breaks shared, Labels at GMT sizes, strength disc in Blocks and Figures, Help links
 - A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
   begins, and the Match window shows the same ones to both.
