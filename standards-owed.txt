@@ -1,0 +1,4 @@
+# Standards this game has not caught up with yet (core v0.163.0 register; tools/standards_check.py). Only shrinks.
+scenario.save
+scenario.new
+menus.core

@@ -44,8 +44,11 @@ def core_fallbacks(top='core'):
         src = open(f, encoding='utf-8').read()
         for m in PAIR.finditer(src):
             rest = src[m.start(2) - 1:]
-            mm = re.match(r'"((?:\\.|[^"\\])*)"(\s*\+\s*"((?:\\.|[^"\\])*)")*', rest)
-            v = json.loads('"' + ''.join(re.findall(r'"((?:\\.|[^"\\])*)"', mm.group(0))) + '"', strict=False)
+            # "a" + "b" + Settings.name() + "c": a joined Settings.name() reads "Preferences" (the text loader turns it
+            # into what this computer shows); without it, everything after it was dropped (Medieval, 30 Dec 2026)
+            mm = re.match(r'"((?:\\.|[^"\\])*)"(\s*\+\s*(?:"((?:\\.|[^"\\])*)"|(?:ccue\.setup\.)?Settings\.name\(\)))*', rest)
+            parts = re.findall(r'"((?:\\.|[^"\\])*)"|((?:ccue\.setup\.)?Settings\.name\(\))', mm.group(0))
+            v = json.loads('"' + ''.join(a if a else 'Preferences' for a, b in parts) + '"', strict=False)
             out.setdefault(m.group(1), v)
     return out
 

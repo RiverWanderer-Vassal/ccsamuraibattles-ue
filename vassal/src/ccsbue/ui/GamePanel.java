@@ -435,7 +435,6 @@ public final class GamePanel extends JPanel {
   String handMode() {
     Game g = c.game();
     if (handWin != null) return "WINDOW";
-    if (g != null && g.solo != null && g.solo.mode == Solo.Mode.CDG) return "COLUMN";   // the five slots, down the column
     String m = ViewOptions.handLayout();
     if (m.equals("AUTO")) return "COLUMN";
     return m;
@@ -1235,13 +1234,7 @@ public final class GamePanel extends JPanel {
     if (mine) switch (d.kind) {
       case PLAY_CARD:
         if (selectedCard != null && d.cards.contains(selectedCard)) button(I18n.t("ui.panel.playCard", I18n.card(selectedCard)), Role.GO, picture(CardFaces.image(selectedCard)), () -> { Card cd = selectedCard; selectedCard = null; selectedPos = -1; act(new Action(Action.Type.PLAY_CARD, cd.name())); });
-        else if (flashText == null && g.solo == null) promptText.setText(I18n.t("ui.panel.clickCard", dp));   // (solo: the Fate Die's own words stay)
-        break;
-      case SOLO_FLIP:   // CDG Solo System: the slots with a face-down card (a click on the card does the same)
-        for (String sl : d.options) button(I18n.t("ui.panel.soloFlipSlot", sl), Role.GO, () -> act(new Action(Action.Type.CHOOSE_CARD, sl)));
-        break;
-      case SOLO_KEEP:   // Power of Three: the card kept
-        for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.GO, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
+        else if (flashText == null) promptText.setText(I18n.t("ui.panel.clickCard", dp));
         break;
       case ORDER: {
         int n = 0; for (Piece p : g.pieces()) if ((p.ordered || p.detached) && p.side == d.side && !p.gone) n++;
@@ -1281,7 +1274,7 @@ public final class GamePanel extends JPanel {
         // solo: the side not on turn plays a First Strike it holds by chance (one roll per decision), if chosen
         boolean solo = c.canAct(Side.TOP) && c.canAct(Side.BOTTOM);
         boolean hideFs = false;
-        if (solo && g.solo == null && d.options.contains("FIRST_STRIKE") && ViewOptions.on(ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE)) {
+        if (solo && d.options.contains("FIRST_STRIKE") && ViewOptions.on(ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE)) {
           int key = g.historySize();
           if (fsRolledAt != key) { fsRolledAt = key; fsPlay = new java.util.Random().nextInt(2) == 0; }
           if (fsPlay) { flash(I18n.t("ui.panel.soloFirstStrike")); SwingUtilities.invokeLater(() -> act(new Action(Action.Type.RESPOND, "FIRST_STRIKE"))); return; }
@@ -1298,7 +1291,7 @@ public final class GamePanel extends JPanel {
         if (d.options.contains("SEPPUKU")) button(I18n.text().option("SEPPUKU"), Role.COSTLY, () -> act(new Action(Action.Type.LEADER_RETREAT, "SEPPUKU")));
         break;
       case CHOOSE: case END_CHOICE:
-        for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) ? Role.GO : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
+        for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) || "SEEN".equals(o) ? Role.GO : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
         break;
       case PREROLL:
         // the dice to roll on the button itself, Inspire's extra dice named (Mark 29 Dec 2026: the +1 die "should explicitly
@@ -1335,6 +1328,14 @@ public final class GamePanel extends JPanel {
         button(I18n.t("ui.panel.rollLeaderCheck"), Role.GO, () -> act(new Action(Action.Type.ROLL)));
         break;
       default:
+    }
+    if (d.kind == Kind.GAME_OVER && !c.isObserver()) {   // a tournament game: its result as the tournament's forum asks for it (core ccue.tournament, as Medieval)
+      String post = Tournaments.forumPost(g);
+      JButton[] cp = new JButton[1];
+      if (post != null) (cp[0] = button(I18n.t("ui.tourn.copyPost"), Role.OPTIONAL, () -> {
+        java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(post), null);
+        cp[0].setText(I18n.t("ui.tourn.copiedShort")); cp[0].setToolTipText(I18n.t("ui.tourn.copied"));
+      })).setToolTipText(I18n.t("ui.tourn.copyPostTip"));
     }
     donePrompt();
   }
@@ -1806,13 +1807,6 @@ public final class GamePanel extends JPanel {
           int i = hit(e.getPoint()); if (i < 0) return;
           if (d == null || !c.canAct(d.side)) return;
           Card cd = cards.get(i);
-          if (d.kind == Kind.SOLO_FLIP && d.side == handSide() && i < slotOf.size() && slotOf.get(i) >= 0) {   // CDG: turn up the clicked slot
-            String sl = String.valueOf(Solo.SLOTS.charAt(slotOf.get(i)));
-            if (d.options.contains(sl) && !upOf.get(i)) act(new Action(Action.Type.CHOOSE_CARD, sl));
-            return;
-          }
-          if (d.kind == Kind.SOLO_KEEP && d.side == handSide()) { if (d.cards.contains(cd)) act(new Action(Action.Type.CHOOSE_CARD, cd.name())); return; }
-          if (i < upOf.size() && !upOf.get(i)) return;   // a face-down card
           if (d.kind == Kind.PLAY_CARD && d.side == handSide()) {
             if (!d.cards.contains(cd)) { flash(I18n.t("ui.panel.cannotPlay", I18n.card(cd))); return; }
             selectedCard = null; selectedPos = -1; act(new Action(Action.Type.PLAY_CARD, cd.name()));   // one click plays it: a card is played only one way (core standard "Playing a card from the hand")
@@ -1881,7 +1875,6 @@ public final class GamePanel extends JPanel {
       List<Dragon> dh = g.dragonHand(s);
       Decision d = g.decision();
       boolean playable = d != null && d.kind == Kind.PLAY_CARD && d.side == s && c.canActOn(d);
-      if (g.solo != null && g.solo.mode == Solo.Mode.CDG && g.solo.display.get(s) != null) { paintDisplay(gr, g, s, d, playable); gr.dispose(); return; }
       if (handWin != null && SwingUtilities.getWindowAncestor(this) == handWin) { paintWindow(gr, g, s, h, d, playable); gr.dispose(); return; }
       if (horizontal) { paintRow(gr, g, s, h, d, playable); gr.dispose(); return; }
       // the hand sits at that side's edge of the battlefield: the side at the top from the top down, the side at the
@@ -1897,7 +1890,7 @@ public final class GamePanel extends JPanel {
       int tw = winR == null ? W - 8 : W - 8 - 20;
       drawShrunk(gr, I18n.side(g, s), 4, tw, headY + 15);
       gr.setFont(new Font("SansSerif", Font.PLAIN, 10));
-      drawShrunk(gr, g.solo != null ? I18n.t("ui.panel.po3Command", g.solo.level.get(s)) : I18n.t("ui.panel.handCount", h.size()), 4, tw, headY + 29);
+      drawShrunk(gr, I18n.t("ui.panel.handCount", h.size()), 4, tw, headY + 29);
       y += 42;
       // the Dragon cards take the far end of the column (a smaller stack)
       int nd = dh.size(), dch = CH * 3 / 4, dcw = CW * 3 / 4;
@@ -2057,63 +2050,6 @@ public final class GamePanel extends JPanel {
       gr.setFont(f);
     }
     void drawFitIn(Graphics2D gr, String t, int x, int w, int y) { wrapText(gr, t, x + 3, w - 6, y, true); }
-    /** CDG Solo System: the side's Card Display, slots A-E (a second card offset), the slots the Fate Die allows marked
-     *  in gold, face-down cards the player may turn ringed in gold; the Dragon cards face up beside it (the playsheet).
-     *  Down the column, or across when the hand lies across. */
-    void paintDisplay(Graphics2D gr, Game g, Side s, Decision d, boolean playable) {
-      Solo so = g.solo;
-      int W = getWidth(), H = getHeight();
-      boolean across = W > H * 1.3;
-      gr.setColor(board.sideColor(s)); gr.fillRoundRect(4, 6, across ? 120 : W - 8, 34, 8, 8);
-      gr.setColor(Color.WHITE); gr.setFont(new Font("SansSerif", Font.BOLD, 11));
-      drawShrunk(gr, I18n.side(g, s), 4, across ? 120 : W - 8, 21);
-      gr.setFont(new Font("SansSerif", Font.PLAIN, 10));
-      drawShrunk(gr, I18n.t("ui.panel.cdgCommand", so.level.get(s)), 4, across ? 120 : W - 8, 35);
-      List<Dragon> dh = g.dragonHand(s); int nd = dh.size();
-      // the slots' area, then the Dragon cards (face up, 3/4 size) beyond it
-      int ax = across ? 130 : 4, ay = across ? 6 : 46;
-      int aw = across ? W - ax - 4 : W - 8, ah = across ? H - 12 : H - ay - 6;
-      int dch, dcw;
-      if (across) { dch = Math.max(30, (ah - 16) * 3 / 4); dcw = dch * CW / CH; }
-      else { dcw = Math.min(aw - 8, CW * 3 / 4); dch = dcw * CH / CW; }
-      int dArea = nd == 0 ? 0 : across ? Math.min(aw / 3, dcw + (nd - 1) * Math.max(14, dcw / 2) + 12) : Math.min(ah / 3, 16 + dch + (nd - 1) * Math.max(10, dch / 3) + 8);
-      if (across) aw -= dArea; else ah -= dArea;
-      int slot = across ? aw / 5 : ah / 5;
-      double sc = across ? Math.min((slot - 16) / (double) CW, (ah - 14) / (double) CH) : Math.min((slot - 16) / (double) CH, (aw - 22) / (double) CW);
-      sc = Math.max(0.3, Math.min(sc, 2.5));
-      int cw = (int) (CW * sc), ch = (int) (CH * sc);
-      for (int i = 0; i < 5; i++) {
-        int bx = across ? ax + i * slot : ax, by = across ? ay : ay + i * slot;
-        boolean allowed = s == g.active() && so.allowed.contains(i) && d != null && d.kind == Kind.PLAY_CARD;
-        gr.setFont(new Font("SansSerif", Font.BOLD, 11));
-        gr.setColor(allowed ? GOLD : new Color(0xb8b2a0)); gr.drawString(String.valueOf(Solo.SLOTS.charAt(i)), bx + 2, by + 13);
-        List<Solo.Slotted> sl = so.display.get(s).get(i);
-        for (int j = 0; j < sl.size(); j++) {
-          Solo.Slotted sc0 = sl.get(j);
-          Rectangle r = new Rectangle(bx + 12 + j * 8, by + 2 + j * 10, cw, ch);
-          boolean hot = playable && sc0.up && d.cards.contains(sc0.card);
-          drawCard(gr, r, sc0.up ? CardFaces.image(sc0.card) : CardFaces.back(), hot, hot && sc0.card == selectedCard);
-          if (playable && sc0.up && !hot) { gr.setColor(new Color(0, 0, 0, 110)); gr.fillRoundRect(r.x, r.y, cw, ch, 7, 7); }
-          if (d != null && d.kind == Kind.SOLO_FLIP && d.side == s && !sc0.up) { gr.setColor(GOLD); gr.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 5, 4 }, 0)); gr.drawRoundRect(r.x, r.y, cw, ch, 7, 7); gr.setStroke(new BasicStroke(1f)); }
-          rects.add(r); cards.add(sc0.card); handPos.add(rects.size() - 1); slotOf.add(i); upOf.add(sc0.up);
-        }
-      }
-      if (nd > 0) {
-        int dx = across ? ax + aw + 4 : 4, dy = across ? 6 : ay + ah + 4, dw = across ? dArea - 4 : W - 8, dhh = across ? H - 12 : dArea - 4;
-        gr.setColor(new Color(0x5a2a22)); gr.fillRoundRect(dx, dy, dw, dhh, 8, 8);
-        gr.setColor(Color.WHITE); gr.setFont(new Font("SansSerif", Font.BOLD, 10)); drawFitIn(gr, I18n.t("ui.panel.dragonHand", nd), dx, dw, dy + 11);
-        int step = nd <= 1 ? 0 : across ? Math.max(10, Math.min(dcw + GAP, (dw - 8 - dcw) / (nd - 1))) : Math.max(10, Math.min(dch + GAP, (dhh - 20 - dch) / (nd - 1)));
-        for (int k = 0; k < nd; k++) {
-          Rectangle r = across ? new Rectangle(dx + 4 + k * step, dy + 14, dcw, dch) : new Rectangle((W - dcw) / 2, dy + 14 + k * step, dcw, dch);
-          BufferedImage im = CardFaces.image(dh.get(k));
-          gr.setColor(new Color(0, 0, 0, 90)); gr.fillRoundRect(r.x + 2, r.y + 2, r.width, r.height, 6, 6);
-          if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
-          boolean hot = d != null && d.side == s && c.canAct(s) && (d.options.contains(dh.get(k).name()) || d.options.contains("DRAGON:" + dh.get(k).name()));
-          if (hot) { gr.setColor(GOLD); gr.setStroke(new BasicStroke(2.5f)); gr.drawRoundRect(r.x, r.y, r.width, r.height, 6, 6); gr.setStroke(new BasicStroke(1f)); }
-          drects.add(r); dcards.add(dh.get(k));
-        }
-      }
-    }
     void drawCard(Graphics2D gr, Rectangle r, BufferedImage im, boolean hot, boolean sel) {
       gr.setColor(new Color(0, 0, 0, 90)); gr.fillRoundRect(r.x + 3, r.y + 3, r.width, r.height, 7, 7);
       if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
@@ -2184,9 +2120,6 @@ public final class GamePanel extends JPanel {
     if (!(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))) return true;   // not solo: your own hand
     if (ViewOptions.on(ViewOptions.Opt.SOLO_SHOW_HANDS)) return true;
     Decision d = g.decision();
-    if (g.solo != null && g.solo.mode == Solo.Mode.PO3 && cd != null && !Boolean.TRUE.equals(g.solo.seen.get(s)) && g.solo.kept.get(s) != cd)   // Power of Three: cards drawn stay unseen until the side's turn
-      return cd == Card.FIRST_STRIKE && d != null && d.side == s && d.kind == Kind.RESPOND && d.options.contains("FIRST_STRIKE");
-    if (g.solo != null && g.solo.mode == Solo.Mode.CDG && cd == null) return true;   // CDG: Dragon cards lie face up beside the display
     if (d != null && d.side == s && d.kind != Kind.RESPOND) return true;
     if (g.active() == s && (d == null || d.side == null || d.side == s)) return true;
     return cd == Card.FIRST_STRIKE && d != null && d.side == s && d.options.contains("FIRST_STRIKE");
