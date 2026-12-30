@@ -185,6 +185,27 @@ public final class PieceSizes {
     g.setStroke(old); g.setColor(oc);
   }
 
+  /** The strength's disc (mm): Napoleonics' small black disc with its white number, the standard in every view and
+   *  game, on the board and on the edge (Mark, 30 Dec 2026: "let's make the existing small number icon standard"). */
+  public static final double STRENGTH_MM = 7.5;
+  /** The disc's clearance inside a label's or One block's picture corner (mm). */
+  public static final double STRENGTH_GAP_MM = 0.6;
+  /** The strength on a piece whose face (its picture) ends at cornerX, cornerY (its lower right corner), in board units. */
+  public static void strengthBadge(Graphics2D g, int n, double cornerX, double cornerY, double unitsPerMm) {
+    double d = STRENGTH_MM * unitsPerMm;
+    strengthDisc(g, String.valueOf(n), cornerX - 0.33 * d, cornerY - 0.5 * d, d);
+  }
+  /** The small black disc of diameter d centred at cx, cy, its number white and bold. */
+  public static void strengthDisc(Graphics2D g0, String t, double cx, double cy, double d) {
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setColor(new Color(0, 0, 0, 170)); g.fill(new java.awt.geom.Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    g.setFont(new Font("SansSerif", Font.BOLD, Math.max(6, (int) Math.round(d * 2 / 3))));
+    FontMetrics fm = g.getFontMetrics(); g.setColor(Color.WHITE);
+    g.drawString(t, (float) (cx - fm.stringWidth(t) / 2.0), (float) (cy + (fm.getAscent() - fm.getDescent()) / 2.0));
+    g.dispose();
+  }
   /** Medieval's strength numeral (0.0.70): black, bold, a white edge, centred on its place at the face's lower right
    *  ({@link #numeralAt}); faceH = the face's height in board units. */
   public static void numeral(Graphics2D g0, int n, double faceCx, double faceCy, double faceW, double faceH) {
@@ -207,12 +228,19 @@ public final class PieceSizes {
     g.setColor(new Color(10, 10, 10)); g.fill(sh);
     g.dispose();
   }
-  /** The numeral on a sticker whose picture (inside any frame drawn into its art) is at picX, picY, picW, picH: at the
-   *  same distance from the picture's lower right corner in every game (Mark 16:48), as on Ancients' framed stickers.
-   *  faceH = the height of the face it stands on (the label in Labels, the block in One block); onBlock = One block. */
+  /** The strength on a sticker whose picture (inside any frame drawn into its art) is at picX, picY, picW, picH: the
+   *  small black disc ({@link #STRENGTH_MM}), {@link #STRENGTH_GAP_MM} inside the picture's lower right corner, the
+   *  same in every game (Mark, 30 Dec 2026: "let's make the existing small number icon standard"). */
+  public static void strengthOn(Graphics2D g, int n, double picX, double picY, double picW, double picH, double unitsPerMm) {
+    double d = STRENGTH_MM * unitsPerMm, gap = STRENGTH_GAP_MM * unitsPerMm;
+    strengthDisc(g, String.valueOf(n), picX + picW - gap - d / 2, picY + picH - gap - d / 2, d);
+  }
+  /** Before v0.196.0 Medieval's numeral; now the small black disc, sized from the face (a mounted unit's 21 mm). Games
+   *  call {@link #strengthOn} with their units per mm. */
+  @Deprecated
   public static void numeralOn(Graphics2D g, int n, double picX, double picY, double picW, double picH, double faceH, boolean onBlock) {
-    double gap = faceH * (onBlock ? 0.071 : 0.133);
-    numeralCentred(g, n, picX + picW - gap, picY + picH - gap - faceH * 0.01, faceH * 0.30);
+    double upm = faceH / Kind.MOUNTED.hMm;
+    strengthOn(g, n, picX, picY, picW, picH, upm);
   }
   /** The numeral's centre: at the lower right of the face. */
   public static Point2D numeralAt(double faceCx, double faceCy, double faceW, double faceH) {
