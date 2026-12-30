@@ -2176,6 +2176,8 @@
  "ui.privacy.useHead": "Jak są wykorzystywane",
  "ui.privacy.why": "Gry turowe są przechowywane na naszym serwerze, z nazwami graczy i ruchami, do 60 dni po ostatnim ruchu. Aby w nie grać, logujesz się przez Discord, a serwer przechowuje twoją nazwę Discord i numer konta, aby wiedzieć, które miejsca są twoje, i wysyłać ci powiadomienia o grze; zapomina je, jeśli przez rok nie korzystasz z gier turowych. Powiadomienia przychodzą jako wiadomość na Discordzie albo na kanale gry na naszym serwerze Discord, gdzie jego członkowie widzą nazwy graczy, bitwę i czyja jest kolej. Kanał zamyka się 48 godzin po końcu gry. Twój status na Discordzie może też pokazywać grę i bitwę, w którą grasz. Moduł przekazuje go aplikacji Discord na twoim komputerze, nie naszemu serwerowi, a Discord pokazuje go innym, chyba że ukryjesz go w ustawieniach Discorda.",
  "ui.privacy.whyHead": "Gry turowe i Discord",
+ "ui.privacy.site": "Gdy gra się kończy, moduł odczytuje publiczną stronę tej bitwy w serwisie commandsandcolors.net (którego nie prowadzimy), aby pokazać jej wyniki i sprawdzić, czy twoja gra jest już zapisana, a w przypadku turnieju, na który się zapisałeś, odczytuje stronę zapisów, aby znaleźć twój kod; nic o tobie ani o twojej grze nie jest wysyłane, ale jak każda strona internetowa serwis widzi twój adres internetowy.",
+ "ui.privacy.siteHead": "commandsandcolors.net",
  "ui.redo.keys": "Ctrl+Y lub Page Down",
  "ui.redo.keysMac": "Cmd+Shift+Z lub Page Down",
  "ui.redo.many": "Przywraca cofnięte kroki ({0}) po jednym, dokładnie tak, jak zostały zagrane.",

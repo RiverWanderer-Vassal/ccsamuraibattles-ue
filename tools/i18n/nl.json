@@ -2176,6 +2176,8 @@
  "ui.privacy.useHead": "Hoe het wordt gebruikt",
  "ui.privacy.why": "Beurtspellen worden op onze server bewaard, met de namen van de spelers en de zetten, tot 60 dagen na de laatste zet. Je meldt je aan met Discord om ze te spelen, en de server bewaart je Discord-naam en accountnummer zodat hij weet welke plaatsen van jou zijn en je spelberichten kan sturen; hij vergeet ze als je een jaar lang geen beurtspellen gebruikt. Berichten komen via een Discord-bericht, of in een spelkanaal op onze Discord-server waar de leden de namen van de spelers, de veldslag en wie aan de beurt is kunnen zien. Het kanaal sluit 48 uur na het einde van het spel. Je Discord-status kan ook het spel en de veldslag tonen die je speelt. De module geeft dat door aan de Discord-app op je eigen computer, niet aan onze server, en Discord toont het aan anderen tenzij je het verbergt in de instellingen van Discord.",
  "ui.privacy.whyHead": "Beurtspellen en Discord",
+ "ui.privacy.site": "Als een spel afloopt, leest de module de openbare pagina van die slag op commandsandcolors.net (een site die wij niet beheren) om de resultaten te tonen en te zien of je spel er al is vastgelegd, en voor een toernooi waarvoor je je hebt aangemeld leest hij de aanmeldpagina om je code te vinden; er wordt niets over jou of je spel verstuurd, maar zoals elke website ziet de site je internetadres.",
+ "ui.privacy.siteHead": "commandsandcolors.net",
  "ui.redo.keys": "Ctrl+Y of Page Down",
  "ui.redo.keysMac": "Cmd+Shift+Z of Page Down",
  "ui.redo.many": "Zet de stappen die je terugnam ({0}) één voor één terug, precies zoals ze gespeeld werden.",

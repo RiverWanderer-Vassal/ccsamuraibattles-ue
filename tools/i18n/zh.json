@@ -2176,6 +2176,8 @@
  "ui.privacy.useHead": "如何使用",
  "ui.privacy.why": "回合制游戏连同玩家名字和走法保存在我们的服务器上，直到最后一步之后 60 天。你需要用 Discord 登录才能玩，服务器会保存你的 Discord 名称和账户编号，以便识别你的座位并向你发送游戏通知；如果你一年没有使用回合制游戏，就会将其删除。通知通过 Discord 消息发送，或发在我们 Discord 服务器上的游戏频道中，其成员可以看到玩家名字、战役以及轮到谁。游戏结束 48 小时后频道关闭。你的 Discord 状态也可能显示你正在玩的游戏和战役。模块会把它告诉你自己电脑上的 Discord 应用，而不是我们的服务器；除非你在 Discord 设置中隐藏，Discord 会向他人显示。",
  "ui.privacy.whyHead": "回合制游戏与 Discord",
+ "ui.privacy.site": "一局游戏结束时，模块会读取该战役在 commandsandcolors.net（并非由我们运营的网站）上的公开页面，以显示其结果并查看你的这局游戏是否已登记；对于你已报名的锦标赛，它会读取报名页面以找到你的代码。不会发送任何关于你或你游戏的信息，但与任何网站一样，该网站能看到你的网络地址。",
+ "ui.privacy.siteHead": "commandsandcolors.net",
  "ui.redo.keys": "Ctrl+Y 或 Page Down",
  "ui.redo.keysMac": "Cmd+Shift+Z 或 Page Down",
  "ui.redo.many": "逐步按原样恢复你撤销的步骤（{0} 步）。",
