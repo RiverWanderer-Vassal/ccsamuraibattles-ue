@@ -52,7 +52,75 @@ final class GameFlow {
     @Override public boolean tie(Tie t) { return ViewOptions.on(opt(t)); }
     @Override public void setTie(Tie t, boolean on) { ViewOptions.set(opt(t), on); }
     @Override public boolean busy() { return m.panel != null && m.panel.board().busy(); }
+    // ---- Log result on commandsandcolors.net and the lead-in (core v0.177.0; Mark, 30 Dec 2026: "go with this")
+    @Override public boolean sitePages() { return true; }
+    @Override public String scenarioPage() { return m.game == null ? null : ccsbue.ui.Scenarios.link(m.game.scenario.code); }
+    @Override public java.time.LocalDate endDate() { return ccue.results.GameEnd.live(0).date(); }
+    @Override public String botName() { return m.computerGame() ? "Varrobot" : null; }
+    @Override public double[] dieChances(int side) { return m.game == null ? null : GameFlow.dieChances(m.game, side == 0 ? Side.TOP : Side.BOTTOM); }
+    @Override public int worstDeficit(int side) { return m.game == null ? -1 : GameFlow.worstDeficit(m.game, side == 0 ? Side.TOP : Side.BOTTOM); }
+    @Override public ccue.ui.GameOver.Finish finish() { return m.game == null ? null : GameFlow.finish(m.game); }
+    @Override public String gameKey() { return m.game == null || m.game.historySize() == 0 ? "" : m.game.encodedHistory().get(0); }
   });
+
+  /** Each die side s threw for hits, as its chance of a hit (the faces that could hit, as the rules decided for that
+   *  roll, over the die's six); Leader checks and other rolls not for hits left out. */
+  static double[] dieChances(Game g, Side s) {
+    List<Double> l = new ArrayList<>();
+    for (Game.Roll x : g.rolls()) {
+      if (x.side != s || x.hits < 0 || x.hitFaces == null || x.faces.isEmpty()) continue;
+      double c = x.hitFaces.size() / 6.0;
+      for (int i = 0; i < x.faces.size(); i++) l.add(c);
+    }
+    double[] out = new double[l.size()]; for (int i = 0; i < out.length; i++) out[i] = l.get(i);
+    return out;
+  }
+  /** The most Victory Banners side s was behind at any point (banners only ever rise in Samurai Battles). */
+  static int worstDeficit(Game g, Side s) {
+    int mine = 0, theirs = 0, worst = 0;
+    for (Msg x : g.logMsgs()) {
+      if (!"log.banner".equals(x.key) || x.args.length < 2 || !(x.args[0] instanceof Side) || !(x.args[1] instanceof Number)) continue;
+      if (x.args[0] == s) mine = ((Number) x.args[1]).intValue(); else theirs = ((Number) x.args[1]).intValue();
+      worst = Math.max(worst, theirs - mine);
+    }
+    return worst;
+  }
+  /** How the winner's last banner came, read from the final turn: several banners in that turn, a Leader lost, a unit
+   *  that could not retreat, one already down to its last block, or a place held. Units by their formal names with
+   *  their clan, as the battle log names them ("a Takeda Ashigaru Infantry Bowmen unit"). */
+  static ccue.ui.GameOver.Finish finish(Game g) {
+    if (g.phase() != Game.Phase.OVER || g.winner() == null || g.isDraw()) return null;
+    Side w = g.winner();
+    List<Msg> bl = g.bannerLog(w); List<int[]> info = g.bannerInfo(w);
+    if (bl.isEmpty() || info.size() != bl.size()) return null;
+    int lastTurn = info.get(info.size() - 1)[0], inLast = 0;
+    for (int[] i : info) if (i[0] == lastTurn) inLast++;
+    if (inLast >= 2) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.STORM); f.banners = inLast; return f; }
+    Msg why = bl.get(bl.size() - 1);
+    if ("banner.piece".equals(why.key) && why.args.length > 0 && why.args[0] instanceof Msg.P) {
+      ccsbue.engine.Piece p = g.piece(((Msg.P) why.args[0]).id);
+      String name = I18n.r(g, Msg.of("banner.piece", why.args[0]));
+      if (p.isLeader()) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.LEADER); f.unit = name; return f; }
+      String formal = I18n.side(g, p.side) + " " + I18n.text().kind(p.kind);   // "Takeda Ashigaru Infantry Bowmen"
+      String a = I18n.t(formal.matches("(?i)^[aeiou].*") ? "ui.flow.lead.unitAn" : "ui.flow.lead.unit", formal);
+      // a retreat it could not complete, in its last log lines
+      List<Msg> lm = g.logMsgs(); boolean blocked = false;
+      for (int i = lm.size() - 1, n = 0; i >= 0 && n < 12; i--, n++) {
+        Msg x = lm.get(i);
+        if ("log.retreatBlocked".equals(x.key) && x.args.length > 0 && x.args[0] instanceof Msg.P && ((Msg.P) x.args[0]).id == p.id) { blocked = true; break; }
+      }
+      if (blocked) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.NO_RETREAT); f.unit = a; return f; }
+      if (g.strengthBeforeLoss(p.id) == 1) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.PICKED_OFF); f.unit = a; return f; }
+      return new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OTHER);
+    }
+    if ("banner.objective".equals(why.key) || "banner.tent".equals(why.key) || "banner.capture".equals(why.key)) {
+      ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OBJECTIVE);
+      f.place = why.args.length > 0 ? I18n.r(g, Msg.of("banner.piece", why.args[0])) : null;
+      if ("banner.tent".equals(why.key)) f.place = I18n.r(g, why);
+      return f.place == null || f.place.isEmpty() ? new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OTHER) : f;
+    }
+    return new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OTHER);
+  }
 
   // ---------------------------------------------------------------- game over
 

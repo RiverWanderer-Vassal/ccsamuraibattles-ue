@@ -59,8 +59,9 @@ public final class BattleNotes {
   static String esc(String s) { return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"); }
   /** commandsandcolors.net scenario page (by the scenario's code), or null. */
   public static String scenarioUrl(Scenario sc) {
-    if (sc.code.isEmpty() || !sc.code.matches("[0-9]{3}")) return null;
-    String u = Scenarios.link(sc.code);
+    if (sc.code.isEmpty()) return null;
+    String u = Scenarios.link(sc.code);   // every GMT battle has its page (links.tsv); the old test for three digits matched none of them
+    if (u == null && !sc.code.matches("G[0-9]+")) return null;   // one of the player's own scenarios
     return u != null ? u : "https://www.commandsandcolors.net/samuraibattles/maps.html";
   }
   static JEditorPane pane(Scenario sc, Game g) {

@@ -1077,8 +1077,6 @@ public final class GamePanel extends JPanel {
   // ---- fixed buttons (core FixedButtons, v0.173.0): a dialogue's answers keep their places from one press to the next
   /** A tour's places, set by the tour for this step (id, then every label it can take), or null for the game's questions. */
   String[][] fixedPlan;
-  /** The run of questions now: its name, its places in order (the way on last) and every label each has shown. */
-  String runName; int runGen; final List<String> runIds = new ArrayList<>(); final Map<String, java.util.LinkedHashSet<String>> runLabels = new HashMap<>();
   /** The place this button takes (a tour's, an end button's), else its words with any number as #. */
   static String placeId(JButton b) {
     Object id = b.getClientProperty(PLACE_ID);
@@ -1086,7 +1084,7 @@ public final class GamePanel extends JPanel {
   }
   static final String PLACE_ID = "ccsbue.place", PLACE_LABELS = "ccsbue.placeLabels";
   /** Marks a button's place (and every label it can take there). */
-  static JButton at(JButton b, String id, String... labels) { b.putClientProperty(PLACE_ID, id); if (labels.length > 0) b.putClientProperty(PLACE_LABELS, labels); return b; }
+  static JButton at(JButton b, String id, String... labels) { b.putClientProperty(PLACE_ID, id); b.putClientProperty(ccue.ui.FixedButtons.ID, id); if (labels.length > 0) b.putClientProperty(PLACE_LABELS, labels); return b; }
   /** The labels a button can take in its place: its own, those it was marked with, and its words with each number as 88
    *  (the widest count), so a count going up never widens the place. */
   static List<String> labelsOf(JButton b) {
@@ -1100,7 +1098,7 @@ public final class GamePanel extends JPanel {
    *  words as the way on (green, a size larger) need a few pixels more. */
   static List<String> roomy(String... ls) {
     List<String> out = new ArrayList<>();
-    for (String l : ls) { out.add(l); out.add(l + "\u2002".repeat(1 + l.length() / 12)); }
+    for (String l : ls) out.add(l);   // core measures every role's look (v0.178.1)
     return out;
   }
   /** The dialogue this step belongs to: a run of questions of one kind, for one side, asked of this player or not. */
@@ -1115,40 +1113,27 @@ public final class GamePanel extends JPanel {
   void placeAnswers() {
     promptRow.remove(fixed); promptRow.add(fixed, answersLeft ? BorderLayout.WEST : BorderLayout.EAST);
     List<JButton> way = new ArrayList<>(PromptKit.ordered(pending)); Collections.reverse(way);   // Optional first ... the way on last, at the end
+    lastWay = way;
     if (fixedPlan != null) {
       fixed.begin("tour", answersLeft);
       for (String[] pl : fixedPlan) fixed.place(pl[0], roomy(Arrays.copyOfRange(pl, 1, pl.length)).toArray(new String[0]));
       for (JButton b : way) fixed.put(placeId(b), b);
-      fixed.done(); fixedPlan = null; runName = null; return;
+      fixed.done(); fixedPlan = null; return;
     }
-    String name = dialogueName();
-    List<String> ids = new ArrayList<>(); for (JButton b : way) ids.add(placeId(b));
-    boolean same = name.equals(runName);
-    if (!same) { runIds.clear(); runLabels.clear(); }
-    boolean grew = !runIds.containsAll(ids);
-    if (grew) {   // a button new to this run: into the order beside its neighbours of this step
-      for (int i = 0; i < ids.size(); i++) {
-        String id = ids.get(i); if (runIds.contains(id)) continue;
-        int at = runIds.size();
-        for (int j = i + 1; j < ids.size(); j++) { int k = runIds.indexOf(ids.get(j)); if (k >= 0) { at = k; break; } }
-        runIds.add(at, id);
-      }
+    // the game's questions: a run of one kind, each answer's place by its words without counts (core
+    // FixedButtons.answers, v0.176.0); by role where the words change with a count (flags: "1 flag", "2 flags")
+    Game g = c.game(); Decision d = g == null ? null : g.decision();
+    boolean plural = d != null && d.kind == Kind.IGNORE_FLAGS;
+    String run = dialogueName();
+    if (!run.equals(fixed.dialogue()) || runLeft != answersLeft) {   // a new run: every label its answers can take, from its first step
+      fixed.begin(run, answersLeft); runLeft = answersLeft;
+      if (!plural) for (JButton b : way) fixed.reserve(ccue.ui.FixedButtons.countless(b), labelsOf(b).toArray(new String[0]));
     }
-    boolean wider = false;   // new words that do not fit their place: laid out once more, wider
-    Map<String, Rectangle> now = fixed.places();
-    for (JButton b : way) {
-      boolean added = false;
-      for (String l : labelsOf(b)) added |= runLabels.computeIfAbsent(placeId(b), k -> new java.util.LinkedHashSet<>()).add(l);
-      Rectangle r = now.get(placeId(b));
-      if (added && same && !grew && (r == null || b.getPreferredSize().width > r.width)) wider = true;
-    }
-    if (!same || grew || wider) runGen++;
-    runName = name;
-    fixed.begin(name + "#" + runGen, answersLeft);
-    for (String id : runIds) fixed.place(id, runLabels.containsKey(id) ? runLabels.get(id).toArray(new String[0]) : new String[0]);
-    for (JButton b : way) fixed.put(placeId(b), b);
-    fixed.done();
+    fixed.answers(run, answersLeft, way, plural ? ccue.ui.FixedButtons.byRole() : null).done();
   }
+  /** This step's answers, right-handed (the way on last): the bubble beside the unit takes them from here. */
+  List<JButton> lastWay = new ArrayList<>();
+  boolean runLeft;
   /** Left-handed (core standard "Answer buttons on the left or right", from CCN): the answers first in the strip, the
    *  way on first. A module setting; right by default. */
   static volatile boolean answersLeft;
@@ -1165,20 +1150,21 @@ public final class GamePanel extends JPanel {
   Board.Hex bubbleHex;
   /** Moves this decision's buttons from the strip into the bubble beside its unit, or puts the bubble away. */
   void bubbleUpdate() {
-    for (Component x : bubble.getComponents()) bubble.remove(x);
-    ccue.ui.ChoiceBubble.hide(bubble); bubbleHex = null;
     Game g = c.game(); Decision d = g == null ? null : g.decision();
-    if (!ViewOptions.on(ViewOptions.Opt.CHOICE_BUBBLE) || d == null || d.side == null || !c.canAct(d.side) || !BUBBLE_KINDS.contains(d.kind) || tourStep >= 0) return;
+    if (!ViewOptions.on(ViewOptions.Opt.CHOICE_BUBBLE) || d == null || d.side == null || !c.canAct(d.side) || !BUBBLE_KINDS.contains(d.kind) || tourStep >= 0) { noBubble(); return; }
     Board.Hex h = null;
     for (Integer id : d.pieces) { Piece p = g.piece(id); if (p != null && !p.gone && p.hex != null) { h = p.hex; break; } }
     if (h == null) { Object[] bp = g.battleNow(); if (bp != null && bp[2] != null) h = (Board.Hex) bp[2]; }
-    if (h == null) return;
-    JPanel buttons = new JPanel();   // the strip's buttons only: the sentence stays
-    for (Component x : fixed.getComponents()) if (x instanceof JButton && x.isEnabled() && !String.valueOf(x.getName()).startsWith("fixed:")) { fixed.remove(x); buttons.add(x); }
-    if (!ccue.ui.ChoiceBubble.show(buttons, bubble, board)) return;
+    if (h == null) { noBubble(); return; }
+    // the strip's answers into the bubble, in places held while the run is about this unit (core ChoiceBubble.Held,
+    // v0.174.0): the same side of the unit, never smaller; the sentence stays in the strip
+    if (!held.show(d.kind.name(), h, answersLeft, lastWay, bubble, board)) { noBubble(); return; }
+    fixed.revalidate(); fixed.repaint();
     bubbleHex = h;
     positionBubble();
   }
+  final ccue.ui.ChoiceBubble.Held held = new ccue.ui.ChoiceBubble.Held();
+  void noBubble() { ccue.ui.ChoiceBubble.hide(bubble); held.end(); bubbleHex = null; }
   /** Beside the unit, clear of the battle, inside the battlefield; after each paint, so it follows a zoom or a pan. */
   void positionBubble() {
     if (bubbleHex == null || bubble.getParent() != board) return;
@@ -1189,7 +1175,7 @@ public final class GamePanel extends JPanel {
     Object[] bp = c.game() == null ? null : c.game().battleNow();
     if (bp != null) { Piece at = c.game().piece((Integer) bp[0]); for (Board.Hex hx : new Board.Hex[] { at == null ? null : at.hex, (Board.Hex) bp[2] }) if (hx != null) {
       java.awt.geom.Point2D q = board.centre(hx); keep.add(board.toScreen(q.getX(), q.getY())); } }
-    Rectangle r = ccue.ui.ChoiceBubble.place(ps, sc0.getX(), sc0.getY(), rr, keep, board.getWidth(), board.getHeight());
+    Rectangle r = held.place(ps, sc0.getX(), sc0.getY(), rr, keep, board.getWidth(), board.getHeight());
     if (!r.equals(bubble.getBounds())) { bubble.setBounds(r); bubble.validate(); }
   }
   /** A FlowLayout whose preferred height counts the rows it wraps into, so buttons that go below the sentence show. */
@@ -1593,7 +1579,9 @@ public final class GamePanel extends JPanel {
     boolean unitsLeft = left != 0;
     String label = unitsLeft && left > 0 && leftKey != null ? I18n.t("ui.panel.endLeft", s, I18n.t(leftKey, left)) : s;
     JButton b = button(label, unitsLeft ? Role.COSTLY : Role.GO, r);
-    at(b, "end:" + s.replaceAll("\\d+", "#"), s, leftKey != null ? I18n.t("ui.panel.endLeft", s, I18n.t(leftKey, 88)) : s);   // one place, with or without the count
+    // one place, with or without the count; room for the red stop sign that comes and goes with it
+    String wide = leftKey != null ? I18n.t("ui.panel.endLeft", s, I18n.t(leftKey, 88)) : s;
+    at(b, "end:" + s.replaceAll("\\d+", "#"), s, wide);
     PromptKit.setRole(b, unitsLeft ? Role.COSTLY : Role.GO, !unitsLeft);
     if (unitsLeft) { b.setIcon(ccue.ui.EndTurnCue.icon(true, b.getFont().getSize())); b.setForeground(ccue.ui.EndTurnCue.WAIT_TEXT); }
     return b;

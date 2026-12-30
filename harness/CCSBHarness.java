@@ -548,6 +548,18 @@ public class CCSBHarness {
     }
     log.println("FIXED game: " + steps + " steps, " + kept + " in the same dialogue as the step before, " + moves + " moves " + bad + ", laid out afresh within one kind " + relaid + " times");
     ok &= moves == 0;
+    List<String> drift = ccue.ui.FixedButtons.drift();
+    log.println("FIXED drift (core watch): " + drift.size() + (drift.isEmpty() ? "" : " " + drift.subList(0, Math.min(5, drift.size()))));
+    ok &= drift.isEmpty();
+    if (Boolean.getBoolean("overCheck")) {   // play on to the end: the game-over window's Log result button and lead-in (core v0.177.0)
+      for (int i = 0; i < 20000 && m.game().phase() != Game.Phase.OVER; i++) SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
+      for (int i = 0; i < 40; i++) { idle(); Thread.sleep(500); if (findButton("Log result") != null) break; }
+      JButton lr = findButton("Log result");
+      String lead = "";
+      if (lr != null) { Window w = SwingUtilities.getWindowAncestor(lr); StringBuilder sb2 = new StringBuilder(); texts(w, sb2); lead = sb2.toString(); BufferedImage im = new BufferedImage(w.getWidth(), w.getHeight(), BufferedImage.TYPE_INT_RGB); SwingUtilities.invokeAndWait(() -> { Graphics2D g2 = im.createGraphics(); w.paint(g2); g2.dispose(); }); javax.imageio.ImageIO.write(im, "png", new File(out + "/f_over.png")); }
+      log.println("OVER phase " + m.game().phase() + " | Log result " + (lr == null ? "none" : (lr.isEnabled() ? "on" : "greyed") + " tip " + lr.getToolTipText()) + " | " + lead.replaceAll("\\s+", " "));
+      ok &= lr != null;
+    }
     log.println(ok ? "RESULT OK fixed (" + pages + " browser tour pages)" : "RESULT FAIL fixed");
   }
   /** -DmapCheck: the browser's map switches (core MapButtons) and the Game pieces list (core PiecesList). */
@@ -736,6 +748,19 @@ public class CCSBHarness {
     log.println("BUBBLE decision " + (m.game().decision() == null ? null : m.game().decision().kind) + " on board " + bub[0]);
     log.println("RESULT EDGE " + (won > 0 && n[0] >= won ? "OK" : "FAIL"));
     Runtime.getRuntime().halt(0);
+  }
+  static JButton findButton(String start) {
+    for (Window w : Window.getWindows()) if (w.isShowing()) { JButton b = findButton(w, start); if (b != null) return b; }
+    return null;
+  }
+  static JButton findButton(Container c, String start) {
+    for (Component x : c.getComponents()) { if (x instanceof JButton && String.valueOf(ccue.ui.PromptKit.text((JButton) x)).startsWith(start)) return (JButton) x;
+      if (x instanceof Container) { JButton f = findButton((Container) x, start); if (f != null) return f; } }
+    return null;
+  }
+  static void texts(Container c, StringBuilder sb) {
+    for (Component x : c.getComponents()) { if (x instanceof JLabel) sb.append(((JLabel) x).getText()).append(" | "); else if (x instanceof javax.swing.text.JTextComponent) sb.append(((javax.swing.text.JTextComponent) x).getText()).append(" | ");
+      if (x instanceof Container) texts((Container) x, sb); }
   }
   static Component find(Container c, Class<?> k) { for (Component x : c.getComponents()) { if (k.isInstance(x)) return x; if (x instanceof Container) { Component f = find((Container) x, k); if (f != null) return f; } } return null; }
 
