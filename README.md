@@ -1,4 +1,4 @@
-# Commands & Colors: Samurai Battles Ultimate Edition
+# Commands & Colors: Samurai Battles - Ultimate Edition for Vassal
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 

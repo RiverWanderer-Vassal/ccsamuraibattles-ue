@@ -1,4 +1,4 @@
-Commands & Colors: Samurai Battles Ultimate Edition (CCSB UE) - credits (licence terms: LICENSE.txt)
+Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE) - credits (licence terms: LICENSE.txt)
 
 - Commands & Colors: Samurai Battles is designed by Richard Borg and published by GMT Games, LLC (c) 2020 GMT Games.
   The game's art (board, terrain tiles, block stickers, Command and Dragon cards, charts) is GMT Games' and is used under

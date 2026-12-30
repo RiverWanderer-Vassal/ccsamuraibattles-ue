@@ -29,7 +29,7 @@ public final class BattleReport {
     b.append("# ").append(sc.name).append(sc.date.isEmpty() ? "" : " (" + sc.date + ")").append(": ")
         .append(winner == null ? (g.phase() == Game.Phase.OVER ? "a draw" : "not finished") : winner + " wins")
         .append(' ').append(f.banners[0]).append('–').append(f.banners[1]).append("\n\n");
-    b.append("*Commands & Colors: Samurai Battles Ultimate Edition ").append(version).append(", scenario ").append(sc.code)
+    b.append("*Commands & Colors: Samurai Battles - Ultimate Edition for Vassal ").append(version).append(", scenario ").append(sc.code)
         .append(day == null ? "" : ", played " + day).append(".*\n\n");
     if (picture != null) b.append("![The battlefield at the end](").append(picture.replace(" ", "%20")).append(")\n\n");
     b.append("**").append(side[0]).append("**").append(who(players, 0)).append(": ").append(f.banners[0]).append(" banners. ")

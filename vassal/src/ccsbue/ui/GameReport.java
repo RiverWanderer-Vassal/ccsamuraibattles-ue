@@ -87,7 +87,7 @@ public final class GameReport {
     if (more) story(g1, full, dir, page, done, steps);
     StringBuilder logs = new StringBuilder(); for (One o : games) logs.append(logs.length() == 0 ? "" : ", ").append(o.log.getName());
     page.append("<p class='logs'>").append(esc(t("ui.greport.logs", logs.toString()))).append("</p>");
-    page.append("<p class='credit'>").append(esc("Commands & Colors: Samurai Battles Ultimate Edition for Vassal" + (System.getProperty("version") == null ? "" : " " + System.getProperty("version")))).append("</p></main></body></html>");
+    page.append("<p class='credit'>").append(esc("Commands & Colors: Samurai Battles - Ultimate Edition for Vassal" + (System.getProperty("version") == null ? "" : " " + System.getProperty("version")))).append("</p></main></body></html>");
     File t = new File(dir, TXT), h = new File(dir, HTML);
     Files.write(t.toPath(), txt.toString().getBytes(StandardCharsets.UTF_8));
     Files.write(h.toPath(), page.toString().getBytes(StandardCharsets.UTF_8));

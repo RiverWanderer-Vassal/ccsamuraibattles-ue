@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Mark Benson (RiverWanderer-Vassal) and contributors.
 
-This licence covers the game-specific code and data of the Commands & Colors: Samurai Battles Ultimate Edition Vassal module (the "Software"): the files
+This licence covers the game-specific code and data of the Commands & Colors: Samurai Battles - Ultimate Edition for Vassal module (the "Software"): the files
 that [LICENSE](LICENSE) names as covered by it, and any file whose header names this licence. It does not cover
 the shared code that LICENSE names as LGPL 2.1, which keeps its own licence, nor GMT Games' game content, which
 is not licensed here at all.
