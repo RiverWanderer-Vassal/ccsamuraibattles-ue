@@ -722,7 +722,7 @@ public class CCSBHarness {
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); try { m.act(act); } catch (IllegalArgumentException e) { } });
     idle(); Thread.sleep(2500); idle();
     ccsbue.ui.BoardCanvas bc = (ccsbue.ui.BoardCanvas) find(gm.getPlayerWindow(), ccsbue.ui.BoardCanvas.class);
-    snap(gm, out + "/8_edge_banners.png");
+    snap(gm, out + "/8_edge_banners.png"); snapBoard(gm, out + "/8z_blocks_x3.png", 3);
     int won = m.game().banners(Side.TOP) + m.game().banners(Side.BOTTOM);
     int[] n = new int[1]; SwingUtilities.invokeAndWait(() -> n[0] = bc.edgeBannerCount());
     log.println("EDGE banners won " + m.game().banners(Side.TOP) + "+" + m.game().banners(Side.BOTTOM) + " drawn " + n[0] + " phase " + m.game().phase());
