@@ -1561,12 +1561,19 @@ public final class BoardCanvas extends JComponent {
     double sc = blockScale(u, im), iw = im.getWidth() * sc, ih = im.getHeight() * sc;
     int n = Math.max(1, Math.min(u.blocks, 6));
     double dx = iw * FILE_DX, dy = ih * FILE_DY;
+    // a narrower Leader block stands closer in, by half the difference from the widest (core v0.199.3; Mark 30 Dec 2026:
+    // "smaller leader blocks (CCSB foot leader) can be a little closer into their hex")
+    double in = (21 - leaderMmAt(u)) / 2 * labelUpm();
     if (twoUp(u)) {
       int deep = (n + 1) / 2; double gap = iw * TWO_UP_GAP, cx = (gap + (deep - 1) * dx) / 2, cy = -(deep - 1) * dy / 2;
-      return new Point2D.Double(deep * dx - cx - iw * 0.35, -deep * dy - cy - ih * 0.30);
+      return new Point2D.Double(deep * dx - cx - iw * 0.35 + in, -deep * dy - cy - ih * 0.30);
     }
-    return new Point2D.Double(-(n - 1) / 2.0 * dx - iw * 0.30, -(n - 1) / 2.0 * dy - ih * 0.46);
+    return new Point2D.Double(-(n - 1) / 2.0 * dx - iw * 0.30 + in, -(n - 1) / 2.0 * dy - ih * 0.46);
   }
+  /** The room a Leader's name plate keeps inside: his own hex (flat board); none while drawn standing up tilted. */
+  java.awt.Shape nameRoom(Piece l) { return l.hex == null || uprightAt != null ? null : hexPath(centre(l.hex), R); }
+  /** The attached Leader's block width (mm): 16 for a foot Leader or commander, 21 mounted; the widest when none. */
+  double leaderMmAt(Piece u) { Piece l = u == null || u.hex == null ? null : g().leaderAt(u.hex); return l == null ? 21 : faceMm(l); }
   Point2D leaderSpot(Point2D p, Piece u) {
     if (u == null) return p;
     if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
@@ -1662,8 +1669,9 @@ public final class BoardCanvas extends JComponent {
   double[][] groundOf(Piece u, BufferedImage im) {
     boolean cav = !u.kind.foot;
     boolean two = twoUp(u);
-    if (cav && !two) return GROUND.mountedFile(u.blocks, faceMm(u), unitWithLeader);   // core spacing for a mounted file (v0.181.0)
-    return GROUND.ground(u.blocks, two, faceMm(u), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1);
+    double lm = leaderMmAt(u);   // the Leader placed from his own block's width (core v0.199.3)
+    if (cav && !two) return GROUND.mountedFile(u.blocks, faceMm(u), unitWithLeader, lm);   // core spacing for a mounted file (v0.181.0)
+    return GROUND.ground(u.blocks, two, faceMm(u), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1, lm);
   }
   /** A block picture standing on the ground at foot: its shadow, then the picture; {left, top, width, height}. */
   double[] standBlock(Graphics2D g, Point2D hex, double[] foot, BufferedImage im, double sc) {
@@ -1864,7 +1872,7 @@ public final class BoardCanvas extends JComponent {
     g.drawImage(face, (int) Math.round(x + side), (int) Math.round(y + side), (int) Math.round(w - 2 * side), (int) Math.round(h - 2 * side), null);
     if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
     if (!ViewOptions.on(Opt.LEADER_NAME_PLATES) || l.name == null || l.name.isEmpty()) return;
-    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), y, upm, null);   // a cream plate above him (core v0.199.0)
+    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), y, upm, null, nameRoom(l));   // a cream plate above him, inside his hex (core v0.199.2)
   }
   /** A Leader block's face alone: inside its 3 px frame, without the block's top (11 px) and right side (11 px), as
    *  the module's Leader stickers draw them (62 px wide). */
@@ -1939,7 +1947,7 @@ public final class BoardCanvas extends JComponent {
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
     }
     if (!ViewOptions.on(Opt.LEADER_NAME_PLATES) || l.name == null || l.name.isEmpty()) return;
-    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), p.getY() - ih / 2, labelUpm(), null);   // a cream plate above him (core v0.199.0)
+    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), p.getY() - ih / 2, labelUpm(), null, nameRoom(l));   // a cream plate above him, inside his hex (core v0.199.2)
   }
 
   void paintTargetsInfo(Graphics2D g) {
