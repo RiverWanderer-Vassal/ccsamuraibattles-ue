@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "戦闘を配置できるのは完全版モジュールだけです。（完全版を持つ）相手に再スタートを頼んでください。",
  "ui.flow.lead.aboutOneIn": "約{0}分の1の確率",
  "ui.flow.lead.attack": "{0}によって決着しました。",
+ "ui.flow.lead.byClose": "白兵戦の{0}",
+ "ui.flow.lead.byRanged": "{0}の射撃",
  "ui.flow.lead.clear.1": "明白な勝利。",
  "ui.flow.lead.clear.2": "決定的な勝利。",
  "ui.flow.lead.close.1": "最後のバナーまでもつれました。",

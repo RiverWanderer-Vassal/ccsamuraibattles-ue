@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "Only a full module sets a battle out: ask the other player (with the full module) to restart it.",
  "ui.flow.lead.aboutOneIn": "about one chance in {0}",
  "ui.flow.lead.attack": "It fell to {0}.",
+ "ui.flow.lead.byClose": "{0} in Close Combat",
+ "ui.flow.lead.byRanged": "Ranged Combat from {0}",
  "ui.flow.lead.clear.1": "A clear win.",
  "ui.flow.lead.clear.2": "A decisive victory.",
  "ui.flow.lead.close.1": "It went to the last banner.",

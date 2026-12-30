@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "Solo un módulo completo despliega una batalla: pide al otro jugador (con el módulo completo) que la reinicie.",
  "ui.flow.lead.aboutOneIn": "alrededor de una posibilidad entre {0}",
  "ui.flow.lead.attack": "Cayó ante {0}.",
+ "ui.flow.lead.byClose": "{0} cuerpo a cuerpo",
+ "ui.flow.lead.byRanged": "disparos de {0}",
  "ui.flow.lead.clear.1": "Una victoria clara.",
  "ui.flow.lead.clear.2": "Una victoria decisiva.",
  "ui.flow.lead.close.1": "Se decidió en el último estandarte.",
