@@ -4,6 +4,10 @@ Next build
 - The module is now called "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal", as Napoleonics is
   (Mark, 30 Dec 2026). Your settings (name, password, Quick setup answers, display choices) come with it the first
   time you open it.
+- When you hold more than three cards to choose from (keeping a card under the Power of Three, playing a Dragon card
+  with your Command card, or discarding a Dragon card at the end of your turn for Honor & Fortune), the prompt shows one
+  button that opens the cards' pictures to pick from, instead of a long row of buttons running off the prompt. With
+  three or fewer, each card keeps its own button.
 
 0.0.81 (30 Dec 2026) - Dragon card help, cards and blocks at true size, Back and Reset in the prompt
 - Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
