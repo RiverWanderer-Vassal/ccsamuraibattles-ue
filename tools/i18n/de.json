@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "Nur ein vollständiges Modul stellt eine Schlacht auf: bitte den anderen Spieler (mit dem vollständigen Modul), sie neu zu starten.",
  "ui.flow.lead.aboutOneIn": "etwa eine Chance von {0}",
  "ui.flow.lead.attack": "Es fiel durch {0}.",
+ "ui.flow.lead.byClose": "{0} im Nahkampf",
+ "ui.flow.lead.byRanged": "Fernkampf von {0}",
  "ui.flow.lead.clear.1": "Ein klarer Sieg.",
  "ui.flow.lead.clear.2": "Ein entscheidender Sieg.",
  "ui.flow.lead.close.1": "Es ging bis zum letzten Banner.",

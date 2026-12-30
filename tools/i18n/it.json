@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "Solo un modulo completo schiera una battaglia: chiedi all'altro giocatore (con il modulo completo) di riavviarla.",
  "ui.flow.lead.aboutOneIn": "circa una possibilità su {0}",
  "ui.flow.lead.attack": "È caduta per mano di {0}.",
+ "ui.flow.lead.byClose": "{0} in corpo a corpo",
+ "ui.flow.lead.byRanged": "tiro di {0}",
  "ui.flow.lead.clear.1": "Una vittoria netta.",
  "ui.flow.lead.clear.2": "Una vittoria decisiva.",
  "ui.flow.lead.close.1": "Si è decisa all'ultimo stendardo.",

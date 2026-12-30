@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "Tylko pełny moduł rozstawia bitwę: poproś drugiego gracza (z pełnym modułem), by ją zrestartował.",
  "ui.flow.lead.aboutOneIn": "około jedna szansa na {0}",
  "ui.flow.lead.attack": "Padła od {0}.",
+ "ui.flow.lead.byClose": "{0} w walce wręcz",
+ "ui.flow.lead.byRanged": "ostrzał: {0}",
  "ui.flow.lead.clear.1": "Wyraźne zwycięstwo.",
  "ui.flow.lead.clear.2": "Decydujące zwycięstwo.",
  "ui.flow.lead.close.1": "Rozstrzygnęło się na ostatnim sztandarze.",

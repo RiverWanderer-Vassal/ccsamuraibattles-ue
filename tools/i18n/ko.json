@@ -1483,6 +1483,8 @@
  "ui.flow.guestRestart": "전투 배치는 완전판 모듈만 할 수 있습니다: (완전판을 가진) 상대에게 다시 시작해 달라고 하십시오.",
  "ui.flow.lead.aboutOneIn": "약 {0}분의 1의 확률",
  "ui.flow.lead.attack": "{0}에 의해 결판났습니다.",
+ "ui.flow.lead.byClose": "근접전의 {0}",
+ "ui.flow.lead.byRanged": "{0}의 사격",
  "ui.flow.lead.clear.1": "확실한 승리.",
  "ui.flow.lead.clear.2": "결정적인 승리.",
  "ui.flow.lead.close.1": "마지막 깃발까지 갔습니다.",

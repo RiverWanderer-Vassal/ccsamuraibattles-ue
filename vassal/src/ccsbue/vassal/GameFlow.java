@@ -109,9 +109,9 @@ final class GameFlow {
         Msg x = lm.get(i);
         if ("log.retreatBlocked".equals(x.key) && x.args.length > 0 && x.args[0] instanceof Msg.P && ((Msg.P) x.args[0]).id == p.id) { blocked = true; break; }
       }
-      if (blocked) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.NO_RETREAT); f.unit = a; return f; }
-      if (g.strengthBeforeLoss(p.id) == 1) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.PICKED_OFF); f.unit = a; return f; }
-      return new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OTHER);
+      if (blocked) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.NO_RETREAT); f.unit = a; return attack(g, w, p, true, f); }
+      ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(g.strengthBeforeLoss(p.id) == 1 ? ccue.ui.GameOver.Finish.Kind.PICKED_OFF : ccue.ui.GameOver.Finish.Kind.OTHER);
+      f.unit = a; return attack(g, w, p, false, f);
     }
     if ("banner.objective".equals(why.key) || "banner.tent".equals(why.key) || "banner.capture".equals(why.key)) {
       ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OBJECTIVE);
@@ -120,6 +120,29 @@ final class GameFlow {
       return f.place == null || f.place.isEmpty() ? new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OTHER) : f;
     }
     return new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.OTHER);
+  }
+
+  /** The deciding attack on the lost unit: the winner's last roll at it (who made it, Ranged or Close Combat) and, when
+   *  the hits alone took it, the chance of that roll scoring them (as Napoleonics' GameFlow.finish, core v0.199.8). */
+  static ccue.ui.GameOver.Finish attack(Game g, Side w, ccsbue.engine.Piece lost, boolean noRetreat, ccue.ui.GameOver.Finish f) {
+    List<Game.Roll> rs = g.rolls();
+    for (int i = rs.size() - 1; i >= 0; i--) {
+      Game.Roll r = rs.get(i);
+      if (r.side != w || r.targetId != lost.id || r.title == null || r.title.args.length == 0 || !(r.title.args[0] instanceof Msg.P)) continue;
+      ccsbue.engine.Piece by; try { by = g.piece(((Msg.P) r.title.args[0]).id); } catch (RuntimeException e) { break; }
+      if (by.isLeader()) break;
+      String formal = I18n.side(g, by.side) + " " + I18n.text().kind(by.kind);
+      String phrase = I18n.t(formal.matches("(?i)^[aeiou].*") ? "ui.flow.lead.unitAn" : "ui.flow.lead.unit", formal);
+      f.attackers = I18n.t("roll.ranged".equals(r.title.key) ? "ui.flow.lead.byRanged" : "ui.flow.lead.byClose", phrase);
+      if (!noRetreat && r.hitFaces != null && !r.faces.isEmpty()) {
+        double pHit = r.hitFaces.size() / (double) ccsbue.engine.Types.Face.DIE.length;
+        int need = Math.max(1, g.strengthBeforeLoss(lost.id));
+        double[] d = new double[r.faces.size()]; Arrays.fill(d, pHit);
+        f.chance = ccue.results.LuckShare.atLeast(d, need);
+      }
+      break;
+    }
+    return f;
   }
 
   // ---------------------------------------------------------------- game over
