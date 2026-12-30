@@ -1,6 +1,12 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
 Next build
+- A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
+  begins, and the Match window shows the same ones to both.
+- If they differ from the standard tie-break (blocks lost only), both players are told before the start: the starter
+  above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
+  Match.
+- A Match already under way is decided as it was going to be.
 - Help › commandsandcolors.net and BGG Game Page open the Samurai Battles pages (they opened the Ancients ones).
 
 0.0.82 (30 Dec 2026) - "How do you want to play?", one button for many cards, chat only in a game, new name
