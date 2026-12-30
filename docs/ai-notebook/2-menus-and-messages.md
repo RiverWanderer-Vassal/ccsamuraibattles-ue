@@ -876,6 +876,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Back to the Start Screen: browse, join or open a game, report a game, learn [start.backTip]
 - Back to the game [start.backToGame]
 - Close the Start Screen and carry on with the game [start.backToGameTip]
+- Browse scenarios [start.browse]
+- Read about the battles, and start one: choose your side and where to play (here, real-time or turn-based) [start.browseTip]
 - Report a game [start.report]
 - A report of a finished game, from the open game, one file, several logs of one game joined in play order, or a match [start.reportTip]
 - Start at the scenario browser next time [start.startAtBrowser]
@@ -991,6 +993,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Ravine [terrain.RAVINE]
 - River [terrain.RIVER]
 - Command Tent [terrain.TENT]
+
+## tools
+
+- Make a Game Report… [tools.gameReport]
+- A report of the open game, one file, several logs of one game joined in play order, or a match [tools.gameReportTip]
 
 ## ui.about
 
@@ -1711,7 +1718,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Move. Click an ordered unit, then a green hex. How far a unit moves can decide whether it may still battle: hover over a unit to see. Press Finish movement when done, or click an enemy to battle it. [ui.first.hint.MOVE]
 - Give orders. Click the units you want to order: those the card allows are lit. Then press Done ordering, or simply click an ordered unit to start moving it. [ui.first.hint.ORDER]
 - Your answer. Read the question above the battlefield and pick a button; each button's tooltip explains it. [ui.first.hint.OTHER]
-- The battle is over. Well fought! For your next battle, press New game on the Start Screen. [ui.first.hint.OVER]
+- The battle is over. Well fought! For your next battle, press Browse scenarios on the Start Screen. [ui.first.hint.OVER]
 - Play a Command card. Your turn starts with one card from your hand. Most cards order units in one section (Left Flank, Center or Right Flank); the card says how many. Click a card, or drag it onto the battlefield. [ui.first.hint.PLAY_CARD]
 - Your answer. Read the question above the battlefield and pick a button; each button's tooltip explains it. [ui.first.hint.RESPOND]
 - Retreat. Each flag moves your unit one hex back toward your own side of the battlefield. Pick one of the lit hexes. A unit that cannot retreat loses a block for each hex it cannot move. [ui.first.hint.RETREAT]
@@ -2059,14 +2066,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.module
 
-- CCSB UE: an action arrived before the game was set up [ui.module.actionBeforeSetup]
+- CCSBue: an action arrived before the game was set up [ui.module.actionBeforeSetup]
 - {0} asks to apply an umpire override: {1} Do you agree? [ui.module.askOverride]
 - This game is being logged automatically to {0} [ui.module.autoLog]
 - Automatic log could not be started: {0} [ui.module.autoLogFailed]
 - Close [ui.module.close]
 - Your opponent declined. [ui.module.declined]
 - Online dice address (leave as it is) [ui.module.diceUrl]
-- CCSB UE: {0} [ui.module.flash]
+- CCSBue: {0} [ui.module.flash]
 - Get the game from… [ui.module.getGame]
 - Get the game from: [ui.module.getGameAsk]
 - {0} (host) [ui.module.getGameHost]
@@ -2074,7 +2081,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - No one else is at this table to get the game from. [ui.module.getGameNone]
 - Get the game from {0} [ui.module.getGameNow]
 - Replace your copy of the game with another player's (the host's unless you choose): for when your copy no longer matches the table's. Nothing is added to the log. [ui.module.getGameTip]
-- CCSB UE: getting the game from {0}. [ui.module.gotGame]
+- CCSBue: getting the game from {0}. [ui.module.gotGame]
 - Join a game… [ui.module.joinGame]
 - The open games online: join one (your own room first, to rejoin after a dropped connection) or watch. [ui.module.joinGameTip]
 - Battle notes of this game [ui.module.menuBattleNotes]
@@ -2089,7 +2096,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - It is not your decision [ui.module.notYourDecision]
 - You are connected to the Vassal server. The server panel on the right shows the rooms and players:create a room (New Room › Create) or double-click your opponent's room to join it. [ui.module.onlineAlready]
 - Connecting to the Vassal server — the server panel is open on the right.To play:1. Agree a room name with your opponent. One of you types it in New Room and clicks Create;&nbsp;&nbsp;&nbsp;the other double-clicks that room in Active Game Rooms to join.2. The player who creates the room starts the battle (File › New Game, or load a save); the other joins and is sent the game.3. Each player takes a side when asked (or Change side…). Everything you do is sent to your opponent.To leave: the disconnect icon at the top left of the server panel (next to connect). [ui.module.onlineSteps]
-- CCSB UE: out of step with the other player ({0}). Use Resync. [ui.module.outOfStep]
+- CCSBue: out of step with the other player ({0}). Use Resync. [ui.module.outOfStep]
 - Your copy of the game no longer matches the table's ({0}).Get the host's copy now? Only your copy changes; nothing is added to the log. [ui.module.outOfStepBody]
 - Out of step [ui.module.outOfStepTitle]
 - {0} Reason: {1} [ui.module.overrideDetail]
@@ -2098,10 +2105,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Play online… [ui.module.playOnline]
 - Connect to the Vassal server and show the rooms and players (Vassal's server panel) [ui.module.playOnlineTip]
 - The CCSB Reference Card, Terrain Effects Chart and Target Type chart [ui.module.playerAidsTip]
-- CCSB UE: could not rebuild the game: {0} [ui.module.rebuildFailed]
+- CCSBue: could not rebuild the game: {0} [ui.module.rebuildFailed]
 - CCSB Ultimate Edition — request [ui.module.requestTitle]
 - Resync [ui.module.resync]
-- CCSB UE: full game state sent to all players. [ui.module.resyncSent]
+- CCSBue: full game state sent to all players. [ui.module.resyncSent]
 - Send this client's full game state to all players (use if clients disagree) [ui.module.resyncTip]
 - Back to my own seat ({0}) [ui.module.seatBack]
 - Seats [ui.module.seats]
@@ -2120,8 +2127,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - You can only undo your own last step. [ui.module.undoOwnOnly]
 - Cannot undo: that step rolled dice or drew cards. [ui.module.undoRevealed]
 - Touch move: nothing can be taken back. [ui.module.undoTouchMove]
-- CCSB UE: last step undone. [ui.module.undone]
-- CCSB UE: unknown scenario {0} [ui.module.unknownScenario]
+- CCSBue: last step undone. [ui.module.undone]
+- CCSBue: unknown scenario {0} [ui.module.unknownScenario]
 
 ## ui.names
 
@@ -2445,8 +2452,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Summary [ui.prefs.hover.SUMMARY]
 - Hover over pieces [ui.prefs.hoverPieces]
 - CCSB Ultimate Edition [ui.prefs.tab]
-- CCSB UE: Game set-up [ui.prefs.tabGame]
-- CCSB UE: Display [ui.prefs.tabUi]
+- Game Setup [ui.prefs.tabGame]
+- Game Manual [ui.prefs.tabManual]
+- Game System [ui.prefs.tabSystem]
+- Game Display [ui.prefs.tabUi]
 
 ## ui.privacy
 
