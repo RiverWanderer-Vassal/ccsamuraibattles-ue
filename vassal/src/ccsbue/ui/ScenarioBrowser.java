@@ -323,6 +323,53 @@ public final class ScenarioBrowser extends JPanel {
     }
     return o;
   }
+  /** The "How do you want to play?" tiles and the rows each answer shows (core PlayModes). */
+  ccue.ui.PlayModes modes;
+  JComponent[] modeRows;   // sides, opponent (Varrobot's level), Where, solo card system
+  private boolean syncing;
+  /** The mode the side and opponent chosen add up to. */
+  ccue.ui.PlayModes.Mode modeNow() {
+    JRadioButton solo = sideButtons.get(SOLO), obs = sideButtons.get(OBSERVER);
+    if (solo != null && solo.isSelected()) return ccue.ui.PlayModes.Mode.SOLO;
+    if (obs != null && obs.isSelected()) return ccue.ui.PlayModes.Mode.WATCH;
+    return !opponentLevels.isEmpty() && opponent.getSelectedIndex() > 0 ? ccue.ui.PlayModes.Mode.COMPUTER : ccue.ui.PlayModes.Mode.TWO;
+  }
+  /** A tile pressed: set the side and opponent it means, then show its rows. */
+  void modeChosen(ccue.ui.PlayModes.Mode m) {
+    if (syncing) return;
+    syncing = true;
+    try {
+      switch (m) {
+        case SOLO: clickSide(SOLO); break;
+        case WATCH: clickSide(OBSERVER); break;
+        default:
+          if (!sideChosen()) { for (String sd : new String[] { TOP, BOTTOM, RANDOM }) { JRadioButton b = sideButtons.get(sd); if (b != null && b.isEnabled()) { clickSide(sd); break; } } }
+          if (m == ccue.ui.PlayModes.Mode.COMPUTER) {
+            if (opponent.getSelectedIndex() <= 0 && opponent.getItemCount() > 1) {
+              String[] p = null; try { String c = loadChoice.get(); if (c != null) p = c.split("\\|", -1); } catch (RuntimeException ignored) { }
+              int i = p != null && p.length > 2 ? opponentLevels.indexOf(p[2]) : -1;
+              opponent.setSelectedIndex(1 + Math.max(0, i));
+            }
+            JRadioButton here = whereButtons.get(HERE); if (here != null && !here.isSelected()) here.doClick();
+          } else if (opponent.getItemCount() > 0 && opponent.getSelectedIndex() != 0) opponent.setSelectedIndex(0);
+      }
+    } finally { syncing = false; }
+    syncMode();
+  }
+  private void clickSide(String sd) { JRadioButton b = sideButtons.get(sd); if (b != null && b.isEnabled() && !b.isSelected()) b.doClick(); }
+  /** Light the tile the choices add up to and show only its rows. */
+  void syncMode() {
+    if (modes == null || syncing) return;
+    ccue.ui.PlayModes.Mode m = modeNow();
+    if (!modes.shown(m)) m = ccue.ui.PlayModes.Mode.TWO;
+    modes.select(m);
+    boolean army = m == ccue.ui.PlayModes.Mode.COMPUTER || m == ccue.ui.PlayModes.Mode.TWO;
+    modeRows[0].setVisible(army);
+    modeRows[1].setVisible(m == ccue.ui.PlayModes.Mode.COMPUTER);
+    modeRows[2].setVisible(m == ccue.ui.PlayModes.Mode.TWO);
+    modeRows[3].setVisible(m == ccue.ui.PlayModes.Mode.SOLO);
+    revalidate(); repaint();
+  }
   private void soloEnable() {
     JRadioButton solo = sideButtons.get(SOLO);
     boolean on = solo != null && solo.isSelected() && (opponent.getItemCount() == 0 || opponent.getSelectedIndex() <= 0);   // solo against a person: the solo card systems
@@ -446,10 +493,9 @@ public final class ScenarioBrowser extends JPanel {
       JButton ns = new Flat(I18n.t("ui.browser.newScenario")); ns.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip"))); ns.setBorder(new EmptyBorder(6, 9, 6, 9));
       ns.addActionListener(e -> newScenario()); toursRow.add(ns);
     }
-    // Feedback and the scenario's page wrap on with the tour buttons rather than as ENDS beside them: this game's page button
-    // is long ("Scenario page on commandsandcolors.net"), and beside it the tour buttons stood one per line at ~1280 points,
-    // squeezing the map (core thread told, 30 Dec 2026)
-    for (Component x : eastRow.getComponents()) toursRow.add(x);
+    // Feedback and the scenario's page as ENDS: core v0.187.0 puts them on their own line under the tour buttons whenever
+    // that saves height (this game's long page button once left the tour buttons one per line at ~1280 points)
+    right.add(eastRow, ccue.ui.BrowserColumn.ENDS);
     right.add(toursRow, ccue.ui.BrowserColumn.TOURS);
     add(right, BorderLayout.CENTER);
 
@@ -462,7 +508,8 @@ public final class ScenarioBrowser extends JPanel {
     }
     JRadioButton cur = sideButtons.get(currentSide == null ? SOLO : currentSide);
     (cur != null && cur.isEnabled() ? cur : sideButtons.get(SOLO)).setSelected(true);
-    JPanel sides = row(new JLabel(I18n.t("ui.browser.playAs"))); for (JRadioButton rb : sideButtons.values()) sides.add(rb);
+    // Solo and Observer are chosen by the "How do you want to play?" tiles (core PlayModes): the side row holds only the armies
+    JPanel sides = row(new JLabel(I18n.t("ui.browser.playAs"))); for (String sd : new String[] { TOP, BOTTOM, RANDOM }) sides.add(sideButtons.get(sd));
     secureDice.setOpaque(false); secureDice.setEnabled(Fair.serviceAvailable());
     secureDice.setToolTipText(tip(I18n.t(Fair.serviceAvailable() ? "ui.browser.secureDiceTip" : "ui.browser.secureDiceOff")));
     soloSystem.setToolTipText(tip(I18n.t("ui.browser.solo.tip"))); soloLabel.setToolTipText(soloSystem.getToolTipText());
@@ -510,7 +557,22 @@ public final class ScenarioBrowser extends JPanel {
     players.addActionListener(e -> { seatsEnable(); opponentEnable(); refreshPreview(); });
     opponent.addActionListener(e -> { whereEnable(); updateStart(); soloEnable(); });
     soloEnable(); seatsEnable(); whereEnable(); opponentEnable();
-    JPanel playersGroup = opponent.getItemCount() > 0 ? group(I18n.t("ui.browser.grp.players"), sides, soloRow, botRow, whereRow) : group(I18n.t("ui.browser.grp.players"), sides, soloRow, whereRow);
+    // "How do you want to play?" first (core PlayModes, v0.188.0; standards "Scenario browser: one question first"), then only
+    // the rows that answer needs: your army and Varrobot's level; your army and Where; the solo card system; nothing to watch
+    java.util.Set<ccue.ui.PlayModes.Mode> shown = java.util.EnumSet.allOf(ccue.ui.PlayModes.Mode.class);
+    if (opponentLevels.isEmpty()) shown.remove(ccue.ui.PlayModes.Mode.COMPUTER);
+    modes = new ccue.ui.PlayModes(k -> I18n.t("ui." + k), shown, m -> modeChosen(m));
+    modeRows = new JComponent[] { sides, botRow, whereRow, soloRow };
+    boolean armyFree = !(takenSides.contains(TOP) && takenSides.contains(BOTTOM));
+    for (ccue.ui.PlayModes.Mode m : new ccue.ui.PlayModes.Mode[] { ccue.ui.PlayModes.Mode.COMPUTER, ccue.ui.PlayModes.Mode.TWO })
+      if (modes.shown(m)) modes.offer(m, armyFree, I18n.t("ui.browser.taken"));
+    if (modes.shown(ccue.ui.PlayModes.Mode.SOLO) && takenSides.contains(SOLO)) modes.offer(ccue.ui.PlayModes.Mode.SOLO, false, I18n.t("ui.browser.taken"));
+    for (JRadioButton rb : sideButtons.values()) rb.addActionListener(e -> syncMode());
+    opponent.addActionListener(e -> syncMode());
+    JLabel howTo = new JLabel(I18n.t("ui.browser.mode.ask")); howTo.setFont(howTo.getFont().deriveFont(Font.BOLD));
+    JPanel modeHead = row(howTo);
+    JPanel playersGroup = opponent.getItemCount() > 0 ? group(I18n.t("ui.browser.grp.players"), modeHead, modes, sides, soloRow, botRow, whereRow) : group(I18n.t("ui.browser.grp.players"), modeHead, modes, sides, soloRow, whereRow);
+    syncMode();
     JPanel optsGroup = group(I18n.t("ui.browser.grp.options"), opts);
     JPanel mid = new ScrollableColumn(); mid.setOpaque(false); mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
     for (JPanel gp0 : new JPanel[] { playersGroup, optsGroup }) { gp0.setAlignmentX(0f); mid.add(gp0); mid.add(Box.createVerticalStrut(8)); }
@@ -588,6 +650,7 @@ public final class ScenarioBrowser extends JPanel {
     } else if (opponent.getItemCount() > 0) opponent.setSelectedIndex(0);
     whereEnable();
     start.setText(I18n.t(HERE.equals(where()) ? "ui.browser.start" : "ui.browser.start." + where()));
+    syncMode();
   }
   void saveSession() {
     sessionSearch = search.getText(); sessionRule = ruleFilter; sessionCode = selected == null ? null : selected.code;
@@ -936,6 +999,7 @@ public final class ScenarioBrowser extends JPanel {
     JRadioButton rnd = sideButtons.get(RANDOM); if (rnd != null) rnd.doClick();
     if (opponent.getItemCount() > 1) opponent.setSelectedIndex(1);
     JRadioButton here = whereButtons.get(HERE); if (here != null) here.doClick();
+    syncMode();
   }
   // ---------------------------------------------------------------- tournaments (core ccue.tournament, TournamentBar)
   /** Who this player is in the selected tournament, the step they need, and which of a match's games. */
