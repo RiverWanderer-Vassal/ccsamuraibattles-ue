@@ -2428,21 +2428,26 @@ public final class BoardCanvas extends JComponent {
       case MOVE: skip.add(new Action(Action.Type.MOVES_DONE)); break;
       default: return false;
     }
-    Game copy; boolean irrevocable = false;
-    try {
-      copy = Game.replay(gm.scenario, gm.encodedHistory());
-      for (Action a : skip) {
-        copy.apply(a);
-        if (copy.lastStepRevealed()) { if ("UNDOABLE".equals(mode)) return true; irrevocable = true; }   // would reveal dice or cards
-      }
-    } catch (RuntimeException ex) { return false; }
-    Decision nd = copy.decision();
-    if (nd == null || !nd.pieces.contains(p.id) || !(nd.kind == Kind.MOVE || nd.kind == Kind.COMBAT)) return true;   // not eligible: no action
-    if (irrevocable && !confirmIrrevocable()) return true;
+    // core DoubleClick (v0.183.0): ending the orders always goes ahead; ending movement needs only that the side can act
+    // next, not the double-clicked piece (Mark, 30 Dec 2026: "End movement anyway")
+    final boolean endOrders = d.kind == Kind.ORDER;
+    ccue.ui.DoubleClick.Verdict v = ccue.ui.DoubleClick.judge(mode, skip, endOrders, () -> new SkipTrial(Game.replay(gm.scenario, gm.encodedHistory())),
+        t -> { Decision nd = t.g.decision(); return nd != null && !nd.pieces.isEmpty() && (nd.kind == Kind.MOVE || nd.kind == Kind.COMBAT); });
+    if (v == ccue.ui.DoubleClick.Verdict.PASS) return false;
+    if (v == ccue.ui.DoubleClick.Verdict.NOTHING) return true;
+    if (v == ccue.ui.DoubleClick.Verdict.ASK && !confirmIrrevocable()) return true;
     for (Action a : skip) act(a);
     Decision now = g().decision();
     if (now != null && c.canActOn(now)) { selected = null; click(h, new MouseEvent(this, MouseEvent.MOUSE_CLICKED, e.getWhen(), e.getModifiersEx(), e.getX(), e.getY(), 1, false, e.getButton())); }
     return true;
+  }
+
+  /** A copy of the game to try a double-click's skip on (core DoubleClick.Trial). */
+  static final class SkipTrial implements ccue.ui.DoubleClick.Trial<Action> {
+    final Game g;
+    SkipTrial(Game g) { this.g = g; }
+    @Override public void apply(Action a) { g.apply(a); }
+    @Override public boolean lastRevealed() { return g.lastStepRevealed(); }
   }
 
   /** Full auto's double-click before a skip that reveals dice or cards: OK ends the phase, Cancel leaves the game as it is
@@ -2526,6 +2531,13 @@ public final class BoardCanvas extends JComponent {
     JMenuItem title = new JMenuItem(I18n.cap(I18n.describe(gm, h))); title.setEnabled(false); m.add(title);
     Piece au = gm.unitAt(h);
     if (au != null) m.add(item(I18n.t(aids.contains(au.id) ? "ui.board.hideAid" : "ui.board.showAid"), () -> { if (!aids.remove(au.id)) aids.add(au.id); repaint(); }));
+    // the strip's buttons for this unit (core UnitMenu; Mark 30 Dec 2026: "play selects unit - then plays, so a right click
+    // menu would provide a quick way to do the action in minimum clicks"): select it as a left-click would, then mirror them
+    Decision dd = gm.decision();
+    if (au != null && panel != null && dd != null && dd.kind == Kind.MOVE && dd.pieces.contains(au.id) && c.canActPiece(dd, au)) {
+      selected = au.id; repaint(); panel.refresh();
+      ccue.ui.UnitMenu.mirror(m, panel.prompt);
+    }
     // Manual (#32): this side's pieces are changed at once, each a logged override, no reason asked and no agreement
     if (panel != null && gm.historySize() > 0) for (Piece p : new Piece[] { gm.unitAt(h), gm.leaderAt(h) }) {
       if (p == null || !gm.manual(p.side) || !c.canAct(p.side)) continue;

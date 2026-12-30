@@ -465,6 +465,8 @@ public final class Game {
     return true;
   }
   public Piece piece(int id) { for (Piece p : pieces) if (p.id == id) return p; throw new IllegalArgumentException("No piece " + id); }
+  /** The units a movement Dragon card (Katchu Keiba Victor, Spirit of Haya-Ji) may be played on now. */
+  public List<Piece> dragonMoveTargets(Dragon x) { return Dragons.movementTargets(this, x); }
   public int historySize() { return history.size(); }
   public List<Face> cardDice() { return Collections.unmodifiableList(cardDice); }
   public int honor(Side s) { return honor.get(s); }

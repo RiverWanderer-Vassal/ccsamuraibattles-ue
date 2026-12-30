@@ -4,6 +4,8 @@ Next build
 - The module is now called "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal", as Napoleonics is
   (Mark, 30 Dec 2026). Your settings (name, password, Quick setup answers, display choices) come with it the first
   time you open it.
+
+0.0.81 (30 Dec 2026) - Dragon card help, cards and blocks at true size, Back and Reset in the prompt
 - Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
   across the top, the card table now sits at the top of the side column), and the hand column starts at a width set by
   the window's height and keeps the width you drag it to on this computer.
@@ -19,6 +21,17 @@ Next build
 - Done ordering, Finish movement and Finish combat keep a plain label: red with "!" while units can still act, green
   when none can; how many are ordered, or can still move or battle, shows when you hover over the button. The prompt names the button you see
   ("then Finish movement"), never "Done".
+- The movement Dragon cards' button (Spirit of Haya-Ji, Katchu Keiba Victor) shows just the card. It stays greyed until
+  you select a unit it can be played on; hover over it to see what to select, and then which unit it will be played on.
+- Right-click one of your units while moving to play a movement Dragon card on it straight from the menu.
+- Every Dragon card shows a "?" at its bottom right, in the Dragon column and the hand. Hover over it to read when the card
+  is played, what it costs and how to play it in the module.
+- A double-click on one of your units ends movement whenever your army has a battle to fight next, even when that unit
+  has none.
+- Greyed buttons in the prompt are easier to read.
+- The scenario browser's middle column is laid out as in Napoleonics. In a narrow window its buttons (Battle notes,
+  Units, Leaders, Terrain, Objectives) no longer disappear: they wrap onto a second line, and the map gets the room it needs.
+- The full privacy notice says what commandsandcolors.net sees when the module reads its pages.
 
 0.0.80 (30 Dec 2026) - Log the result
 - The game-over window has a Log result… button that opens the battle's page on commandsandcolors.net, with a hover
