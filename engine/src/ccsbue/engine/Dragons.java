@@ -170,7 +170,7 @@ final class Dragons {
       case FOLLOWERS_OF_BISHAMON: g.turnEffects.add("BISHAMON:" + s); break;
       case WHITE_FOX_SPIRIT: g.turnEffects.add("WHITE_FOX"); break;
       case BRAVE_MESSENGER: g.extraOrders = g.tentDeployed(s) ? 2 : 1; break;
-      case WHITE_DRAGON: g.hands.get(s).add(g.drawCard(s)); g.log("log.whiteDragon", s, g.hands.get(s).size()); break;
+      case WHITE_DRAGON: if (g.solo != null) g.solo.extraCard(g, s); else g.hands.get(s).add(g.drawCard(s)); g.log("log.whiteDragon", s, g.solo != null ? g.solo.level.get(s) : g.hands.get(s).size()); break;
       case TEA_CEREMONY: {
         List<Face> f = g.rollDice(g.command);
         int hf = 0; for (Face x : f) if (x == Face.HONOR) hf++;
@@ -181,11 +181,15 @@ final class Dragons {
       }
       case WILD_WINDS: {
         List<Card> h = g.hands.get(e);
-        Card c = h.remove(g.rand(h.size()));
-        if (g.hh != null) g.hh.took(e, c);   // hidden hands: taken by the rule, though a card of the same name may go back
-        h.add(g.played);
+        Card c;
+        if (g.solo != null) c = g.solo.swapRandom(g, e, g.played);   // solo: a random face-up card of the display, the played card in its place face up
+        else {
+          c = h.remove(g.rand(h.size()));
+          if (g.hh != null) g.hh.took(e, c);   // hidden hands: taken by the rule, though a card of the same name may go back
+          h.add(g.played);
+        }
         g.log("log.wildWinds", e, g.played, c);
-        g.played = c; g.effective = c; g.command = h.size();
+        g.played = c; g.effective = c; g.command = g.solo != null ? g.solo.level.get(g.active) : h.size();
         if (c == Card.FIRST_STRIKE) g.turnEffects.add("FIRST_STRIKE_PLAYED");
         break;
       }
@@ -256,7 +260,7 @@ final class Dragons {
       case WISE_ADVISOR: {
         List<String> opts = new ArrayList<>(); for (Card c : new LinkedHashSet<>(g.discard)) opts.add(c.name());
         g.turnEffects.add("WISE_ADVISOR");
-        g.push(new Choice(s, "prompt.wiseAdvisor", opts, o -> { Card c = Card.valueOf(o); g.discard.remove(c); g.hands.get(s).add(c); g.log("log.wiseAdvisor", s); }));
+        g.push(new Choice(s, "prompt.wiseAdvisor", opts, o -> { Card c = Card.valueOf(o); g.discard.remove(c); if (g.solo != null) g.solo.addKnown(g, s, c); else g.hands.get(s).add(c); g.log("log.wiseAdvisor", s); }));
         break;
       }
       case INSULT: {
@@ -354,7 +358,7 @@ final class Dragons {
     Piece la = g.attachedLeader(a), ld = g.attachedLeader(d);
     if (la == null || ld == null) return;
     Side sa = la.side, sd = ld.side;
-    int na = g.hands.get(sa).size() + (sa == g.active ? 1 : 0), nd = g.hands.get(sd).size() + (sd == g.active ? 1 : 0);
+    int na = g.solo != null ? g.solo.level.get(sa) : g.hands.get(sa).size() + (sa == g.active ? 1 : 0), nd = g.solo != null ? g.solo.level.get(sd) : g.hands.get(sd).size() + (sd == g.active ? 1 : 0);   // (solo: the Max Hand Size)
     if (s == sa) na += 2; else nd += 2;
     if (g.honor.get(sa) > g.honor.get(sd)) na++; else if (g.honor.get(sd) > g.honor.get(sa)) nd++;
     if (la.status() > ld.status()) na++; else if (ld.status() > la.status()) nd++;

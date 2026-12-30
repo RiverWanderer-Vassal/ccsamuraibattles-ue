@@ -43,13 +43,15 @@ public class CCSBHarness {
     SwingUtilities.invokeAndWait(() -> { JFrame f = gm.getPlayerWindow(); f.setExtendedState(Frame.NORMAL); f.setSize(w, h); f.validate(); });
     idle();
     snap(gm, out + "/1_scenario_browser.png");
+    if (Boolean.getBoolean("menuDump")) { idle(); Thread.sleep(1500); menuDump(gm, out); log.println("RESULT OK menus"); return; }
     if (Boolean.getBoolean("mapCheck")) {
       SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ss = CCSBUEModule.class.getDeclaredMethod("showStart"); ss.setAccessible(true); ss.invoke(m); } catch (Exception e) { e.printStackTrace(log); } });
       idle(); Thread.sleep(1500); idle(); snap(gm, out + "/m_browser.png"); mapCheck(gm, out); return; }
     String code = System.getProperty("scen", "G15");
     SwingUtilities.invokeAndWait(() -> { try {
         java.lang.reflect.Method s = CCSBUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true);
-        s.invoke(m, code, new TreeSet<String>()); } catch (Exception e) { e.printStackTrace(log); } });
+        TreeSet<String> o0 = new TreeSet<>(); String go = System.getProperty("gameOpts"); if (go != null) o0.addAll(Arrays.asList(go.split(",")));   // -DgameOpts=SOLO:CDG : game options (solo card display shots)
+        s.invoke(m, code, o0); } catch (Exception e) { e.printStackTrace(log); } });
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
@@ -419,6 +421,27 @@ public class CCSBHarness {
     java.util.List<String> l = new java.util.ArrayList<>();
     for (Component k : c.getComponents()) { if (k instanceof AbstractButton && k.isShowing() && ((AbstractButton) k).getText() != null && !((AbstractButton) k).getText().isEmpty()) l.add(((AbstractButton) k).getText()); if (k instanceof Container) l.addAll(buttonTexts((Container) k)); }
     return l;
+  }
+  /** -DmenuDump: every menu line the player sees (text, greyed, tooltip, submenus), to <out>/menus.txt: core ModuleMenus
+   *  before and after compared line for line. */
+  static void menuDump(GameModule gm, String out) throws Exception {
+    StringBuilder b = new StringBuilder();
+    SwingUtilities.invokeAndWait(() -> {
+      JMenuBar mb = gm.getPlayerWindow().getJMenuBar();
+      for (int i = 0; mb != null && i < mb.getMenuCount(); i++) { JMenu mm = mb.getMenu(i); if (mm != null) dumpMenu(b, mm, ""); }
+    });
+    java.nio.file.Files.write(new File(out, "menus.txt").toPath(), b.toString().getBytes("UTF-8"));
+  }
+  static void dumpMenu(StringBuilder b, JMenu m, String ind) {
+    // a menu's listeners run as if it opened (Tools hides Vassal's entries then)
+    for (javax.swing.event.MenuListener l : m.getMenuListeners()) l.menuSelected(new javax.swing.event.MenuEvent(m));
+    b.append(ind).append(m.getText()).append(" ›\n");
+    for (Component c : m.getMenuComponents()) {
+      if (!c.isVisible()) continue;
+      if (c instanceof JSeparator) { b.append(ind).append("  ----\n"); continue; }
+      if (c instanceof JMenu) { dumpMenu(b, (JMenu) c, ind + "  "); continue; }
+      if (c instanceof JMenuItem) { JMenuItem it = (JMenuItem) c; b.append(ind).append("  ").append(it.getText()).append(it.isEnabled() ? "" : " (greyed)").append(it.getToolTipText() == null ? "" : "  [tip: " + it.getToolTipText().replaceAll("<[^>]+>", "").replaceAll("\\s+", " ").trim() + "]").append("\n"); }
+    }
   }
   /** -DmapCheck: the browser's map switches (core MapButtons) and the Game pieces list (core PiecesList). */
   static void mapCheck(GameModule gm, String out) throws Exception {

@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.74";
+  public static final String VERSION = "0.0.75";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -534,6 +534,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, Arrays.asList(gn).indexOf(gc.getValueString()))]));
       ap.run(); gc.addPropertyChangeListener(e -> ap.run());
       // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
+      { // the solo card system last chosen (scenario chooser, Quick setup): kept, not shown among the preferences
+        VASSAL.configure.StringConfigurer sc = new VASSAL.configure.StringConfigurer("ccsbue.SOLO_SYSTEM", "", "OPEN");
+        gm.getPrefs().addOption(null, sc);
+        ViewOptions.setSoloSystem(sc.getValueString(), false);
+        ViewOptions.setSoloSaver(m -> { sc.setValue(m); try { gm.getPrefs().save(); } catch (IOException ignored) { } });
+      }
       final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccsbue.GRAPHICS_SLOW", null, false);
       gm.getPrefs().addOption(null, slow);
       ccue.ui.GraphicsPower.restore(Boolean.TRUE.equals(slow.booleanValue()));
@@ -662,66 +668,33 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     try {
       JMenuBar mb = GameModule.getGameModule().getPlayerWindow().getJMenuBar();
       if (mb == null) return;
-      JMenu tools = null; String toolsName = VASSAL.i18n.Resources.getString("General.tools");
-      for (int i = 0; i < mb.getMenuCount(); i++) { JMenu m = mb.getMenu(i); if (m != null && toolsName.equals(m.getText())) tools = m; }
-      if (tools == null) return;
-      for (int i = 0; i < tools.getItemCount(); i++) if (tools.getItem(i) != null && st("start.title").equals(tools.getItem(i).getText())) return;
-      List<JMenuItem> mine = new ArrayList<>();
-      JMenuItem start = new JMenuItem(st("start.title")); start.setToolTipText(ccue.ui.BrowserLook.tip(st("start.toolbarTip"))); start.addActionListener(e -> showFront()); mine.add(start);
+      ccue.vassal.ModuleMenus.Tools tl = new ccue.vassal.ModuleMenus.Tools();   // core: after Vassal's line, its unused entries hidden
+      tl.item(st("start.title"), ccue.ui.BrowserLook.tip(st("start.toolbarTip")), this::showFront);
       // Tools › Turn-based games… and Sign in with Discord… (Discord notes, as CCN UE; Mark, 13 Dec 2026: "add discord
       // sign in to all"; 29 Dec 2026: "the same level of integration as 12 days"). The Guest too: it joins turn-based games.
-      JMenuItem held = new JMenuItem(I18n.t("ui.server.menu")); held.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.server.menuTip")));
-      held.addActionListener(e -> server.choose(GameModule.getGameModule().getPlayerWindow())); mine.add(held);
-      JMenuItem claim = new JMenuItem(I18n.t("ui.server.claim"));
-      claim.addActionListener(e -> server.claim(GameModule.getGameModule().getPlayerWindow())); mine.add(claim);
-      JMenuItem signIn = new JMenuItem(I18n.t("ui.discord.menu")); signIn.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.discord.menuTip")));
-      signIn.addActionListener(e -> server.discordNotes(GameModule.getGameModule().getPlayerWindow())); mine.add(signIn);
+      tl.item(I18n.t("ui.server.menu"), ccue.ui.BrowserLook.tip(I18n.t("ui.server.menuTip")), () -> server.choose(GameModule.getGameModule().getPlayerWindow()));
+      JMenuItem claim = tl.item(I18n.t("ui.server.claim"), null, () -> server.claim(GameModule.getGameModule().getPlayerWindow()));
+      tl.item(I18n.t("ui.discord.menu"), ccue.ui.BrowserLook.tip(I18n.t("ui.discord.menuTip")), () -> server.discordNotes(GameModule.getGameModule().getPlayerWindow()));
       // Find an opponent (core v0.145.0 Offer and Join): the battle on the board up in a room of its own online
-      JMenuItem offer = new JMenuItem(I18n.t("ui.offer.menu")); offer.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.offer.menuTip")));
-      offer.addActionListener(e -> { if (game != null) OnlineOffer.open(GameModule.getGameModule().getPlayerWindow(), game.scenario, mySide() == Side.TOP ? 1 : 0); }); mine.add(offer);
-      final JMenu toolsMenu = tools;
-      toolsMenu.addMenuListener(new javax.swing.event.MenuListener() {   // Claim only when the opponent ran out of time
+      JMenuItem offer = tl.item(I18n.t("ui.offer.menu"), ccue.ui.BrowserLook.tip(I18n.t("ui.offer.menuTip")), () -> { if (game != null) OnlineOffer.open(GameModule.getGameModule().getPlayerWindow(), game.scenario, mySide() == Side.TOP ? 1 : 0); });
+      if (!Edition.GUEST) {
+        tl.item(st("start.report") + "…", ccue.ui.BrowserLook.tip(st("start.reportTip")), () -> showReportDialog(null));
+        tl.item(I18n.t("ui.film.fromLog"), ccue.ui.BrowserLook.tip(I18n.t("ui.film.fromLogTip")), this::videoFromLog);
+        tl.item(I18n.t("ui.classic.menu"), ccue.ui.BrowserLook.tip(I18n.t("ui.classic.menuTip")), this::importClassic);
+      }
+      claim.setEnabled(false);
+      JMenu tools = tl.install(mb);
+      if (tools == null) return;
+      tools.addMenuListener(new javax.swing.event.MenuListener() {   // Claim only when the opponent ran out of time
         @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setEnabled(server.mayClaim()); offer.setEnabled(game != null && game.winner() == null && !computerGame() && !OnlineOffer.channels().isEmpty()); }
         @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
         @Override public void menuCanceled(javax.swing.event.MenuEvent e) { }
       });
-      claim.setEnabled(false);
-      if (!Edition.GUEST) { JMenuItem it = new JMenuItem(st("start.report") + "…"); it.setToolTipText(ccue.ui.BrowserLook.tip(st("start.reportTip"))); it.addActionListener(e -> showReportDialog(null)); mine.add(it); }
-      if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.film.fromLog")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.film.fromLogTip"))); it.addActionListener(e -> videoFromLog()); mine.add(it); }
-      if (!Edition.GUEST) { JMenuItem it = new JMenuItem(I18n.t("ui.classic.menu")); it.setToolTipText(ccue.ui.BrowserLook.tip(I18n.t("ui.classic.menuTip"))); it.addActionListener(e -> importClassic()); mine.add(it); }
-      int at = -1;
-      for (int i = tools.getMenuComponentCount() - 1; i >= 0; i--) if (tools.getMenuComponent(i) instanceof JSeparator) { at = i + 1; break; }
-      if (at < 0) { tools.addSeparator(); for (JMenuItem it : mine) tools.add(it); }
-      else for (JMenuItem it : mine) tools.insert(it, at++);
-      final JMenu tm = tools;
-      hideVassalTools(tm);
       // Window: every open window by name, to bring one back from behind the board (core WindowMenu, v0.140.0; standard "Window menu")
       { String help = null; try { help = VASSAL.i18n.Resources.getString("General.help"); } catch (RuntimeException e) { }
         boolean has = false; for (int i = 0; i < mb.getMenuCount(); i++) if (mb.getMenu(i) != null && I18n.t("ui.window.menu").equals(mb.getMenu(i).getText())) has = true;
         if (!has) ccue.vassal.WindowMenu.install(mb, I18n.t("ui.window.menu"), I18n.t("ui.window.none"), help); }
-      tm.addMenuListener(new javax.swing.event.MenuListener() {
-        @Override public void menuSelected(javax.swing.event.MenuEvent e) { hideVassalTools(tm); }
-        @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
-        @Override public void menuCanceled(javax.swing.event.MenuEvent e) { }
-      });
     } catch (RuntimeException e) { /* no Tools menu: Vassal laid out its menus differently */ }
-  }
-  /** Vassal's Tools entries the module does not use: hidden (not removed: Vassal may look for them). As CCN and CCA. */
-  static void hideVassalTools(JMenu tools) {
-    java.util.Set<String> hide = new java.util.HashSet<>();
-    for (String k : new String[] { "GameState.load_continuation", "GameState.load_game_old", "GameRefresher.refresh_counters", "Debug.show_debug_window", "Debug.component_type", "General.refresh" })
-      try { hide.add(VASSAL.i18n.Resources.getString(k).trim()); } catch (RuntimeException e) { }
-    for (int i = 0; i < tools.getItemCount(); i++) {
-      JMenuItem m = tools.getItem(i); if (m == null || m.getText() == null) continue;
-      String t = m.getText().trim();
-      if (hide.contains(t) || t.startsWith("Refresh") || t.toLowerCase(java.util.Locale.ROOT).contains("debug window")) m.setVisible(false);
-    }
-    boolean seen = false; java.awt.Component last = null;
-    for (int i = 0; i < tools.getMenuComponentCount(); i++) {
-      java.awt.Component c = tools.getMenuComponent(i);
-      if (c instanceof JSeparator) { c.setVisible(seen && !(last instanceof JSeparator)); if (c.isVisible()) last = c; }
-      else if (c.isVisible()) { seen = true; last = c; }
-    }
   }
 
   /** Help › Battle notes: greyed while no game is open (core "Unavailable menu items are greyed out, not hidden"). */
@@ -741,76 +714,46 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     return I18n.t("ui.askNb.context", sc, side == null ? "" : side, g.turn(), I18n.t("ui.panel.phase." + g.phase()));
   }
   void addHelpMenu() {
-    VASSAL.tools.menu.MenuManager mm = VASSAL.tools.menu.MenuManager.getInstance();
     SwingUtilities.invokeLater(this::addToolsMenu);
-    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuPlayerAids")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { PlayerAids.show(GameModule.getGameModule().getPlayerWindow()); }
-    }));
+    // Help in core's standard order (core ModuleMenus, v0.165.0; standards "Help menu"): Rules ›, Ask AI ›, Player Aids,
+    // the game's own aids (Board colours, Battle notes), the Guest's own, Community › (with this scenario's page),
+    // Report an issue…, Privacy…, Update this module…; About where the system puts it. Copy debug details is on More….
+    ccue.vassal.ModuleMenus.Help h = new ccue.vassal.ModuleMenus.Help();
     // Help › Rules (core RuleBooks): GMT's own published copies of the rule book and the CDG Solo System's rules and
-    // playsheets (gmtgames.com), opened in the browser. The module carries no GMT rule book: GMT's Fan Creation Policy
-    // allows box and component art with attribution, not "lengthy passages from our rules, charts or playbooks" (Mark,
-    // 12 Dec 2026)
-    VASSAL.tools.menu.MenuProxy rules = new ccue.vassal.RuleBooks("ccsbue", I18n::t)
+    // playsheets (gmtgames.com), opened in the browser. The module carries no GMT rule book (GMT Fan Creation Policy)
+    h.menu(ccue.vassal.ModuleMenus.Place.RULES, new ccue.vassal.RuleBooks("ccsbue", I18n::t)
         .add("ui.rules.base", "-", RULES_URL)
         .add("ui.rules.cdgSolo", "-", CDG_RULES_URL)
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
-        .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
-    if (rules != null) mm.addToSection("Documentation.Module", rules);
-    // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
-    if (updatesPublished()) mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(st("update.menu")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { showUpdate(); }
-    }));
-    // Help › Ask AI, just after Rules › (core AiNotebooks, standard "Ask AI", as CCA UE and CCN UE): the AI notebook for the
-    // rules and for using the module, with a line saying what is being played copied to paste. Links from
-    // vassal-module-issues ai/notebooks.json ("ccsb"); none built in.
-    mm.addToSection("Documentation.Module", AI_NOTEBOOKS.menu(k -> I18n.t("ui." + k), () -> null, this::aiContext));
-    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.colours.menu")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccsbue.ui.BoardColours.show(GameModule.getGameModule().getPlayerWindow()); }
-    }));
-    battleNotesAction = new AbstractAction(I18n.t("ui.module.menuBattleNotes")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { if (game != null) BattleNotes.show(GameModule.getGameModule().getPlayerWindow(), game); }
-    };
+        .add("ui.rules.po3", "-", PO3_URL)   // Power of Three (published for C&C Napoleonics; GMT's own copy)
+        .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow()));
+    // this scenario's page on commandsandcolors.net: first in Community › (where Samurai Battles had it; Mark's ruling on its place is open)
+    h.scenarioPageInCommunity(true);
+    h.item(ccue.vassal.ModuleMenus.Place.SCENARIO_PAGE, I18n.t("ui.module.menuScenarioPage"), () -> {
+      String u = game == null ? null : BattleNotes.scenarioUrl(game.scenario);
+      VASSAL.tools.BrowserSupport.openURL(u != null ? u : "https://www.commandsandcolors.net/samuraibattles");
+    });
+    // Ask AI (core AiNotebooks): links from vassal-module-issues ai/notebooks.json ("ccsb"); none built in
+    h.menu(ccue.vassal.ModuleMenus.Place.ASK_AI, AI_NOTEBOOKS.menu(k -> I18n.t("ui." + k), () -> null, this::aiContext));
+    h.item(ccue.vassal.ModuleMenus.Place.PLAYER_AIDS, I18n.t("ui.module.menuPlayerAids"), () -> PlayerAids.show(GameModule.getGameModule().getPlayerWindow()));
+    h.item(ccue.vassal.ModuleMenus.Place.OWN_AIDS, I18n.t("ui.colours.menu"), () -> ccsbue.ui.BoardColours.show(GameModule.getGameModule().getPlayerWindow()));
+    battleNotesAction = (AbstractAction) h.item(ccue.vassal.ModuleMenus.Place.OWN_AIDS, I18n.t("ui.module.menuBattleNotes"), () -> { if (game != null) BattleNotes.show(GameModule.getGameModule().getPlayerWindow(), game); });
     battleNotesAction.setEnabled(game != null);
-    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(battleNotesAction));
-    VASSAL.tools.menu.MenuProxy community = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.module.menuCommunity"));
-    for (String[] l : new String[][] { { "commandsandcolors.net", "https://www.commandsandcolors.net/samuraibattles" }, { null, null },
-        { "Vassal Module Support forum", "https://forum.vassalengine.org/c/module-support/11" } }) {
-      if (l[0] == null) {
-        community.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuScenarioPage")) {
-          @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-            String u = game == null ? null : BattleNotes.scenarioUrl(game.scenario);
-            VASSAL.tools.BrowserSupport.openURL(u != null ? u : "https://www.commandsandcolors.net/samuraibattles");
-          }
-        }));
-        continue;
-      }
-      community.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(l[0]) {
-        @Override public void actionPerformed(java.awt.event.ActionEvent e) { VASSAL.tools.BrowserSupport.openURL(l[1]); }
-      }));
-    }
-    mm.addToSection("Documentation.Module", community);
-    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuReportIssue")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { BugReports.reportManually(); }
-    }));
-    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.privacy.menu")) {   // core PrivacyNotice: "Privacy in short", then Full details
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccue.ui.PrivacyNotice.show(GameModule.getGameModule().getPlayerWindow(), I18n::t); }
-    }));
-    if (Edition.GUEST) mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(ccue.ui.GuestIntro.t((k, a) -> I18n.has(k) ? I18n.t(k, a) : null, "intro.menu")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { showGuestWelcome(null); }   // the Guest welcome again (core GuestIntro)
-    }));
-    // About where the system puts it (core ModuleAbout, standards): Vassal's own About entry on every system (the macOS
-    // application menu's; elsewhere the last item of Help, in place of About VASSAL, core v0.87.0)
-    ccue.vassal.ModuleAbout.install(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE"), () -> { if (Edition.GUEST) showGuestScreen(); else showAbout(); });
+    if (Edition.GUEST) h.item(ccue.vassal.ModuleMenus.Place.GUEST, ccue.ui.GuestIntro.t((k, a) -> I18n.has(k) ? I18n.t(k, a) : null, "intro.menu"), () -> showGuestWelcome(null));   // the Guest welcome again (core GuestIntro)
+    h.links(ccue.vassal.ModuleMenus.Place.COMMUNITY, I18n.t("ui.module.menuCommunity"), new String[][] {
+        { "commandsandcolors.net", "https://www.commandsandcolors.net/samuraibattles" },
+        { "Vassal Module Support forum", "https://forum.vassalengine.org/c/module-support/11" } });
+    h.item(ccue.vassal.ModuleMenus.Place.REPORT, I18n.t("ui.module.menuReportIssue"), BugReports::reportManually);
+    h.item(ccue.vassal.ModuleMenus.Place.PRIVACY, I18n.t("ui.privacy.menu"), () -> ccue.ui.PrivacyNotice.show(GameModule.getGameModule().getPlayerWindow(), I18n::t));   // core PrivacyNotice: "Privacy in short", then Full details
+    // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
+    if (updatesPublished()) h.item(ccue.vassal.ModuleMenus.Place.UPDATE, st("update.menu"), this::showUpdate);
+    // About where the system puts it (core ModuleAbout): the macOS application menu's, elsewhere the last item of Help
+    h.about(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Samurai Battles UE"), () -> { if (Edition.GUEST) showGuestScreen(); else showAbout(); });
+    h.install();
     // the module's own Dock icon (core DockIcon, standards "The module's own Dock icon"; Mark, 8 Dec 2026): images/ue_tile.png
     ccue.vassal.VassalHooks.guard("Dock icon", ccue.vassal.DockIcon::install);
-    mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.panel.copyDebug")) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-        if (game != null) java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(ccsbue.ui.GamePanel.debugText(game)), null);
-      }
-    }));
     ccsbue.ui.GamePanel.reportIssue = BugReports::reportManually;
     ccsbue.ui.GamePanel.debugHeader = () -> "[" + BugReports.MODULE + " " + VERSION + "]\n" + BugReports.environment();
-
   }
   /** Help › About (the full module): the box picture, the title line, Credits, Buy the game, Licence and Close. */
   /** The module's picture (art/about.png: the box covers fanned, the title, the credits; tools/build_about.py), or null. */
@@ -837,7 +780,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** GMT's published rule book and CDG Solo System (Pack 1) rules and playsheets (gmtgames.com, read 12 Dec 2026). */
   static final String RULES_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/CC_SamuraiBattles/CC_SamuraiBattles_Rule+Book_FINAL_lowres.pdf",
       CDG_RULES_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf",
-      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf";
+      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf",
+      PO3_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/ccn/2-1-21UpdatedSoloNapoleonicsupdate.pdf";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2030,18 +1974,31 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ccue.ui.StartHere.Host h = new ccue.ui.StartHere.Host();
     h.words = I18n::t;
     h.rulesStep = false; h.moduleStep = false;   // no lessons yet: the battle step alone
-    List<ccue.ui.StartHere.Starter> st = new ArrayList<>();
-    for (String code : STARTERS) {
-      String tx = Scenarios.all().get(code); if (tx == null) continue; Scenario sc = Scenario.parse(tx);
-      st.add(new ccue.ui.StartHere.Starter(code, "<html><b>" + Lobby.esc(I18n.has("scen." + code + ".name") ? I18n.t("scen." + code + ".name") : sc.name) + "</b> · " + I18n.t("ui.first.scenario", sc.banners) + "</html>"));
-    }
-    h.starters = st;
+    h.starters = starters();
     h.play = code -> { firstCode = code; showStart(); if (browser != null) browser.firstBattle(code); };
+    // Start here ends in the battle (core v0.167.0, StartHere.Host.start): the starter begins at once, a side at random, against the computer
+    h.start = code -> { firstCode = code; showStart(); if (browser != null) { browser.firstBattle(code); browser.pressStart(); if (game != null && game.historySize() == 0 && pendingOptions != null) startGame(); } };   // set out, then begun: no Start the game press
     h.hintsOn = this::hintsOn;
     h.setHints = v -> setPref("ccsbue.FIRST_NOHINTS", !v);
     h.never = () -> { setPref("ccsbue.FIRST_NEVER", true); showFrontCard(); };
     h.windowKey = "ccsb.starthere";
     ccue.ui.StartHere.show(GameModule.getGameModule().getPlayerWindow(), h);
+  }
+  /** The starter battles by core's rule (StartHere.starters, v0.167.0): playable against the computer, never a
+   *  tournament round, boxes owned (Samurai Battles has one box); G01 and G02 first, then the most even, then the smallest. */
+  List<ccue.ui.StartHere.Starter> starters() {
+    Set<String> inTournaments = new HashSet<>();
+    for (ccue.tournament.Schedule t : ccsbue.ui.Tournaments.schedules()) for (ccue.tournament.Schedule.Round r : t.rounds) inTournaments.add(r.scenario);
+    List<ccue.ui.StartHere.Candidate> all = new ArrayList<>();
+    for (Map.Entry<String, String> e : Scenarios.all().entrySet()) {
+      Scenario sc; try { sc = Scenario.parse(e.getValue()); } catch (RuntimeException ex) { continue; }
+      if (!sc.ready() || sc.code.isEmpty()) continue;
+      int top = 0, bottom = 0; for (Scenario.UnitDef u : sc.units) if (u.side == Side.TOP) top++; else bottom++;
+      double lopsided = top + bottom == 0 ? 1 : Math.abs(top - bottom) / (double) (top + bottom) + Math.abs(sc.cards.getOrDefault(Side.TOP, 0) - sc.cards.getOrDefault(Side.BOTTOM, 0)) / 10.0;
+      String label = "<html><b>" + Lobby.esc(I18n.has("scen." + sc.code + ".name") ? I18n.t("scen." + sc.code + ".name") : sc.name) + "</b> · " + I18n.t("ui.first.scenario", sc.banners) + "</html>";
+      all.add(new ccue.ui.StartHere.Candidate(sc.code, label, ccue.seat.SeatPlayers.available(), inTournaments.contains(sc.code), true, top + bottom, lopsided));
+    }
+    return ccue.ui.StartHere.starters(all, Arrays.asList(STARTERS), 3);
   }
   /** After a game starts: a Start here battle against the computer gets its hint window. */
   void firstBattleHints() {
@@ -2072,7 +2029,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     show("front");
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
     if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
-    if (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall)) { newInstall = false; SwingUtilities.invokeLater(this::openQuickSetup); }   // a new install: the Quick setup first, the Start Screen behind it (the Guest has its welcome instead; Quick setup… stays on its Start Screen)
+    if (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall)) { newInstall = false; SwingUtilities.invokeLater(this::firstRun); }   // a new install: the first run (the Guest has its welcome instead; Quick setup… stays on its Start Screen)
   }
 
   // ---------------------------------------------------------------- Quick setup and play levels (core QuickSetupGame; core standards "Play levels are core")
@@ -2089,10 +2046,24 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         (o, v) -> gm.getPrefs().setValue("ccsbue." + o.name(), v),
         m -> saveDoubleClick.accept(m), Edition.GUEST, ccue.seat.SeatPlayers.available());
   }
-  void openQuickSetup() {
-    if (quickSetup == null || ccue.ui.OneWindow.front("ccsb.quicksetup")) return;
+  /** The first run, one window at a time (core FirstRun, v0.167.0; the 30 Dec 2026 review: no stack of windows at
+   *  first launch): Quick setup, then the Start Screen (behind it already), then Start here for a new player. */
+  void firstRun() {
+    new ccue.ui.FirstRun()
+      .step("setup", next -> { JDialog d = openQuickSetup(); if (d == null) next.run(); else d.addWindowListener(ccue.ui.FirstRun.closed(next)); })
+      .step("start", next -> { if (frontCard == null || !frontCard.isShowing()) showFrontCard(); next.run(); })
+      .step("startHere", next -> {
+        if (startHereNever() || firstBattleDone() || game != null) { next.run(); return; }
+        showStartHere();
+        if (ccue.ui.StartHere.open != null) ccue.ui.StartHere.open.addWindowListener(ccue.ui.FirstRun.closed(next)); else next.run();
+      })
+      .run();
+  }
+  JDialog openQuickSetup() {
+    if (quickSetup == null || ccue.ui.OneWindow.front("ccsb.quicksetup")) return null;
     JDialog d = quickSetup.open(GameModule.getGameModule().getPlayerWindow(), quickSetupGame(), I18n::t, aboutPicture(), p -> { savePrefs(); if (frontCard != null && frontCard.isShowing()) showFrontCard(); });
     if (d != null) ccue.ui.OneWindow.track("ccsb.quicksetup", d);
+    return d;
   }
   /** New game: the scenario chooser (a fresh game when one is open). */
   void newGame() {
