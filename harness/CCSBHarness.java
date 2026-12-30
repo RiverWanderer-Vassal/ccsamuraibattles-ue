@@ -534,7 +534,8 @@ public class CCSBHarness {
     int steps = 0, kept = 0, moves = 0, relaid = 0; String lastName = null; java.util.Map<String, Rectangle> lastPlaces = null; String lastKind = null; List<String> bad = new ArrayList<>();
     for (int i = 0; i < Integer.getInteger("fixedSteps", 400) && m.game().phase() != Game.Phase.OVER; i++) {
       Object[] snapNow = new Object[3];
-      SwingUtilities.invokeAndWait(() -> { gp.refresh(); fb.setSize(Math.max(400, fb.getParent().getWidth()), Math.max(40, fb.getPreferredSize().height)); fb.doLayout();
+      SwingUtilities.invokeAndWait(gp::refresh);   // let the relayout the refresh queued finish before measuring (one-off 16 px 'moves' were harness timing)
+      SwingUtilities.invokeAndWait(() -> { java.awt.Container top = SwingUtilities.getRootPane(fb); if (top != null) top.validate(); fb.setSize(Math.max(400, fb.getParent().getWidth()), Math.max(40, fb.getPreferredSize().height)); fb.doLayout();
         snapNow[0] = fb.dialogue(); snapNow[1] = fb.places(); Decision d = m.game().decision(); snapNow[2] = d == null ? "none" : d.kind + ":" + d.side; });
       String name = (String) snapNow[0]; @SuppressWarnings("unchecked") java.util.Map<String, Rectangle> pl = (java.util.Map<String, Rectangle>) snapNow[1];
       if (name != null && name.equals(lastName) && lastPlaces != null) {
