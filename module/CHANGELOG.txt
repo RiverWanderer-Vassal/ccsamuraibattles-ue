@@ -1,6 +1,6 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
-Next build
+0.0.81 (30 Dec 2026) - Dragon card help, cards and blocks at true size, Back and Reset in the prompt
 - Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
   across the top, the card table now sits at the top of the side column), and the hand column starts at a width set by
   the window's height and keeps the width you drag it to on this computer.
