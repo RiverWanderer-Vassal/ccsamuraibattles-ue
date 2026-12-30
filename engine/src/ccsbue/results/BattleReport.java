@@ -43,7 +43,7 @@ public final class BattleReport {
     b.append("The battle lasted ").append((g.turn() + 1) / 2).append(" turns (").append(g.historySize()).append(" actions).\n\n");
     b.append("| | ").append(side[0]).append(" | ").append(side[1]).append(" |\n|---|---|---|\n");
     row(b, "Victory Banners", "" + f.banners[0], "" + f.banners[1]);
-    row(b, "Blocks lost", "" + f.blocksLost[0], "" + f.blocksLost[1]);   // straight after the banners (core v0.189.0)
+    row(b, "Blocks lost", "" + f.blocksLost[0], "" + f.blocksLost[1]);
     row(b, "Dice: hits / expected", luck(f, 0), luck(f, 1));
     row(b, "Leaders lost", "" + f.leaders[0], "" + f.leaders[1]);
     b.append("\n## Turn by turn\n\n");

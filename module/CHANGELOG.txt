@@ -12,9 +12,13 @@ Next build
   Watch), then only what that answer needs (your army and Varrobot's level; your army and Where; the solo card system).
 - The window of cards fits the screen: with many cards they shrink, or go onto a second row.
 - The chat shows only during a game, and its – button puts it away; Window › Chat (F4) brings it back.
-- Match tie-breaks say what they are ("Match tie-break 1. Blocks lost: fewer wins"); blocks lost is the one on by default,
-  after total banners. Battle reports list blocks lost straight after the banners.
 - Feedback and the scenario's page go on a line of their own under the tour buttons when that leaves the map more room.
+- Match tie-breaks: every option now says that it is one ("Match tie-break 1. Blocks lost: fewer wins"), in the module's
+  settings and in the Match window, in all 11 languages.
+- A Match (two games, changing sides) is won on total Victory Banners over both games; if level, by fewer blocks lost.
+  These two are the accepted way and the default. Dice luck, objective banners and Leaders lost are still offered, but start
+  unticked while they are under review (Mark, 30 Dec 2026). Your earlier ticks are not carried over: tick them again if
+  you both want them.
 
 0.0.81 (30 Dec 2026) - Dragon card help, cards and blocks at true size, Back and Reset in the prompt
 - Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
