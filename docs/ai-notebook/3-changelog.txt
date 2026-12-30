@@ -1,6 +1,74 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-Commands & Colors: Samurai Battles Ultimate Edition - change log
+Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
+
+Next build
+- Help › commandsandcolors.net and BGG Game Page open the Samurai Battles pages (they opened the Ancients ones).
+
+0.0.82 (30 Dec 2026) - "How do you want to play?", one button for many cards, chat only in a game, new name
+- The module is now called "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal", as Napoleonics is
+  (Mark, 30 Dec 2026). Your settings (name, password, Quick setup answers, display choices) come with it the first
+  time you open it.
+- When you hold more than three cards to choose from (keeping a card under the Power of Three, playing a Dragon card
+  with your Command card, or discarding a Dragon card at the end of your turn for Honor & Fortune), the prompt shows one
+  button that opens the cards' pictures to pick from, instead of a long row of buttons running off the prompt. With
+  three or fewer, each card keeps its own button.
+- The scenario browser asks "How do you want to play?" first: four tiles (Against Varrobot, Against another player, Solo,
+  Watch), then only what that answer needs (your army and Varrobot's level; your army and Where; the solo card system).
+- The window of cards fits the screen: with many cards they shrink, or go onto a second row.
+- The chat shows only during a game, and the usual minimise button puts it away; Window › Chat (F4) brings it back.
+- Feedback and the scenario's page go on a line of their own under the tour buttons when that leaves the map more room.
+- Match tie-breaks: every option now says that it is one ("Match tie-break 1. Blocks lost: fewer wins"), in the module's
+  settings and in the Match window, in all 11 languages.
+- A Match (two games, changing sides) is won on total Victory Banners over both games; if level, by fewer blocks lost.
+  These two are the accepted way and the default. Dice luck, objective banners and Leaders lost are still offered, but start
+  unticked while they are under review (Mark, 30 Dec 2026). Your earlier ticks are not carried over: tick them again if
+  you both want them.
+- Labels at the same sizes in every game, per piece type (Mark chose medium): foot units 21 mm, mounted units 24 mm, a
+  foot Leader on a tall 14 x 18 mm block and a mounted Leader on 18 x 22 mm, his portrait filling it, in front of his
+  unit, and the strength as a bold numeral at the lower right.
+
+0.0.81 (30 Dec 2026) - Dragon card help, cards and blocks at true size, Back and Reset in the prompt
+- Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
+  across the top, the card table now sits at the top of the side column), and the hand column starts at a width set by
+  the window's height and keeps the width you drag it to on this computer.
+- Reset and ◀ Back now sit in the prompt's row, ahead of the way on, while you play a card, order, move or battle, as in
+  Napoleonics; each is greyed with its reason after dice, a card draw or the other side's answer. They replace the
+  Un-order buttons: clicking an ordered unit again still takes its order back.
+- The hand in a window of its own is titled with whose hand it is ("Uesugi hand") and has a band of that army's colour
+  inside its edge, in place of the side's box beside the cards.
+- Mounted units standing in a single file on the tilted battlefield keep the same spacing as in every Ultimate Edition game.
+- Blocks are drawn at their true size against the board's hexes, as in every Ultimate Edition game: foot units and the
+  Bodyguard 16 mm, cavalry 21 mm, Leaders 16 or 21 mm wide (a hex is 54 mm). They were about a quarter too big. A unit of
+  many blocks is arranged to fit its hex, never drawn smaller.
+- Done ordering, Finish movement and Finish combat keep a plain label: red with "!" while units can still act, green
+  when none can; how many are ordered, or can still move or battle, shows when you hover over the button. The prompt names the button you see
+  ("then Finish movement"), never "Done".
+- The movement Dragon cards' button (Spirit of Haya-Ji, Katchu Keiba Victor) shows just the card. It stays greyed until
+  you select a unit it can be played on; hover over it to see what to select, and then which unit it will be played on.
+- Right-click one of your units while moving to play a movement Dragon card on it straight from the menu.
+- Every Dragon card shows a "?" at its bottom right, in the Dragon column and the hand. Hover over it to read when the card
+  is played, what it costs and how to play it in the module.
+- A double-click on one of your units ends movement whenever your army has a battle to fight next, even when that unit
+  has none.
+- Greyed buttons in the prompt are easier to read.
+- The scenario browser's middle column is laid out as in Napoleonics. In a narrow window its buttons (Battle notes,
+  Units, Leaders, Terrain, Objectives) no longer disappear: they wrap onto a second line, and the map gets the room it needs.
+- The full privacy notice says what commandsandcolors.net sees when the module reads its pages.
+
+0.0.80 (30 Dec 2026) - Log the result
+- The game-over window has a Log result… button that opens the battle's page on commandsandcolors.net, with a hover
+  saying what to enter there. It is greyed when the game is already in that page's list, when the battle has no page,
+  or when the site can't be reached.
+- The window marks which army is the site's Top Army and which its Bottom Army, adds a row "Luck better than this share
+  of games", and opens with a line or two on how the battle was won.
+- Help › Community › the scenario's page now opens that battle's own page (it opened the site's front page).
+- Buttons beside a unit keep their places and their side of the unit while the questions are about that unit, and
+  the prompt's buttons hold their places through every run of questions.
+- The scenario browser gives the map as much of the middle column as its picture can use, with the details below.
+- Help › Privacy, full details: Your data now says you can complain through Help › Report an issue (choose "Request"),
+  that a complaint is acknowledged within 30 days and looked into, and that you can also complain to the UK Information
+  Commissioner's Office. In all 11 languages (Mark, 30 Dec 2026).
 
 0.0.79 (30 Dec 2026) - Buttons that stay put
 - The prompt and its buttons now run across the top of the window, above both armies' bars.
