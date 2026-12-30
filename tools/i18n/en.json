@@ -1128,6 +1128,7 @@
  "ui.chat.heading": "Chat",
  "ui.chat.menu": "Chat",
  "ui.chat.menuTip": "Show the chat, ready to type in, wherever it sits (F4)",
+ "ui.chat.minimiseTip": "Minimise the chat. Window › Chat, or F4, brings it back.",
  "ui.chat.new": "{0} new",
  "ui.chat.place": "Where the chat sits",
  "ui.chat.place.BELOW": "Below the battlefield",
