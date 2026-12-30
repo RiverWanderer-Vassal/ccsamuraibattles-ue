@@ -203,10 +203,10 @@ public final class GamePanel extends JPanel {
       if (ViewOptions.CHOICE_PARTS.contains(o)) continue;   // with Pieces or Hover over pieces
       if (o == ViewOptions.Opt.FIGURES) {   // Pieces: Blocks, Figures or Labels (core PieceLook, v0.130.0), with their sub-options
         JMenu pm = new JMenu(I18n.t("ui.pieces")); ButtonGroup pg = new ButtonGroup();
-        for (ccue.ui.PieceLook.Style st : ViewOptions.PIECES) {
-          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.pieces." + st.name()), ViewOptions.piecesRaw() == st);
-          if (st == ccue.ui.PieceLook.Style.FIGURES && ViewOptions.heavyOff(o)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
-          it.addActionListener(ev -> { ViewOptions.setPieces(st); refresh(); }); pg.add(it); pm.add(it);
+        for (String st : ViewOptions.PIECE_KEYS) {   // with One block (as the other games)
+          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.pieces." + st), ViewOptions.pieceKeyRaw().equals(st));
+          if (st.equals("FIGURES") && ViewOptions.heavyOff(o)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
+          it.addActionListener(ev -> { ViewOptions.setPieceKey(st); refresh(); }); pg.add(it); pm.add(it);
         }
         m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true)); m.add(optionItem(ViewOptions.Opt.STRENGTH_ICONS, true));
         continue;
