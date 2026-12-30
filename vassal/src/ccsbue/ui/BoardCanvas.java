@@ -1798,19 +1798,28 @@ public final class BoardCanvas extends JComponent {
     // the shared label sizes, per piece type (core PieceSizes, v0.192.0; Mark, 30 Dec 2026: "the same label and single block
     // scales across all games - per piece type", medium): foot 21 mm, mounted 24 mm
     ccue.ui.PieceSizes.Kind kind = labelKind(u); double upm = labelUpm();
-    double w = kind.wMm * upm, h = kind.hMm * upm, side = w * 2 / 57.0, band = w * 10 / 57.0;
+    double w = kind.wMm * upm, h = kind.hMm * upm, side = FRAME_MM * upm, band = side, tagH = w * 10 / 57.0;
+    // the same army-colour edge all round as the Leaders (core BORDER_MM; Mark 30 Dec 2026: "give CCSB units the same alround
+    // colour margin as CCSB leaders"); the type tag sits just inside the top edge
     double x = p.getX() - w / 2, y = p.getY() - h / 2 + R * 0.04;
     base(g, u, new Point2D.Double(p.getX(), p.getY() + R * 0.02), R * 1.55, R * 1.2, d);
-    ccue.ui.PieceLook.labelCounter(g, pic, armyColour(u), x, y, w, h, side, band, null);
+    // the picture without the sticker's own thin frame, inside a frame in the army's colour as wide as the Leaders'
+    BufferedImage face = UNIT_FACES.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, false, null, 0));
+    g.setColor(new Color(0, 0, 0, 90)); g.fill(new Rectangle2D.Double(x + 3, y + 3, w, h));   // lying on the table: a little shadow
+    g.setColor(armyColour(u)); g.fill(new Rectangle2D.Double(x, y, w, h));
+    Object ip0 = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    g.drawImage(face, (int) Math.round(x + side), (int) Math.round(y + side), (int) Math.round(w - 2 * side), (int) Math.round(h - 2 * side), null);
+    if (ip0 != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip0);
     Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-    ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y, band);
+    ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y + side, tagH);
     if (ViewOptions.on(Opt.STRENGTH)) {
       if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
       else ccue.ui.PieceSizes.numeralOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, h, false);   // Labels keep Medieval's numeral (core v0.197.0; Mark 30 Dec 2026)
     }
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
-    if (u.special != null) star(g, x + side + 9, y + band + 9, 9);
+    if (u.special != null) star(g, x + side + 9, y + side + tagH + 9, 9);
     return true;
   }
   /** Labels on, not Figures (core PieceSizes places and sizes). */
@@ -1829,12 +1838,16 @@ public final class BoardCanvas extends JComponent {
   /** Board units a millimetre (a GMT hex at true size). */
   double labelUpm() { return ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM); }
   private static final Map<BufferedImage, BufferedImage> TALL = new WeakHashMap<>();
+  private static final Map<BufferedImage, BufferedImage> UNIT_FACES = new WeakHashMap<>();
+  /** Labels: the army-colour frame round every unit and Leader, as wide as the Leaders' own art draws it (3 px on 62 px of
+   *  a 21 mm face, about 1 mm; Mark 30 Dec 2026: "give CCSB units the same alround colour margin as CCSB leaders"). */
+  static final double FRAME_MM = 1.0;
   /** Labels: a Leader's tall block, the portrait filling its face, edged in the army's colour (core PieceSizes.tallFace). */
   void paintLabelLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d, BufferedImage pic) {
     ccue.ui.PieceSizes.Kind kind = labelKind(l); double upm = labelUpm();
     double w = kind.wMm * upm, h = kind.hMm * upm, x = p.getX() - w / 2, y = p.getY() - h / 2;
     Color army = armyColour(l);
-    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, true, army, ccue.ui.PieceSizes.Kind.FOOT.wMm * 2 / 57.0));
+    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, true, army, FRAME_MM));
     if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
     g.setColor(new Color(0, 0, 0, 70)); g.fill(new Rectangle2D.Double(x + 2.5, y + 2.5, w, h));
     Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
