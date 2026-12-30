@@ -1653,7 +1653,9 @@ public final class BoardCanvas extends JComponent {
   /** The unit's places on the ground of its hex (mm from its centre, back rows first; the last is the attached Leader's). */
   double[][] groundOf(Piece u, BufferedImage im) {
     boolean cav = !u.kind.foot;
-    return GROUND.ground(u.blocks, twoUp(u), GROUND.spec.faceMm(im), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1);
+    boolean two = twoUp(u);
+    if (cav && !two) return GROUND.mountedFile(u.blocks, GROUND.spec.faceMm(im), unitWithLeader);   // core spacing for a mounted file (v0.181.0)
+    return GROUND.ground(u.blocks, two, GROUND.spec.faceMm(im), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1);
   }
   /** A block picture standing on the ground at foot: its shadow, then the picture; {left, top, width, height}. */
   double[] standBlock(Graphics2D g, Point2D hex, double[] foot, BufferedImage im, double sc) {

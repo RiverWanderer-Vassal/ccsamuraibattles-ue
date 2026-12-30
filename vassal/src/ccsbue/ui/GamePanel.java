@@ -736,6 +736,24 @@ public final class GamePanel extends JPanel {
     if (c.game() != null) refreshPrompt();
     javax.swing.Timer t = new javax.swing.Timer(ms + 50, e -> { if (c.game() != null) refreshPrompt(); }); t.setRepeats(false); t.start();
   }
+  /** Reset then ◀ Back in the prompt strip, ahead of the way on (core BackReset, Napoleonics' approach; Mark 30 Dec 2026
+   *  "back-reset. approved."): each greyed with its reason after dice, a card draw or the other side's answer. A click on
+   *  an ordered unit still takes its order back. */
+  /** This step's Reset and ◀ Back (core BackReset), placed ahead of the other answers. */
+  JButton[] stripBack;
+  JButton[] backReset(Game g) {
+    String notMine = g.lastStepRevealed() || g.historySize() <= 1 ? null : c.undoHint();
+    ccue.ui.BackReset.Host h = new ccue.ui.BackReset.Host() {
+      @Override public int size() { return g.historySize(); }
+      @Override public Object stepKey(int i) { return GamePanel.stepKey(g, i); }
+      @Override public Object nowKey() { return g.turn() + ":" + g.phase(); }
+      @Override public boolean revealed(int i) { return g.stepRevealed(i); }
+      @Override public boolean canUndo() { Game n = c.game(); return n != null && n.historySize() > 1 && !n.lastStepRevealed() && c.undoHint() == null && n.phase() != Game.Phase.OVER; }
+      @Override public void undo() { c.requestUndo(); }
+      @Override public String undoWhyNot() { return notMine; }
+    };
+    return ccue.ui.BackReset.add(h, (k, a) -> I18n.t(k, a), (label, run) -> PromptKit.button(label, Role.DECLINE, null, () -> { board.selected = null; run.run(); }), this::refresh);
+  }
   /** Each step's phase key for Reset: its turn and the phase it was taken in. */
   static Object stepKey(Game g, int i) { return g.stepTurn(i) + ":" + g.stepPhase(i); }
   int resetTarget(Game g) {
@@ -1123,7 +1141,10 @@ public final class GamePanel extends JPanel {
    *  them out once more, with every place the run has had, so later steps keep them). */
   void placeAnswers() {
     promptRow.remove(fixed); promptRow.add(fixed, answersLeft ? BorderLayout.WEST : BorderLayout.EAST);
-    List<JButton> way = new ArrayList<>(PromptKit.ordered(pending)); Collections.reverse(way);   // Optional first ... the way on last, at the end
+    List<JButton> rest = new ArrayList<>(pending); if (stripBack != null) rest.removeAll(Arrays.asList(stripBack));
+    List<JButton> way = new ArrayList<>(PromptKit.ordered(rest)); Collections.reverse(way);   // Optional first ... the way on last, at the end
+    if (stripBack != null && pending.contains(stripBack[0])) { way.add(0, stripBack[1]); way.add(0, stripBack[0]); }   // Reset, ◀ Back ahead of them all (core BackReset, as Napoleonics)
+    stripBack = null;
     lastWay = way;
     if (fixedPlan != null) {
       fixed.begin("tour", answersLeft);
@@ -1324,6 +1345,7 @@ public final class GamePanel extends JPanel {
       text += "</html>";
     }
     promptText.setText(text);
+    JButton[] backReset = mine && !c.isObserver() && (d.kind == Kind.ORDER || d.kind == Kind.MOVE || d.kind == Kind.COMBAT || d.kind == Kind.PLAY_CARD) ? backReset(g) : null;
     if (mine) switch (d.kind) {
       case PLAY_CARD:
         if (selectedCard != null && d.cards.contains(selectedCard)) button(I18n.t("ui.panel.playCard", I18n.card(selectedCard)), Role.GO, picture(CardFaces.image(selectedCard)), () -> { Card cd = selectedCard; selectedCard = null; selectedPos = -1; act(new Action(Action.Type.PLAY_CARD, cd.name())); });
@@ -1352,7 +1374,6 @@ public final class GamePanel extends JPanel {
         if (board.selected != null && flashText == null) promptText.setText(I18n.t("ui.panel.moveHint", dp, I18n.piece(g, g.piece(board.selected))));
         if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishMovement"), unitsOnly(g, d.pieces), "ui.panel.leftMove", () -> { board.selected = null; act(new Action(Action.Type.MOVES_DONE)); }).setToolTipText(I18n.t("ui.panel.finishMovementTip"));
         else readyButton(g, d);
-        if (board.selected != null && g.canUnorder(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.unorder", I18n.piece(g, g.piece(id))), Role.DECLINE, () -> { board.selected = null; act(new Action(Action.Type.UNORDER, String.valueOf(id))); }); }
         if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), Role.OPTIONAL, () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }); }
         for (int id : d.pieces) { Piece r = g.piece(id); if (r.hex == null) button(I18n.t("ui.panel.enter", I18n.piece(g, r)), Role.OPTIONAL, () -> { board.selected = id; board.repaint(); refresh(); }); }
         for (String o : d.options) if (o.startsWith("DRAGON:")) {   // Katchu Keiba Victor / Spirit of Haya-Ji on the selected unit
@@ -1367,7 +1388,6 @@ public final class GamePanel extends JPanel {
         if (board.selected != null && flashText == null) promptText.setText(I18n.t("ui.panel.combatHint", dp, I18n.piece(g, g.piece(board.selected))));
         if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishCombat"), unitsOnly(g, d.pieces), "ui.panel.leftBattle", () -> { board.selected = null; act(new Action(Action.Type.COMBAT_DONE)); });
         else readyButton(g, d);
-        if (board.selected != null && g.canUnorder(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.unorder", I18n.piece(g, g.piece(id))), Role.DECLINE, () -> { board.selected = null; act(new Action(Action.Type.UNORDER, String.valueOf(id))); }); }
         break;
       case RESPOND: {
         // solo: the side not on turn plays a First Strike it holds by chance (one roll per decision), if chosen
@@ -1436,6 +1456,8 @@ public final class GamePanel extends JPanel {
         cp[0].setText(I18n.t("ui.tourn.copiedShort")); cp[0].setToolTipText(I18n.t("ui.tourn.copied"));
       })).setToolTipText(I18n.t("ui.tourn.copyPostTip"));
     }
+    stripBack = backReset;
+    if (backReset != null) { pending.add(backReset[0]); pending.add(backReset[1]); }
     donePrompt();
   }
   /** Reactions skipped: for one turn ("turn:side"), or until further notice (More... turns it off again). */
@@ -2107,11 +2129,9 @@ public final class GamePanel extends JPanel {
      *  no larger than the zoomed card (then hovering no longer zooms them) and, before they overlap, no smaller than
      *  WIN_MIN_CH. A lifted card rises into the room above its row; its play buttons straddle its foot. */
     void paintWindow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
-      int H = getHeight(), Wd = getWidth(), head = 78;
-      gr.setColor(board.sideColor(s)); gr.fillRoundRect(4, 6, head - 8, H - 12, 8, 8);
-      gr.setColor(Color.WHITE);
-      gr.setFont(new Font("SansSerif", Font.BOLD, 11)); drawFitIn(gr, I18n.side(g, s), 4, head - 8, H / 2 - 2);
-      gr.setFont(new Font("SansSerif", Font.PLAIN, 10)); drawFitIn(gr, I18n.t("ui.panel.handCount", h.size()), 4, head - 8, H / 2 + 12);
+      int H = getHeight(), Wd = getWidth(), head = 4;
+      // whose hand: the window's title ("Uesugi hand") and a band of the army's colour inside its edge (core HandWindow), no side box
+      ccue.ui.HandWindow.show(handWin, (JComponent) handWin.getContentPane(), (k, a) -> I18n.t(k, a), I18n.side(g, s), board.sideColor(s));
       final int rowExtra = 8 + BTN_H / 2, gapX = 6, gapY = 6;
       int dw = paintDragonsAcross(gr, g, s, d, Wd - 8, 8, Math.min(H - 16, ZOOM_W * this.CH / CW));   // the Dragon cards at the far end
       int n = h.size(), x0 = head + 6, w = Wd - x0 - 8 - dw, hh = H - 8;

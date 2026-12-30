@@ -4,6 +4,12 @@ Next build
 - Cards at the same sizes as in Napoleonics: the In Play card stays full size whatever the hand layout (with the hand
   across the top, the card table now sits at the top of the side column), and the hand column starts at a width set by
   the window's height and keeps the width you drag it to on this computer.
+- Reset and ◀ Back now sit in the prompt's row, ahead of the way on, while you play a card, order, move or battle, as in
+  Napoleonics; each is greyed with its reason after dice, a card draw or the other side's answer. They replace the
+  Un-order buttons: clicking an ordered unit again still takes its order back.
+- The hand in a window of its own is titled with whose hand it is ("Uesugi hand") and has a band of that army's colour
+  inside its edge, in place of the side's box beside the cards.
+- Mounted units standing in a single file on the tilted battlefield keep the same spacing as in every Ultimate Edition game.
 
 0.0.80 (30 Dec 2026) - Log the result
 - The game-over window has a Log result… button that opens the battle's page on commandsandcolors.net, with a hover
