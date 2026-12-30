@@ -488,11 +488,10 @@ public final class GamePanel extends JPanel {
     band.setPreferredSize(new Dimension(800, BAND_H));
     if (bandMode) {
       if (!handOut) band.add(hand, BorderLayout.CENTER);
-      bandRight.add(tools, BorderLayout.EAST);
-      band.add(bandRight, BorderLayout.EAST);
       north.remove(sidesPanel); north.add(sidesPanel, BorderLayout.NORTH); north.add(band, BorderLayout.CENTER);
       eastTop.add(table, BorderLayout.NORTH); east.add(eastTop, BorderLayout.NORTH);   // the card table at the top of the side column, as Napoleonics
       if (!logOut) east.add(logDock, BorderLayout.CENTER);
+      east.add(tools, BorderLayout.SOUTH);   // core tools.underLog: the commands panel at the foot of the side column (Mark 30 Dec 2026)
       right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false; add(right, BorderLayout.CENTER);
     } else {
       north.remove(sidesPanel); north.add(sidesPanel, BorderLayout.CENTER);
