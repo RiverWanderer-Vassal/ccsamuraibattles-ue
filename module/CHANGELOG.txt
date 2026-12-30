@@ -10,8 +10,8 @@ Next build
 - Labels at GMT's own block sizes (Mark, 30 Dec 2026): foot units 16 mm, mounted units 21 mm, a foot Leader 16 x 21 mm
   and a mounted Leader 21 x 26 mm. A Leader stands behind his unit at its upper right, his whole picture showing, with
   his name above; the strength sits at the same place on every label.
-- A unit's strength is the same small black disc with a white number in every view, on the edge banners and on the
-  Banner track, as in Napoleonics (Mark, 30 Dec 2026).
+- A unit's strength in the Blocks and Figures views is a small black disc with a white number, as in Napoleonics; Labels
+  keep their bold number. The edge banners and the Banner track show it the same way as the board (Mark, 30 Dec 2026).
 - Help › commandsandcolors.net and BGG Game Page open the Samurai Battles pages (they opened the Ancients ones).
 
 0.0.82 (30 Dec 2026) - "How do you want to play?", one button for many cards, chat only in a game, new name

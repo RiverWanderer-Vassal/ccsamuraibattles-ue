@@ -1169,7 +1169,7 @@ public final class BoardCanvas extends JComponent {
               double w = im.getWidth() * sc, h = im.getHeight() * sc, ix = r.getCenterX() - w / 2, iy = r.getMaxY() - h;
               g2.drawImage(im, (int) Math.round(ix), (int) Math.round(iy), (int) Math.round(w), (int) Math.round(h), null);
               hit = new Rectangle2D.Double(ix, iy, w, h);
-              if (!p.isLeader() && (Integer) mk[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) ccue.ui.BannerTrack.badge(g2, String.valueOf(mk[1]), hit.getBounds(), f);
+              if (!p.isLeader() && (Integer) mk[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) ccue.ui.BannerTrack.badge(g2, String.valueOf(mk[1]), hit.getBounds(), f, labels());
             }
           } else if (obj >= 0) ccue.ui.EdgeBanners.objective(g2, objectiveTile(gm, obj), vb, r, (Boolean) mk[3]);
           else if (vb != null) {
@@ -1807,7 +1807,7 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y, band);
     if (ViewOptions.on(Opt.STRENGTH)) {
       if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
-      else ccue.ui.PieceSizes.strengthOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, upm);   // the small black disc (core PieceSizes, v0.196.0)
+      else ccue.ui.PieceSizes.numeralOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, h, false);   // Labels keep Medieval's numeral (core v0.197.0; Mark 30 Dec 2026)
     }
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
     if (u.special != null) star(g, x + side + 9, y + band + 9, 9);
