@@ -2,6 +2,10 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.78 (30 Dec 2026) - Tournaments open at your current round
+- A tournament in the browser opens at the round you are playing now (your first round not yet reported or past its
+  date), or at your latest round when all are done, even where the organiser lists only the latest results.
+
 0.0.77 (30 Dec 2026) - Your own scenarios
 - Save scenario…: under More… › Manual, before the first Command card is played, save the battle as it stands (with
   any changes made in Manual) as a scenario of your own, with its name and designer. No players or seats are saved.

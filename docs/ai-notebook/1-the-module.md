@@ -1,14 +1,14 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles Ultimate Edition 0.0.77: module description and reuse guide
+# Commands & Colors: Samurai Battles Ultimate Edition 0.0.78: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.169.0 (f45ca49)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.171.0 (1faefde)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles Ultimate Edition for Vassal")
-- **Version:** 0.0.77; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.169.0 (f45ca49))
+- **Version:** 0.0.78; **library description:** Ultimate Edition - taking Samurai Battles fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.171.0 (1faefde))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 
@@ -16,18 +16,12 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.77
+### What is new in 0.0.78
 
 ```
-0.0.77 (30 Dec 2026) - Your own scenarios
-- Save scenario…: under More… › Manual, before the first Command card is played, save the battle as it stands (with
-  any changes made in Manual) as a scenario of your own, with its name and designer. No players or seats are saved.
-- New scenario… in the battle browser opens the scenario editor, on an empty battlefield or a copy of the battle chosen:
-  paint terrain, place units, Leaders and each side's command tent, name places, and set each side's name, block
-  colour, cards, Dragon cards, Honor & Fortune tokens and who moves first. Special rules, objectives and turned rivers
-  go in under Scenario text….
-- Your scenarios are kept in Documents/CCSBUE Scenarios and listed in the browser under My scenarios. Your opponent
-  does not need the file: the game carries it.
+0.0.78 (30 Dec 2026) - Tournaments open at your current round
+- A tournament in the browser opens at the round you are playing now (your first round not yet reported or past its
+  date), or at your latest round when all are done, even where the organiser lists only the latest results.
 ```
 
 ### Materials in the module
