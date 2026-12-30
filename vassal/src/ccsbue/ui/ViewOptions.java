@@ -80,14 +80,18 @@ public final class ViewOptions {
     /** The alpha's test reports: at each game's end, one report to the issue tracker (Mark, 16 Nov 2026, as CCN UE). */
     TEST_REPORTS(true),
     /** The Match tie-breaks used (Game set-up; core standards, "Game over and what next"), in the Match's order. */
-    MATCH_TB_LUCK(true),
-    MATCH_TB_OBJECTIVES(true),
-    MATCH_TB_LEADERS(true),
-    MATCH_TB_BLOCKS(true);
+    // Mark, 30 Dec 2026: total banners over both games, then blocks lost, are the accepted defaults; the others offered, off, under review
+    // named MATCH_BY_ since 30 Dec 2026 (MATCH_TB_ before): Vassal saves every setting at its first save, so new defaults need a new name
+    MATCH_BY_BLOCKS(ccue.results.MatchScore.Tie.BLOCKS.standard()),
+    MATCH_BY_LUCK(ccue.results.MatchScore.Tie.LUCK.standard()),
+    MATCH_BY_OBJECTIVES(ccue.results.MatchScore.Tie.OBJECTIVES.standard()),
+    MATCH_BY_LEADERS(ccue.results.MatchScore.Tie.LEADERS.standard());
     public final boolean def;
     Opt(boolean d) { def = d; }
     /** The label in the UI language. */
-    public String text() { return I18n.t("ui.opt." + name()); }
+    public String text() {   // a tie-break says that it is one: "Match tie-break 1. Blocks lost: fewer wins" (core)
+      return setupOnly(this) ? ccue.ui.GameOver.tieLabel(I18n::t, ccue.results.MatchScore.Tie.valueOf(name().substring("MATCH_BY_".length())), false) : I18n.t("ui.opt." + name());
+    }
   }
   private static final EnumMap<Opt, Boolean> vals = new EnumMap<>(Opt.class);
   private static BiConsumer<Opt, Boolean> saver;
@@ -162,7 +166,7 @@ public final class ViewOptions {
   public static void setSoloSaver(java.util.function.Consumer<String> s) { soloSaver = s; }
   public static void addListener(Runnable r) { listeners.add(r); }
   /** Game set-up settings: in Preferences and the windows that use them, not in the in-game Display menu. */
-  public static boolean setupOnly(Opt o) { return o.name().startsWith("MATCH_TB_"); }
+  public static boolean setupOnly(Opt o) { return o.name().startsWith("MATCH_BY_"); }
   /** Options offered as a choice of two, not a tick (standards, "The same option, the same words"): the option, its
    *  label key, and the keys of its on and off choices. */
   public static final Object[][] CHOICES = {
