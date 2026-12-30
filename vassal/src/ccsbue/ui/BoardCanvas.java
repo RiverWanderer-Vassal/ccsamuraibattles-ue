@@ -1807,7 +1807,7 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y, band);
     if (ViewOptions.on(Opt.STRENGTH)) {
       if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
-      else ccue.ui.PieceSizes.numeralOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, h, false);   // Medieval's numeral, placed from the picture's corner (core PieceSizes)
+      else ccue.ui.PieceSizes.strengthOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, upm);   // the small black disc (core PieceSizes, v0.196.0)
     }
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
     if (u.special != null) star(g, x + side + 9, y + band + 9, 9);
@@ -1860,10 +1860,8 @@ public final class BoardCanvas extends JComponent {
     double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
     if (u.special != null) { star(g, mx + 9, my + 9, 9); mx += 18; }
     if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right
-      double px = frontX + iw / 2 - 8, py = frontY + ih / 2 - 8;
-      g.setFont(new Font("SansSerif", Font.BOLD, 12));
-      g.setColor(new Color(0, 0, 0, 175)); g.fill(new Ellipse2D.Double(px - 9, py - 9, 18, 18));
-      g.setColor(Color.WHITE); drawCentred(g, String.valueOf(n), px, py + 4, 0);
+      // the one strength style for every game: Napoleonics' small black disc, 7.5 mm (core PieceSizes, v0.196.0; Mark, 30 Dec 2026)
+      ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, labelUpm());
     }
   }
   static void star(Graphics2D g, double x, double y, double r) {
