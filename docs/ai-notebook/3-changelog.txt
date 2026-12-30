@@ -2,6 +2,31 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.72 (30 Dec 2026) - GMT view of every battle in the browser
+- A new button on the battle browser's map (under the zoom buttons) shows the battle as GMT's scenario book prints
+  its maps: white hexes in a tan frame, the battle's terrain, the dotted section lines, each unit's block sticker
+  with its type, Leaders as stars with their names, place names and each army's name on its ribbon. Every battle has
+  one, the fan battles too. Pointing at a piece still shows its card, the map tours light their hexes on it, and the
+  same button goes back to the painted battlefield.
+- The privacy window's Full details now say the same as its summary about online dice.
+
+0.0.71 (30 Dec 2026) - Blocks standing on the tilted battlefield
+- In the tilted 3D view every block stands on the ground inside its own hex, each with a crisp shadow, as on the
+  back of the GMT box; rear blocks show a strip beside the block in front, and an attached Leader stands on his own
+  block behind his unit.
+- Quick setup's last page no longer ends with a note (it mentioned voice recording, which no module does).
+- The privacy summary's online dice line is reworded: each game's rolls are kept for 12 months, players can check
+  them from the Dice record in their game, and no names are shown.
+
+0.0.70 (29 Dec 2026) - Sharp player aids, battle browser tours and cards, Chat in the Window menu
+- The player aids are GMT's own sheets at print quality (about three times sharper), whole, to zoom into.
+- In the battle browser, point at a unit, Leader or terrain on the map (or click it) to see its card.
+- Four map tours under the battle preview: Units, Leaders, Terrain and Objectives. Each step lights the hexes on
+  the map, with the card for that unit or terrain; Objectives goes through the Victory Banner objectives, then
+  each special rule, lighting the terrain it names.
+- Window › Chat is the first entry in the Window menu and brings up the chat ready to type in, wherever it sits
+  (also F4). It is greyed on the Start Screen and in the browser, which have no chat.
+
 0.0.69 (29 Dec 2026) - Battle browser: map buttons and the Game pieces list
 - Beside the battle preview a column of buttons: swap the view (the other army at the bottom), tilted 3D or flat,
   terrain only (hide the units and Leaders), the Game pieces list, and the battlefield in a window of its own.
