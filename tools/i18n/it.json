@@ -611,7 +611,6 @@
  "setup.screen.head": "Dove giochi di solito?",
  "setup.screen.note": "Il modulo conserva una disposizione per ogni insieme di schermi che vede e cambia quando colleghi o scolleghi un monitor: sistema le cose una volta per ciascuno e torneranno così.",
  "setup.share.head": "Cosa può inviare il modulo?",
- "setup.share.note": "I dadi tirati online sono conservati con la partita. In ogni partita di prova viene chiesta una registrazione vocale per i commenti.",
  "setup.share.results": "Risultati delle partite",
  "setup.share.results.text": "Lo scenario, gli schieramenti e il punteggio di ogni partita finita, per la classifica e le statistiche.",
  "setup.share.resultsName": "Metti il mio nome di commandsandcolors.net sui miei risultati",
@@ -1040,6 +1039,7 @@
  "ui.chat.dock": "Torna nella finestra principale",
  "ui.chat.heading": "Chat",
  "ui.chat.menu": "Chat",
+ "ui.chat.menuTip": "Mostra la chat, pronta per scrivere, ovunque si trovi (F4)",
  "ui.chat.new": "{0} nuovi",
  "ui.chat.place": "Dove sta la chat",
  "ui.chat.place.BELOW": "Sotto il campo di battaglia",
@@ -1169,6 +1169,7 @@
  "ui.email.note": "<html>La partita viene registrata mentre giochi, in <b>{0}</b><br>(cartella: {1}).<br><br>Dopo il tuo turno invia quel registro all'avversario: lo apre con Apri, scorre il tuo turno e gioca il suo.</html>",
  "ui.fairplay.banned": "Il tuo account Discord è bandito dal Discord di Vassal Integration Services, quindi questo modulo non può tirare i tuoi dadi online. I tuoi tiri sono fatti su questo computer e segnati con ⚠. Chiedi al responsabile del modulo se pensi che sia un errore.",
  "ui.fairplay.bannedWhy": "questo account Discord è bandito, quindi i dadi non possono essere tirati online",
+ "ui.fairplay.onlineTip": "Ogni tiro è fatto online, così nessun giocatore può cambiarlo.",
  "ui.fairplay.secureTitle": "Dadi tirati online",
  "ui.fairplay.signInAsk": "Per tirare i dadi online, questo modulo ha bisogno che tu acceda con Discord (Strumenti › Accedi con Discord…). Per ora i tiri di questa partita sono fatti su questo computer e segnati con ⚠. Accedi ora e le tue prossime partite tireranno di nuovo i dadi online.",
  "ui.fairplay.signInNo": "Non ora (tira su questo computer)",
@@ -1946,7 +1947,7 @@
  "ui.privacy.serverHead": "Registri del server",
  "ui.privacy.sum.address": "Il nostro server dimentica il tuo indirizzo internet entro 3 giorni.",
  "ui.privacy.sum.ask": "Domande sui tuoi dati? Chiedi da Aiuto › Segnala un problema (scegli «Richiesta»).",
- "ui.privacy.sum.dice": "Dadi online: i tiri di ogni partita sono conservati per 12 mesi, senza il tuo nome, perché i giocatori possano verificarli.",
+ "ui.privacy.sum.dice": "Dadi online: i tiri di ogni partita sono conservati per 12 mesi. I giocatori possono controllarli dal registro dei dadi della partita. Non è mostrato alcun nome.",
  "ui.privacy.sum.discord": "Partite a turni: accedi con Discord. Il tuo nome e numero Discord sono conservati finché giochi e dimenticati dopo un anno senza uso. Una partita è cancellata 60 giorni dopo l'ultima mossa.",
  "ui.privacy.sum.files": "I file di partita inviati per assistenza sono conservati in privato e visti solo da chi corregge i moduli.",
  "ui.privacy.sum.kept": "I tuoi progressi e le scatole GMT che dichiari di possedere sono conservati con il tuo accesso Discord e cancellati dopo un anno senza uso.",
@@ -2208,6 +2209,5 @@
  "why.occupied": "Movimento: un'unità non può terminare il movimento nell'esagono di un'altra unità",
  "why.onslaughtMissile": "Assalto della fanteria: le unità da tiro che attiva non possono combattere",
  "why.range": "Questa unità tira al massimo a {0|one:# esagono|other:# esagoni}",
- "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono",
- "ui.chat.menuTip": "Mostra la chat, pronta per scrivere, ovunque si trovi (F4)"
+ "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono"
 }

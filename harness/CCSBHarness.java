@@ -53,6 +53,19 @@ public class CCSBHarness {
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
+    if (Boolean.getBoolean("tiltShot")) {   // -DtiltShot: the tilted battlefield, blocks standing on the ground (core StandingBlocks)
+      SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.TILT, true));
+      idle(); Thread.sleep(3000); idle(); snap(gm, out + "/t_tilted.png");
+      java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
+      ccsbue.ui.BoardCanvas bc = ((ccsbue.ui.GamePanel) pf.get(m)).board();
+      String[] tr = new String[1]; SwingUtilities.invokeAndWait(() -> tr[0] = bc.tiltCheckForTest());
+      log.println("TILT on: " + tr[0]);
+      BufferedImage big = new BufferedImage(bc.getWidth() * 2, bc.getHeight() * 2, BufferedImage.TYPE_INT_RGB);
+      SwingUtilities.invokeAndWait(() -> { Graphics2D g2 = big.createGraphics(); g2.scale(2, 2); bc.paint(g2); g2.dispose(); });
+      javax.imageio.ImageIO.write(big, "png", new File(out + "/t_tilted_2x.png"));
+      log.println(tr[0] != null && tr[0].contains("hits") ? "RESULT OK tilt" : "RESULT CHECK tilt " + tr[0]);
+      return;
+    }
     if (Boolean.getBoolean("scrubCheck")) { scrubCheck(gm, m); return; }
     if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
