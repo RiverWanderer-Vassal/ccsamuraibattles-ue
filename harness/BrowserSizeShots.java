@@ -28,13 +28,16 @@ public class BrowserSizeShots extends CCSBHarness {
         Component sb = find(gm.getPlayerWindow(), ccsbue.ui.ScenarioBrowser.class);
         JSplitPane sp = null;
         if (sb != null) for (Field f : sb.getClass().getDeclaredFields()) if (f.getName().equals("split")) { f.setAccessible(true); sp = (JSplitPane) f.get(sb); }
+        String md = System.getProperty("mode");   // press a "How do you want to play?" tile first (COMPUTER, TWO, SOLO, WATCH)
+        if (md != null && sb != null) { final Component sbf = sb; SwingUtilities.invokeAndWait(() -> { try { Field mf = sbf.getClass().getDeclaredField("modes"); mf.setAccessible(true);
+          ((ccue.ui.PlayModes) mf.get(sbf)).tile(ccue.ui.PlayModes.Mode.valueOf(md)).doClick(); } catch (Exception e) { e.printStackTrace(log); } }); }
         Thread.sleep(800); idle();
         final JSplitPane s2 = sp;
         log.println("SIZE " + w + "x" + h + " browser=" + (sb == null ? null : sb.getSize()) + " split=" + (s2 == null ? null : s2.getSize() + " divider=" + s2.getDividerLocation() + " top=" + s2.getTopComponent().getSize() + " bottom=" + s2.getBottomComponent().getSize()));
         BufferedImage[] r = new BufferedImage[1];
         SwingUtilities.invokeAndWait(() -> { JRootPane rp = gm.getPlayerWindow().getRootPane(); BufferedImage im = new BufferedImage(rp.getWidth(), rp.getHeight(), BufferedImage.TYPE_INT_RGB);
           Graphics2D g = im.createGraphics(); rp.paint(g); g.dispose(); r[0] = im; });
-        ImageIO.write(r[0], "png", new File(out + "/browser-" + w + "x" + h + ".png"));
+        ImageIO.write(r[0], "png", new File(out + "/browser-" + w + "x" + h + (System.getProperty("mode") == null ? "" : "-" + System.getProperty("mode")) + ".png"));
       }
     } catch (Throwable t) { t.printStackTrace(log); }
     log.println("DONE"); Runtime.getRuntime().halt(0);

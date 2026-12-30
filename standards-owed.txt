@@ -1,2 +1,1 @@
-# nothing owed (core v0.185.0, 30 Dec 2026)
-browser.playModes  # core PlayModes (v0.188.0): the four tiles, thread "Compare battle set-up in Ancients and Napoleonics"
+# nothing owed (core v0.191.0, 30 Dec 2026)
