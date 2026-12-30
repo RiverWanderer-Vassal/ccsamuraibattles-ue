@@ -1372,7 +1372,8 @@ public final class GamePanel extends JPanel {
       }
       case MOVE:
         if (board.selected != null && flashText == null) promptText.setText(I18n.t("ui.panel.moveHint", dp, I18n.piece(g, g.piece(board.selected))));
-        if (c.canFinish(d)) endButton(I18n.t("ui.panel.finishMovement"), unitsOnly(g, d.pieces), "ui.panel.leftMove", () -> { board.selected = null; act(new Action(Action.Type.MOVES_DONE)); }).setToolTipText(I18n.t("ui.panel.finishMovementTip"));
+        if (c.canFinish(d)) { JButton fm = endButton(I18n.t("ui.panel.finishMovement"), unitsOnly(g, d.pieces), "ui.panel.leftMove", () -> { board.selected = null; act(new Action(Action.Type.MOVES_DONE)); });
+          fm.setToolTipText(fm.getToolTipText() == null ? I18n.t("ui.panel.finishMovementTip") : "<html>" + fm.getToolTipText() + "<br>" + I18n.t("ui.panel.finishMovementTip") + "</html>"); }
         else readyButton(g, d);
         if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), Role.OPTIONAL, () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }); }
         for (int id : d.pieces) { Piece r = g.piece(id); if (r.hex == null) button(I18n.t("ui.panel.enter", I18n.piece(g, r)), Role.OPTIONAL, () -> { board.selected = id; board.repaint(); refresh(); }); }
@@ -1610,11 +1611,11 @@ public final class GamePanel extends JPanel {
    *  nothing is): {@code left} units could still act ({@code leftKey} words them), -1 some without a count. */
   JButton endButton(String s, int left, String leftKey, Runnable r) {
     boolean unitsLeft = left != 0;
-    String label = unitsLeft && left > 0 && leftKey != null ? I18n.t("ui.panel.endLeft", s, I18n.t(leftKey, left)) : s;
-    JButton b = button(label, unitsLeft ? Role.COSTLY : Role.GO, r);
-    // one place, with or without the count; room for the red stop sign that comes and goes with it
-    String wide = leftKey != null ? I18n.t("ui.panel.endLeft", s, I18n.t(leftKey, 88)) : s;
-    at(b, "end:" + s.replaceAll("\\d+", "#"), s, wide);
+    // the label stays plain; what is left goes in the hover (Mark 30 Dec 2026: keep the "!" for red, "put the details
+    // 'x units can...' as a mouseover on the button")
+    JButton b = button(s, unitsLeft ? Role.COSTLY : Role.GO, r);
+    if (unitsLeft && left > 0 && leftKey != null) b.setToolTipText(I18n.t(leftKey, left));
+    at(b, "end:" + s.replaceAll("\\d+", "#"), s);
     PromptKit.setRole(b, unitsLeft ? Role.COSTLY : Role.GO, !unitsLeft);
     if (unitsLeft) { b.setIcon(ccue.ui.EndTurnCue.icon(true, b.getFont().getSize())); b.setForeground(ccue.ui.EndTurnCue.WAIT_TEXT); }
     return b;
