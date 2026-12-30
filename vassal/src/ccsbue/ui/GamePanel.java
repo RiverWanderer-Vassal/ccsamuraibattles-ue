@@ -1181,7 +1181,14 @@ public final class GamePanel extends JPanel {
       boolean notStarted = g.historySize() == 0;   // before the game: "Start game" on every page; during a game: back to it
       if (!notStarted) button(I18n.t("ui.panel.tourEnd"), tourStep == n - 1 ? Role.GO : Role.DECLINE, () -> { tourStep = -1; refresh(); });
       else if (!c.isObserver() && !c.isGuest()) startButton(tourStep == n - 1, true);
-      donePrompt(); promptText.split(p2div); return;   // where the second phase's text begins
+      donePrompt();
+      Boolean off = c.toursOff();
+      if (off != null) {   // every tour card: tours on for everyone, off for future games in one click (core standard, as CCN UE)
+        JCheckBox no = new JCheckBox(I18n.t("ui.tour.offFuture"), off); no.setName("ui.tour.offFuture"); no.setOpaque(false);
+        no.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.tour.offFutureTip"))); no.addActionListener(e -> c.setToursOff(no.isSelected()));
+        promptLine.add(no); wrapPrompt(); prompt.revalidate(); prompt.repaint();
+      }
+      promptText.split(p2div); return;   // where the second phase's text begins
     }
     tourStopPhases();
     if (g.historySize() == 0) {   // set out, not started: every scenario waits for "Start game"

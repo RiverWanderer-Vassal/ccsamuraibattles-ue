@@ -51,6 +51,10 @@ public interface Controller {
   default String startHint() { return null; }
   /** Whether the scenario tour should be shown before this game starts (the tour setting). */
   default boolean tourWanted() { return true; }
+  /** Whether tours are off for future games (null: no such setting here, so no tick on the tour). */
+  default Boolean toursOff() { return null; }
+  /** The tour's "Don't show these in future games" tick. */
+  default void setToursOff(boolean off) { }
   /** True when the local player controls both sides. */
   default boolean isHotSeat() { return true; }
   /** Watching, not playing (the only case where the battlefield may be turned by hand). */

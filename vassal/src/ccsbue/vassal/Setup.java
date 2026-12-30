@@ -41,7 +41,7 @@ final class Setup implements CCSBUEModule.SetupHook {
     Set<String> o = new TreeSet<>(m.pendingOptions); m.pendingOptions = null;
     m.startManual = o.remove(ScenarioBrowser.PLAY_MANUAL);   // #32: set out by the rules, then this player's armies in Manual
     Side me = m.mySide();
-    if (me != null) o.add(Starter.byOption(me, ScenarioBrowser.seatOf(CCSBUEModule.toChoice(PlayerRoster.getMySide())), m.myName()));   // the log says who pressed it
+    if (me != null) o.add(Starter.byOption(me, ScenarioBrowser.seatOf(CCSBUEModule.toChoice(PlayerRoster.getMySide())), realName(m.myName())));   // the log says who pressed it (only by a name the player chose)
     //   // Epic: all the cards first, then the orders (Mark, 16 Nov 2026)
     beginGame(game, o);
   }
@@ -108,4 +108,6 @@ final class Setup implements CCSBUEModule.SetupHook {
     JOptionPane.showMessageDialog(m.holder, "<html><body style='width:400px'>" + I18n.t(mine ? "ui.front.emailSavedYou" : "ui.front.emailSavedThem", Lobby.esc(f.getAbsolutePath())) + "</body></html>",
         I18n.t("ui.browser.where.EMAIL"), JOptionPane.INFORMATION_MESSAGE);
   }
+  /** A name the player chose, or "" for none (Vassal's default "newbie"). */
+  static String realName(String n) { return n == null || n.trim().isEmpty() || n.trim().equalsIgnoreCase("newbie") ? "" : n; }
 }

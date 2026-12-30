@@ -729,7 +729,7 @@ public final class Game {
     for (String o : options) if (o.startsWith(Starter.BY)) {   // who pressed Start (games from 0.0.10, as CCA UE)
       String[] b = o.substring(Starter.BY.length()).split(":", 3);
       if (b.length < 3) break;
-      log("log.startedBy", b[2].isEmpty() ? "?" : b[2], Side.valueOf(b[0]));
+      if (!b[2].trim().isEmpty()) log("log.startedBy", b[2], Side.valueOf(b[0]));   // no name (Vassal's "newbie"): no line (review, 30 Dec 2026)
       break;
     }
     active = scenario.first; turn = 1;

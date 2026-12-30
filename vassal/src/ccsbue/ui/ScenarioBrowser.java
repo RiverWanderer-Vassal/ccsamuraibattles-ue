@@ -197,6 +197,8 @@ public final class ScenarioBrowser extends JPanel {
 
   final ButtonGroup sideGroup = new ButtonGroup();
   final Map<String, JRadioButton> sideButtons = new LinkedHashMap<>();
+  /** Join an open game… and Open a file… beside Start (set by the module before the browser is built; null: none). */
+  public static Runnable onJoin, onOpen;
   final JButton start = new Flat(I18n.t("ui.browser.start"), INK, CREAM);
   /** Secure dice from the UE dice service (email and offline play; needs internet). */
   final JCheckBox secureDice = new JCheckBox(I18n.t("ui.browser.secureDice"), false);
@@ -497,7 +499,21 @@ public final class ScenarioBrowser extends JPanel {
       if (seat.isEnabled() && seat.getSelectedIndex() >= 0) side = seatChoice(side, Seats.positions(playerCount()).charAt(seat.getSelectedIndex()));
       onStart.accept(selected.code, side);
     });
-    bottom.add(start, BorderLayout.SOUTH);
+    // beside Start, stacked (core standard "The scenario browser", as CCN UE): Join an open game… and Open a file…
+    JPanel foot = new JPanel(new BorderLayout(8, 0)); foot.setOpaque(false);
+    if (!browseOnly && (onJoin != null || onOpen != null)) {
+      JPanel alt = new JPanel(new GridLayout(2, 1, 0, 4)); alt.setOpaque(false);
+      JButton jg = new Flat(I18n.t("ui.browser.joinGame")), of = new Flat(I18n.t("ui.browser.openFile"));
+      for (JButton x : new JButton[] { jg, of }) x.setFont(x.getFont().deriveFont(12f));
+      jg.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.front.joinTip"))); of.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.front.openTip")));
+      jg.addActionListener(e -> { if (onJoin != null) onJoin.run(); }); of.addActionListener(e -> { if (onOpen != null) onOpen.run(); });
+      jg.setEnabled(onJoin != null); of.setEnabled(onOpen != null);
+      alt.add(jg); alt.add(of);
+      foot.add(alt, BorderLayout.WEST);
+      start.setPreferredSize(new Dimension(140, 48));   // Start takes the rest of the column's width
+    }
+    foot.add(start, BorderLayout.CENTER);
+    bottom.add(foot, BorderLayout.SOUTH);
     add(bottom, BorderLayout.EAST);
     this.bottomBar = bottom;
     restoreSession();   // the filters and the scenario as last left in this VASSAL session
