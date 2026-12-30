@@ -1321,7 +1321,7 @@ public final class GamePanel extends JPanel {
     if (d == null) { promptText.setText(" "); donePrompt(); ccue.ui.CardChooser.close(); return; }
     guideOnce(g);
     boolean mine = c.canActOn(d);
-    if (!(mine && d.kind == Kind.CHOOSE_CARD)) ccue.ui.CardChooser.close();
+    if (!(mine && (d.kind == Kind.CHOOSE_CARD || d.kind == Kind.SOLO_KEEP || d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD))) ccue.ui.CardChooser.close();
     setTag(g, d, mine);
     if (mine && reactionPause(g, d) && skipping(g, d.side) && flashText == null) {   // a standing choice answers it
       promptText.setText(I18n.t("ui.panel.reactionSkipped"));
@@ -1355,7 +1355,16 @@ public final class GamePanel extends JPanel {
         for (String sl : d.options) button(I18n.t("ui.panel.soloFlipSlot", sl), Role.GO, () -> act(new Action(Action.Type.CHOOSE_CARD, sl)));
         break;
       case SOLO_KEEP:   // Power of Three: the card kept
-        for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.GO, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
+        // more than three: one button that opens the cards by their pictures, never a row running off the strip (Mark, 30 Dec
+        // 2026: "one button with a drop down menu instead ?"; core standard "Choose a card by its picture")
+        if (d.cards.size() > 3) { List<Card> offer = new ArrayList<>(d.cards); String kp = dp;
+          button(I18n.t("ui.panel.keepACard"), Role.GO, picture(CardFaces.image(offer.get(0))), () -> {
+            List<BufferedImage> faces = new ArrayList<>(); List<String> names = new ArrayList<>();
+            for (Card cd : offer) { faces.add(CardFaces.image(cd)); names.add(I18n.card(cd)); }
+            ccue.ui.CardChooser.reopen();
+            ccue.ui.CardChooser.show("keep", this, I18n.t("ui.chooser.keepTitle"), kp, faces, names, null, i -> { if (i >= 0 && i < offer.size()) act(new Action(Action.Type.CHOOSE_CARD, offer.get(i).name())); });
+          }); }
+        else for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.GO, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
         break;
       case ORDER: {
         int n = 0; for (Piece p : g.pieces()) if ((p.ordered || p.detached) && p.side == d.side && !p.gone) n++;
@@ -1431,7 +1440,16 @@ public final class GamePanel extends JPanel {
         }
         break;
       case DRAGON: case DRAGON_DISCARD:
-        for (String o : d.options) wholeCardOnHover(button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(o)), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.DRAGON, o))), o);
+        if (d.options.size() > 3) {   // one button opening the Dragon cards by their pictures (as SOLO_KEEP above)
+          List<String> offer = new ArrayList<>(d.options); boolean play = d.kind == Kind.DRAGON; String kp = dp;
+          button(I18n.t(play ? "ui.panel.playACard" : "ui.panel.discardACard"), Role.OPTIONAL, optionIcon(offer.get(0)), () -> {
+            List<BufferedImage> faces = new ArrayList<>(); List<String> names = new ArrayList<>();
+            for (String o : offer) { BufferedImage im = null; try { im = CardFaces.image(Dragon.valueOf(o)); } catch (IllegalArgumentException e) { } faces.add(im); names.add(I18n.text().option(o)); }
+            ccue.ui.CardChooser.reopen();
+            ccue.ui.CardChooser.show("dragon", this, I18n.t(play ? "ui.chooser.playTitle" : "ui.chooser.discardTitle"), kp, faces, names, null, i -> { if (i >= 0 && i < offer.size()) act(new Action(Action.Type.DRAGON, offer.get(i))); });
+          });
+        }
+        else for (String o : d.options) wholeCardOnHover(button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(o)), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.DRAGON, o))), o);
         button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.noDragon" : "ui.panel.keepDragons"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
         if (reactionPause(g, d)) addSkipButtons(g, d);
         break;

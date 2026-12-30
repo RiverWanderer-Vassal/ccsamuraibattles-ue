@@ -872,7 +872,7 @@ public class CCSBHarness {
       while (true) {
         try {
           Thread.sleep(300);
-          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"Report an issue".equals(((JDialog) w).getTitle())) {
+          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))) {
             JDialog d = (JDialog) w;
             List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs);
             StringBuilder sb = new StringBuilder(); for (JButton b : bs) sb.append("[").append(b.getText()).append("] ");
