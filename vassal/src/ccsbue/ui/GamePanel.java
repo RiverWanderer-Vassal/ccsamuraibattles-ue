@@ -360,6 +360,8 @@ public final class GamePanel extends JPanel {
           back.setToolTipText(I18n.t("ui.manual.backPlainTip")); m.add(back);
         }
         m.add(manualMenu(gm));
+      } else if (gm != null && gm.historySize() == 0 && c.canSaveScenario()) {   // set out, not started: Save scenario on its own Manual sub-menu
+        JMenu man = new JMenu(I18n.t("ui.manual.menu")); man.add(saveScenarioItem(gm)); m.add(man);
       }
       { // online (#50): Get the game from… (a pull, replacing only this copy) and Join a game…
         JMenuItem gg = new JMenuItem(I18n.t("ui.module.getGame")); gg.setToolTipText(I18n.t("ui.module.getGameTip")); gg.setEnabled(c.online()); gg.addActionListener(ev -> c.getGame()); m.add(gg);
@@ -1368,6 +1370,10 @@ public final class GamePanel extends JPanel {
   }
   /** More… › Manual (#32, as CCN UE #282): Play in Manual… (with the reason; online the opponent agrees) and Back to
    *  the rules, for each army this player commands. */
+  JMenuItem saveScenarioItem(Game g) {
+    JMenuItem ss = new JMenuItem(I18n.t("ui.scenario.save")); ss.setToolTipText(ccue.ui.Tip.wrap(I18n.t(g.beforeFirstCard() ? "ui.scenario.saveTip" : "ui.scenario.saveLate")));
+    ss.setEnabled(g.beforeFirstCard()); ss.addActionListener(ev -> c.saveScenario()); return ss;
+  }
   JMenu manualMenu(Game g) {
     boolean anyOn = false; for (Side s : Side.values()) if (c.canAct(s) && c.canSeeHand(s) && g.manual(s)) anyOn = true;
     JMenu mm = new JMenu(I18n.t(anyOn ? "ui.manual.tools" : "ui.manual.menu"));   // while Manual is on: its tools (Back to the rules stands on its own)
@@ -1376,6 +1382,9 @@ public final class GamePanel extends JPanel {
       mm.add(item(I18n.t("ui.manual.playIn", I18n.side(g, s)), () -> playInManual(s)));
     }
     if (mm.getItemCount() == 0 && !anyOn) { JMenuItem none = new JMenuItem(I18n.t("ui.manual.noSide")); none.setEnabled(false); mm.add(none); }
+    // Save scenario (core standards scenario.save: "adjacent to Manual before a game starts, saves without players"):
+    // the battle as it stands, with any changes made in Manual, as a scenario of the player's own
+    if (c.canSaveScenario()) mm.add(saveScenarioItem(g));
     // the settings (Preferences › CCA Ultimate Edition has the same) and correction mode
     mm.addSeparator();
     for (ViewOptions.Opt o : new ViewOptions.Opt[] { ViewOptions.Opt.MANUAL_CLICKOMATIC, ViewOptions.Opt.MANUAL_HINTS, ViewOptions.Opt.MANUAL_HOVER }) {

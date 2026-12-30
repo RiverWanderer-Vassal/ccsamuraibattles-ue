@@ -39,6 +39,10 @@ public interface Controller {
   default String undoHint() { return null; }
   /** Another player is at this online table (Get the game from… can be used). */
   default boolean online() { return false; }
+  /** Save scenario (core standards scenario.save): offered in the Full module while a game is open. */
+  default boolean canSaveScenario() { return false; }
+  /** Save scenario: the battle as it stands as a scenario of the player's own. */
+  default void saveScenario() { }
   /** Get the game from… (#50): replace this copy with another player's (the host's by default). */
   default void getGame() { }
   /** Join a game… (#50): the open games on the server, during a game too (rejoining after a dropped connection). */

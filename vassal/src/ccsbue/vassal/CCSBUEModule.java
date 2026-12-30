@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.76";
+  public static final String VERSION = "0.0.77";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -411,6 +411,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // text bundles and scenarios live in the module archive (VASSAL's class loader does not serve them as resources)
     Text.setResourceLoader(name -> { try { return gm.getDataArchive().getInputStream(name); } catch (IOException e) { return null; } });
     Scenarios.setLoader(name -> { try { return gm.getDataArchive().getInputStream(name); } catch (IOException e) { return null; } });
+    if (!Edition.GUEST) Scenarios.setUserTexts(UserScenarios::texts);   // My scenarios (Save scenario, New scenario): the Full module only
     Text.setOverrides(lang -> {   // reviewers' corrections: <VASSAL conf dir>/ccsbue/ccsbue_<lang>.properties
       File f = new File(VASSAL.Info.getConfDir(), "ccsbue/ccsbue_" + lang + ".properties");
       try { return f.exists() ? new FileInputStream(f) : null; } catch (IOException e) { return null; }
@@ -1389,6 +1390,26 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   // ---------------------------------------------------------------- Get the game from… (#50): a pull, not a push
   @Override public boolean online() { return !Lobby.others().isEmpty(); }
+  @Override public boolean canSaveScenario() { return !Edition.GUEST && game != null && !observer(); }
+  /** Save scenario (core standards scenario.save, as Medieval UE): asks for its name and designer, writes
+   *  Documents/CCSBUE Scenarios/<code>.txt (ScenarioWriter) and lists it in the browser under My scenarios. Nothing is
+   *  sent to the other players: it is the player's own file (a game started from it carries its text). */
+  @Override public void saveScenario() {
+    Game g = game; if (g == null || !g.beforeFirstCard() || Edition.GUEST) return;
+    String shown = I18n.has("scen." + g.scenario.code + ".name") ? I18n.t("scen." + g.scenario.code + ".name") : g.scenario.name;
+    JTextField nameF = new JTextField(I18n.t("ui.scenario.copyOf", shown), 28), byF = new JTextField(myName(), 28);
+    int ok = JOptionPane.showConfirmDialog(holder, new Object[] { I18n.t("ui.scenario.name"), nameF, I18n.t("ui.scenario.designer"), byF, I18n.t("ui.scenario.saveNote") },
+        I18n.t("ui.scenario.save"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+    if (ok != JOptionPane.OK_OPTION || nameF.getText().trim().isEmpty()) return;
+    String code = ccsbue.engine.ScenarioWriter.newCode(java.time.LocalDateTime.now());
+    try {
+      File f = UserScenarios.save(code, ccsbue.engine.ScenarioWriter.write(g, code, nameF.getText(), byF.getText()));
+      Scenarios.reload();
+      JOptionPane.showMessageDialog(holder, I18n.t("ui.scenario.saved", nameF.getText().trim(), f.getPath()), I18n.t("ui.scenario.save"), JOptionPane.INFORMATION_MESSAGE);
+    } catch (Exception e) {
+      JOptionPane.showMessageDialog(holder, I18n.t("ui.scenario.saveFailed", String.valueOf(e.getMessage())), I18n.t("ui.scenario.save"), JOptionPane.ERROR_MESSAGE);
+    }
+  }
   @Override public void joinGame() { Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; }); }
   /** This player's copy replaced by another's through VASSAL's synchronise: the host's (the room's owner) by default; at a
    *  table of three or more the player picks. Nothing is sent to the table as a game action or logged as one. */
@@ -2157,6 +2178,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // beside Start: the same Join and Open as the Start Screen's
     ScenarioBrowser.onJoin = Edition.GUEST ? null : () -> Lobby.showJoin(holder, watch -> { skipVassalSidePrompt(); if (watch) watchNext = true; else seatOffer = true; });
     ScenarioBrowser.onOpen = Edition.GUEST ? null : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile());
+    ScenarioBrowser.onNewScenario = Edition.GUEST ? null : text -> ccsbue.ui.ScenarioEditor.open(holder, text, myName(),   // New scenario (core standards scenario.new)
+        (code, t) -> { File f = UserScenarios.save(code, t); Scenarios.reload(); SwingUtilities.invokeLater(() -> { if (browser != null && browser.isShowing()) showStart(); }); return f.getPath(); });   // the browser lists it at once
     ScenarioBrowser b = new ScenarioBrowser(Scenarios.all().values(), currentChoice(), takenChoices(), VERSION,
         (code, side) -> {
           claimSide(side);
