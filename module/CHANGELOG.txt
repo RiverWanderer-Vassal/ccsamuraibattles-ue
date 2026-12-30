@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.76 (30 Dec 2026) - Leader names beside their stars
+- On the GMT-style map, every Leader's name sits beside his own star (on two lines, or a little smaller, where room
+  is short), never over another side's units.
+
 0.0.75 (30 Dec 2026) - Solo play, one first run
 - Playing both sides yourself against a person, the battle browser (and Quick setup) now offers three ways to handle
   the two hands under "Solo cards": Open hands as before; GMT's CDG Solo System with the Commands & Colors: Samurai

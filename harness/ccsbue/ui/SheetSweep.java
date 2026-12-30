@@ -24,7 +24,8 @@ public final class SheetSweep {
       java.awt.image.BufferedImage im = SetupSheet.render(g, 1600, false, false, null);
       if (a.length < 12) ImageIO.write(im, "png", new File(a[0], "sheet_" + c + ".png"));
     }
-    System.out.println("RESULT " + (bad == 0 ? "OK" : "FAIL") + " sheets " + n + " battles, " + bad + " with problems");
+    int clashes = ccue.ui.SheetMap.CLASHES.get(), strays = ccue.ui.SheetMap.STRAYS.get();   // core v0.168.0 / v0.169.0: expect 0 and 0
+    System.out.println("RESULT " + (bad == 0 && clashes == 0 && strays == 0 ? "OK" : "FAIL") + " sheets " + n + " battles, " + bad + " with problems, " + clashes + " clashes, " + strays + " stray names");
     System.exit(0);
   }
 }
