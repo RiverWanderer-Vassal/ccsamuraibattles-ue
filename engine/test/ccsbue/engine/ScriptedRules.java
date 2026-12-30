@@ -35,6 +35,7 @@ public final class ScriptedRules {
     dragons();
     surrender();
     orders();
+    leadershipChoice();
     leaderJoining();
     objectives();
     hiddenHands();
@@ -509,6 +510,25 @@ public final class ScriptedRules {
     movesDone(g2);
     yes("square cavalry moved 3 and may battle", g2.targets(cav).contains(Board.parse("6,5")));
     eq("Cavalry Charge: +1 die", 5, g2.previewDice(cav, Board.parse("6,5")));
+  }
+
+  /** Leadership prints "Or order one unit of your choice" as a plain choice (Mark, 30 Dec 2026: follow each card's own
+   *  wording): with Leaders on the board a unit far from any of them may still be ordered alone; the "if you have none"
+   *  cards fall back to 1 unit only with none of their units on the board. */
+  static void leadershipChoice() {
+    Game g = game("unit: BOTTOM ASP 3,9", "leader: BOTTOM FOOT 3,9", "unit: BOTTOM ASP 3,8", "unit: BOTTOM ASP 10,9", "unit: TOP ASP 6,2");
+    Piece far = at(g, "10,9");
+    play(g, Card.LEADERSHIP);
+    yes("Leadership offers a unit far from every Leader", g.decision().pieces.contains(far.id));
+    g.apply(new Action(Action.Type.ORDER, "" + far.id)); pass(g);
+    yes("the one unit of your choice ordered", far.ordered);
+    eq("one unit only: on to movement", Game.Phase.MOVE, g.phase());
+    Game g2 = game("unit: BOTTOM ASP 3,9", "unit: TOP ASP 6,2");
+    play(g2, Card.CAVALRY_CHARGE);
+    yes("no cavalry on the board: 1 unit of your choice", g2.decision().pieces.contains(at(g2, "3,9").id));
+    Game g3 = game("unit: BOTTOM ASP 3,9", "unit: BOTTOM SSPC 10,9", "unit: TOP ASP 6,2");
+    play(g3, Card.CAVALRY_CHARGE);
+    yes("cavalry on the board: no fallback for the infantry", !g3.decision().pieces.contains(at(g3, "3,9").id));
   }
 
   /** Leaders: a cavalry unit may not join a lone foot leader; foot leaders move 2, mounted 3. */
