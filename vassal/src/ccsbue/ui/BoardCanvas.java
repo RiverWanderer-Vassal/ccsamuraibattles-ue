@@ -1639,7 +1639,7 @@ public final class BoardCanvas extends JComponent {
   static final ccue.ui.StandingBlocks GROUND = new ccue.ui.StandingBlocks(groundSpec());
   static ccue.ui.StandingBlocks.Spec groundSpec() {
     ccue.ui.StandingBlocks.Spec s = new ccue.ui.StandingBlocks.Spec();
-    s.hexR = R; s.unitsPerMm = 2 * R * Math.cos(Math.PI / 6) / 54;
+    s.hexR = R; s.unitsPerMm = ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM);
     s.pxPerMm = 4.4; s.depthMm = 8; s.depthX = 13; s.depthY = 13; s.clear = 0; s.padW = 14; s.padH = 13;
     s.leaderMm = 62 * LEADER_ATTACHED / s.unitsPerMm * (48.0 / 62);   // an attached Leader's block face as drawn
     return s;

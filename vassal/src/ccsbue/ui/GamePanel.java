@@ -175,6 +175,9 @@ public final class GamePanel extends JPanel {
     right.setResizeWeight(1.0); right.setOneTouchExpandable(true); right.setContinuousLayout(true); right.setBorder(null); right.setDividerSize(9);
     left = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
     left.setResizeWeight(0.0); left.setOneTouchExpandable(true); left.setContinuousLayout(true); left.setBorder(null); left.setDividerSize(9);
+    if (left.getUI() instanceof javax.swing.plaf.basic.BasicSplitPaneUI)   // a drag of the hand column is kept on this computer (core CardSizes)
+      ((javax.swing.plaf.basic.BasicSplitPaneUI) left.getUI()).getDivider().addMouseListener(new MouseAdapter() {
+        @Override public void mouseReleased(MouseEvent e) { if (left.getLeftComponent() == hand && left.getDividerLocation() > 0) handPrefs().putInt("column", left.getDividerLocation()); } });
     right.addComponentListener(new ComponentAdapter() {   // the side panel at its natural width when it (re)appears
       @Override public void componentResized(ComponentEvent e) { if (!eastPlaced && right.getWidth() > 400) { eastPlaced = true; right.setDividerLocation(right.getWidth() - right.getDividerSize() - EAST_W); } }
     });
@@ -475,7 +478,7 @@ public final class GamePanel extends JPanel {
     boolean handOut = mode.startsWith("WINDOW"), bandMode = mode.startsWith("BAND"), logOut = logWin != null;
     boolean rowMode = !handOut && mode.startsWith("ROW");
     if (!handOut) hand.horizontal = bandMode || rowMode;
-    table.k = bandMode ? (BAND_H - 8) / (double) CardTable.H : 1;
+    table.k = 1;   // the card table at full size in every hand layout (core CardSizes: never drawn smaller to fit a band)
     table.setPreferredSize(new Dimension((int) Math.round(EAST_W * table.k), (int) Math.round(CardTable.H * table.k)));
     // the parts out of wherever they were
     for (JComponent k : new JComponent[] { table, tools, logDock, band }) if (k.getParent() != null) k.getParent().remove(k);
@@ -485,18 +488,19 @@ public final class GamePanel extends JPanel {
     band.setPreferredSize(new Dimension(800, BAND_H));
     if (bandMode) {
       if (!handOut) band.add(hand, BorderLayout.CENTER);
-      bandRight.add(table, BorderLayout.WEST); bandRight.add(tools, BorderLayout.EAST);
+      bandRight.add(tools, BorderLayout.EAST);
       band.add(bandRight, BorderLayout.EAST);
       north.remove(sidesPanel); north.add(sidesPanel, BorderLayout.NORTH); north.add(band, BorderLayout.CENTER);
-      if (logOut) add(centreSlot, BorderLayout.CENTER);
-      else { east.add(logDock, BorderLayout.CENTER); right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false; add(right, BorderLayout.CENTER); }
+      eastTop.add(table, BorderLayout.NORTH); east.add(eastTop, BorderLayout.NORTH);   // the card table at the top of the side column, as Napoleonics
+      if (!logOut) east.add(logDock, BorderLayout.CENTER);
+      right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false; add(right, BorderLayout.CENTER);
     } else {
       north.remove(sidesPanel); north.add(sidesPanel, BorderLayout.CENTER);
       eastTop.add(table, BorderLayout.NORTH); east.add(eastTop, BorderLayout.NORTH);
       if (!logOut) east.add(logDock, BorderLayout.CENTER);
       east.add(tools, BorderLayout.SOUTH);
       right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false;
-      if (mode.startsWith("COLUMN")) { left.setLeftComponent(hand); left.setRightComponent(right); left.setDividerLocation(HandBar.W); add(left, BorderLayout.CENTER); }
+      if (mode.startsWith("COLUMN")) { left.setLeftComponent(hand); left.setRightComponent(right); left.setDividerLocation(handColumnWidth()); add(left, BorderLayout.CENTER); }
       else if (rowMode) {   // across the bottom, under the battlefield and the side column
         row.removeAll(); row.add(hand, BorderLayout.CENTER); row.setPreferredSize(new Dimension(800, BAND_H));
         add(right, BorderLayout.CENTER); add(row, BorderLayout.SOUTH);
@@ -579,6 +583,13 @@ public final class GamePanel extends JPanel {
     g.setColor(new Color(20, 30, 60, 200)); g.fillRoundRect(tx - 10, ty - fm.getAscent(), tw + 20, fm.getHeight() + 6, 10, 10);
     g.setColor(Color.WHITE); g.drawString(t, tx, ty + 2);
     g.dispose();
+  }
+  /** The hand column's width: as the player last dragged it on this computer, else core's start (CardSizes.startHandWidth). */
+  int handColumnWidth() {
+    int saved = handPrefs().getInt("column", -1);
+    if (saved > 0) return Math.max(ccue.ui.CardSizes.COLUMN_MIN_W, saved);
+    Window w = SwingUtilities.getWindowAncestor(this);
+    return ccue.ui.CardSizes.startHandWidth(w != null ? w.getHeight() : java.awt.Toolkit.getDefaultToolkit().getScreenSize().height);
   }
   static java.util.prefs.Preferences handPrefs() { return java.util.prefs.Preferences.userRoot().node("ccsbue/handWindow"); }
 
@@ -1844,7 +1855,7 @@ public final class GamePanel extends JPanel {
   final class HandBar extends JComponent {
     final List<Rectangle> rects = new ArrayList<>(); final List<Card> cards = new ArrayList<>(); final List<Integer> handPos = new ArrayList<>();
     final List<Rectangle> drects = new ArrayList<>(); final List<Dragon> dcards = new ArrayList<>();
-    static final int CW = 62, CH = 91, W = 84, ZOOM_W = 280, GAP = 4;
+    static final int CW = 62, CH = 91, W = ccue.ui.CardSizes.COLUMN_MIN_W, ZOOM_W = ccue.ui.CardSizes.ZOOM_W, GAP = 4;
     /** Card size (as CCN UE, Mark 4 Nov 2026): the cards grow as the column is widened by its divider, up to the zoomed
      *  size (then hovering no longer zooms them), or until the whole hand would no longer fit with a small gap between
      *  cards; never smaller than the standard size (a long hand then overlaps as before). Set at each paint. */
@@ -1855,11 +1866,9 @@ public final class GamePanel extends JPanel {
     final List<Integer> handIdx = handPos; final List<Integer> slotOf = new ArrayList<>(); final List<Boolean> upOf = new ArrayList<>();
     int w() { return Math.max(W, getWidth()); }
     void size(int H, int n, int nd) {
-      int byWidth = Math.min(ZOOM_W, w() - 22);
-      int avail = H - 6 - 42 - 6 - (nd > 0 ? 16 + 8 + (nd - 1) * GAP : 0) - Math.max(0, n - 1) * GAP;
+      int reserved = 6 + 42 + 6 + (nd > 0 ? 16 + 8 + (nd - 1) * GAP : 0) + Math.max(0, n - 1) * GAP;
       double units = Math.max(1, n) + 0.75 * nd;          // a Dragon card is 3/4 the size of a Command card
-      int byHeight = (int) (avail / units * CW / CH);
-      cw = Math.max(CW, Math.min(byWidth, byHeight)); ch = cw * CH / CW;
+      cw = ccue.ui.CardSizes.columnCardW(w(), H, CW, CH, units, reserved); ch = cw * CH / CW;   // core: up to the zoomed size, the whole hand showing
     }
     boolean zoomed() { return cw >= ZOOM_W; }
     HandBar() {
@@ -2302,7 +2311,7 @@ public final class GamePanel extends JPanel {
     int lw() { return (int) Math.round(getWidth() / k); }
     int lh() { return (int) Math.round(getHeight() / k); }
     Point at(MouseEvent e) { return new Point((int) (e.getX() / k), (int) (e.getY() / k)); }
-    final Rectangle play = new Rectangle(12, 24, 112, 164);
+    final Rectangle play = new Rectangle(12, 24, ccue.ui.CardSizes.IN_PLAY_W, ccue.ui.CardSizes.inPlayH(HandBar.CW, HandBar.CH));
     final int px = 140, mw = 36, mh = 53;
     Rectangle deckR() { return new Rectangle(px, 26, mw, mh); }
     Rectangle discR() { return new Rectangle(px + mw + 8, 26, mw, mh); }
