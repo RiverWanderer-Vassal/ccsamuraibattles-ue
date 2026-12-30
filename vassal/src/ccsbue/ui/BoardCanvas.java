@@ -1564,11 +1564,12 @@ public final class BoardCanvas extends JComponent {
     // a narrower Leader block stands closer in, by half the difference from the widest (core v0.199.3; Mark 30 Dec 2026:
     // "smaller leader blocks (CCSB foot leader) can be a little closer into their hex")
     double in = (21 - leaderMmAt(u)) / 2 * labelUpm();
+    double down = leaderMmAt(u) == 16 ? 2 * labelUpm() : 0;   // a foot Leader 2 mm lower (Mark 30 Dec 2026, 20:32: "lower the foot leader blocks to this Y")
     if (twoUp(u)) {
       int deep = (n + 1) / 2; double gap = iw * TWO_UP_GAP, cx = (gap + (deep - 1) * dx) / 2, cy = -(deep - 1) * dy / 2;
-      return new Point2D.Double(deep * dx - cx - iw * 0.35 + in, -deep * dy - cy - ih * 0.30);
+      return new Point2D.Double(deep * dx - cx - iw * 0.35 + in, -deep * dy - cy - ih * 0.30 + down);
     }
-    return new Point2D.Double(-(n - 1) / 2.0 * dx - iw * 0.30 + in, -(n - 1) / 2.0 * dy - ih * 0.46);
+    return new Point2D.Double(-(n - 1) / 2.0 * dx - iw * 0.30 + in, -(n - 1) / 2.0 * dy - ih * 0.46 + down);
   }
   /** The room a Leader's name plate keeps inside: his own hex (flat board); none while drawn standing up tilted. */
   java.awt.Shape nameRoom(Piece l) { return l.hex == null || uprightAt != null ? null : hexPath(centre(l.hex), R); }
