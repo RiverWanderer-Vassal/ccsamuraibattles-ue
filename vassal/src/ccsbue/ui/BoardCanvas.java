@@ -1564,7 +1564,7 @@ public final class BoardCanvas extends JComponent {
   Point2D leaderSpot(Point2D p, Piece u) {
     if (u == null) return p;
     if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
-    if (labels()) { Point2D o = ccue.ui.PieceSizes.leaderAt(labelKind(u).wMm, false, labelUpm()); return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
+    if (labels()) { Point2D o = labelPlaces(u).leader(labelUpm()); return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
     Point2D o = leaderOffset(u);
     return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY());
   }
@@ -1620,13 +1620,13 @@ public final class BoardCanvas extends JComponent {
         uprightAt = p;
       } else uprightAt = null;
       unitWithLeader = u != null && l != null;
-      if (u != null && l != null && !figures() && !labels()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
+      if (u != null && l != null && !figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks (labels: behind it at the upper right, core PieceSizes.places)
       if (u != null) {
         Point2D pu = p;
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
-        if (labels() && l != null) { Point2D o = ccue.ui.PieceSizes.unitAt(labelKind(u).wMm, true, false, labelUpm()); pu = new Point2D.Double(pu.getX() + o.getX(), pu.getY() + o.getY()); }
+        if (labels() && l != null) { Point2D o = labelPlaces(u).unit(labelUpm()); pu = new Point2D.Double(pu.getX() + o.getX(), pu.getY() + o.getY()); }
         paintUnit(g, u, pu, d);
-        if (l != null && (figures() || labels())) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit; labels: his tall block in front
+        if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
     }
     } finally { if (g != g0) g.dispose(); uprightAt = null; unitWithLeader = false; }
@@ -1807,7 +1807,7 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y, band);
     if (ViewOptions.on(Opt.STRENGTH)) {
       if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
-      else ccue.ui.PieceSizes.numeral(g, u.blocks, x + w / 2, y + h / 2, w, h);   // Medieval's numeral (core PieceSizes)
+      else ccue.ui.PieceSizes.numeralOn(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, h, false);   // Medieval's numeral, placed from the picture's corner (core PieceSizes)
     }
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
     if (u.special != null) star(g, x + side + 9, y + band + 9, 9);
@@ -1820,6 +1820,12 @@ public final class BoardCanvas extends JComponent {
     if (p.isLeader()) return p.mountedLeader() ? ccue.ui.PieceSizes.Kind.LEADER : ccue.ui.PieceSizes.Kind.FOOT_LEADER;
     return p.kind.foot ? ccue.ui.PieceSizes.Kind.FOOT : ccue.ui.PieceSizes.Kind.MOUNTED;
   }
+  /** Labels: where a unit and its Leader stand in their hex (core PieceSizes.places, v0.195.0; Mark 30 Dec 2026: "put the
+   *  leader behind the unit. and scale to match GMT relative dimensions"). */
+  ccue.ui.PieceSizes.Places labelPlaces(Piece u) {
+    Piece l = u == null ? null : g().leaderAt(u.hex);
+    return ccue.ui.PieceSizes.places(labelKind(u), l == null ? null : labelKind(l), false);
+  }
   /** Board units a millimetre (a GMT hex at true size). */
   double labelUpm() { return ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM); }
   private static final Map<BufferedImage, BufferedImage> TALL = new WeakHashMap<>();
@@ -1828,17 +1834,16 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceSizes.Kind kind = labelKind(l); double upm = labelUpm();
     double w = kind.wMm * upm, h = kind.hMm * upm, x = p.getX() - w / 2, y = p.getY() - h / 2;
     Color army = armyColour(l);
-    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, false, army));
+    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, true, army, ccue.ui.PieceSizes.Kind.FOOT.wMm * 2 / 57.0));
     if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
     g.setColor(new Color(0, 0, 0, 70)); g.fill(new Rectangle2D.Double(x + 2.5, y + 2.5, w, h));
     Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
     g.drawImage(face, (int) Math.round(x), (int) Math.round(y), (int) Math.round(w), (int) Math.round(h), null);
     if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
-    ccue.ui.PieceSizes.border(g, army, x, y, w, h, upm);
     if (!ViewOptions.on(Opt.LEADER_NAMES) || l.name == null || l.name.isEmpty()) return;
     g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
-    drawCentred(g, I18n.piece(g(), l), p.getX(), attached ? y - 3 : y + h + 15, 3);
+    drawCentred(g, I18n.piece(g(), l), p.getX(), y - 3, 3);   // above the pieces, never on them (core v0.195.0)
   }
   /** A block's sticker, without the block's top and sides (the art is drawn seen a little from above and to the right). */
   static BufferedImage sticker(BufferedImage im) {
