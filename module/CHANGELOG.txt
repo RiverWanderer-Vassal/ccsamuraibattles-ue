@@ -7,6 +7,9 @@ Next build
   above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
   Match.
 - A Match already under way is decided as it was going to be.
+- Labels at GMT's own block sizes (Mark, 30 Dec 2026): foot units 16 mm, mounted units 21 mm, a foot Leader 16 x 21 mm
+  and a mounted Leader 21 x 26 mm. A Leader stands behind his unit at its upper right, his whole picture showing, with
+  his name above; the strength sits at the same place on every label.
 - Help › commandsandcolors.net and BGG Game Page open the Samurai Battles pages (they opened the Ancients ones).
 
 0.0.82 (30 Dec 2026) - "How do you want to play?", one button for many cards, chat only in a game, new name
