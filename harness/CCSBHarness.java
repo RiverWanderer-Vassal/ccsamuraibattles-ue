@@ -49,7 +49,8 @@ public class CCSBHarness {
     String code = System.getProperty("scen", "G15");
     SwingUtilities.invokeAndWait(() -> { try {
         java.lang.reflect.Method s = CCSBUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true);
-        s.invoke(m, code, new TreeSet<String>()); } catch (Exception e) { e.printStackTrace(log); } });
+        TreeSet<String> o0 = new TreeSet<>(); String go = System.getProperty("gameOpts"); if (go != null) o0.addAll(Arrays.asList(go.split(",")));   // -DgameOpts=SOLO:CDG : game options (solo card display shots)
+        s.invoke(m, code, o0); } catch (Exception e) { e.printStackTrace(log); } });
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");

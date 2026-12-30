@@ -528,6 +528,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, Arrays.asList(gn).indexOf(gc.getValueString()))]));
       ap.run(); gc.addPropertyChangeListener(e -> ap.run());
       // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
+      { // the solo card system last chosen (scenario chooser, Quick setup): kept, not shown among the preferences
+        VASSAL.configure.StringConfigurer sc = new VASSAL.configure.StringConfigurer("ccsbue.SOLO_SYSTEM", "", "OPEN");
+        gm.getPrefs().addOption(null, sc);
+        ViewOptions.setSoloSystem(sc.getValueString(), false);
+        ViewOptions.setSoloSaver(m -> { sc.setValue(m); try { gm.getPrefs().save(); } catch (IOException ignored) { } });
+      }
       final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccsbue.GRAPHICS_SLOW", null, false);
       gm.getPrefs().addOption(null, slow);
       ccue.ui.GraphicsPower.restore(Boolean.TRUE.equals(slow.booleanValue()));
@@ -747,6 +753,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         .add("ui.rules.base", "-", RULES_URL)
         .add("ui.rules.cdgSolo", "-", CDG_RULES_URL)
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
+        .add("ui.rules.po3", "-", PO3_URL)   // Power of Three (published for C&C Napoleonics; GMT's own copy)
         .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
     if (rules != null) mm.addToSection("Documentation.Module", rules);
     // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
@@ -830,7 +837,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** GMT's published rule book and CDG Solo System (Pack 1) rules and playsheets (gmtgames.com, read 12 Dec 2026). */
   static final String RULES_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/CC_SamuraiBattles/CC_SamuraiBattles_Rule+Book_FINAL_lowres.pdf",
       CDG_RULES_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf",
-      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf";
+      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf",
+      PO3_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/ccn/2-1-21UpdatedSoloNapoleonicsupdate.pdf";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
