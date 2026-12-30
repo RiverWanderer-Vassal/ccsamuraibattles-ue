@@ -1030,8 +1030,13 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       VASSAL.preferences.Prefs prefs = gm.getPrefs();
       File now = prefs.getFile();
       if (now == null) return;
-      Properties mine = new Properties();   // what is saved under the module's name now
-      if (now.exists()) try (FileInputStream in = new FileInputStream(now)) { mine.load(in); }
+      Properties mine = new Properties();   // what is saved under the module's name now; an empty value (a default Vassal
+      // may already have written, such as SecretName=) is no setting, so it never hides the player's old one
+      if (now.exists()) {
+        Properties onDisk = new Properties();
+        try (FileInputStream in = new FileInputStream(now)) { onDisk.load(in); }
+        for (String k : onDisk.stringPropertyNames()) if (!onDisk.getProperty(k).isEmpty()) mine.setProperty(k, onDisk.getProperty(k));
+      }
       for (String k : mine.stringPropertyNames()) if (k.startsWith("ccsbue.")) return;   // already has this module's settings
       for (String old : OLD_NAMES) {
         File f = new File(now.getParentFile(), VASSAL.preferences.Prefs.sanitize(old));
