@@ -1,5 +1,10 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+Next build
+- Help › Privacy, full details: Your data now says you can complain through Help › Report an issue (choose "Request"),
+  that a complaint is acknowledged within 30 days and looked into, and that you can also complain to the UK Information
+  Commissioner's Office. In all 11 languages (Mark, 30 Dec 2026).
+
 0.0.79 (30 Dec 2026) - Buttons that stay put
 - The prompt and its buttons now run across the top of the window, above both armies' bars.
 - The prompt's buttons keep their places from one press to the next while a tour or a run of questions lasts: a button
