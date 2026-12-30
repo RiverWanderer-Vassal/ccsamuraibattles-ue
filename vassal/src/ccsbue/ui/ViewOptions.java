@@ -154,6 +154,12 @@ public final class ViewOptions {
   public static String doubleClick() { return doubleClick; }
   public static void setDoubleClick(String m, boolean save) { doubleClick = m; if (save && dcSaver != null) dcSaver.accept(m); }
   public static void setDoubleClickSaver(java.util.function.Consumer<String> s) { dcSaver = s; }
+  /** The solo card system last chosen (OPEN, CDG or PO3): the scenario chooser's Solo cards, and the Quick setup's answer. */
+  private static String soloSystem = "OPEN";
+  private static java.util.function.Consumer<String> soloSaver;
+  public static String soloSystem() { return soloSystem; }
+  public static void setSoloSystem(String m, boolean save) { soloSystem = m == null || m.isEmpty() ? "OPEN" : m; if (save && soloSaver != null) soloSaver.accept(soloSystem); }
+  public static void setSoloSaver(java.util.function.Consumer<String> s) { soloSaver = s; }
   public static void addListener(Runnable r) { listeners.add(r); }
   /** Game set-up settings: in Preferences and the windows that use them, not in the in-game Display menu. */
   public static boolean setupOnly(Opt o) { return o.name().startsWith("MATCH_TB_"); }

@@ -273,7 +273,8 @@ final class Combat {
           String o = a.arg(0);
           if (!responses(g, at, d).contains(o)) return false;
           if (o.equals("FIRST_STRIKE")) {
-            g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side);
+            if (g.solo != null) { g.need(g.solo.mayPlayOutOfTurn(g, d.side, Card.FIRST_STRIKE), "err.cardNotInHand"); g.solo.playOutOfTurn(g, d.side, Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); }   // CDG: face up only, its slot refilled at the end of the turn
+            else { g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); }
             g.log("log.firstStrike", d.side, Msg.p(d));
             first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
             stage = 10; g.push(first); return true;

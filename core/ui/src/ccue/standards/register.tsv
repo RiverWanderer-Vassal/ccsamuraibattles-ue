@@ -45,3 +45,6 @@ startScreen.verbs	Start Screen verbs	screen	Start Screen: Browse scenarios or Ne
 wrap.never	Wrap, never truncate	screen	no button or label cut short with "…" (Ancients' tool strip "R…")	v0.162.0
 where.noOnline	Same words: Where never says "Online" or "By email"	screen	browser Where row: Here / Real-time / Turn-based only	v0.162.0
 menus.core	Help menu / Module utilities in Tools: built by core ModuleMenus	code	ModuleMenus\.(Help|Tools)	v0.165.0
+firstRun.core	First battle path: the first run opens one window at a time (core FirstRun)	code	FirstRun\b	v0.167.0
+starters.rule	First battle path: starters by rule (core StartHere.starters)	code	StartHere\.starters\(	v0.167.0
+startHere.start	First battle path: Start here ends in the battle (StartHere.Host.start)	code	\.start\s*=\s*(c|code|s)\s*->|\.start\s*=\s*this::	v0.167.0
