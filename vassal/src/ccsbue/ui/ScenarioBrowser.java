@@ -156,7 +156,7 @@ public final class ScenarioBrowser extends JPanel {
       Magnifier.show(this, "preview" + hoverHex, card, new Point(sp.x + 22, sp.y + 22));
     }
     @Override public String getToolTipText(java.awt.event.MouseEvent e) { return hoverHex == null ? I18n.t("ui.browser.previewTip") : null; }
-    void setImage(BufferedImage i) { im = i; hoverHex = null; Magnifier.hide(); fit(); }
+    void setImage(BufferedImage i) { im = i; hoverHex = null; Magnifier.hide(); fit(); java.awt.Container c = SwingUtilities.getAncestorOfClass(JSplitPane.class, this); if (c != null) ccue.ui.BrowserMapFit.fit((JSplitPane) c); }
     /** The same map changed (a map button): the zoom and the place kept. */
     void replaceImage(BufferedImage i) { boolean was = im != null; im = i; if (!was) fit(); else { clamp(); repaint(); } }
     /** The map's switches under its zoom buttons (core MapButtons). */
@@ -418,8 +418,10 @@ public final class ScenarioBrowser extends JPanel {
     boxPanel.setOpaque(false); lower.add(boxPanel, BorderLayout.EAST);   // the GMT box the scenario comes from (Mark, 15 Nov 2026)
     preview.setButtons(new ccue.ui.MapButtons(mapHost, ccue.ui.MapButtons.Kind.SWAP, ccue.ui.MapButtons.Kind.VIEW, ccue.ui.MapButtons.Kind.TILT, ccue.ui.MapButtons.Kind.TERRAIN_ONLY, ccue.ui.MapButtons.Kind.LIST, ccue.ui.MapButtons.Kind.SAVE_LIST, ccue.ui.MapButtons.Kind.WINDOW));
     previewCards.setOpaque(false); previewCards.add(preview, "map"); previewCards.add(listCard(), "list");
-    JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, previewCards, lower);
-    split.setResizeWeight(0.65); split.setOneTouchExpandable(true); split.setBorder(null); split.setOpaque(false); split.setDividerSize(8);
+    split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, previewCards, lower);
+    // the map as large as the column allows (core BrowserMapFit, Napoleonics' rule); no army cards under it here
+    ccue.ui.BrowserMapFit.install(split, previewCards, () -> preview.im, () -> 0,
+        () -> details.getFontMetrics(details.getFont()).getHeight(), () -> 4);
     right.add(split, BorderLayout.CENTER);
     heading.setVerticalAlignment(SwingConstants.TOP);
     JPanel north = new JPanel(new BorderLayout(0, 4)); north.setOpaque(false); north.add(heading, BorderLayout.CENTER);
@@ -674,6 +676,7 @@ public final class ScenarioBrowser extends JPanel {
   // ---- the map tours (core standard "The scenario browser": Units, Leaders, Terrain, Objectives, as CCN UE's chooser)
   final JButton[] tourButtons = new JButton[Tour.NAMES.length];
   final JPanel lowerCards = new JPanel(new CardLayout());
+  JSplitPane split;
   int tourMode = -1, tourIdx; List<Tour.Step> tourSteps = Collections.emptyList();
   final JEditorPane tourText = new JEditorPane("text/html", "");
   final JButton tourBack = new Flat(I18n.t("ui.panel.tourBack")), tourNext = new Flat(I18n.t("ui.panel.tourNext")), tourClose = new Flat(I18n.t("ui.panel.tourEnd"));
@@ -994,6 +997,7 @@ public final class ScenarioBrowser extends JPanel {
     if (tourMode >= 0 && s != selected) endTour();
     selected = s; soloEnable(); seatsEnable(); optionalEnable();
     updateStart();
+    SwingUtilities.invokeLater(() -> { if (split != null) ccue.ui.BrowserMapFit.fit(split); });   // the map as large as this battle's picture allows
     online.setEnabled(BattleNotes.scenarioUrl(s) != null);
     for (Map.Entry<String, JRadioButton> e : sideButtons.entrySet()) e.getValue().setText(sideText(e.getKey(), s));
     preview.setImage(previewImage(s)); preview.probe = probeFor(s); if (big != null) { big.setImage(previewImage(s)); big.probe = preview.probe; }
