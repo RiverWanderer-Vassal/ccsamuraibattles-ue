@@ -400,7 +400,7 @@ public class CCSBHarness {
     java.nio.file.Files.walk(new File(System.getProperty("user.home")).toPath()).filter(q -> q.toString().endsWith(".why")).forEach(q -> whys.add(q.toFile()));
     long lines = 0; for (File f : whys) lines += java.nio.file.Files.readAllLines(f.toPath()).size();
     log.println("BOT steps " + total + " (Bottom " + mine + ", computer " + (total - mine) + ") why files " + whys.size() + " lines " + lines);
-    if (!whys.isEmpty()) for (String l : java.nio.file.Files.readAllLines(whys.get(0).toPath()).subList(0, Math.min(3, (int) lines))) log.println("BOT why: " + l);
+    if (!whys.isEmpty()) { java.util.List<String> w0 = java.nio.file.Files.readAllLines(whys.get(0).toPath()); for (String l : w0.subList(0, Math.min(3, w0.size()))) log.println("BOT why: " + l); }
     log.println("RESULT BOT " + (total - mine > 0 && lines > 0 ? "OK" : "FAIL"));
   }
 
