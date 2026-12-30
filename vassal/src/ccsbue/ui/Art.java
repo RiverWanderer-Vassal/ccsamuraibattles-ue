@@ -49,7 +49,6 @@ public final class Art {
     try (InputStream in = loader.apply(name)) {
       b = in == null ? null : ImageIO.read(in);
     } catch (Exception e) { b = null; }
-    if (b != null) b = LeaderMarks.mark(name, b);
     cache.put(name, b == null ? MISSING : b);
     return b;
   }
