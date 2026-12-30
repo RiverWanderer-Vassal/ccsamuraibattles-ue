@@ -93,7 +93,7 @@ public final class ClickPlay {
       case SELECT_HEX: clickHex(b, d.hexes.get(r.nextInt(d.hexes.size()))); return;
       case CHOOSE: if (ccsbue.engine.RetreatPlan.applies(d) && r.nextBoolean() && planClick(p, b, r)) return;
       case END_CHOICE: { String o = d.options.get(r.nextInt(d.options.size())); button(p, I18n.text().option(o)); return; }
-      case PREROLL: { String o = r.nextInt(3) == 0 ? d.options.get(r.nextInt(d.options.size())) : "ROLL"; if (!d.options.contains(o)) o = d.options.get(0); button(p, o.equals("ROLL") ? I18n.t("ui.panel.rollDice") : I18n.text().option(o)); return; }
+      case PREROLL: { String o = r.nextInt(3) == 0 ? d.options.get(r.nextInt(d.options.size())) : "ROLL"; if (!d.options.contains(o)) o = d.options.get(0); button(p, o.equals("ROLL") ? "Roll " : I18n.text().option(o)); return; }
       case DRAGON: case DRAGON_DISCARD: {
         boolean dr = d.kind == Kind.DRAGON;
         if (d.options.isEmpty() || r.nextInt(3) > 0) { button(p, I18n.t(dr ? "ui.panel.noDragon" : "ui.panel.keepDragons")); return; }
