@@ -2,7 +2,55 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
-Next build
+0.0.91 (30 Dec 2026) - Narrower end-of-battle window, no flat shadows
+- The window at the end of a battle opens at a sensible width, with its opening lines wrapped (Mark, 30 Dec 2026).
+- Its first line says how the last banner was won and by which unit's attack, and no longer repeats the heading.
+- Blocks and labels in the flat views have no shadow; only the tilted view shows shadows (Mark, 30 Dec 2026).
+
+0.0.90 (30 Dec 2026) - Commands panel back under the battle log
+- The commands panel (Back, Reset, More… and so on) is always in the bottom right corner under the battle log,
+  also when the hand runs across the top (Mark, 30 Dec 2026).
+- On a Mac the chosen tile under "How do you want to play?" can be read again.
+- In the Blocks view a foot Leader or Army Commander stands 2 mm lower behind his unit (Mark, 30 Dec 2026).
+
+0.0.89 (30 Dec 2026) - Foot Leaders closer in, smaller name plates
+- In the Blocks view a foot Leader or Army Commander stands a little further into his hex, as his block is narrower
+  (Mark, 30 Dec 2026).
+- Leader name plates are smaller and stay inside the Leader's own hex, clear of other pieces.
+
+0.0.88 (30 Dec 2026) - One strength number size, Leader names on plates, Leaders as standards
+- A unit's strength is the same bold number at one size (6.3 mm) in the Labels and Blocks views, on the front block
+  (the front-right one when two stand side by side); the Figures view keeps the small black disc. The edge banners and
+  the Banner track follow the view (Mark, 30 Dec 2026).
+- Leader names are off by default; turned on, each name sits on a cream plate above the Leader.
+- New Display option "Leaders as standards": a Leader shows as his head in a medal of his army's colour on a staff,
+  in place of his block.
+
+0.0.87 (30 Dec 2026) - Blocks as GMT's: 1 mm margin, Leader blocks at true size
+- In the Blocks view each label fills its block less 1 mm of the block's colour all round, with no outline of its own,
+  as in Napoleonics (Mark, 30 Dec 2026).
+- Leader blocks are GMT's size: 16 x 21 mm for a foot Leader or Army Commander, 21 x 26 mm for a mounted Leader.
+
+0.0.86 (30 Dec 2026) - Leader labels fitted
+- In the Labels view a Leader's picture now fits inside its edge without being stretched, and no longer shows a strip
+  of the block's side.
+
+0.0.84 (30 Dec 2026) - Labels: units edged like their Leaders
+- In the Labels view a unit has the same 1 mm edge in its army's colour all round as its Leader (Mark, 30 Dec 2026);
+  the unit's type sits just inside the top edge.
+
+0.0.83 (30 Dec 2026) - Match tie-breaks shared, Labels at GMT sizes, strength disc in Blocks and Figures, Help links
+- A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
+  begins, and the Match window shows the same ones to both.
+- If they differ from the standard tie-break (blocks lost only), both players are told before the start: the starter
+  above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
+  Match.
+- A Match already under way is decided as it was going to be.
+- Labels at GMT's own block sizes (Mark, 30 Dec 2026): foot units 16 mm, mounted units 21 mm, a foot Leader 16 x 21 mm
+  and a mounted Leader 21 x 26 mm. A Leader stands behind his unit at its upper right, his whole picture showing, with
+  his name above; the strength sits at the same place on every label.
+- A unit's strength in the Blocks and Figures views is a small black disc with a white number, as in Napoleonics; Labels
+  keep their bold number. The edge banners and the Banner track show it the same way as the board (Mark, 30 Dec 2026).
 - Help › commandsandcolors.net and BGG Game Page open the Samurai Battles pages (they opened the Ancients ones).
 
 0.0.82 (30 Dec 2026) - "How do you want to play?", one button for many cards, chat only in a game, new name
