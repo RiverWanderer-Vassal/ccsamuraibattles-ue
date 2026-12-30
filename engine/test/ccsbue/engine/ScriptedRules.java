@@ -42,6 +42,7 @@ public final class ScriptedRules {
     commanderKilled(); leaderSplit(); scenarioLock(); scenarioLeaders(); tentRush(); efficientCommand(); villages(); upkeep(); rampage(); withdraw(); specialUnits(); suddenWins(); reinforce(); hillCommand();
     resultsRecords();
     manual();
+    confirmRolls();
     System.out.println(fail == 0 ? "ALL " + pass + " RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed");
     if (fail > 0) System.exit(1);
   }
@@ -294,6 +295,35 @@ public final class ScriptedRules {
   }
 
   /** Battle back: the defender that held its hex rolls its close combat dice. */
+  /** Confirmed rolls (CONFIRM_ROLLS, as Medieval): the roller presses Roll every time; the target's side sees a Ranged
+   *  Combat or a Battle Back coming, and always answers a Close Combat. */
+  static void confirmRolls() {
+    Game g = gameO("|CONFIRM_ROLLS", 0, 0, "unit: BOTTOM SB 6,7", "unit: TOP ASP 6,4");
+    Piece sb = at(g, "6,7"), asp = at(g, "6,4");
+    play(g, Card.ORDER_2_CENTER); order(g, sb); movesDone(g);
+    g.applyRecorded(Action.decode("ATTACK|" + sb.id + "|6,4"));
+    eq("confirmed: the target sees the fire coming", "CHOOSE TOP [SEEN]", dk(g) + " " + g.decision().side + " " + g.decision().options);
+    act(g, "RESPOND|SEEN");
+    eq("confirmed: then the roller presses Roll", "PREROLL BOTTOM [ROLL]", dk(g) + " " + g.decision().side + " " + g.decision().options);
+    act(g, "RESPOND|ROLL", "TSH");
+    eq("confirmed: the fire hits as usual", 3, asp.blocks);
+    Game g2 = gameO("|CONFIRM_ROLLS", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece a2 = at(g2, "6,6"), d2 = at(g2, "6,5");
+    play(g2, Card.ORDER_2_CENTER); order(g2, a2); movesDone(g2);
+    g2.applyRecorded(Action.decode("ATTACK|" + a2.id + "|6,5"));
+    eq("confirmed: the defender always answers a Close Combat", "RESPOND TOP", dk(g2) + " " + g2.decision().side);
+    act(g2, "RESPOND|STAND");
+    eq("confirmed: the attacker presses Roll", "PREROLL BOTTOM", dk(g2) + " " + g2.decision().side);
+    act(g2, "RESPOND|ROLL", "QCC");
+    eq("confirmed: the attacker sees the Battle Back coming", "CHOOSE BOTTOM [SEEN]", dk(g2) + " " + g2.decision().side + " " + g2.decision().options);
+    act(g2, "RESPOND|SEEN");
+    eq("confirmed: the defender presses Roll for its Battle Back", "PREROLL TOP", dk(g2) + " " + g2.decision().side);
+    act(g2, "RESPOND|ROLL", "TTCC");
+    eq("confirmed: defender hit", 3, d2.blocks);
+    eq("confirmed: battle back hits", 2, a2.blocks);
+    eq("confirmed rolls named in the log", true, String.join("\n", g.log()).contains("Confirmed rolls"));
+  }
+
   static void battleBack() {
     Game g = game("unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
     Piece asp = at(g, "6,6"), ssp = at(g, "6,5");

@@ -17,6 +17,7 @@ VER=${1:-$(sed -n 's/.*public static final String VERSION = "\([^"]*\)".*/\1/p' 
 GUEST_SCENARIOS='^(G01)$'   # the scenarios the Guest lists: the first (Mark to choose more)
 OUT=CCSamuraiBattlesUltimate.vmod; [ -n "$GUEST" ] && OUT=CCSamuraiBattlesUltimate-Guest.vmod
 bash "$ROOT/tools/core-drift-check.sh"   # core/ exactly as its tag, or no build (cc-ue-core docs/repo-standard.md, Mark 29 Dec 2026)
+(cd "$ROOT" && python3 -I tools/standards_check.py) || exit 1   # core standards register (core v0.163.0)
 [ -d "$ROOT/art" ] || { echo "art/ missing: run python3 -I tools/build_art.py <v4 module dir> art"; exit 1; }
 # -i.bak works with both GNU sed and the Mac's own sed
 sed -i.bak "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java && rm -f $ROOT/vassal/src/ccsbue/vassal/CCSBUEModule.java.bak

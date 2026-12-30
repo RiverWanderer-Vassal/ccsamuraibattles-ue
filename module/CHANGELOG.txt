@@ -1,21 +1,19 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
-Next build - Solo play: CDG Solo System and Power of Three
-- Playing both sides yourself against a person, the battle browser (and Quick setup) now offers three ways to handle
-  the two hands under "Solo cards": Open hands as before; GMT's CDG Solo System with the Commands & Colors: Samurai
-  Battles playsheet (Pack 1, Ken Kuhn); and Richard Borg's Power of Three, as in Mark's own Samurai Battles module.
-- CDG Solo System: each side's cards lie in slots A to E down the hand column, A and B face up, with second cards in
-  slots by the Command difference, and the Dragon cards face up beside them. The Fate Die is rolled at the start of
-  every turn and only the cards it allows can be played; face-down cards are turned up in the slots it names, the
-  played slot is refilled face down, and when all five are face up and none can be played, slot A is discarded and
-  cards are drawn until one can be. A First Strike face up on the other side's display answers a Close Combat. Seppuku,
-  a lost Personal Challenge or a captured command tent costs a random face-up card and 1 from the Max Hand Size, with
-  the slots adjusted as the playsheet says; Tedorigawa's Oda lose 1 Max Hand Size when they may not draw. Shogun (and
-  every reshuffle) takes the face-down cards from both displays. Order One Unit refills its slot with one card, face
-  up. At the end of a turn a side with 2 or fewer Honor & Fortune tokens takes the 2 tokens.
-- Power of Three: each side holds three cards it has not seen until its own turn; play one, keep one, the rest are
-  discarded and two are drawn (three after Order One Unit). A First Strike may be played from any card held.
-- Help › Rules links the Power of Three rules on GMT's site, beside the CDG Solo System rules and playsheets.
+0.0.74 (30 Dec 2026) - Statistics, Confirmed rolls, tournaments
+- Player Aids has a Statistics page, live as the game goes on: banners by kind, the dice's luck (hits against
+  expected), each die face thrown against its expected count, the rolls by kind, Leader casualty checks, losses by
+  kind of unit, and turn by turn.
+- A new game option, Confirmed rolls (for a game against a person): the side about to roll presses Roll every time,
+  and the other side sees each roll coming: the defender always stands or answers a Close Combat, and sees a Ranged
+  Combat, a First Strike or a Battle Back before the dice fall.
+- Tournaments: when a Samurai Battles tournament is published, the browser's Group by offers Tournament. Each
+  tournament is a heading with its rounds; it opens at your round, shows who you play, sets your side and the
+  round's settings, and names the game's log after the tournament. At the end the result can be copied for the
+  forum.
+- Figures walk (and horses gallop) as they move and retreat in the Figures view.
+- Tooltips stay up while the pointer is on them, so long ones can be read to the end.
+- Community battles say "(Community)" beside their designer in the browser; battle codes are never cut short.
 
 0.0.73 (30 Dec 2026) - Start Screen and browser as in the other Ultimate Editions
 - The Start Screen and the battle browser show no Vassal buttons, toolbar or chat; they come back on the

@@ -278,6 +278,13 @@ public final class BoardCanvas extends JComponent {
     for (Hex h = to; ; h = prev.get(h)) { path.addFirst(h); if (h.equals(from)) break; }
     return path;
   }
+  /** A moving piece's stride (core ccue.ui.Stride, standards "stride.core"; Mark 3 Dec 2026: figures' legs move as they
+   *  move and retreat): {hexes covered, eased as it is drawn; the route's hexes}, or null when it is not moving. */
+  double[] strideAt(int id) {
+    Object[] m = moving.get(id); if (m == null) return null;
+    int hexes = Math.max(1, ((List<?>) m[0]).size() - 1);
+    return new double[] { ccue.ui.Stride.travelled((ccue.show.Clock.now() - (Long) m[1]) / (double) HEX_MS, hexes), hexes };
+  }
   /** Where a moving piece is drawn now (null when it is not animating). */
   Point2D movingAt(int id) {
     Object[] m = moving.get(id); if (m == null) return null;
@@ -1761,12 +1768,14 @@ public final class BoardCanvas extends JComponent {
     List<Shape> feet = new ArrayList<>();   // one shadow for the group, on the ground before any figure (core GroupShadow, v0.135.0)
     for (double[] o : f) feet.add(ccue.ui.GroupShadow.foot(p.getX() + o[0], p.getY() + o[1] + fh * 0.48, fw));
     ccue.ui.GroupShadow.paint(g, feet);
+    double[] st = strideAt(u.id); ccue.ui.Stride.Gait gait = u.kind.cavalry() ? ccue.ui.Stride.Gait.HORSE : ccue.ui.Stride.Gait.FOOT; int k = 0;
     ccue.ui.GroupShadow.Edges edges = new ccue.ui.GroupShadow.Edges();   // figure on figure: each later figure's faint edge on those drawn (core v0.149.0)
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       int fx = (int) (bx - fw / 2), fy = (int) (by - fh / 2);
       edges.before(g, fig, fx, fy, (int) fw, (int) fh);
-      g.drawImage(fig, fx, fy, (int) fw, (int) fh, null);
+      if (st == null) g.drawImage(fig, fx, fy, (int) fw, (int) fh, null);
+      else ccue.ui.Stride.draw(g, fig, fx, fy, (int) fw, (int) fh, gait, st[0], st[1], gait == ccue.ui.Stride.Gait.FOOT ? 0 : (k++) * 0.23);   // walking: foot in step, riders a little apart
       edges.after(fig, fx, fy, (int) fw, (int) fh);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }

@@ -27,8 +27,6 @@ public final class Decision {
     CHOOSE_CARD,      // Order One Unit: keep one of the cards drawn (cards); Wise Advisor: pick from the discard
     DRAGON_DISCARD,   // end of turn: discard a Dragon card for 1 H&F (options), or DECLINE
     END_CHOICE,       // end of turn: draw a Dragon card or take 2 H&F (options DRAGON, HONOR)
-    SOLO_FLIP,        // CDG Solo System: turn up a face-down card in one of the slots offered (options A-E; CHOOSE_CARD|slot)
-    SOLO_KEEP,        // Power of Three: keep one of the cards left at the end of the turn (cards; CHOOSE_CARD|card)
     LEADER_CHECK,     // a leader casualty check waits for its roll (ROLL), made by the other side (subject = the leader)
     GAME_OVER
   }

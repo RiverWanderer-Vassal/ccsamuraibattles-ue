@@ -59,6 +59,7 @@ public final class PlayerAids {
     add(tabs, I18n.t("ui.aids.reference"), pages("ChartUnit1.jpg|ChartUnit1Base950.png", "ChartUnit2.jpg|ChartUnit2Base950.png"));
     add(tabs, I18n.t("ui.aids.terrain"), page("ChartTerrain.jpg|ChartTerrainBase950.png"));
     add(tabs, I18n.t("ui.aids.dice"), page("ChartDice.jpg|ChartDiceBase950.png"));
+    if (cur != null) tabs.addTab(I18n.t("ui.aids.tabStats"), new GameStats(game));   // the game's figures, live (core standards "stats.tab")
     if (tabs.getTabCount() == 0) tabs.addTab(I18n.t("ui.aids.tab"), new JLabel(I18n.t("ui.aids.missing"), SwingConstants.CENTER));
     int at = lastTab == null ? -1 : tabs.indexOfTab(lastTab);   // opens on the last page used (keyboard standard)
     if (at >= 0) tabs.setSelectedIndex(at);

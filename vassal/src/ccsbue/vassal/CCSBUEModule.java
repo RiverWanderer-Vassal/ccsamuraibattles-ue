@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.73";
+  public static final String VERSION = "0.0.74";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles UE";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -402,7 +402,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   @Override public void addTo(Buildable parent) {
     ccsbue.ui.BoardCanvas.stepsWaiting = this::stepsWaiting;   // the board is busy while steps wait their turn
     instance = this;
-    AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };   // the log's name (CCN's standard; core LogNames)
+    AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game), ccsbue.ui.Tournaments.logName(game) };   // the log's name (CCN's standard; core LogNames; a tournament game's own name)
     ccue.ui.GraphicsCards.start();   // the graphics card, read in the background for reports (core v0.141.0; no window)
     ccue.ui.ClickLatency.install();   // every click and key timed to the screen's answer, by control (core v0.34.0; shown in test reports)
     ccue.ui.WindowRules.install();   // no window of the module ever stays above another program's (core v0.31.0; Mark, 21 Nov 2026)
@@ -430,6 +430,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     holder = new JPanel(new CardLayout());
     holder.setMinimumSize(new Dimension(300, 200));
     holder.add(new JPanel(), "empty");
+    if (!Edition.GUEST) {   // tournament schedules (core ccue.tournament): the approved ones fetched at most once a day, off the event thread
+      ccsbue.ui.Tournaments.init(VERSION, new File(VASSAL.Info.getConfDir(), "ccsbue/tournaments").toPath());
+      Thread tf = new Thread(ccsbue.ui.Tournaments::refresh, "CCSB tournaments"); tf.setDaemon(true); tf.start();
+      // who the player is in a tournament: their Discord sign-in, the commandsandcolors.net name and the secret their codes come from (core TournamentSignIn)
+      ccue.vassal.TournamentSignIn.wire(ccsbue.ui.Tournaments.P, holder, I18n::t);
+    }
     // the game above, VASSAL's chat (server play, PBEM messages) below it: a slim strip until playing online
     JComponent chat = gm.getChatter();
     // the chat indexed with the game's position ("t3.57": turn, action) and saved beside the game's log (core ChatLog;
@@ -528,12 +534,6 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, Arrays.asList(gn).indexOf(gc.getValueString()))]));
       ap.run(); gc.addPropertyChangeListener(e -> ap.run());
       // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
-      { // the solo card system last chosen (scenario chooser, Quick setup): kept, not shown among the preferences
-        VASSAL.configure.StringConfigurer sc = new VASSAL.configure.StringConfigurer("ccsbue.SOLO_SYSTEM", "", "OPEN");
-        gm.getPrefs().addOption(null, sc);
-        ViewOptions.setSoloSystem(sc.getValueString(), false);
-        ViewOptions.setSoloSaver(m -> { sc.setValue(m); try { gm.getPrefs().save(); } catch (IOException ignored) { } });
-      }
       final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccsbue.GRAPHICS_SLOW", null, false);
       gm.getPrefs().addOption(null, slow);
       ccue.ui.GraphicsPower.restore(Boolean.TRUE.equals(slow.booleanValue()));
@@ -621,6 +621,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     PlayerAids.game = () -> game;
     aids.addActionListener(e -> PlayerAids.show(gm.getPlayerWindow()));
     gm.getToolBar().add(aids); PreGameBar.game.add(aids); PreGameBar.toolbar = gm.getToolBar(); PreGameBar.apply();   // no bar, no Vassal buttons, no chat off the battlefield (as CCN UE)
+    if (!java.awt.GraphicsEnvironment.isHeadless()) ccsbue.ui.HoverStays.install();   // hover text stays up while the pointer is on the control (core standard)
     // #50 (Mark, 14 Nov 2026): no Play online or Resync on the toolbar. Hosting and joining go through New game › Online
     // and Join; Get the game from… and Join a game… are on the More… menu during a game.
   }
@@ -753,7 +754,6 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         .add("ui.rules.base", "-", RULES_URL)
         .add("ui.rules.cdgSolo", "-", CDG_RULES_URL)
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
-        .add("ui.rules.po3", "-", PO3_URL)   // Power of Three (published for C&C Napoleonics; GMT's own copy)
         .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow());
     if (rules != null) mm.addToSection("Documentation.Module", rules);
     // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
@@ -837,8 +837,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** GMT's published rule book and CDG Solo System (Pack 1) rules and playsheets (gmtgames.com, read 12 Dec 2026). */
   static final String RULES_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/CC_SamuraiBattles/CC_SamuraiBattles_Rule+Book_FINAL_lowres.pdf",
       CDG_RULES_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf",
-      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf",
-      PO3_URL = "https://gmtwebsiteassets.s3-us-west-2.amazonaws.com/ccn/2-1-21UpdatedSoloNapoleonicsupdate.pdf";
+      CDG_SHEETS_URL = "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {

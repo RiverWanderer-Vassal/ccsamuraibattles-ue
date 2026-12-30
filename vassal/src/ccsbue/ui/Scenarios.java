@@ -73,8 +73,10 @@ public final class Scenarios {
   }
   /** The year of a date such as "406 BC" or "AD 9" (BC years negative), or 0. */
   public static int year(Scenario s) {
-    java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,4})").matcher(s.date);
-    if (!m.find()) return 0;
+    // the year, never a day of the month: a 3- or 4-digit number first ("12 June 1582" is 1582), else the only number
+    // (Medieval's browser showed the day for a date that starts with it; Mark, 30 Dec 2026)
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?<!\\d)(\\d{3,4})(?!\\d)").matcher(s.date);
+    if (!m.find()) { m = java.util.regex.Pattern.compile("(\\d{1,4})").matcher(s.date); if (!m.find()) return 0; }
     int y = Integer.parseInt(m.group(1));
     return s.date.toUpperCase(Locale.ROOT).contains("BC") ? -y : y;
   }

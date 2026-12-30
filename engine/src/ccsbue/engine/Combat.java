@@ -202,7 +202,7 @@ final class Combat {
           if (d.isLeader()) { strike = new Strike(seq, a, d, Strike.Type.CLOSE); stage = 3; g.push(strike); return null; }
           stage = 1;
           List<String> opts = responses(g, a, d);
-          if (opts.size() > 1 || respondPossible(g, a, d)) {   // pause whenever a response could be held (hidden hands)
+          if (opts.size() > 1 || respondPossible(g, a, d) || g.confirmRolls()) {   // pause whenever a response could be held (hidden hands); Confirmed rolls: the defender always answers
             Decision dd = g.dec(Decision.Kind.RESPOND, d.side, "prompt.respond", Msg.p(d), Msg.p(a));
             dd.options.addAll(opts); dd.subject = d.id;
             return dd;
@@ -273,8 +273,7 @@ final class Combat {
           String o = a.arg(0);
           if (!responses(g, at, d).contains(o)) return false;
           if (o.equals("FIRST_STRIKE")) {
-            if (g.solo != null) { g.need(g.solo.mayPlayOutOfTurn(g, d.side, Card.FIRST_STRIKE), "err.cardNotInHand"); g.solo.playOutOfTurn(g, d.side, Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); }   // CDG: face up only, its slot refilled at the end of the turn
-            else { g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); }
+            g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side);
             g.log("log.firstStrike", d.side, Msg.p(d));
             first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
             stage = 10; g.push(first); return true;
@@ -400,6 +399,8 @@ final class Combat {
     enum Type { RANGED, CLOSE, BONUS, BATTLE_BACK, FIRST_STRIKE }
     final Seq seq; final int att, def; final Type type;
     int stage, flags, ignored, maxIgnore, hitsDone, hits, honorSyms, swordsRolled; boolean ignoreAll, shockAsked;
+    /** Confirmed rolls: the target's side has been shown this roll coming (Ranged Combat, Battle Back, First Strike). */
+    boolean seenAsked, seen;
     List<Face> faces;
     Hex defHex;
 
@@ -420,6 +421,13 @@ final class Combat {
       switch (stage) {
         case 0: {   // before the roll: inspiration and the roller's Dragon cards
           if (a.gone || d.gone) { stage = 9; return null; }
+          if (g.confirmRolls() && !seen && type != Type.CLOSE && type != Type.BONUS) {   // Confirmed rolls: the other side sees it coming
+            seenAsked = true;
+            String key = type == Type.RANGED ? "prompt.seeFire" : type == Type.BATTLE_BACK ? "prompt.seeBattleBack" : "prompt.seeFirstStrike";
+            Decision dd = g.dec(Decision.Kind.CHOOSE, d.side, key, Msg.p(a), Msg.p(d), dice(g, a, d));
+            dd.options.add("SEEN"); dd.subject = a.id; dd.pieces.add(a.id); if (d.hex != null) dd.hexes.add(d.hex);
+            return dd;
+          }
           defHex = d.hex;
           stage = 1;
           Decision pre = preRoll(g, a, d);
@@ -501,6 +509,7 @@ final class Combat {
     }
     @Override public boolean accept(Game g, Action a) {
       Piece at = g.piece(att), d = g.piece(def);
+      if (stage == 0 && seenAsked && !seen && a.type == Action.Type.RESPOND && "SEEN".equals(a.arg(0))) { seen = true; g.decision = null; return true; }
       if (stage == 1 && (a.type == Action.Type.RESPOND || a.type == Action.Type.INSPIRE)) {   // the pre-roll decision
         String o = a.type == Action.Type.INSPIRE ? "INSPIRE" : a.arg(0);
         if ("ROLL".equals(o)) return true;
@@ -539,7 +548,7 @@ final class Combat {
       if (close() && !d.isLeader() && canInspire(g, seq, a)) o.add("INSPIRE");
       if (close() && !d.isLeader()) for (Dragon x : Dragons.eligibleBeforeRoll(g, a.side, seq, a, d, type)) o.add(x.name());
       if (!close() && !d.isLeader()) for (Dragon x : Dragons.eligibleBeforeRoll(g, a.side, seq, a, d, type)) o.add(x.name());
-      if (o.isEmpty()) return null;
+      if (o.isEmpty() && !g.confirmRolls()) return null;   // Confirmed rolls: the roller always presses Roll
       o.add(0, "ROLL");
       Decision dd = g.dec(Decision.Kind.PREROLL, a.side, "prompt.preRoll", Msg.p(a), Msg.p(d), dice(g, a, d));
       dd.options.addAll(o); dd.subject = a.id;
