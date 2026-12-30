@@ -1,5 +1,14 @@
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.79 (30 Dec 2026) - Buttons that stay put
+- The prompt and its buttons now run across the top of the window, above both armies' bars.
+- The prompt's buttons keep their places from one press to the next while a tour or a run of questions lasts: a button
+  that does not apply is greyed in its place instead of vanishing, so nothing slides under your pointer. On a tour,
+  Back is greyed on the first page and Next on the last; Start game and End tour have a place of their own.
+- Settings now has the same four tabs as every Ultimate Edition module: Game Display, Game Manual, Game Setup and Game
+  System.
+- The Start Screen's first button is Browse scenarios, and Tools has Make a Game Report….
+
 0.0.78 (30 Dec 2026) - Tournaments open at your current round
 - A tournament in the browser opens at the round you are playing now (your first round not yet reported or past its
   date), or at your latest round when all are done, even where the organiser lists only the latest results.

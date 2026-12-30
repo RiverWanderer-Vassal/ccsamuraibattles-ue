@@ -677,6 +677,15 @@ public final class ScenarioBrowser extends JPanel {
   int tourMode = -1, tourIdx; List<Tour.Step> tourSteps = Collections.emptyList();
   final JEditorPane tourText = new JEditorPane("text/html", "");
   final JButton tourBack = new Flat(I18n.t("ui.panel.tourBack")), tourNext = new Flat(I18n.t("ui.panel.tourNext")), tourClose = new Flat(I18n.t("ui.panel.tourEnd"));
+  /** Back, Next and End tour in fixed places (core FixedButtons, v0.173.0; Mark, 30 Dec 2026, the objectives tour his
+   *  example): Back greyed on the first page, Next greyed on the last, End tour in a place of its own. */
+  final ccue.ui.FixedButtons tourPlaces = new ccue.ui.FixedButtons();
+  void placeTourButtons() {
+    tourPlaces.begin("browserTour", GamePanel.answersLeft)
+        .place("back", I18n.t("ui.panel.tourBack")).place("next", I18n.t("ui.panel.tourNext")).place("end", I18n.t("ui.panel.tourEnd"));
+    tourPlaces.put("back", tourBack).put("next", tourNext).put("end", tourClose);
+    tourPlaces.done();
+  }
   JComponent tourCard() {
     JPanel p = new JPanel(new BorderLayout(10, 6)); p.setOpaque(false);
     for (JEditorPane ep : new JEditorPane[] { tourText }) { ep.setEditable(false); ep.setOpaque(false); ep.setBorder(null);
@@ -685,8 +694,7 @@ public final class ScenarioBrowser extends JPanel {
     p.add(ts, BorderLayout.CENTER);
     tourBack.addActionListener(e -> tourGo(tourIdx - 1)); tourNext.addActionListener(e -> tourGo(tourIdx + 1)); tourClose.addActionListener(e -> endTour());
     for (JButton b : new JButton[] { tourBack, tourNext, tourClose }) b.setBorder(new EmptyBorder(5, 10, 5, 10));
-    JPanel bs = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0)); bs.setOpaque(false); bs.add(tourBack); bs.add(tourNext); bs.add(tourClose);
-    p.add(bs, BorderLayout.SOUTH);
+    p.add(tourPlaces, BorderLayout.SOUTH);
     return p;
   }
   void startTour(int mode) {
@@ -704,7 +712,8 @@ public final class ScenarioBrowser extends JPanel {
     tourText.setText("<html><body>" + I18n.t("ui.browser.tours.step", I18n.t("ui.browser.tours." + Tour.NAMES[tourMode]), tourIdx + 1, tourSteps.size(), st.text)
         + (st.card.isEmpty() ? "" : "<table cellpadding=5 cellspacing=0 bgcolor='#f6f0dc' style='margin-top:5px;border:1px solid #8c7a52'><tr><td>" + st.card + "</td></tr></table>") + "</body></html>");
     tourText.setCaretPosition(0);
-    tourBack.setEnabled(tourIdx > 0); tourNext.setText(I18n.t(tourIdx == tourSteps.size() - 1 ? "ui.panel.tourEnd" : "ui.panel.tourNext"));
+    tourBack.setEnabled(tourIdx > 0); tourNext.setEnabled(tourIdx < tourSteps.size() - 1);   // Next greyed on the last page: two presses never end the tour
+    placeTourButtons();
     BufferedImage im = previewImage(selected); preview.replaceImage(im); if (big != null) big.replaceImage(im);
     lowerCards.revalidate(); lowerCards.repaint();
   }
