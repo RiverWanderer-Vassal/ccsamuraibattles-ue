@@ -426,7 +426,7 @@ public class CCSBHarness {
     if (sb == null) { log.println("RESULT FAIL map: no browser"); return; }
     java.lang.reflect.Field hf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("mapHost"); hf.setAccessible(true);
     ccue.ui.MapButtons.Host h = (ccue.ui.MapButtons.Host) hf.get(sb);
-    String[] names = { "SWAP", "TILT", "TERRAIN_ONLY", "LIST" }; StringBuilder res = new StringBuilder(); boolean ok = true;
+    String[] names = { "SWAP", "VIEW", "TILT", "TERRAIN_ONLY", "LIST" }; StringBuilder res = new StringBuilder(); boolean ok = true;
     for (String nm : names) {
       ccue.ui.MapButtons.Kind k = ccue.ui.MapButtons.Kind.valueOf(nm);
       boolean en = h.enabled(k); ok &= en;
@@ -452,6 +452,47 @@ public class CCSBHarness {
     log.println("MAP window opened " + win + " closed " + !ccue.ui.BattlefieldWindow.isOpen());
     log.println(ok && entries > 3 && text.contains(sel.code) && win && !ccue.ui.BattlefieldWindow.isOpen() ? "RESULT OK map" : "RESULT FAIL map");
     toursCheck(gm, sb, out);
+    sheetCheck(gm, sb, h, out);
+  }
+  /** The GMT view (core SheetMap): the sheet shown, tilt greyed, the hover card over a unit on it, a tour step lit on it. */
+  static void sheetCheck(GameModule gm, ccsbue.ui.ScenarioBrowser sb, ccue.ui.MapButtons.Host h, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> h.press(ccue.ui.MapButtons.Kind.VIEW)); idle(); Thread.sleep(900); idle();
+    boolean shown = h.sheetShown(), tiltOff = !h.enabled(ccue.ui.MapButtons.Kind.TILT);
+    String tip = h.tip(ccue.ui.MapButtons.Kind.VIEW);
+    snap(gm, out + "/s_sheet.png");
+    java.lang.reflect.Field pv = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("preview"); pv.setAccessible(true);
+    Object fi = pv.get(sb); Class<?> fc = fi.getClass();
+    java.lang.reflect.Field prf = fc.getDeclaredField("probe"); prf.setAccessible(true);
+    ccsbue.ui.BoardCanvas probe = (ccsbue.ui.BoardCanvas) prf.get(fi);
+    java.lang.reflect.Method ti = fc.getDeclaredMethod("toImage", int.class, int.class); ti.setAccessible(true);
+    JComponent pane = (JComponent) fi; int units = 0; Board.Hex first = null; Point at = null;
+    java.lang.reflect.Field sf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("selected"); sf.setAccessible(true);
+    Game g = new Game(Scenario.parse(((Scenario) sf.get(sb)).source));
+    java.util.Set<Board.Hex> seen = new java.util.HashSet<>();
+    for (int y = 10; y < pane.getHeight() - 10; y += 5) for (int x = 10; x < pane.getWidth() - 50; x += 5) {
+      Point ip = (Point) ti.invoke(fi, x, y); Board.Hex hx = probe == null ? null : probe.previewHexAt(ip);
+      if (hx != null && g.unitAt(hx) != null && seen.add(hx)) { units++; if (first == null) { first = hx; at = new Point(x, y); } }
+    }
+    int want = 0; for (Piece p : g.pieces()) if (!p.isLeader() && p.hex != null && g.board.onBoard(p.hex)) want++;
+    boolean card = false;
+    if (at != null) { final Point fh = at;
+      java.lang.reflect.Method pa = fc.getDeclaredMethod("probeAt", Point.class); pa.setAccessible(true);
+      java.lang.reflect.Method sc = fc.getDeclaredMethod("showCard"); sc.setAccessible(true);
+      java.lang.reflect.Field lm = fc.getDeclaredField("lastMouse"); lm.setAccessible(true);
+      java.lang.reflect.Field mk = ccsbue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
+      SwingUtilities.invokeAndWait(() -> { try { lm.set(fi, fh); pa.invoke(fi, fh); sc.invoke(fi); } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(400); card = mk.get(null) != null;
+      BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 810)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/s_hover.png"));
+      SwingUtilities.invokeAndWait(ccsbue.ui.Magnifier::hide);
+    }
+    java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);
+    SwingUtilities.invokeAndWait(() -> { try { st.invoke(sb, 0); } catch (Exception e) { e.printStackTrace(log); } }); idle(); Thread.sleep(600);
+    snap(gm, out + "/s_tour.png");
+    java.lang.reflect.Method et = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("endTour"); et.setAccessible(true);
+    SwingUtilities.invokeAndWait(() -> { try { et.invoke(sb); } catch (Exception e) { e.printStackTrace(log); } }); idle();
+    SwingUtilities.invokeAndWait(() -> h.press(ccue.ui.MapButtons.Kind.VIEW)); idle();
+    log.println("SHEET shown " + shown + " tilt greyed " + tiltOff + " tip " + tip + " | units found under the pointer " + units + "/" + want + " card " + card + " | back " + !h.sheetShown());
+    log.println(shown && tiltOff && units == want && card && !h.sheetShown() ? "RESULT OK sheet" : "RESULT FAIL sheet");
   }
   /** The browser's hover cards on the preview, its four map tours (lit hexes, card, text), and the sharp player aids. */
   static void toursCheck(GameModule gm, ccsbue.ui.ScenarioBrowser sb, String out) throws Exception {
