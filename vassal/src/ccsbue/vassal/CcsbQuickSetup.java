@@ -48,7 +48,8 @@ final class CcsbQuickSetup implements QuickSetupGame {
     if (!mode.isEmpty())
       p.opponent = "COMPUTER".equals(mode) ? Profile.Opponent.COMPUTER : "SOLO".equals(mode) ? Profile.Opponent.SOLO
           : "EMAIL".equals(where) ? Profile.Opponent.EMAIL : Profile.Opponent.ONLINE;
-    p.soloMode = Profile.SoloMode.NORMAL;
+    String solo = ViewOptions.soloSystem();   // the scenario chooser's Solo cards
+    p.soloMode = "CDG".equals(solo) ? Profile.SoloMode.CDG : "PO3".equals(solo) ? Profile.SoloMode.POWER_OF_THREE : Profile.SoloMode.NORMAL;
     p.testReports = on(Opt.TEST_REPORTS);
     // at the board game's pace only while play is hands on with no dice worked out ahead
     if (p.style == Profile.Style.TABLE && (p.automation != Profile.Automation.HANDS_ON || on(Opt.DICE_PREVIEW))) p.style = Profile.Style.ADMIN;
@@ -66,6 +67,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
     boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.FULL;
     String dc = hands ? "NONE" : assisted ? "ALWAYS" : "UNDOABLE";
     ViewOptions.setDoubleClick(dc, false); saveDoubleClick.accept(dc);
+    ViewOptions.setSoloSystem(p.soloMode == Profile.SoloMode.CDG ? "CDG" : p.soloMode == Profile.SoloMode.POWER_OF_THREE ? "PO3" : "OPEN", true);
     // Board help
     boolean full = p.help == Profile.BoardHelp.FULL, clean = p.help == Profile.BoardHelp.CLEAN;
     set(Opt.ORDER_HINTS, !clean);
@@ -105,7 +107,9 @@ final class CcsbQuickSetup implements QuickSetupGame {
   }
   @Override public boolean offersScreen() { return true; }
 
-  @Override public boolean offers(Profile.Units u) { return true; }   // Labels too (core PieceLook, v0.130.0)
+  @Override public boolean offers(Profile.Units u) { return true; }
+  /** The solo card systems (CDG Solo System, Power of Three) as well as open hands. */
+  @Override public boolean offers(Profile.SoloMode m) { return true; }   // Labels too (core PieceLook, v0.130.0)
   @Override public boolean offersOpponent() { return !guest; }
   @Override public boolean offersComputer() { return computer; }
 }

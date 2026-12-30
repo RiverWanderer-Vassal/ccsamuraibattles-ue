@@ -20,7 +20,8 @@ public final class Soak {
         Game g = new Game(sc, r);
         RandomPlayer pl = new RandomPlayer(r);
         try {
-          g.start();
+          String op = System.getProperty("opts");   // e.g. -Dopts=SOLO:CDG
+          if (op != null && !op.isEmpty()) g.start(new TreeSet<>(Arrays.asList(op.split(",")))); else g.start();
           int steps = 0, rejects = 0;
           while (g.phase() != Game.Phase.OVER && steps < 30000) {   // one more step a turn since End turn before the draw (0.0.58)
             Action x = pl.choose(g);

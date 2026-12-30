@@ -214,7 +214,9 @@ public final class ScenarioBrowser extends JPanel {
   static final boolean SERVICE_DICE_OFFERED = true;
   /** Solo card system: open hands (hot-seat), the CDG Solo System, or Power of Three; with First Strike? fog of war. */
   final JComboBox<String> soloSystem = new JComboBox<>(new String[] { I18n.t("ui.browser.solo.open"), I18n.t("ui.browser.solo.cdg"), I18n.t("ui.browser.solo.po3") });
-  final JCheckBox fsFog = new JCheckBox(I18n.t("ui.browser.solo.fog"), false);
+  final JCheckBox fsFog = new JCheckBox(I18n.t("ui.browser.solo.fog"), false);   // (CCA's First Strike? fog of war: not offered in CCSB)
+  final JLabel soloLabel = new JLabel(I18n.t("ui.browser.solo.label"));
+  static final String[] SOLO_SYSTEMS = { "OPEN", "CDG", "PO3" };
   /** Epic team play: players (2, 4, 6, 8) and the seat taken at the chosen army's table. */
   final JComboBox<String> players = new JComboBox<>(new String[] { "2", "4", "6", "8" });
   final JComboBox<String> seat = new JComboBox<>();
@@ -292,7 +294,6 @@ public final class ScenarioBrowser extends JPanel {
     if (soloSystem.isEnabled()) {
       int i = soloSystem.getSelectedIndex();
       if (i == 1) o.add("SOLO:CDG"); else if (i == 2) o.add("SOLO:PO3");
-      if (i > 0 && fsFog.isSelected()) o.add("FS_FOG");
     }
     if (playerCount() > 2) o.add("PLAYERS:" + playerCount());
     if (playManual.isSelected() && playManual.isEnabled()) o.add(PLAY_MANUAL);
@@ -308,8 +309,8 @@ public final class ScenarioBrowser extends JPanel {
   }
   private void soloEnable() {
     JRadioButton solo = sideButtons.get(SOLO);
-    boolean on = false;   // CCA's solo card systems: not in CCSB
-    soloSystem.setEnabled(on); fsFog.setEnabled(on && soloSystem.getSelectedIndex() > 0);
+    boolean on = solo != null && solo.isSelected() && (opponent.getItemCount() == 0 || opponent.getSelectedIndex() <= 0);   // solo against a person: the solo card systems
+    soloSystem.setEnabled(on); soloLabel.setEnabled(on); fsFog.setEnabled(false);
   }
   Scenario selected;
   final Map<String, BufferedImage> previews = new LinkedHashMap<String, BufferedImage>(8, 0.75f, true) {
@@ -435,7 +436,10 @@ public final class ScenarioBrowser extends JPanel {
     JPanel sides = row(new JLabel(I18n.t("ui.browser.playAs"))); for (JRadioButton rb : sideButtons.values()) sides.add(rb);
     secureDice.setOpaque(false); secureDice.setEnabled(Fair.serviceAvailable());
     secureDice.setToolTipText(tip(I18n.t(Fair.serviceAvailable() ? "ui.browser.secureDiceTip" : "ui.browser.secureDiceOff")));
-    soloSystem.setToolTipText(tip(I18n.t("ui.browser.solo.tip")));
+    soloSystem.setToolTipText(tip(I18n.t("ui.browser.solo.tip"))); soloLabel.setToolTipText(soloSystem.getToolTipText());
+    soloSystem.setSelectedIndex(Math.max(0, Arrays.asList(SOLO_SYSTEMS).indexOf(ViewOptions.soloSystem())));
+    soloSystem.addActionListener(e -> ViewOptions.setSoloSystem(SOLO_SYSTEMS[Math.max(0, soloSystem.getSelectedIndex())], true));
+    JPanel soloRow = row(soloLabel, soloSystem);
     fsFog.setOpaque(false); fsFog.setToolTipText(tip(I18n.t("ui.browser.solo.fogTip")));
     optionalRules.setOpaque(false);   // CCA's solo card systems, optional rules and team play are not in CCSB
     playManual.setOpaque(false); playManual.setToolTipText(tip(I18n.t("ui.browser.playManualTip")));
@@ -472,9 +476,9 @@ public final class ScenarioBrowser extends JPanel {
     seat.addActionListener(e -> refreshPreview());
     soloSystem.addActionListener(e -> soloEnable());
     players.addActionListener(e -> { seatsEnable(); opponentEnable(); refreshPreview(); });
-    opponent.addActionListener(e -> { whereEnable(); updateStart(); });
+    opponent.addActionListener(e -> { whereEnable(); updateStart(); soloEnable(); });
     soloEnable(); seatsEnable(); whereEnable(); opponentEnable();
-    JPanel playersGroup = opponent.getItemCount() > 0 ? group(I18n.t("ui.browser.grp.players"), sides, botRow, whereRow) : group(I18n.t("ui.browser.grp.players"), sides, whereRow);
+    JPanel playersGroup = opponent.getItemCount() > 0 ? group(I18n.t("ui.browser.grp.players"), sides, soloRow, botRow, whereRow) : group(I18n.t("ui.browser.grp.players"), sides, soloRow, whereRow);
     JPanel optsGroup = group(I18n.t("ui.browser.grp.options"), opts);
     JPanel mid = new ScrollableColumn(); mid.setOpaque(false); mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
     for (JPanel gp0 : new JPanel[] { playersGroup, optsGroup }) { gp0.setAlignmentX(0f); mid.add(gp0); mid.add(Box.createVerticalStrut(8)); }

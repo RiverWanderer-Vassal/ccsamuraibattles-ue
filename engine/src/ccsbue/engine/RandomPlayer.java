@@ -57,7 +57,8 @@ public final class RandomPlayer {
       case DRAGON: case DRAGON_DISCARD:
         if (d.options.isEmpty() || r.nextInt(3) == 0) return new Action(Action.Type.DECLINE);
         return new Action(Action.Type.DRAGON, d.options.get(r.nextInt(d.options.size())));
-      case CHOOSE_CARD: return new Action(Action.Type.CHOOSE_CARD, d.cards.get(r.nextInt(d.cards.size())).name());
+      case SOLO_FLIP: return new Action(Action.Type.CHOOSE_CARD, d.options.get(r.nextInt(d.options.size())));
+      case CHOOSE_CARD: case SOLO_KEEP: return new Action(Action.Type.CHOOSE_CARD, d.cards.get(r.nextInt(d.cards.size())).name());
       default: return null;
     }
   }
