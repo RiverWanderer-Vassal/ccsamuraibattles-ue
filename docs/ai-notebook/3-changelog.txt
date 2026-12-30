@@ -2,6 +2,33 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles Ultimate Edition - change log
 
+0.0.74 (30 Dec 2026) - Statistics, Confirmed rolls, tournaments
+- Player Aids has a Statistics page, live as the game goes on: banners by kind, the dice's luck (hits against
+  expected), each die face thrown against its expected count, the rolls by kind, Leader casualty checks, losses by
+  kind of unit, and turn by turn.
+- A new game option, Confirmed rolls (for a game against a person): the side about to roll presses Roll every time,
+  and the other side sees each roll coming: the defender always stands or answers a Close Combat, and sees a Ranged
+  Combat, a First Strike or a Battle Back before the dice fall.
+- Tournaments: when a Samurai Battles tournament is published, the browser's Group by offers Tournament. Each
+  tournament is a heading with its rounds; it opens at your round, shows who you play, sets your side and the
+  round's settings, and names the game's log after the tournament. At the end the result can be copied for the
+  forum.
+- Figures walk (and horses gallop) as they move and retreat in the Figures view.
+- Tooltips stay up while the pointer is on them, so long ones can be read to the end.
+- Community battles say "(Community)" beside their designer in the browser; battle codes are never cut short.
+
+0.0.73 (30 Dec 2026) - Start Screen and browser as in the other Ultimate Editions
+- The Start Screen and the battle browser show no Vassal buttons, toolbar or chat; they come back on the
+  battlefield. At start-up the window fits the page it shows, within the screen.
+- Start here is the first button until you have played a battle, and its hint window shows from the first move.
+- Quick setup no longer promises a lesson: Start here offers a small battle against the computer instead.
+- Beside Start in the browser: Join an open game… and Open a file….
+- The same words as the other games: Real-time (was Online) and Turn-based, Online dice, Find a copy (was Buy the
+  game), and "Ultimate Edition for Vassal" in the title.
+- A tour now has a "Don't show these in future games" tick (turn tours back on in Preferences).
+- Tools › Claim the game is greyed, not hidden, when it does not apply.
+- The log no longer says "Start pressed by newbie" when no player name is set.
+
 0.0.72 (30 Dec 2026) - GMT view of every battle in the browser
 - A new button on the battle browser's map (under the zoom buttons) shows the battle as GMT's scenario book prints
   its maps: white hexes in a tan frame, the battle's terrain, the dotted section lines, each unit's block sticker
