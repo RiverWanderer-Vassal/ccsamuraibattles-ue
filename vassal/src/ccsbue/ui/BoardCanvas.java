@@ -1524,15 +1524,15 @@ public final class BoardCanvas extends JComponent {
   /** Foot units stand two up (two files side by side); mounted units, chariots and elephants in one file. */
   static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !u.kind.bodyguard(); }
   static final double FILE_DX = 0.27, FILE_DY = 0.21, TWO_UP_GAP = 0.98;
-  /** The size (board units) a unit's blocks are drawn at: the art's own proportions, smaller if the formation would
-   *  not fit the hex. */
-  static double blockScale(Piece u, BufferedImage im) {
-    int n = Math.max(1, Math.min(u.blocks, 6)); boolean two = twoUp(u);
-    int deep = two ? (n + 1) / 2 : n;
-    double across = two ? 1 + TWO_UP_GAP : 1;
-    double w = im.getWidth() * (across + (deep - 1) * FILE_DX), max = R * 1.70;
-    return Math.min(BLOCK, max / w);
+  /** A block's published face width (Mark 30 Dec 2026, "Yes, all three games": true-size blocks against GMT's 54 mm hex):
+   *  foot and the Bodyguard 16 mm, cavalry 21 mm; Leaders 16 x 21 mm (foot Leader, Army Commander) or 21 x 26 mm (mounted). */
+  static double faceMm(Piece p) { return p.isLeader() ? (p.mountedLeader() ? 21 : 16) : p.kind.foot ? 16 : 21; }
+  /** The scale a piece's block picture is drawn at: its face at true size (core TrueSize), whatever the formation; a bigger
+   *  unit is arranged to fit its hex, never shrunk. */
+  static double trueScale(Piece p, BufferedImage im) {
+    return ccue.ui.TrueSize.scale(faceMm(p), GROUND.spec.faceWidth(im), GROUND.spec.unitsPerMm, BLOCK);
   }
+  static double blockScale(Piece u, BufferedImage im) { return trueScale(u, im); }
   /** Block centres (board units, from the hex centre), back block first. */
   static double[][] formation(Piece u, double bw, double bh) {
     int n = Math.max(1, Math.min(u.blocks, 6));
@@ -1575,7 +1575,7 @@ public final class BoardCanvas extends JComponent {
       Piece u = g().unitAt(l.hex); if (u == null) continue;
       Point2D q = toBoardUpright(pt.x, pt.y, centre(l.hex)); double x = q.getX(), y = q.getY();   // standing up on its hex when tilted
       Point2D c0 = leaderSpot(centre(l.hex), u);
-      BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2;
+      BufferedImage im = art(l); double half = (im == null ? 57 * LEADER_ATTACHED : im.getWidth() * trueScale(l, im)) / 2;
       if (Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1)) return l.hex;   // the leader's visible top only: the rest is the unit
     }
     return null;
@@ -1586,7 +1586,7 @@ public final class BoardCanvas extends JComponent {
     if (l == null) return false;
     if (u == null) return true;
     Point2D c0 = leaderSpot(centre(h), u);
-    BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2 + 3;
+    BufferedImage im = art(l); double half = (im == null ? 57 * LEADER_ATTACHED : im.getWidth() * trueScale(l, im)) / 2 + 3;
     Point2D q = toBoardUpright(e.getX(), e.getY(), centre(h)); double x = q.getX(), y = q.getY();
     return Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1);
   }
@@ -1641,7 +1641,7 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.StandingBlocks.Spec s = new ccue.ui.StandingBlocks.Spec();
     s.hexR = R; s.unitsPerMm = ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM);
     s.pxPerMm = 4.4; s.depthMm = 8; s.depthX = 13; s.depthY = 13; s.clear = 0; s.padW = 14; s.padH = 13;
-    s.leaderMm = 62 * LEADER_ATTACHED / s.unitsPerMm * (48.0 / 62);   // an attached Leader's block face as drawn
+    s.leaderMm = 21;   // an attached Leader's block face at true size: room for the widest (a mounted Leader)
     return s;
   }
   /** While paintPieces draws a hex tilted: the board point its upright graphics stands at; else null. */
@@ -1654,8 +1654,8 @@ public final class BoardCanvas extends JComponent {
   double[][] groundOf(Piece u, BufferedImage im) {
     boolean cav = !u.kind.foot;
     boolean two = twoUp(u);
-    if (cav && !two) return GROUND.mountedFile(u.blocks, GROUND.spec.faceMm(im), unitWithLeader);   // core spacing for a mounted file (v0.181.0)
-    return GROUND.ground(u.blocks, two, GROUND.spec.faceMm(im), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1);
+    if (cav && !two) return GROUND.mountedFile(u.blocks, faceMm(u), unitWithLeader);   // core spacing for a mounted file (v0.181.0)
+    return GROUND.ground(u.blocks, two, faceMm(u), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1);
   }
   /** A block picture standing on the ground at foot: its shadow, then the picture; {left, top, width, height}. */
   double[] standBlock(Graphics2D g, Point2D hex, double[] foot, BufferedImage im, double sc) {
@@ -1838,7 +1838,7 @@ public final class BoardCanvas extends JComponent {
 
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
-    double sc = attached ? LEADER_ATTACHED : LEADER_ALONE;
+    double sc = im == null ? (attached ? LEADER_ATTACHED : LEADER_ALONE) : trueScale(l, im);   // one true size, attached or alone
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
