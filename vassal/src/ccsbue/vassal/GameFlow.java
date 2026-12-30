@@ -128,6 +128,7 @@ final class GameFlow {
    *  has shown the deciding step. */
   void afterAction() {
     Game g = m.game;
+    if (g != null && g.phase() != Game.Phase.OVER && g.historySize() > 0 && !replaying()) over.matchBegins();
     if (g == null || g.phase() != Game.Phase.OVER || replaying() || g.historySize() == 0) return;
     over.gameEnded(g.encodedHistory().get(0) + "#" + g.historySize());
     // the test report is offered when the game is closed, not now (Mark, 6 Dec 2026: "Wait for the close of the game or the module itself")
@@ -159,8 +160,9 @@ final class GameFlow {
    *  asked first; the one with a full module sets it out (the asker when he can). */
   void restart(boolean swap, boolean asMatch) {
     Game g = m.game; if (g == null || m.scenarioName == null) return;
+    String tag = asMatch ? over.matchTag() : "";   // the starter's tie-breaks, for both players (Mark, 30 Dec 2026)
     if (!Lobby.others().isEmpty() && m.mySide() != null) {
-      String id = CCSBUEModule.REQ + "-x" + (++m.requestSeq);
+      String id = CCSBUEModule.REQ + "-x" + (++m.requestSeq) + tag;
       String kind = asMatch ? "MATCH" : swap ? "SWAP" : "SAME";
       pending.put(id, new Object[] { swap, asMatch });
       GameModule.getGameModule().getServer().sendToOthers(new CCSBUEModule.RequestCmd(id, "RESTART", m.mySide().name(), kind + (m.setup != null ? "" : ":THEY")));
@@ -186,6 +188,7 @@ final class GameFlow {
     String kind = p[0]; boolean weSetUp = p.length > 1 && "THEY".equals(p[1]);
     String who = I18n.side(g, Side.valueOf(r.from));
     String q = I18n.t("MATCH".equals(kind) ? "ui.flow.askMatch" : "SWAP".equals(kind) ? "ui.flow.askSwap" : "ui.flow.askRestart", who);
+    if ("MATCH".equals(kind)) q = over.askMatch(q, r.id);   // tie-breaks that differ from the standard, told before the start (Mark, 30 Dec 2026)
     int ok = JOptionPane.showConfirmDialog(m.holder, q, I18n.t("ui.flow.restartTitle"), JOptionPane.YES_NO_OPTION);
     boolean yes = ok == JOptionPane.YES_OPTION && (!weSetUp || m.setup != null);
     if (yes && !"SAME".equals(kind)) swapMySeat();
@@ -229,7 +232,7 @@ final class GameFlow {
       Object[] match = MatchScore.parse(g.options());
       boolean secondNow = match != null && (Integer) match[1] == 2;
       String id = Integer.toHexString(g.encodedHistory().get(0).hashCode() & 0x7fffffff);
-      o.add(ccue.ui.GameOver.nextMatchOption(g.options(), id, GameFigures.of(g)));
+      o.add(over.nextMatchOption(id, GameFigures.of(g)));
     }
     if (swap && mySwap && m.mySide() != null) swapMySeat();
     over.close();
