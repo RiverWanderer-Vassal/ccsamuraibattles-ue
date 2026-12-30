@@ -1478,6 +1478,12 @@ public final class BoardCanvas extends JComponent {
 
   /** The block picture of a piece (its sticker on a block of its army's colour). */
   static BufferedImage art(Piece p) { return Art.get(artFile(p)); }
+  /** The block view's picture: the art's block with its label 1 mm in from the face's edge, a Leader's face at GMT's
+   *  16 x 21 or 21 x 26 mm (BlockFaces; core v0.198.1). */
+  static BufferedImage blockArt(Piece p) {
+    String f = artFile(p);
+    return BlockFaces.of(f, Art.get(f), faceMm(p), p.isLeader() ? (p.mountedLeader() ? 26 : 21) : 0);
+  }
   /** The module's sticker for a block: red (top) or blue (bottom) army, by unit type; leaders by kind. */
   static String artFile(Piece p) {
     boolean red = p.side == Side.TOP;
@@ -1698,7 +1704,7 @@ public final class BoardCanvas extends JComponent {
 
   void paintUnit(Graphics2D g, Piece u, Point2D p, Decision d) {
     if (ViewOptions.pieces() == ccue.ui.PieceLook.Style.LABELS && !figures() && paintLabelPiece(g, u, p, d)) return;
-    BufferedImage im = art(u);
+    BufferedImage im = blockArt(u);
     int n = u.blocks;
     double sc = im == null ? BLOCK : blockScale(u, im);
     double iw = im == null ? 50 : im.getWidth() * sc, ih = im == null ? 50 : im.getHeight() * sc;
@@ -1900,6 +1906,7 @@ public final class BoardCanvas extends JComponent {
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
     if (labels() && im != null) { paintLabelLeader(g, l, p, attached, d, leaderFace(im)); return; }
+    im = blockArt(l);
     double sc = im == null ? (attached ? LEADER_ATTACHED : LEADER_ALONE) : trueScale(l, im);   // one true size, attached or alone
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
