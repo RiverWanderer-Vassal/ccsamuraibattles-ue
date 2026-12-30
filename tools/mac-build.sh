@@ -10,7 +10,7 @@
 # tools/deliver.sh, which writes only those files into iCloud CCUE.
 # On a Mac (Medieval thread, 30 Dec 2026, first run), package.sh's Linux habits are met in the scratch folder, and
 # nothing on the Mac is installed or changed: `sed -i` without a suffix (BSD sed reads the script as a suffix), `timeout`
-# and `xvfb-run` (not on a Mac; the load check runs on the Mac's own screen, with no Dock icon) get stand-ins on PATH;
+# and `timeout` get stand-ins on PATH (no `xvfb-run`: the load check is skipped on a Mac, never run on its screen);
 # package.sh runs under a bash 4 or later if one is installed; a cc-ue-core clone beside the repo (package-check.py) is
 # fetched at the pinned tag into the scratch folder and linked for the build only; Vassal is found by vassal-lib.sh.
 # Usage: tools/mac-build.sh <version> [more package.sh arguments]
@@ -47,14 +47,9 @@ SH
 # timeout SECONDS COMMAND...: perl's alarm (macOS has no timeout).
 t=${1%s}; shift; exec perl -e 'alarm shift; exec @ARGV or die "timeout: $ARGV[0]: $!\n"' "$t" "$@"
 SH
-  cat > "$WORK/bin/xvfb-run" <<'SH'
-#!/bin/bash
-# xvfb-run [-a] [-s args] COMMAND...: a Mac has a screen; Java runs with no Dock icon or menu bar.
-while [ $# -gt 0 ]; do case "$1" in -a) shift;; -s|-n|-e|-f) shift 2;; *) break;; esac; done
-if [ "${1:-}" = java ]; then shift; exec java -Dapple.awt.UIElement=true "$@"; fi
-exec "$@"
-SH
-  chmod +x "$WORK/bin/sed" "$WORK/bin/timeout" "$WORK/bin/xvfb-run"
+  # no xvfb-run stand-in: the load check would open Vassal on Mark's own screen, and nothing may (Mark, 29 Dec 2026: "why
+  # are you running tests on my screen?"). package.sh then says LOADCHECK SKIPPED; the cloud build's LOADCHECK covers it.
+  chmod +x "$WORK/bin/sed" "$WORK/bin/timeout"
   export PATH="$WORK/bin:$PATH"
   for b in /opt/homebrew/bin/bash /usr/local/bin/bash "$HOME/bin/bash" /opt/local/bin/bash; do
     if [ -x "$b" ] && [ "$("$b" -c 'echo ${BASH_VERSINFO[0]}')" -ge 4 ]; then BASH_RUN=$b; break; fi
