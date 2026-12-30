@@ -611,7 +611,6 @@
  "setup.screen.head": "Hvor spiller du som regel?",
  "setup.screen.note": "Modulet husker et layout for hvert sæt skærme, det ser, og skifter, når du tilslutter eller fjerner en skærm: indret tingene én gang på hver, så kommer de tilbage sådan.",
  "setup.share.head": "Hvad må modulet sende?",
- "setup.share.note": "Terninger slået online gemmes med spillet. Der spørges om en lydoptagelse til feedback i hvert testspil.",
  "setup.share.results": "Spilresultater",
  "setup.share.results.text": "Scenariet, siderne og stillingen i hvert afsluttet spil, til rangliste og statistik.",
  "setup.share.resultsName": "Sæt mit commandsandcolors.net-navn på mine resultater",
@@ -1040,6 +1039,7 @@
  "ui.chat.dock": "Tilbage i hovedvinduet",
  "ui.chat.heading": "Chat",
  "ui.chat.menu": "Chat",
+ "ui.chat.menuTip": "Vis chatten, klar til at skrive, uanset hvor den sidder (F4)",
  "ui.chat.new": "{0} nye",
  "ui.chat.place": "Hvor chatten sidder",
  "ui.chat.place.BELOW": "Under slagmarken",
@@ -1169,6 +1169,7 @@
  "ui.email.note": "<html>Spillet logges, mens du spiller, i <b>{0}</b><br>(mappe: {1}).<br><br>Efter din tur sender du loggen til modstanderen: de åbner den med Åbn, går din tur igennem og spiller deres.</html>",
  "ui.fairplay.banned": "Din Discord-konto er udelukket fra Vassal Integration Services' Discord, så dette modul kan ikke slå dine terninger online. Dine slag laves på denne computer og mærkes ⚠. Spørg modulets vedligeholder, hvis du mener, det er en fejl.",
  "ui.fairplay.bannedWhy": "denne Discord-konto er udelukket, så terningerne kan ikke slås online",
+ "ui.fairplay.onlineTip": "Hvert slag slås online, så ingen spiller kan ændre det.",
  "ui.fairplay.secureTitle": "Terninger slået online",
  "ui.fairplay.signInAsk": "For at slå terningerne online skal du logge ind med Discord i dette modul (Værktøjer › Log ind med Discord…). Indtil videre laves dette spils slag på denne computer og mærkes ⚠. Log ind nu, så slår dine næste spil igen terningerne online.",
  "ui.fairplay.signInNo": "Ikke nu (slå på denne computer)",
@@ -1946,7 +1947,7 @@
  "ui.privacy.serverHead": "Serverlogfiler",
  "ui.privacy.sum.address": "Vores server glemmer din internetadresse inden for 3 dage.",
  "ui.privacy.sum.ask": "Spørgsmål om dine data? Spørg via Hjælp › Rapportér et problem (vælg \"Anmodning\").",
- "ui.privacy.sum.dice": "Terninger online: hvert spils slag gemmes i 12 måneder uden dit navn, så spillerne kan kontrollere dem.",
+ "ui.privacy.sum.dice": "Online-terninger: hvert spils slag gemmes i 12 måneder. Spillerne kan tjekke dem i spillets terningeregister. Ingen navne vises.",
  "ui.privacy.sum.discord": "Turbaserede spil: du logger ind med Discord. Dit Discord-navn og -nummer gemmes, mens du spiller, og glemmes efter et år uden brug. Et spil slettes 60 dage efter sidste træk.",
  "ui.privacy.sum.files": "Spilfiler, du sender for at få hjælp, gemmes privat og ses kun af dem, der retter modulerne.",
  "ui.privacy.sum.kept": "Dine fremskridt og de GMT-æsker, du siger, du ejer, gemmes med dit Discord-login og slettes efter et år uden brug.",
@@ -2208,6 +2209,5 @@
  "why.occupied": "Bevægelse: en enhed må ikke slutte sin bevægelse i en anden enheds felt",
  "why.onslaughtMissile": "Infanteristorm: fjernkampsenheder, der får ordre med det, må ikke kæmpe",
  "why.range": "Denne enhed skyder højst {0|one:# felt|other:# felter}",
- "why.terrain": "Terræn: ingen enhed må gå ind i det felt",
- "ui.chat.menuTip": "Vis chatten, klar til at skrive, uanset hvor den sidder (F4)"
+ "why.terrain": "Terræn: ingen enhed må gå ind i det felt"
 }

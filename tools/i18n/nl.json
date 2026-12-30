@@ -611,7 +611,6 @@
  "setup.screen.head": "Waar speel je meestal?",
  "setup.screen.note": "De module onthoudt een indeling voor elke set schermen die hij ziet en wisselt wanneer je een monitor aansluit of loskoppelt: richt het één keer per set in en het komt zo terug.",
  "setup.share.head": "Wat mag de module versturen?",
- "setup.share.note": "Online gegooide dobbelstenen worden bij de partij bewaard. In elke testpartij wordt om een spraakopname voor feedback gevraagd.",
  "setup.share.results": "Spelresultaten",
  "setup.share.results.text": "Het scenario, de kanten en de stand van elk beëindigd spel, voor de ranglijst en statistieken.",
  "setup.share.resultsName": "Mijn commandsandcolors.net-naam op mijn resultaten zetten",
@@ -1040,6 +1039,7 @@
  "ui.chat.dock": "Terug in het hoofdvenster",
  "ui.chat.heading": "Chat",
  "ui.chat.menu": "Chat",
+ "ui.chat.menuTip": "De chat tonen, klaar om te typen, waar hij ook staat (F4)",
  "ui.chat.new": "{0} nieuw",
  "ui.chat.place": "Waar de chat staat",
  "ui.chat.place.BELOW": "Onder het slagveld",
@@ -1169,6 +1169,7 @@
  "ui.email.note": "<html>Het spel wordt tijdens het spelen gelogd in <b>{0}</b><br>(map: {1}).<br><br>Stuur na je beurt dat logboek naar je tegenstander: die opent het met Openen, loopt jouw beurt door en speelt de zijne.</html>",
  "ui.fairplay.banned": "Je Discord-account is verbannen van de Discord van Vassal Integration Services, dus deze module kan je dobbelstenen niet online gooien. Je worpen worden op deze computer gedaan en met ⚠ gemarkeerd. Vraag het de beheerder van de module als je denkt dat dit een vergissing is.",
  "ui.fairplay.bannedWhy": "dit Discord-account is verbannen, dus de dobbelstenen kunnen niet online gegooid worden",
+ "ui.fairplay.onlineTip": "Elke worp wordt online gedaan, zodat geen speler hem kan veranderen.",
  "ui.fairplay.secureTitle": "Online gegooid",
  "ui.fairplay.signInAsk": "Om online te gooien moet je in deze module inloggen met Discord (Extra › Inloggen met Discord…). Voorlopig worden de worpen van deze partij op deze computer gedaan en met ⚠ gemarkeerd. Log nu in, dan gooien je volgende partijen weer online.",
  "ui.fairplay.signInNo": "Nu niet (op deze computer gooien)",
@@ -1946,7 +1947,7 @@
  "ui.privacy.serverHead": "Servergegevens",
  "ui.privacy.sum.address": "Onze server vergeet je internetadres binnen 3 dagen.",
  "ui.privacy.sum.ask": "Vragen over je gegevens? Vraag het via Help › Probleem melden (kies 'Verzoek').",
- "ui.privacy.sum.dice": "Online dobbelstenen: de worpen van elke partij worden 12 maanden bewaard, zonder je naam, zodat de spelers ze kunnen controleren.",
+ "ui.privacy.sum.dice": "Online dobbelstenen: de worpen van elke partij worden 12 maanden bewaard. Spelers kunnen ze nakijken in het dobbelregister van hun partij. Er worden geen namen getoond.",
  "ui.privacy.sum.discord": "Beurtpartijen: je logt in met Discord. Je Discord-naam en -nummer worden bewaard zolang je speelt en na een jaar zonder gebruik vergeten. Een partij wordt 60 dagen na de laatste zet verwijderd.",
  "ui.privacy.sum.files": "Spelbestanden die je voor hulp stuurt worden privé bewaard en alleen gezien door wie de modules repareert.",
  "ui.privacy.sum.kept": "Je voortgang en de GMT-dozen die je zegt te hebben worden bij je Discord-aanmelding bewaard en na een jaar zonder gebruik verwijderd.",
@@ -2208,6 +2209,5 @@
  "why.occupied": "Beweging: een eenheid mag haar beweging niet eindigen in de hex van een andere eenheid",
  "why.onslaughtMissile": "Infanteriestorm: afstandseenheden die ermee bevolen worden mogen niet vechten",
  "why.range": "Deze eenheid schiet hoogstens {0|one:# hex|other:# hexen} ver",
- "why.terrain": "Terrein: geen eenheid mag die hex betreden",
- "ui.chat.menuTip": "De chat tonen, klaar om te typen, waar hij ook staat (F4)"
+ "why.terrain": "Terrein: geen eenheid mag die hex betreden"
 }

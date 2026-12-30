@@ -611,7 +611,6 @@
  "setup.screen.head": "你通常在哪里玩？",
  "setup.screen.note": "模块会为看到的每组屏幕保存一个布局，并在你插上或拔下显示器时切换：每组整理一次，之后就会照样恢复。",
  "setup.share.head": "模块可以发送什么？",
- "setup.share.note": "在线掷出的骰子会随游戏保存。每局测试游戏都会请你录一段语音反馈。",
  "setup.share.results": "游戏结果",
  "setup.share.results.text": "每局结束游戏的剧本、双方和比分，用于排行和统计。",
  "setup.share.resultsName": "在我的结果上显示我的 commandsandcolors.net 名字",
@@ -1040,6 +1039,7 @@
  "ui.chat.dock": "放回主窗口",
  "ui.chat.heading": "聊天",
  "ui.chat.menu": "聊天",
+ "ui.chat.menuTip": "显示聊天窗口，无论在哪里都可立即输入 (F4)",
  "ui.chat.new": "{0} 条新消息",
  "ui.chat.place": "聊天位置",
  "ui.chat.place.BELOW": "战场下方",
@@ -1169,6 +1169,7 @@
  "ui.email.note": "<html>对局会在你游戏时记录到 <b>{0}</b><br>（文件夹：{1}）。<br><br>你的回合结束后，把该日志发给对手：对手用“打开”载入，逐步查看你的回合后进行自己的回合。</html>",
  "ui.fairplay.banned": "你的 Discord 账号已被 Vassal Integration Services 的 Discord 封禁,因此本模块无法为你在线掷骰。你的掷骰在这台电脑上进行,并标记 ⚠。如果你认为这是误会,请联系模块维护者。",
  "ui.fairplay.bannedWhy": "此 Discord 账号已被封禁,因此无法在线掷骰",
+ "ui.fairplay.onlineTip": "每次掷骰都在线进行，任何一方都无法更改。",
  "ui.fairplay.secureTitle": "在线掷骰",
  "ui.fairplay.signInAsk": "要在线掷骰,本模块需要你用 Discord 登录(工具 › 用 Discord 登录…)。目前本局的掷骰在这台电脑上进行,并标记 ⚠。现在登录,你之后的游戏将重新在线掷骰。",
  "ui.fairplay.signInNo": "以后再说(在这台电脑上掷骰)",
@@ -1946,7 +1947,7 @@
  "ui.privacy.serverHead": "服务器记录",
  "ui.privacy.sum.address": "我们的服务器会在 3 天内忘记你的网络地址。",
  "ui.privacy.sum.ask": "对你的数据有疑问？请通过 帮助 › 报告问题（选择“请求”）提出。",
- "ui.privacy.sum.dice": "在线骰子：每局的掷骰结果保存 12 个月，不含你的名字，供玩家核对。",
+ "ui.privacy.sum.dice": "在线骰子：每局的掷骰保留12个月。玩家可在对局的骰子记录中查看。不显示任何名字。",
  "ui.privacy.sum.discord": "回合制对局：你用 Discord 登录。你的 Discord 名称和编号在你游戏期间保存，一年未使用即被删除。对局在最后一步后 60 天删除。",
  "ui.privacy.sum.files": "为求助而发送的对局文件私下保存，只有修复模块的人能看到。",
  "ui.privacy.sum.kept": "你的进度和你所说拥有的 GMT 盒装随你的 Discord 登录保存，一年未使用即删除。",
@@ -2208,6 +2209,5 @@
  "why.occupied": "移动：部队不能在另一部队所在的格结束移动",
  "why.onslaughtMissile": "步兵猛攻：由此受命的远程部队不能战斗",
  "why.range": "该部队射程最多{0|other:#格}",
- "why.terrain": "地形：任何部队都不能进入那一格",
- "ui.chat.menuTip": "显示聊天窗口，无论在哪里都可立即输入 (F4)"
+ "why.terrain": "地形：任何部队都不能进入那一格"
 }

@@ -1606,7 +1606,9 @@ public final class BoardCanvas extends JComponent {
       if (tilted) {   // tilted: this hex's pieces stand up, placed and sized as the board is where they stand
         if (g != g0) g.dispose();
         g = (Graphics2D) g0.create(); g.transform(tilt.upright(p));
-      }
+        uprightAt = p;
+      } else uprightAt = null;
+      unitWithLeader = u != null && l != null;
       if (u != null && l != null && !figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
       if (u != null) {
         Point2D pu = p;
@@ -1615,7 +1617,41 @@ public final class BoardCanvas extends JComponent {
         if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
     }
-    } finally { if (g != g0) g.dispose(); }
+    } finally { if (g != g0) g.dispose(); uprightAt = null; unitWithLeader = false; }
+  }
+
+  // ---- blocks standing on the tilted ground (core StandingBlocks, v0.159.0; standard "Blocks stand on the ground of
+  // their hex", the look of the back of the GMT box): each block's foot on the ground inside its own hex, back rows
+  // first, a crisp shadow drawn just before each block; an attached Leader on his own block behind the unit (Samurai
+  // Battles' Leaders are blocks: core LeaderMark BLOCK). Tilted views only.
+  /** The block pictures (art/*.png, about 4.4 px a millimetre): the face from the left and bottom edges, the block's top
+   *  and right side 13 px up and 14 px across; units 102 or 115 px, Leaders 62 px wide. */
+  static final ccue.ui.StandingBlocks GROUND = new ccue.ui.StandingBlocks(groundSpec());
+  static ccue.ui.StandingBlocks.Spec groundSpec() {
+    ccue.ui.StandingBlocks.Spec s = new ccue.ui.StandingBlocks.Spec();
+    s.hexR = R; s.unitsPerMm = 2 * R * Math.cos(Math.PI / 6) / 54;
+    s.pxPerMm = 4.4; s.depthMm = 8; s.depthX = 13; s.depthY = 13; s.clear = 0; s.padW = 14; s.padH = 13;
+    s.leaderMm = 62 * LEADER_ATTACHED / s.unitsPerMm * (48.0 / 62);   // an attached Leader's block face as drawn
+    return s;
+  }
+  /** While paintPieces draws a hex tilted: the board point its upright graphics stands at; else null. */
+  Point2D uprightAt;
+  /** The hex being drawn has a unit with an attached Leader (the Leader's place is kept behind the unit). */
+  boolean unitWithLeader;
+  /** Blocks stand each on its own ground (the tilted battlefield, not the film's side panels or the flat view). */
+  boolean groundStanding() { return tilting() && uprightAt != null; }
+  /** The unit's places on the ground of its hex (mm from its centre, back rows first; the last is the attached Leader's). */
+  double[][] groundOf(Piece u, BufferedImage im) {
+    boolean cav = !u.kind.foot;
+    return GROUND.ground(u.blocks, twoUp(u), GROUND.spec.faceMm(im), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1);
+  }
+  /** A block picture standing on the ground at foot: its shadow, then the picture; {left, top, width, height}. */
+  double[] standBlock(Graphics2D g, Point2D hex, double[] foot, BufferedImage im, double sc) {
+    double[] st = GROUND.standOn(tilt, uprightAt, hex, foot, im, sc);
+    double w = im.getWidth() * st[2], h = im.getHeight() * st[2], x = st[0] - w / 2, y = st[1] - h / 2;
+    GROUND.shadow(g, im, x, y, st[2]);
+    ccue.ui.StandingBlocks.drawArt(g, im, x, y, w, h);
+    return new double[] { x, y, w, h };
   }
 
   /** The base cue: the front half of an elliptical base, outlined by state (ordered, can act, selected). */
@@ -1662,6 +1698,17 @@ public final class BoardCanvas extends JComponent {
       return;
     }
     base(g, u, new Point2D.Double(p.getX(), p.getY() + maxY + ih * 0.42), Math.min(R * 1.65, iw * (twoUp(u) ? 2.3 : 1.6)), R * 0.5, d);
+    if (im != null && groundStanding()) {   // tilted: each block on its own place on the ground of its hex (core StandingBlocks)
+      double[][] gr = groundOf(u, im); double fx = Double.NaN, fy = 0, fw = iw, fh = ih;
+      int blocks = Math.max(1, Math.min(n, 6));
+      for (int i = 0; i < blocks && i < gr.length; i++) {
+        double[] r = standBlock(g, p, gr[i], im, sc);
+        double bx = r[0] + r[2] / 2, by = r[1] + r[3] / 2;
+        if (Double.isNaN(fx) || by > fy + 1 || (Math.abs(by - fy) <= 1 && bx > fx)) { fx = bx; fy = by; fw = r[2]; fh = r[3]; }
+      }
+      paintUnitMarks(g, u, fw, fh, fx, fy, n);
+      return;
+    }
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
     for (double[] o : f) {
@@ -1782,9 +1829,16 @@ public final class BoardCanvas extends JComponent {
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
       base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.4, 16, d);
+    if (im != null && groundStanding() && !figures()) {   // tilted: the Leader's block stands on the ground (core StandingBlocks)
+      Piece u = attached ? g().unitAt(l.hex) : null; BufferedImage ua = u == null ? null : art(u);
+      double[] foot = ua != null ? groundOf(u, ua)[groundOf(u, ua).length - 1] : GROUND.ground(1, false, GROUND.spec.faceMm(im) * sc / (GROUND.spec.unitsPerMm / GROUND.spec.pxPerMm), false, 0, 1)[0];
+      double[] r = standBlock(g, uprightAt, foot, im, sc);
+      p = new Point2D.Double(r[0] + r[2] / 2, r[1] + r[3] / 2); ih = r[3];
+    } else {
     g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2 + 3, p.getY() - ih / 2 + 3, iw, ih));
     if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
+    }
     if (!ViewOptions.on(Opt.LEADER_NAMES) || l.name == null || l.name.isEmpty()) return;
     g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
     drawCentred(g, I18n.piece(g(), l), p.getX(), attached ? p.getY() - ih / 2 - 3 : p.getY() + ih / 2 + 15, 3);

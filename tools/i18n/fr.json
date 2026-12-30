@@ -611,7 +611,6 @@
  "setup.screen.head": "Où jouez-vous d'habitude ?",
  "setup.screen.note": "Le module garde une disposition pour chaque ensemble d'écrans qu'il voit et change quand vous branchez ou débranchez un moniteur : arrangez les choses une fois sur chacun et elles reviendront ainsi.",
  "setup.share.head": "Que peut envoyer le module ?",
- "setup.share.note": "Les dés lancés en ligne sont conservés avec la partie. Un enregistrement vocal pour vos retours est proposé dans chaque partie de test.",
  "setup.share.results": "Résultats des parties",
  "setup.share.results.text": "Le scénario, les camps et le score de chaque partie terminée, pour le classement et les statistiques.",
  "setup.share.resultsName": "Mettre mon nom commandsandcolors.net sur mes résultats",
@@ -1040,6 +1039,7 @@
  "ui.chat.dock": "Retour dans la fenêtre principale",
  "ui.chat.heading": "Discussion",
  "ui.chat.menu": "Discussion",
+ "ui.chat.menuTip": "Afficher la discussion, prête à écrire, où qu’elle se trouve (F4)",
  "ui.chat.new": "{0} nouveaux",
  "ui.chat.place": "Place de la discussion",
  "ui.chat.place.BELOW": "Sous le champ de bataille",
@@ -1169,6 +1169,7 @@
  "ui.email.note": "<html>La partie est enregistrée au fil du jeu, dans <b>{0}</b><br>(dossier : {1}).<br><br>Après votre tour, envoyez ce journal à votre adversaire : il l'ouvre avec Ouvrir, parcourt votre tour et joue le sien.</html>",
  "ui.fairplay.banned": "Votre compte Discord est banni du Discord Vassal Integration Services : ce module ne peut donc pas lancer vos dés en ligne. Vos jets sont faits sur cet ordinateur et marqués ⚠. Contactez le responsable du module si vous pensez qu'il s'agit d'une erreur.",
  "ui.fairplay.bannedWhy": "ce compte Discord est banni : les dés ne peuvent pas être lancés en ligne",
+ "ui.fairplay.onlineTip": "Chaque jet est fait en ligne : aucun joueur ne peut le changer.",
  "ui.fairplay.secureTitle": "Dés lancés en ligne",
  "ui.fairplay.signInAsk": "Pour lancer ses dés en ligne, ce module a besoin que vous vous connectiez avec Discord (Outils › Se connecter avec Discord…). Pour l'instant, les jets de cette partie sont faits sur cet ordinateur et marqués ⚠. Connectez-vous maintenant, et vos prochaines parties lanceront de nouveau leurs dés en ligne.",
  "ui.fairplay.signInNo": "Pas maintenant (lancer sur cet ordinateur)",
@@ -1946,7 +1947,7 @@
  "ui.privacy.serverHead": "Journaux du serveur",
  "ui.privacy.sum.address": "Notre serveur oublie votre adresse internet sous 3 jours.",
  "ui.privacy.sum.ask": "Des questions sur vos données ? Demandez via Aide › Signaler un problème (choisissez « Demande »).",
- "ui.privacy.sum.dice": "Dés en ligne : les jets de chaque partie sont conservés 12 mois, sans votre nom, pour que les joueurs puissent les vérifier.",
+ "ui.privacy.sum.dice": "Dés en ligne : les jets de chaque partie sont conservés 12 mois. Les joueurs peuvent les vérifier depuis le registre des dés de leur partie. Aucun nom n'est affiché.",
  "ui.privacy.sum.discord": "Parties au tour par tour : vous vous connectez avec Discord. Votre nom et votre numéro Discord sont conservés tant que vous jouez, et oubliés après un an sans utilisation. Une partie est supprimée 60 jours après son dernier coup.",
  "ui.privacy.sum.files": "Les fichiers de partie envoyés pour l'assistance sont conservés en privé et vus uniquement par ceux qui corrigent les modules.",
  "ui.privacy.sum.kept": "Votre progression et les boîtes GMT que vous dites posséder sont conservées avec votre connexion Discord, et supprimées après un an sans utilisation.",
@@ -2208,6 +2209,5 @@
  "why.occupied": "Mouvement : une unité ne peut pas finir son déplacement dans l'hex d'une autre unité",
  "why.onslaughtMissile": "Assaut d'infanterie : les unités de tir qu'il active ne peuvent pas combattre",
  "why.range": "Cette unité tire à {0|one:# hex|other:# hex} au plus",
- "why.terrain": "Terrain : aucune unité ne peut entrer dans cet hex",
- "ui.chat.menuTip": "Afficher la discussion, prête à écrire, où qu’elle se trouve (F4)"
+ "why.terrain": "Terrain : aucune unité ne peut entrer dans cet hex"
 }
