@@ -2210,23 +2210,9 @@ public final class GamePanel extends JPanel {
       winR = null;
     }
     static final int WIN_MIN_CH = 60;
-    /** Card height, rows, columns and step for n cards in w × h (from CCN UE's winFit): the rows that make the cards
-     *  largest, up to the zoomed size; below WIN_MIN_CH the cards overlap in as few rows as fit at that size. */
+    /** Card height, rows, columns and step for n cards in w × h: core CardSizes.winFit (v0.200.0, Napoleonics' fit). */
     int[] winFit(int n, int w, int h, int rowExtra, int gapX, int gapY) {
-      n = Math.max(1, n);
-      int max = ZOOM_W * CH / CW, best = -1, bestR = 1;
-      for (int r = 1; r <= n; r++) {
-        int cols = (n + r - 1) / r;
-        int chW = (w - (cols - 1) * gapX) / cols * CH / CW, chH = (h - r * rowExtra - (r - 1) * gapY) / r;
-        int c1 = Math.min(chW, chH);
-        if (c1 >= max) { best = max; bestR = r; break; }   // as large as they go: the fewest rows that allow it
-        if (c1 > best) { best = c1; bestR = r; }
-      }
-      if (best >= WIN_MIN_CH) return new int[] { best, bestR, (n + bestR - 1) / bestR, best * CW / CH + gapX };
-      int c1 = Math.max(24, Math.min(WIN_MIN_CH, h - rowExtra));
-      int rows = Math.max(1, Math.min(n, (h + gapY) / (c1 + rowExtra + gapY))), cols = (n + rows - 1) / rows, cw1 = c1 * CW / CH;
-      int step = cols <= 1 ? cw1 + gapX : Math.max(16, Math.min(cw1 + gapX, (w - cw1) / (cols - 1)));
-      return new int[] { c1, rows, cols, step };
+      return ccue.ui.CardSizes.winFit(n, w, h, 0, rowExtra, gapX, gapY, CW, CH, ZOOM_W * CH / CW, WIN_MIN_CH);
     }
     void paintWinButton(Graphics2D gr) {
       if (winR == null) return;
