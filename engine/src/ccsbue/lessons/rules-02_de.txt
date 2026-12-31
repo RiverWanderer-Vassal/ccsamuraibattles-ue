@@ -4,49 +4,49 @@
 ed5cebd3: Befehlskarten und Befehle
 
 # rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
-2a09cc55:
+2a09cc55: Regelbuch: Spielzug, Phase 1 Eine Befehlskarte spielen, Phase 2 Einheiten und Anführer befehligen
 
 # say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
-06e7eca0:
+06e7eca0: Jeder Zug läuft gleich ab: du spielst eine <b>Befehlskarte</b>, befehligst die Einheiten, die sie erlaubt, ziehst mit ihnen, kämpfst mit ihnen und beendest den Zug, indem du eine neue Karte ziehst.
 
 # say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
-d87402d3:
+d87402d3: Deine Hand liegt neben dem Schlachtfeld. Ihre Größe ist deine <b>Befehlsgewalt</b>: hier 5 Karten.
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
-fc4cd3c0:
+fc4cd3c0: Spiele <b>Zwei Einheiten im Zentrum</b>: klicke sie auf deiner Hand an. Sie kann 2 Einheiten oder Anführer in deinem mittleren Abschnitt befehligen (hervorgehoben).
 
 # done: The card is played.
 5978decc: Die Karte ist gespielt.
 
 # say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
-fb5fa3df:
+fb5fa3df: Klicke auf deine <b>Samurai-Infanterie, Speerträger</b> und dann auf die <b>Ashigaru-Infanterie, Speerträger</b> daneben, um sie zu befehligen. Der Anführer ist den Samurai zugeordnet, also geht er mit ihnen und braucht keinen eigenen Befehl.
 
 # done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
-882c12af:
+882c12af: Zwei Einheiten befehligt. Nur Einheiten mit Befehl dürfen in diesem Zug ziehen und kämpfen, und jede Einheit erhält höchstens einen Befehl.
 
 # say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
-f3e10c6c:
+f3e10c6c: Ein Feld, durch das die gepunktete Linie verläuft, gehört zu beiden Abschnitten: deine <b>Ashigaru-Infanterie, Bogenschützen</b> hätten von einer Karte für das Zentrum oder für die linke Flanke befehligt werden können.
 
 # say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
-53bbe8d0:
+53bbe8d0: Der Helm auf einer Abschnittskarte bedeutet, dass ein Anführer bei einer Einheit einen eigenen Befehl erhalten kann, um die Einheit zu verlassen; eine Karte ohne Helm kann sie nicht trennen.
 
 # say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
-51281142:
+51281142: In dieser Lektion geht es nur um Befehle: drücke <b>Bewegung beenden</b>, um deine Bewegung zu beenden, ohne zu ziehen. Ohne Feind in Reichweite gibt es keinen Kampf.
 
 # done: Movement is over.
 50e5aa13: Die Bewegung ist vorbei.
 
 # say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
-8290296b:
+8290296b: Dein Zug endet mit <b>Zug beenden (ziehen)</b>: bis du darauf drückst, kann Zurück einen Fehlgriff noch zurücknehmen. Drücke jetzt darauf, um eine neue Befehlskarte zu ziehen.
 
 # done: You drew a new card.
-0bd29015:
+0bd29015: Du hast eine neue Karte gezogen.
 
 # say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
-edd7f7e1:
+edd7f7e1: Dann wähle: <b>Eine Drachenkarte ziehen</b> oder <b>2 Ehre-&amp;-Glück</b>-Marker nehmen. Nimm diesmal die Marker.
 
 # done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
-7318383e:
+7318383e: Du hast 2 Marker erhalten, und die rote Armee war am Zug. Du bist wieder am Zug.
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
 6c181efe: Spiele <b>Drei Einheiten links</b> und befehlige 3 Einheiten in deinem linken Abschnitt.

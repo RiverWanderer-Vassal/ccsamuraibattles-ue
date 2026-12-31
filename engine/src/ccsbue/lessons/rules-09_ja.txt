@@ -1,0 +1,43 @@
+# Lesson rules-09 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: 前進
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: ルールブック：特別行動：前進、ボーナス白兵戦
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: <b>中央の2ユニット</b>を出し、<b>移動終了</b>を押してください。
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: あなたの騎馬槍侍の前に、単独の足軽槍隊がいます。
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: <b>騎馬槍侍</b>で<b>足軽槍隊</b>を攻撃してください。
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: 敵ユニットを除去するか、そのヘクスから追い出した白兵戦は成功です。
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: あなたのユニットは<b>前進</b>できます。敵が去ったヘクスへ入るのです。強調表示されたヘクスをクリックしてください（または<b>前進</b>を押します）。
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: 前進は強制ではありませんが、とどまったユニットはボーナス白兵戦を失います。反撃するユニットは前進できません。
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: 前進した騎兵と、指揮官のいる歩兵は、すぐにもう一度戦えます。隣接するどれかの敵ユニットに対する<b>ボーナス白兵戦</b>です。強調表示された<b>足軽弓隊</b>を攻撃してください。
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: ボーナス白兵戦も成功すれば、ユニットはまた前進できますが、このターンに3回目の戦闘はできません。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: <b>左翼の2ユニット</b>を出してください。<b>侍槍隊</b>とその指揮官で赤軍の<b>足軽槍隊</b>を攻撃し、そのヘクスへ前進してください。
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: よくできました。指揮官がいれば、勝った戦いがもう一度打ちかかる好機になります。

@@ -1,0 +1,37 @@
+# Lesson rules-11 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Koniec tury
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Podręcznik zasad: Faza 5 Koniec tury; Honor i Fortuna
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Zagraj <b>Dwie jednostki w centrum</b>. Ta lekcja dotyczy końca tury, więc niczego nie ruszaj: naciśnij <b>Zakończ ruch</b> i <b>Zakończ walkę</b>, jeśli jest widoczny. Jeśli padnie pytanie o kartę Smoka, naciśnij <b>Bez karty Smoka</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Twoje jednostki skończyły. Teraz tura się kończy.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Naciśnij <b>Zakończ turę (dobierz)</b>. Zagrana karta rozkazu idzie na stos kart odrzuconych, a ty dobierasz nową, więc ręka zachowuje tę samą wielkość.
+
+# done: You drew a Command card.
+d2fd4afd: Dobrałeś kartę rozkazu.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: W tej turze nie zagrałeś karty Smoka, więc możesz odrzucić 1 kartę Smoka za 1 żeton Honor i Fortuna. Odrzuć <b>Panikę</b>.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Zdobyty jeden żeton. Karty Smoka dobranej w tej turze nigdy nie można odrzucić w tej samej turze.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Na koniec wybierz: dobierz <b>kartę Smoka</b> albo weź <b>2 Honor i Fortuna</b>. Możesz ją dobrać bez względu na to, czy zagrałeś jakąś. Tym razem dobierz kartę Smoka.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Twoje karty Smoka leżą na osobnej ręce: lekcje o kartach Smoka pokazują, jak je zagrywać. Nie ma limitu, ile możesz ich trzymać, ani limitu żetonów Honor i Fortuna.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Zagraj dowolną kartę rozkazu, a potem zakończ turę tak, by mieć co najmniej <b>8 Honor i Fortuna</b>: odrzuć kartę Smoka i weź 2 żetony.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Dobra robota. Honor i Fortuna płacą za odwroty, natchnienie i karty Smoka: nigdy ich nie wyczerpuj.

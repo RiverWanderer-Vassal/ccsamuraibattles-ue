@@ -1,0 +1,37 @@
+# Lesson rules-06 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: Nærkamp
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: Regelbog: Nærkamp; Slå tilbage
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: En enhed ved siden af en fjendtlig enhed kæmper mod den i <b>nærkamp</b>. Spil <b>To enheder centrum</b>, og tryk på <b>Afslut bevægelse</b>: begge enheder står allerede ved siden af fjenden.
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: Hold markøren over en enhed for at se dens terninger i nærkamp: Samurai-infanteri, spydbærere slår 4, Ashigaru-infanteri, spydbærere 3.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: Klik på dit <b>Samurai-infanteri, spydbærere</b> og så på det fremhævede <b>Ashigaru-infanteri, spydbærere</b> foran dem.
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: I nærkamp rammer en terning på målets eget symbol, og hvert sværd rammer også, med undtagelser efter rang. Hver slået Ære &amp; Lykke giver dig et mærke. Hvis den fjendtlige enhed overlever og bliver i sit felt, svarer den straks med <b>tilbageslag</b> på samme måde.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: Angrib nu det røde <b>Samurai-infanteri, spydbærere</b> med dit <b>Ashigaru-infanteri, spydbærere</b>. En enhed med rød firkant ignorerer 1 sværd fra en enhed med blå trekant og 2 sværd fra en enhed med grøn cirkel: dens højere rang.
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: Ligeledes ignorerer kavaleri 1 sværd fra infanteri: dets statur. Rang og statur lægges sammen og tæller kun i nærkamp.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: Spil <b>To enheder venstre fløj</b>, og angrib det røde <b>Ashigaru-infanteri, bueskytter</b> med dine <b>Samurai-rytterspydbærere</b>. Samuraikavaleri får ingen Ære &amp; Lykke mod enheder af lavere rang. Få mindst 1 træf.
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: Godt gået. Vælg de kampe, hvor dit symbol og din rang tæller mest.

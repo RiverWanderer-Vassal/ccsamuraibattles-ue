@@ -4,58 +4,58 @@
 027de9d1: Dowódcy
 
 # rules: Rule book: Leaders; Leader Movement
-d3f02b9a:
+d3f02b9a: Podręcznik zasad: Dowódcy; Ruch dowódców
 
 # say: A Leader is not a unit. A foot Leader (white circle) may lead only infantry; a mounted Leader (white star) may lead infantry or cavalry. A Leader in the same hex as a friendly unit is <b>attached</b> to it and goes where it goes.
-9f06e345:
+9f06e345: Dowódca nie jest jednostką. Dowódca pieszy (białe koło) może prowadzić tylko piechotę; dowódca konny (biała gwiazda) piechotę lub kawalerię. Dowódca w tym samym heksie co przyjazna jednostka jest do niej <b>przyłączony</b> i idzie tam, gdzie ona.
 
 # done: Your foot Leader is attached to your Samurai Infantry Spearmen. Your mounted Leader stands alone on the right.
-e5be32c8:
+e5be32c8: Twój dowódca pieszy jest przyłączony do twojej Piechoty samurajów, włóczników. Twój dowódca konny stoi sam po prawej.
 
 # say: Play <b>Order Two Units Center</b>. Section cards carry a helmet: with them a Leader may be ordered on his own and leave his unit.
-5c884d39:
+5c884d39: Zagraj <b>Dwie jednostki w centrum</b>. Karty sekcji mają hełm: dzięki nim dowódca może dostać rozkaz sam i opuścić swoją jednostkę.
 
 # done: Ordering the unit orders its Leader too, for one order. Here you will split them instead.
-f7b19eae:
+f7b19eae: Rozkaz dla jednostki to też rozkaz dla jej dowódcy, za jeden rozkaz. Tutaj zamiast tego ich rozdzielisz.
 
 # say: Click the <b>Leader's own block</b> in the lit hex. That gives him an order of his own: he splits from the unit, which is not ordered.
-2009a152:
+2009a152: Kliknij <b>własny blok dowódcy</b> w podświetlonym heksie. To daje mu własny rozkaz: odłącza się od jednostki, która rozkazu nie dostaje.
 
 # done: One order spent on the Leader alone.
-e931d0f3:
+e931d0f3: Jeden rozkaz zużyty na samego dowódcę.
 
 # say: Now click the <b>Samurai Infantry Spearmen</b> in the same hex. For a second order the unit may move too, without its Leader.
-5193b43c:
+5193b43c: Teraz kliknij <b>Piechotę samurajów, włóczników</b> w tym samym heksie. Z drugim rozkazem jednostka też może się ruszyć, bez dowódcy.
 
 # done: Two orders: the Leader and the unit each move on their own.
-4dc7688e:
+4dc7688e: Dwa rozkazy: dowódca i jednostka ruszają się każde osobno.
 
 # say: Press <b>Done ordering</b> if it is shown.
-9d1118de:
+9d1118de: Naciśnij <b>Zakończ rozkazy</b>, jeśli jest widoczny.
 
 # done: Now move them.
-7b846b45:
+7b846b45: Teraz je przesuń.
 
 # say: A foot Leader on his own moves up to 2 hexes, a mounted Leader up to 3. Move your <b>Leader</b> onto the <b>Ashigaru Infantry Spearmen</b> (lit) to join them.
-70848f9a:
+70848f9a: Samotny dowódca pieszy rusza się do 2 heksów, konny do 3. Przesuń swojego <b>dowódcę</b> na <b>Piechotę ashigaru, włóczników</b> (podświetloną), by się do niej przyłączył.
 
 # done: Joined. The unit he joins is not ordered by this, and he may not move on with it this turn.
-aa9cc6c3:
+aa9cc6c3: Przyłączony. Jednostka, do której dołącza, nie dostaje przez to rozkazu, a on nie może w tej turze ruszyć dalej razem z nią.
 
 # say: Move the <b>Samurai Infantry Spearmen</b> 1 hex forward, now without a Leader.
-16c3a8db:
+16c3a8db: Przesuń <b>Piechotę samurajów, włóczników</b> o 1 heks naprzód, teraz bez dowódcy.
 
 # done: A unit with a Leader is steadier in battle, as later lessons show.
-e579017e:
+e579017e: Jednostka z dowódcą jest pewniejsza w walce, jak pokażą dalsze lekcje.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-342dedcd:
+342dedcd: Naciśnij <b>Zakończ ruch</b>, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
 
 # say: Play <b>Order Two Units Right</b> and move your lone <b>mounted Leader</b> onto your <b>Samurai Spearmen Cavalry</b>. A Leader may move through a friendly unit that already has a Leader, but never through an enemy.
-aa1d8864:
+aa1d8864: Zagraj <b>Dwie jednostki na prawym skrzydle</b> i przesuń samotnego <b>dowódcę konnego</b> na swoją <b>Kawalerię samurajów, włóczników</b>. Dowódca może przejść przez przyjazną jednostkę, która ma już dowódcę, ale nigdy przez wroga.
 
 # success: Well done. Keep your Leaders with the units that will fight hardest.
-62b2c310:
+62b2c310: Dobra robota. Trzymaj dowódców przy jednostkach, które będą walczyć najzacieklej.

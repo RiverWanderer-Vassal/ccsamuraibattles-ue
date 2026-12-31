@@ -4,10 +4,10 @@
 a77d52dd: 전장
 
 # rules: Rule book: Introduction, Battlefield Game Board, Units, Leaders & Blocks
-45de08a5:
+45de08a5: 규칙서: 소개, 전장 게임 보드, 부대, 지휘관과 블록
 
 # say: Welcome. You command the <b>Blue</b> army, at the bottom of the battlefield; the Red army is at the top.
-73abaedb:
+73abaedb: 환영합니다. 당신은 전장 아래쪽의 <b>청</b>군을 지휘합니다. 홍군은 위쪽에 있습니다.
 
 # say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
 285846d8: 첫 레슨에서는 전장을 둘러봅니다. 계속하려면 <b>다음</b>(또는 오른쪽 화살표 키)을 누르십시오.
@@ -16,34 +16,34 @@ a77d52dd: 전장
 f9e1254c: 점선은 전장을 세 <b>구역</b>으로 나눕니다. 당신 쪽에서 본 좌익(강조됨), 중앙, 우익입니다.
 
 # say: Most Command cards order units in one section, so the section a unit stands in decides which cards may order it. A hex the dotted line runs through belongs to both sections.
-d7dc7b2c:
+d7dc7b2c: 대부분의 명령 카드는 한 구역의 부대에 명령하므로, 부대가 어느 구역에 있는지에 따라 명령할 수 있는 카드가 정해집니다. 점선이 지나가는 헥스는 두 구역 모두에 속합니다.
 
 # say: These are your <b>units</b>. Each is four blocks: it loses one for each hit, and is eliminated when its last block goes.
-3f8cf5cb:
+3f8cf5cb: 이것이 당신의 <b>부대</b>입니다. 각각 블록 네 개로 되어 있으며, 명중 하나마다 하나씩 잃고 마지막 블록이 사라지면 제거됩니다.
 
 # say: Hover over a unit to see how far it moves, the dice it rolls in Close Combat and at range, and how it retreats.
-b435beeb:
+b435beeb: 부대 위에 포인터를 올리면 얼마나 멀리 이동하는지, 근접전과 사격에서 주사위를 몇 개 굴리는지, 어떻게 후퇴하는지 볼 수 있습니다.
 
 # say: The symbol on a block shows a unit's rank. A <b>red square</b> marks the Samurai: here your Samurai Infantry Spearmen, Samurai Infantry Bowmen, Samurai Spearmen Cavalry and Samurai Bowmen Cavalry. They are the best armoured and the proudest.
-3b0dabbe:
+3b0dabbe: 블록의 기호는 부대의 신분을 나타냅니다. <b>빨간 사각형</b>은 사무라이의 표시로, 여기서는 사무라이 창병, 사무라이 궁병, 사무라이 기마 창병, 사무라이 기마 궁병입니다. 가장 갑옷이 튼튼하고 가장 자부심이 강합니다.
 
 # say: A <b>blue triangle</b> marks the Ashigaru Infantry Spearmen, and a <b>green circle</b> the Ashigaru Infantry Bowmen and Ashigaru Infantry Arquebusiers (and the Levy Irregular Infantry, met later). A battle die showing a unit's symbol scores a hit on it.
-b26a42bf:
+b26a42bf: <b>파란 삼각형</b>은 아시가루 창병, <b>초록 원</b>은 아시가루 궁병과 아시가루 조총병(그리고 나중에 나오는 징집 비정규 보병)의 표시입니다. 부대의 기호가 나온 전투 주사위는 그 부대에 명중합니다.
 
 # say: These are the Red units you face.
-9fb30fb6:
+9fb30fb6: 이것이 당신이 맞서는 홍군 부대입니다.
 
 # say: These are the <b>Leaders</b>. A Leader is not a unit: a foot Leader has a white circle, a mounted Leader a white star. A Leader in a friendly unit's hex is attached to it, moves with it, lets it ignore a flag and may inspire it in Close Combat.
-26d486ed:
+26d486ed: 이것이 <b>지휘관</b>입니다. 지휘관은 부대가 아닙니다. 도보 지휘관은 흰 원, 기마 지휘관은 흰 별이 있습니다. 아군 부대의 헥스에 있는 지휘관은 그 부대에 배속되어 함께 이동하고, 깃발 하나를 무시하게 하며, 근접전에서 고무할 수 있습니다.
 
 # say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
 1ebf46b4: <b>지형</b>은 이동, 전투, 시야를 바꿉니다. 여기서는 언덕과 숲입니다. 헥스 위에 마우스를 올리면 그 효과가 보입니다.
 
 # say: <b>Honor &amp; Fortune</b> tokens measure your army's discipline and pay for Dragon cards and for inspiring a unit; a unit that retreats costs you tokens. Your tokens and Dragon cards are shown beside your hand.
-0931cdd9:
+0931cdd9: <b>명예와 운</b> 토큰은 군대의 규율을 나타내며, 용 카드와 부대 고무의 비용을 냅니다. 후퇴하는 부대는 토큰을 잃게 합니다. 토큰과 용 카드는 손패 옆에 표시됩니다.
 
 # say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the battle sets (4 here) wins.
-b9a0962c:
+b9a0962c: <b>승리:</b> 적 부대나 지휘관을 하나 제거할 때마다 승리 깃발 하나를 얻습니다. 전투가 정한 수(여기서는 4)를 먼저 얻는 쪽이 이깁니다.
 
 # say: Hover over the units, the Leaders and the terrain to see what they do. Press <b>Finish</b> when you are ready.
-8922771b:
+8922771b: 부대, 지휘관, 지형 위에 포인터를 올려 각각 무엇을 하는지 보십시오. 준비되면 <b>완료</b>를 누르십시오.

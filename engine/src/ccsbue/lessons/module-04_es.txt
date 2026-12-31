@@ -7,19 +7,19 @@
 f7505ee2: Usar el módulo
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: Esta es una ventana de juego, con un pequeño campo de batalla de práctica. Tú mandas el ejército <b>azul</b>, abajo; el ejército rojo está arriba. El campo de batalla es la gran zona del centro.
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: La línea sobre el campo de batalla siempre dice qué hacer a continuación.
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: Tus <b>cartas de mando</b> están en tu mano, a un lado de la ventana (o en su parte inferior, según elijas en las opciones de visualización); tus fichas de Honor y Fortuna y tus cartas Dragón se cuentan a su lado. Pasa el puntero sobre cualquier unidad del campo de batalla: su ventana emergente muestra cómo se mueve y combate.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: Pon el puntero sobre cualquier bloque del campo de batalla y déjalo quieto un momento.
 
 # done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
-b4341796: Pasar el puntero funciona con unidades, líderes, terreno, cartas y objetivos. Cuánto muestra es una opción de visualización.
+b4341796: Pasar el puntero funciona con unidades, Líderes, terreno, cartas y objetivos. Cuánto muestra es una opción de visualización.
 
 # say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
 2c9cde36: Los botones del borde derecho del campo de batalla son los <b>botones del mapa</b>. Acerca con <b>+</b> (o Ctrl/Cmd + rueda del ratón; arrastra el campo de batalla para moverlo).
@@ -49,7 +49,7 @@ e510b351: El ojo es la herramienta de <b>línea de visión</b>: haz clic en él 
 f6c3a933: Haz clic otra vez en el ojo para guardarlo.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>Más…</b> contiene el resto: las opciones de visualización (bloques o etiquetas, el campo de batalla en 3D, las ventanas emergentes, animaciones y sonidos), las opciones de la partida, el campo de batalla en su propia ventana y más. Ábrelo y echa un vistazo.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: Haz clic en <b>Más…</b>, bajo el registro de batalla a la derecha.
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: Una opción de visualización elegida ahí vale para esta partida; los valores por defecto de las partidas nuevas son los ajustes propios de este módulo, en {settings}.
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: Las flechas curvas bajo el registro de batalla: la izquierda deshace tu última acción (Ctrl/Cmd + Z hace lo mismo, y también <b>◀ Atrás</b> arriba a la derecha); la derecha la rehace. Una acción que mostró algo nuevo, como una tirada de dados o una carta robada, no se puede deshacer.
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: Las <b>Notas de la batalla</b> y las <b>Ayudas de juego</b> también están bajo el registro de batalla; en una partida, también el <b>Recorrido del escenario</b>.

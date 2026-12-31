@@ -1,0 +1,37 @@
+# Lesson rules-14 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Déferlement des levées
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Livret de règles : Infanterie irrégulière de levée ; Déferlement des levées
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: L'<b>Infanterie irrégulière de levée</b>, ce sont des paysans enrôlés de force : un cercle vert, 2 dés au corps à corps, et aucune arme de tir. Trois de ces unités sont au contact de la même unité rouge d'<b>Infanterie ashigaru, lanciers</b>. Jouez <b>Trois unités au centre</b> et appuyez sur <b>Terminer le mouvement</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: Seule, chacune de ces unités ne lancerait que 2 dés, et l'Infanterie ashigaru, lanciers riposterait contre chacune à tour de rôle.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Cliquez sur l'unité d'<b>Infanterie irrégulière de levée</b> en évidence, puis sur l'<b>Infanterie ashigaru, lanciers</b> en évidence.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Quand deux unités ou plus d'Infanterie irrégulière de levée ayant reçu un ordre sont au contact de la même unité ennemie et l'attaquent au corps à corps, elles peuvent <b>déferler</b> : s'unir en une seule attaque.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Appuyez sur <b>Déferler</b> : les trois unités de levée lancent leurs dés ensemble, 6 dés en un seul corps à corps.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Si l'unité ennemie survit et reste, elle ne riposte que contre <b>une seule</b> des unités qui ont déferlé, de son choix. Les trois unités de levée ont maintenant combattu ce tour-ci.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Appuyez sur <b>Terminer le combat</b> s'il est affiché, puis terminez le tour : <b>Fin du tour (piocher)</b>, et prenez 2 jetons Honneur &amp; Fortune.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: Deux choses encore sur les unités de levée : un ennemi qui les attaque ne gagne pas d'Honneur &amp; Fortune grâce aux dés, et chaque drapeau obtenu contre elles les fait reculer de 2 hex, pas de 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Jouez <b>Deux unités à gauche</b> et faites déferler vos deux unités de levée de gauche sur l'<b>Infanterie ashigaru, archers</b> rouge. Obtenez au moins 1 touche.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Bien joué. Les unités de levée sont faibles seules, mais un déferlement frappe fort et ne subit qu'une seule riposte.

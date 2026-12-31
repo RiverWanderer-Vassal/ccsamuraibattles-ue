@@ -1,0 +1,37 @@
+# Lesson rules-14 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Udskrevne sværmer
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Regelbog: Irregulært udskrevet infanteri; Udskrevne sværmer
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>Irregulært udskrevet infanteri</b> er bønder presset i tjeneste: en grøn cirkel, 2 terninger i nærkamp og ingen afstandsvåben. Tre af dem står ved siden af den samme røde enhed <b>Ashigaru-infanteri, spydbærere</b>. Spil <b>Tre enheder centrum</b>, og tryk på <b>Afslut bevægelse</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: Hver for sig ville disse enheder kun slå 2 terninger, og Ashigaru-infanteri, spydbærere ville slå tilbage mod hver af dem efter tur.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Klik på den fremhævede enhed <b>Irregulært udskrevet infanteri</b> og så på det fremhævede <b>Ashigaru-infanteri, spydbærere</b>.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Når to eller flere enheder Irregulært udskrevet infanteri med ordre står ved siden af den samme fjendtlige enhed og angriber den i nærkamp, må de <b>sværme</b>: gå sammen i ét angreb.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Tryk på <b>Sværm</b>: alle tre udskrevne enheder slår deres terninger sammen, 6 terninger i én nærkamp.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Hvis den fjendtlige enhed overlever og bliver, slår den kun tilbage mod <b>én</b> af de sværmende enheder, efter eget valg. Alle tre udskrevne enheder har nu kæmpet i denne tur.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: To ting mere om udskrevne enheder: en fjende, der angriber dem, får ingen Ære &amp; Lykke af terningerne, og hvert flag slået mod dem får dem til at trække sig 2 felter tilbage, ikke 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Spil <b>To enheder venstre fløj</b>, og lad dine to udskrevne enheder til venstre sværme mod det røde <b>Ashigaru-infanteri, bueskytter</b>. Få mindst 1 træf.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Godt gået. Udskrevne enheder er svage alene, men en sværm rammer hårdt og får kun ét tilbageslag.

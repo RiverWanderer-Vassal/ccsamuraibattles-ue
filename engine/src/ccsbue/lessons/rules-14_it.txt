@@ -1,0 +1,37 @@
+# Lesson rules-14 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Sciame di leve
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Regolamento: Fanteria irregolare di leva; Sciame di leve
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: La <b>Fanteria irregolare di leva</b> è fatta di contadini costretti a servire: un cerchio verde, 2 dadi in corpo a corpo e nessuna arma a distanza. Tre di queste unità sono adiacenti alla stessa unità rossa di <b>Fanteria ashigaru, lancieri</b>. Gioca <b>Tre unità al centro</b> e premi <b>Termina il movimento</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: Da sola, ognuna di queste unità tirerebbe solo 2 dadi, e la Fanteria ashigaru, lancieri risponderebbe al combattimento contro ciascuna a turno.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Fai clic sull'unità di <b>Fanteria irregolare di leva</b> evidenziata, poi sulla <b>Fanteria ashigaru, lancieri</b> evidenziata.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Quando due o più unità attivate di Fanteria irregolare di leva sono adiacenti alla stessa unità nemica e la attaccano in corpo a corpo, possono <b>sciamare</b>: unirsi in un solo attacco.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Premi <b>Sciama</b>: tutte e tre le unità di leva tirano i dadi insieme, 6 dadi in un solo corpo a corpo.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Se l'unità nemica sopravvive e resta, risponde al combattimento contro <b>una sola</b> delle unità dello sciame, a sua scelta. Tutte e tre le unità di leva hanno ora combattuto in questo turno.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Premi <b>Termina il combattimento</b> se compare, poi chiudi il turno: <b>Fine turno (pesca)</b>, e prendi 2 segnalini Onore e Fortuna.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: Altre due cose sulle unità di leva: un nemico che le attacca non guadagna Onore e Fortuna dai dadi, e ogni bandiera tirata contro di loro le fa ritirare di 2 esagoni, non di 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Gioca <b>Due unità a sinistra</b> e fai sciamare le tue due unità di leva di sinistra contro la <b>Fanteria ashigaru, arcieri</b> rossa. Ottieni almeno 1 colpo.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Ben fatto. Le unità di leva sono deboli da sole, ma uno sciame colpisce duro e subisce una sola risposta al combattimento.

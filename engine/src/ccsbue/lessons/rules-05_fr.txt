@@ -4,40 +4,40 @@
 7c95a4ec: Combat à distance
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: Livret de règles : Combat ; Tir
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: Les unités armées d'arcs ou d'arquebuses peuvent combattre une unité ennemie à 2 hex ou plus : c'est le <b>tir</b>. Jouez <b>Deux unités au centre</b>.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: Vos deux unités du centre ont reçu un ordre.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: L'Infanterie ashigaru, arquebusiers qui se déplace ne peut pas combattre, et les archers lancent moins de dés après s'être déplacés. Restez sur place : appuyez sur <b>Terminer le mouvement</b> sans bouger.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: Maintenant les combats. Chaque unité ayant reçu un ordre combat une fois, une à la fois, dans l'ordre de votre choix.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: Cliquez sur votre <b>Infanterie samouraï, archers</b>, puis sur l'<b>Infanterie ashigaru, lanciers</b> en évidence. La cible doit être à portée (comptez son hex, pas le vôtre) et en ligne de vue : les unités, les chefs et certains terrains entre les deux la bloquent. Survolez votre unité pour voir sa portée et ses dés.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: Un dé touche pour chaque symbole identique à celui de la cible : un triangle bleu touche cette Infanterie ashigaru, lanciers. Pour les archers, une épée ne touche pas, mais chaque Honneur &amp; Fortune obtenu vous rapporte un jeton. Un drapeau peut faire reculer la cible. Une unité visée par un tir ne peut pas riposter.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: Faites maintenant tirer votre <b>Infanterie ashigaru, arquebusiers</b> sur n'importe quelle cible en évidence. Les arquebusiers touchent aussi sur chaque épée obtenue, mais ne gagnent pas d'Honneur &amp; Fortune.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: Chaque touche retire un bloc. Quand le dernier bloc disparaît, l'unité ennemie est éliminée et vous gagnez une bannière de victoire.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: Une unité au contact d'un ennemi ne peut pas tirer du tout : si elle combat, elle doit affronter cet ennemi au corps à corps. Appuyez sur <b>Terminer le combat</b>, puis terminez le tour : <b>Fin du tour (piocher)</b>, et prenez 2 jetons Honneur &amp; Fortune.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Votre tour est terminé, et l'armée rouge a joué son tour.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: Jouez <b>Deux unités à gauche</b> et faites tirer vos deux unités sur l'<b>Infanterie ashigaru, archers</b> rouge. Un cercle vert la touche. Obtenez au moins 1 touche.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: Bien joué. Le tir use l'ennemi avant que vos épées ne l'atteignent.

@@ -4,28 +4,28 @@
 e71f1539: Zwycięstwo
 
 # rules: Rule book: End Game & Victory; Enemy Command Tent
-84ccd628:
+84ccd628: Podręcznik zasad: Koniec gry i zwycięstwo; Wrogi namiot dowodzenia
 
 # say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
-3ee5f670:
+3ee5f670: Wygrywasz, zdobywając liczbę Sztandarów Zwycięstwa wymaganą przez scenariusz, tutaj 4. Wyeliminowanie wrogiej jednostki lub dowódcy daje 1. Czerwony <b>namiot dowodzenia</b> (podświetlony) jest wart 3 i nikt go nie pilnuje.
 
 # done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
-2684241d:
+2684241d: Gra kończy się w chwili, gdy któraś strona zdobędzie swoje sztandary, nawet w środku tury, nawet przy kontruderzeniu.
 
 # say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
-6780eb0e:
+6780eb0e: Zagraj <b>Dwie jednostki w centrum</b> i wprowadź swoją <b>Kawalerię samurajów, włóczników</b> do namiotu dowodzenia. Jednostka, która do niego wchodzi, musi się zatrzymać.
 
 # done: A unit that holds the enemy command tent at the start of its own turn takes it.
-121be08b:
+121be08b: Jednostka, która utrzymuje wrogi namiot dowodzenia na początku własnej tury, zdobywa go.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
-7e6ed520:
+7e6ed520: Naciśnij <b>Zakończ ruch</b>, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna. Twoja kawaleria musi utrzymać namiot przez turę czerwonych.
 
 # done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
-e23141bd:
+e23141bd: Namiot zdobyty: 3 Sztandary Zwycięstwa, a armia czerwona straciła losową kartę rozkazu. Został jeszcze jeden sztandar.
 
 # say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
-221a7d3d:
+221a7d3d: Jeszcze jedno: gracz, który zaczyna turę z tylko 1 kartą rozkazu na ręce, musi się poddać. Teraz zakończ bitwę: zagraj <b>Dwie jednostki na lewym skrzydle</b> i wyeliminuj czerwoną <b>Piechotę ashigaru, włóczników</b>, której został ostatni blok.
 
 # success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.
-5e902c5d:
+5e902c5d: Zwycięstwo! Znasz zasady Samurai Battles. Lekcje o kartach Smoka pokazują ostatnią, najbardziej legendarną część.

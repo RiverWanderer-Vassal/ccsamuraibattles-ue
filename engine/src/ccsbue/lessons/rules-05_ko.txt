@@ -1,43 +1,43 @@
 # Lesson rules-05 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
 
 # title: Ranged combat
-7c95a4ec: 원거리 전투
+7c95a4ec: 사격
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: 규칙서: 전투, 사격
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: 활이나 조총을 가진 부대는 2헥스 이상 떨어진 적 부대와 전투할 수 있습니다. 이것이 <b>사격</b>입니다. <b>중앙 2개 부대</b>를 내십시오.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: 중앙의 부대 2개가 명령받았습니다.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: 이동한 아시가루 조총병은 전투할 수 없고, 궁병은 이동하면 주사위가 줄어듭니다. 그대로 있으십시오. 아무것도 움직이지 않고 <b>이동 종료</b>를 누르십시오.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: 이제 전투입니다. 명령받은 각 부대는 원하는 순서대로 하나씩 한 번 전투합니다.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: 당신의 <b>사무라이 궁병</b>을 클릭한 다음 강조 표시된 <b>아시가루 창병</b>을 클릭하십시오. 목표는 사거리 안(자기 헥스가 아니라 목표의 헥스를 셉니다)에 있고 시선이 닿아야 합니다. 사이에 있는 부대, 지휘관, 일부 지형은 시선을 막습니다. 자기 부대 위에 포인터를 올리면 사거리와 주사위를 볼 수 있습니다.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: 주사위는 목표와 같은 기호마다 명중합니다. 이 아시가루 창병에는 파란 삼각형이 명중합니다. 궁병에게 검은 명중이 아니지만, 명예와 운이 나올 때마다 토큰 하나를 얻습니다. 깃발은 목표를 후퇴시킬 수 있습니다. 사격을 받은 부대는 응전할 수 없습니다.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: 이제 <b>아시가루 조총병</b>으로 강조 표시된 아무 목표나 쏘십시오. 조총병은 검이 나와도 명중하지만 명예와 운은 얻지 못합니다.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: 명중 하나마다 블록 하나를 없앱니다. 마지막 블록이 사라지면 적 부대는 제거되고 당신은 승리 깃발 하나를 얻습니다.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: 적과 인접한 부대는 사격할 수 없습니다. 전투한다면 그 적과 근접전을 해야 합니다. <b>전투 종료</b>를 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: <b>좌익 2개 부대</b>를 내고 두 부대로 홍군의 <b>아시가루 궁병</b>을 쏘십시오. 초록 원이 명중합니다. 적어도 1번 명중시키십시오.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: 잘했습니다. 사격은 칼이 닿기 전에 적을 약화시킵니다.

@@ -1,0 +1,37 @@
+# Lesson rules-11 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Turens afslutning
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Regelbog: Fase 5 Turens afslutning; Ære & Lykke
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Spil <b>To enheder centrum</b>. Denne lektion handler om turens afslutning, så flyt intet: tryk på <b>Afslut bevægelse</b>, og på <b>Afslut kamp</b>, hvis den vises. Bliver du spurgt om et dragekort, så tryk på <b>Intet dragekort</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Dine enheder er færdige. Nu slutter turen.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Tryk på <b>Afslut tur (træk)</b>. Det kommandokort, du spillede, kasseres, og du trækker et nyt, så din hånd forbliver lige stor.
+
+# done: You drew a Command card.
+d2fd4afd: Du har trukket et kommandokort.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: Du har ikke spillet noget dragekort i denne tur, så du må kassere 1 dragekort for 1 Ære &amp; Lykke-mærke. Kassér <b>Panik</b>.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Ét mærke vundet. Et dragekort, der er trukket i denne tur, kan aldrig kasseres i samme tur.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Til sidst vælger du: træk et <b>dragekort</b>, eller tag <b>2 Ære &amp; Lykke</b>-mærker. Du må trække et, uanset om du har spillet et eller ej. Træk et dragekort denne gang.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Dine dragekort ligger på deres egen hånd: lektionerne om dragekort viser, hvordan de spilles. Der er ingen grænse for, hvor mange du må have, og heller ingen for dine Ære &amp; Lykke-mærker.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Spil et vilkårligt kommandokort, og afslut så din tur, så du har mindst <b>8 Ære &amp; Lykke</b>-mærker: kassér et dragekort, og tag 2 mærker.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Godt gået. Ære &amp; Lykke betaler for tilbagetog, inspiration og dragekort: løb aldrig tør.

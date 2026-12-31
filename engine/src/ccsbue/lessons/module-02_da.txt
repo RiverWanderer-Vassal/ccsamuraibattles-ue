@@ -19,10 +19,10 @@ a372297f: Klik i listen til venstre på den lille trekant ved en gruppe og deref
 38fc8e45: Eksemplet viser slagmarken, hærene, de sejrsbannere, der skal til, og slagets særregler.
 
 # say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
-22e275db:
+22e275db: For hurtigt at finde et slag skriver du en del af navnet, koden, et årstal eller en klan i feltet <b>Søg</b>: prøv <i>Arita</i>.
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
-b280de80:
+b280de80: Klik i feltet <b>Søg</b> over listen, og skriv <i>Arita</i>.
 
 # done: The list now shows only the battles that match.
 011746aa: Listen viser nu kun de slag, der passer.
@@ -55,7 +55,7 @@ b6c56717: Filtre og søgning virker sammen.
 2385abf1: Alle slag er på listen igen. Ser listen nogensinde kort ud, så tjek søgefeltet og filtrene.
 
 # say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
-a30c0cff: Rundvisningsknapperne under eksemplet viser slaget del for del: målene, enhederne, førerne, terrænet. Tryk på <b>Mål</b>.
+a30c0cff: Rundvisningsknapperne under eksemplet viser slaget del for del: målene, enhederne, lederne, terrænet. Tryk på <b>Mål</b>.
 
 # todo: Under the preview, click <b>Objectives</b>.
 460399e3: Klik på <b>Mål</b> under eksemplet.
@@ -64,7 +64,7 @@ a30c0cff: Rundvisningsknapperne under eksemplet viser slaget del for del: målen
 6866a214: De samme rundvisninger tilbydes, når et spil starter.
 
 # say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
-f0a459d2:
+f0a459d2: Under <b>Spillere</b> vælger du, hvordan du vil spille: mod <b>Varrobot</b>, computermodstanderen; mod en anden spiller, ved denne computer eller online; <b>solo</b>, hvor du spiller begge hære; eller som tilskuer. Vælg så din hær. Nedenunder står slagets <b>indstillinger</b>.
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
 2f36eebd: <b>Spil Manuel</b> slår regelkontrollen fra fra første træk: du flytter brikkerne og slår terningerne selv, som ved bordet. Lad den være tom, så modulet kontrollerer hver regel for dig.
@@ -73,7 +73,7 @@ f0a459d2:
 2ab1a865: <b>Start slaget</b>, helt nederst, sætter slaget op. Du behøver ikke starte et nu.
 
 # say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-9b898738:
+9b898738: Skriv <i>Kori</i> i feltet <b>Søg</b>, klik på et slag, der passer, tag dets rundvisning <b>Mål</b>, og tryk så på <b>Afslut</b>.
 
 # success: You can find any battle and see what makes it special before you play it.
 ffd52987: Nu kan du finde ethvert slag og se, hvad der gør det særligt, før du spiller det.

@@ -4,58 +4,58 @@
 027de9d1: 将领
 
 # rules: Rule book: Leaders; Leader Movement
-d3f02b9a:
+d3f02b9a: 规则书：将领；将领移动
 
 # say: A Leader is not a unit. A foot Leader (white circle) may lead only infantry; a mounted Leader (white star) may lead infantry or cavalry. A Leader in the same hex as a friendly unit is <b>attached</b> to it and goes where it goes.
-9f06e345:
+9f06e345: 将领不是部队。步行将领（白圆）只能率领步兵；骑马将领（白星）可以率领步兵或骑兵。与友军部队同格的将领<b>隶属</b>于该部队，部队去哪里他就去哪里。
 
 # done: Your foot Leader is attached to your Samurai Infantry Spearmen. Your mounted Leader stands alone on the right.
-e5be32c8:
+e5be32c8: 你的步行将领隶属于你的武士枪队。你的骑马将领独自在右侧。
 
 # say: Play <b>Order Two Units Center</b>. Section cards carry a helmet: with them a Leader may be ordered on his own and leave his unit.
-5c884d39:
+5c884d39: 打出<b>中央两支部队</b>。区域卡上有头盔：用它们可以单独命令将领，让他离开部队。
 
 # done: Ordering the unit orders its Leader too, for one order. Here you will split them instead.
-f7b19eae:
+f7b19eae: 命令部队也就同时命令了它的将领，只用一个命令。这里你要改为把他们分开。
 
 # say: Click the <b>Leader's own block</b> in the lit hex. That gives him an order of his own: he splits from the unit, which is not ordered.
-2009a152:
+2009a152: 点击高亮格中<b>将领自己的方块</b>。这样他单独受命：他与部队分开，部队不受命。
 
 # done: One order spent on the Leader alone.
-e931d0f3:
+e931d0f3: 一个命令用在了将领一人身上。
 
 # say: Now click the <b>Samurai Infantry Spearmen</b> in the same hex. For a second order the unit may move too, without its Leader.
-5193b43c:
+5193b43c: 现在点击同一格中的<b>武士枪队</b>。用第二个命令，部队也可以不带将领移动。
 
 # done: Two orders: the Leader and the unit each move on their own.
-4dc7688e:
+4dc7688e: 两个命令：将领和部队各自移动。
 
 # say: Press <b>Done ordering</b> if it is shown.
-9d1118de:
+9d1118de: 如果显示了<b>完成命令</b>，就按下它。
 
 # done: Now move them.
-7b846b45:
+7b846b45: 现在移动他们。
 
 # say: A foot Leader on his own moves up to 2 hexes, a mounted Leader up to 3. Move your <b>Leader</b> onto the <b>Ashigaru Infantry Spearmen</b> (lit) to join them.
-70848f9a:
+70848f9a: 单独的步行将领最多移动2格，骑马将领最多3格。把你的<b>将领</b>移到<b>足轻枪队</b>（高亮）那里与其会合。
 
 # done: Joined. The unit he joins is not ordered by this, and he may not move on with it this turn.
-aa9cc6c3:
+aa9cc6c3: 已会合。他加入的部队并不因此受命，他本回合也不能再随它继续移动。
 
 # say: Move the <b>Samurai Infantry Spearmen</b> 1 hex forward, now without a Leader.
-16c3a8db:
+16c3a8db: 把<b>武士枪队</b>向前移动1格，这次没有将领。
 
 # done: A unit with a Leader is steadier in battle, as later lessons show.
-e579017e:
+e579017e: 正如后面的课程所示，有将领的部队在战斗中更稳。
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-342dedcd:
+342dedcd: 按<b>结束移动</b>，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
 
 # say: Play <b>Order Two Units Right</b> and move your lone <b>mounted Leader</b> onto your <b>Samurai Spearmen Cavalry</b>. A Leader may move through a friendly unit that already has a Leader, but never through an enemy.
-aa1d8864:
+aa1d8864: 打出<b>右翼两支部队</b>，把你单独的<b>骑马将领</b>移到你的<b>武士骑枪队</b>那里。将领可以穿过已有将领的友军部队，但绝不能穿过敌人。
 
 # success: Well done. Keep your Leaders with the units that will fight hardest.
-62b2c310:
+62b2c310: 做得好。让你的将领跟着将要苦战的部队。

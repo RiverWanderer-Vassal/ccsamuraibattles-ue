@@ -1,0 +1,28 @@
+# Lesson dragons-02 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Reactions and First Strike
+4b2c54c2: Reacties en Eerste slag
+
+# rules: Rule book: Dragon Cards; First Strike
+9d4fc713: Regelboek: Drakenkaarten; Eerste slag
+
+# say: The Red army moves first this time: it played <b>Order Two Units Center</b>, and its Samurai Infantry Spearmen attack yours. Some cards answer the enemy in their turn: these are <b>reactions</b>, and you are asked before the dice roll.
+fb2d539b: Deze keer is het rode leger eerst: het speelde <b>Twee eenheden centrum</b>, en zijn Samoerai-infanterie, speerdragers valt de jouwe aan. Sommige kaarten antwoorden de vijand in zijn beurt: dat zijn <b>reacties</b>, en je wordt gevraagd vóór de worp.
+
+# say: Play the Dragon card <b>Bravery</b> (1 Honor &amp; Fortune): your unit may ignore every flag rolled against it in this combat. If flags are rolled, ignore them all.
+53f3a7b3: Speel de drakenkaart <b>Dapperheid</b> (1 Eer &amp; Fortuin): je eenheid mag elke vlag negeren die in dit gevecht tegen haar gegooid wordt. Worden er vlaggen gegooid, negeer ze dan allemaal.
+
+# done: Your Samurai held their ground, and since they stayed in their hex they battled back.
+f4a7bda9: Je samoerai hielden stand, en omdat ze in hun hex bleven, vochten ze terug.
+
+# say: Now their other Samurai Infantry Spearmen attack your <b>Ashigaru Infantry Spearmen</b>. Answer with the Command card <b>First Strike</b>: your unit battles first, and if the attacker is eliminated or driven back, its attack never comes.
+958ebc70: Nu valt hun andere Samoerai-infanterie, speerdragers je <b>Ashigaru-infanterie, speerdragers</b> aan. Antwoord met de bevelkaart <b>Eerste slag</b>: je eenheid vecht eerst, en als de aanvaller uitgeschakeld of teruggedreven wordt, komt zijn aanval nooit.
+
+# done: First Strike is a Command card played in the enemy's turn: you draw a new Command card for it at the end of their turn. A unit that strikes first never gains ground.
+879bda23: Eerste slag is een bevelkaart die in de beurt van de vijand wordt gespeeld: je trekt er aan het einde van zijn beurt een nieuwe bevelkaart voor. Een eenheid die als eerste toeslaat, wint nooit terrein.
+
+# say: Meet the first attack again, your own way: keep your <b>Samurai Infantry Spearmen</b> in their hex until the Red turn ends.
+520c73de: Vang de eerste aanval opnieuw op, op je eigen manier: houd je <b>Samoerai-infanterie, speerdragers</b> in hun hex tot de rode beurt eindigt.
+
+# success: Well done. A reaction kept in hand can spoil the enemy's best attack.
+20ae051b: Goed gedaan. Een reactie die je achter de hand houdt, kan de beste aanval van de vijand bederven.

@@ -4,10 +4,10 @@
 a77d52dd: El campo de batalla
 
 # rules: Rule book: Introduction, Battlefield Game Board, Units, Leaders & Blocks
-45de08a5:
+45de08a5: Reglamento: Introducción, Tablero del campo de batalla, Unidades, Líderes y bloques
 
 # say: Welcome. You command the <b>Blue</b> army, at the bottom of the battlefield; the Red army is at the top.
-73abaedb:
+73abaedb: Bienvenido. Mandas el ejército <b>azul</b>, en la parte inferior del campo de batalla; el ejército rojo está arriba.
 
 # say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
 285846d8: Esta primera lección es un recorrido por el campo de batalla: pulsa <b>Siguiente</b> (o la flecha derecha) para seguir.
@@ -16,34 +16,34 @@ a77d52dd: El campo de batalla
 f9e1254c: Las líneas de puntos dividen el campo de batalla en tres <b>sectores</b>: el flanco izquierdo (iluminado), el centro y el flanco derecho, tal como los ves desde tu lado.
 
 # say: Most Command cards order units in one section, so the section a unit stands in decides which cards may order it. A hex the dotted line runs through belongs to both sections.
-d7dc7b2c:
+d7dc7b2c: La mayoría de las cartas de mando dan órdenes a unidades de una sección, así que la sección en la que está una unidad decide qué cartas pueden darle orden. Un hexágono que atraviesa la línea de puntos pertenece a las dos secciones.
 
 # say: These are your <b>units</b>. Each is four blocks: it loses one for each hit, and is eliminated when its last block goes.
-3f8cf5cb:
+3f8cf5cb: Estas son tus <b>unidades</b>. Cada una tiene cuatro bloques: pierde uno por cada impacto y queda eliminada cuando cae su último bloque.
 
 # say: Hover over a unit to see how far it moves, the dice it rolls in Close Combat and at range, and how it retreats.
-b435beeb:
+b435beeb: Pasa el puntero sobre una unidad para ver hasta dónde se mueve, cuántos dados tira en cuerpo a cuerpo y a distancia, y cómo se retira.
 
 # say: The symbol on a block shows a unit's rank. A <b>red square</b> marks the Samurai: here your Samurai Infantry Spearmen, Samurai Infantry Bowmen, Samurai Spearmen Cavalry and Samurai Bowmen Cavalry. They are the best armoured and the proudest.
-3b0dabbe:
+3b0dabbe: El símbolo de un bloque muestra el rango de una unidad. Un <b>cuadrado rojo</b> marca a los samuráis: aquí tu Infantería samurái, lanceros, tu Infantería samurái, arqueros, tu Caballería samurái, lanceros y tu Caballería samurái, arqueros. Son los mejor protegidos y los más orgullosos.
 
 # say: A <b>blue triangle</b> marks the Ashigaru Infantry Spearmen, and a <b>green circle</b> the Ashigaru Infantry Bowmen and Ashigaru Infantry Arquebusiers (and the Levy Irregular Infantry, met later). A battle die showing a unit's symbol scores a hit on it.
-b26a42bf:
+b26a42bf: Un <b>triángulo azul</b> marca la Infantería ashigaru, lanceros, y un <b>círculo verde</b> la Infantería ashigaru, arqueros y la Infantería ashigaru, arcabuceros (y la Infantería irregular de leva, que verás más adelante). Un dado de combate que muestra el símbolo de una unidad le causa un impacto.
 
 # say: These are the Red units you face.
-9fb30fb6:
+9fb30fb6: Estas son las unidades rojas a las que te enfrentas.
 
 # say: These are the <b>Leaders</b>. A Leader is not a unit: a foot Leader has a white circle, a mounted Leader a white star. A Leader in a friendly unit's hex is attached to it, moves with it, lets it ignore a flag and may inspire it in Close Combat.
-26d486ed:
+26d486ed: Estos son los <b>Líderes</b>. Un Líder no es una unidad: un Líder a pie tiene un círculo blanco, un Líder montado una estrella blanca. Un Líder en el hexágono de una unidad amiga está agregado a ella, se mueve con ella, le permite ignorar una bandera y puede inspirarla en cuerpo a cuerpo.
 
 # say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
 1ebf46b4: El <b>Terreno</b> cambia el movimiento, el combate y la línea de visión: aquí una colina y un bosque. Pasa el ratón sobre un hexágono para ver sus efectos.
 
 # say: <b>Honor &amp; Fortune</b> tokens measure your army's discipline and pay for Dragon cards and for inspiring a unit; a unit that retreats costs you tokens. Your tokens and Dragon cards are shown beside your hand.
-0931cdd9:
+0931cdd9: Las fichas de <b>Honor y Fortuna</b> miden la disciplina de tu ejército y pagan las cartas Dragón y la inspiración de una unidad; una unidad que se retira te cuesta fichas. Tus fichas y cartas Dragón se muestran junto a tu mano.
 
 # say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the battle sets (4 here) wins.
-b9a0962c:
+b9a0962c: <b>Victoria:</b> cada unidad o Líder enemigo que eliminas te da un estandarte de victoria. El primer bando que consigue el número que fija la batalla (aquí 4) gana.
 
 # say: Hover over the units, the Leaders and the terrain to see what they do. Press <b>Finish</b> when you are ready.
-8922771b:
+8922771b: Pasa el puntero sobre las unidades, los Líderes y el terreno para ver qué hacen. Pulsa <b>Terminar</b> cuando estés listo.

@@ -1,0 +1,37 @@
+# Lesson rules-10 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: Verliezen onder aanvoerders
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: Regelboek: Verliesproef aanvoerder; Gevecht tegen een aanvoerder alleen in een hex; Terugtocht van aanvoerders; Seppuku van de aanvoerder
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Speel <b>Twee eenheden centrum</b> en druk op <b>Beweging beëindigen</b>.
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: Voor je: een samoeraieenheid met haar aanvoerder, en een bereden aanvoerder alleen.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: Val de rode <b>Samoerai-infanterie, speerdragers</b> aan. Verliest hun eenheid een blok en overleeft ze, dan moet hun aanvoerder een <b>verliesproef aanvoerder</b> doorstaan: 1 dobbelsteen in handgemeen, en een zwaard doodt hem. Na vuur op afstand zijn het 2 dobbelstenen en 2 zwaarden.
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: Een uitgeschakelde aanvoerder levert de andere kant een overwinningsbanier op, net als een eenheid. Wordt de eenheid uitgeschakeld, dan gooit de alleen achtergebleven aanvoerder 1 dobbelsteen tegen een zwaard en moet zich dan terugtrekken.
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: Een aanvoerder alleen mag niet vechten. Val de eenzame <b>bereden aanvoerder</b> aan met je <b>Ashigaru-infanterie, speerdragers</b>: elk gegooid zwaard schakelt hem uit. Vlaggen tellen niet; een eenzame aanvoerder die overleeft, moet zich toch 1, 2 of 3 hexen terugtrekken, en zijn kant verliest 3 Eer &amp; Fortuin.
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: Een aanvoerder die zich niet kan terugtrekken of op zijn eigen basislijn staat, moet <b>seppuku</b> plegen; een speler mag het ook kiezen in plaats van terugtrekken. Het levert geen overwinningsbanier op, maar zijn kant krijgt 5 Eer &amp; Fortuin en verliest een willekeurige bevelkaart, en de andere kant trekt een drakenkaart.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: Speel <b>Twee eenheden links</b> en vuur op de eenzame rode <b>aanvoerder te voet</b>. Boogschutters raken een eenzame aanvoerder met een zwaard, hoewel ze daarmee nooit een eenheid raken. Schakel hem uit of verdrijf hem.
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: Goed gedaan. Door op aanvoerders te jagen werden veel veldslagen in Japan gewonnen.

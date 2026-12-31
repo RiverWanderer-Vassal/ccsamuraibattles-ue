@@ -1,0 +1,43 @@
+# Lesson rules-09 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: Zyskiwanie terenu
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: Podręcznik zasad: Akcje specjalne: Zyskanie terenu; Dodatkowa walka wręcz
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Zagraj <b>Dwie jednostki w centrum</b> i naciśnij <b>Zakończ ruch</b>.
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: Twoja Kawaleria samurajów, włócznicy stoi naprzeciw samotnej jednostki Piechoty ashigaru, włóczników.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: Zaatakuj <b>Piechotę ashigaru, włóczników</b> swoją <b>Kawalerią samurajów, włócznikami</b>.
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: Walka wręcz, która eliminuje wrogą jednostkę lub wypiera ją z jej heksu, jest sukcesem.
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: Twoja jednostka może teraz <b>zyskać teren</b>: wejść na heks opuszczony przez wroga. Kliknij podświetlony heks (lub naciśnij <b>Naprzód</b>).
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: Zyskanie terenu nigdy nie jest obowiązkowe, ale jednostka, która zostaje, rezygnuje z dodatkowej walki wręcz. Jednostka wyprowadzająca kontruderzenie nigdy nie zyskuje terenu.
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: Kawaleria oraz piechota z dowódcą, które zyskają teren, mogą od razu walczyć ponownie: <b>dodatkowa walka wręcz</b> z dowolną sąsiednią wrogą jednostką. Zaatakuj podświetloną <b>Piechotę ashigaru, łuczników</b>.
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: Jeśli dodatkowa walka wręcz też się powiedzie, jednostka może znów zyskać teren, ale nie może walczyć trzeci raz w tej turze.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: Zagraj <b>Dwie jednostki na lewym skrzydle</b>. Zaatakuj czerwoną <b>Piechotę ashigaru, włóczników</b> swoją <b>Piechotą samurajów, włócznikami</b> z dowódcą i zyskaj teren, wchodząc na jej heks.
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: Dobra robota. Dowódca zamienia wygraną walkę w okazję do kolejnego uderzenia.

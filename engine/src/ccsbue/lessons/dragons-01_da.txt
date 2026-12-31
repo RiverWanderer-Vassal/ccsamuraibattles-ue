@@ -1,0 +1,37 @@
+# Lesson dragons-01 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: At spille et dragekort
+
+# rules: Rule book: Dragon Cards
+e573ecfc: Regelbog: Dragekort
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: Dragekort er den legendariske side af Samurai Battles. Du holder dem på en anden hånd, ved siden af dine kommandokort. Hvert viser sin pris i Ære &amp; Lykke, hvornår det må spilles, og sin virkning. Hold markøren over et kort for at læse det.
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: Du skal betale prisen af dine egne mærker, når du spiller kortet. Nogle få kort koster intet.
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: Spil <b>To enheder centrum</b>. Derefter bliver du spurgt, om du vil spille et dragekort sammen med det: spil <b>Ashigaru-angreb</b>.
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: Betalt. I denne tur slår dit Ashigaru-infanteri, spydbærere 1 terning ekstra i nærkamp.
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: Tryk på <b>Afslut bevægelse</b>, og angrib så med begge dine enheder <b>Ashigaru-infanteri, spydbærere</b>: hver slår 4 terninger i stedet for 3. Hvis du må vinde terræn, så tryk på <b>Bliv</b>.
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: Hver spiller må kun spille 1 dragekort pr. tur, så der kommer højst 2 i spil i en tur, ét fra hver side. Hvis to strider mod hinanden, vinder det, der blev spillet sidst.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>. Da du har spillet et dragekort, må du ikke kassere et for et mærke i denne tur. Tag et nyt dragekort.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: Spil <b>To enheder venstre fløj</b> sammen med <b>Brandpile</b>, og lad begge bueenheder skyde på det røde <b>Ashigaru-infanteri, bueskytter</b> med 1 terning ekstra hver.
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: Godt gået. Gem dine dragekort til det øjeblik, hvor de vender et slag.

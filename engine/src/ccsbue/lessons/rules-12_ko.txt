@@ -4,40 +4,40 @@
 92d140bd: 지형과 시야
 
 # rules: Rule book: Battlefield Terrain; Line of Sight
-ebb33230:
+ebb33230: 규칙서: 전장 지형, 시선
 
 # say: Terrain changes how units move and battle. Hover over a terrain tile to read its rules. A unit entering a forest must stop; a unit on a hill, or attacking one, rolls at most a set number of dice.
-2dfd3160:
+2dfd3160: 지형은 부대의 이동과 전투 방식을 바꿉니다. 지형 타일 위에 포인터를 올리면 규칙을 읽을 수 있습니다. 숲에 들어간 부대는 멈춰야 합니다. 언덕 위의 부대나 언덕을 공격하는 부대는 정해진 수까지만 주사위를 굴립니다.
 
 # done: Terrain usually limits the dice to a maximum: it does not take dice away from a unit that rolls fewer anyway.
-486378aa:
+486378aa: 지형은 대개 주사위의 최대치를 정할 뿐, 원래 그보다 적게 굴리는 부대의 주사위를 줄이지는 않습니다.
 
 # say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
-54c581bc:
+54c581bc: <b>중앙 2개 부대</b>를 내고 <b>이동 종료</b>를 누르십시오.
 
 # done: Your Samurai Infantry Spearmen face an enemy on a hill.
-677857d8:
+677857d8: 당신의 사무라이 창병 앞에 언덕 위의 적이 있습니다.
 
 # say: Attack the <b>Ashigaru Infantry Spearmen</b> on the hill. Your Samurai Infantry Spearmen roll 4 dice in the open, but attacking up a hill they roll at most 2.
-e3a783cb:
+e3a783cb: 언덕 위의 <b>아시가루 창병</b>을 공격하십시오. 당신의 사무라이 창병은 개활지에서는 주사위 4개를 굴리지만, 언덕 위로 공격할 때는 최대 2개입니다.
 
 # done: Uphill fighting is hard. Up there, the defenders battle back with at most 3 dice.
-60265cad:
+60265cad: 오르막 싸움은 어렵습니다. 그 위의 수비 부대는 최대 3개의 주사위로 응전합니다.
 
 # say: Now click your <b>Samurai Infantry Bowmen</b>. Of the two Ashigaru Infantry Bowmen in range, only one is lit: the forest blocks the line of sight to the other. Fire at the lit one.
-30a7ed43:
+30a7ed43: 이제 당신의 <b>사무라이 궁병</b>을 클릭하십시오. 사거리 안의 아시가루 궁병 둘 가운데 하나만 강조 표시됩니다. 다른 하나로 향하는 시선은 숲이 막습니다. 강조 표시된 쪽을 쏘십시오.
 
 # done: Units, Leaders, forests, hills and buildings block line of sight; rivers, fields and fords do not. A line along the edge of a blocking hex is blocked only if there is a block on both sides.
-32cb1839:
+32cb1839: 부대, 지휘관, 숲, 언덕, 건물은 시선을 막습니다. 강, 논밭, 여울은 막지 않습니다. 막는 헥스의 가장자리를 따라가는 선은 양쪽 모두에 막는 것이 있을 때만 막힙니다.
 
 # say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-02a3855f:
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
 
 # say: Play <b>Order Two Units Left</b>. One Red unit stands in a forest, one in the open. Choose your targets well and score at least 1 hit on the <b>Ashigaru Infantry Spearmen</b> in the open.
-e6103dfa:
+e6103dfa: <b>좌익 2개 부대</b>를 내십시오. 홍군 부대 하나는 숲에, 하나는 개활지에 있습니다. 목표를 잘 골라 개활지의 <b>아시가루 창병</b>에 적어도 1번 명중시키십시오.
 
 # success: Well done. Strike where the ground favours you, and make the enemy come to you through the woods.
-fdb425e3:
+fdb425e3: 잘했습니다. 지형이 유리한 곳에서 치고, 적은 숲을 지나 이쪽으로 오게 하십시오.

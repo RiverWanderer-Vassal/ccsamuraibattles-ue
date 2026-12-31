@@ -1,0 +1,43 @@
+# Lesson rules-09 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: 推进
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: 规则书：特殊行动：推进；额外近战
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: 打出<b>中央两支部队</b>，按<b>结束移动</b>。
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: 你的武士骑枪队面对一支孤立的足轻枪队。
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: 用你的<b>武士骑枪队</b>攻击<b>足轻枪队</b>。
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: 消灭敌方部队或把它逐出原格的近战即为成功。
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: 你的部队现在可以<b>推进</b>：进入敌人离开的格。点击高亮的格（或按<b>推进</b>）。
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: 推进从不强制，但留在原地的部队就放弃了额外近战。反击的部队永远不能推进。
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: 推进的骑兵以及有将领的步兵可以立即再战一次：对任意相邻敌方部队进行<b>额外近战</b>。攻击高亮的<b>足轻弓队</b>。
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: 如果额外近战也成功，部队可以再次推进，但本回合不能第三次战斗。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: 打出<b>左翼两支部队</b>。用你的<b>武士枪队</b>及其将领攻击红军的<b>足轻枪队</b>，并推进到它的格中。
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: 做得好。有将领在，一场胜仗就能变成再次出击的机会。

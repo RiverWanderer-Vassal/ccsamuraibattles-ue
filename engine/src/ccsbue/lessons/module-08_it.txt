@@ -13,7 +13,7 @@ f7505ee2: Usare il modulo
 b7d10458: Apri <b>Aiuto › Chiedi all'IA</b> e scegli uno dei taccuini (o Aiuto › Regole se non hai un account Google).
 
 # say: Something looks wrong in a game? Press the speech bubble among the map buttons (or F8) and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
-0009fa19:
+0009fa19: Qualcosa sembra sbagliato in una partita? Premi il fumetto tra i pulsanti della mappa (o F8) e di' cosa c'è di sbagliato nell'azione appena fatta. Viene segnalato subito e il suo numero torna nella chat.
 
 # say: <b>Help › Report an issue…</b> works at any time: say what happened, and tick what goes with it.
 c01f8dd9: <b>Aiuto › Segnala un problema…</b> funziona in qualsiasi momento: di' cos'è successo e spunta cosa inviare insieme.
@@ -22,7 +22,7 @@ c01f8dd9: <b>Aiuto › Segnala un problema…</b> funziona in qualsiasi momento:
 32489349: Il pulsante <b>Feedback…</b>, in questa finestra e nel navigatore degli scenari, ci dice cosa non è chiaro, è sbagliato o manca in ciò che stai guardando. Quando chiudi una partita, premi <b>Invia</b> per darci il suo resoconto di prova.
 
 # say: One last thing. Players of the classic <b>Samurai Battles module</b> can keep the look they know: the <b>Quick setup</b> offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
-679cb201:
+679cb201: Un'ultima cosa. I giocatori del <b>modulo classico di Samurai Battles</b> possono tenere l'aspetto che conoscono: la <b>Configurazione rapida</b> offre l'aspetto classico di Vassal, con la sua barra degli strumenti e le sue finestre, e le regole ancora controllate. Prima però concedi qualche partita alle nuove schermate: è su queste che più vogliamo sentire la tua opinione.
 
 # say: Press <b>Finish</b>. The rules courses come next if you are new to the game; otherwise, start a battle.
 38578f3e: Premi <b>Fine</b>. Poi vengono i corsi sulle regole se il gioco è nuovo per te; altrimenti inizia una battaglia.

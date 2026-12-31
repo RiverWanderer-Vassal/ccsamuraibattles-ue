@@ -1,0 +1,37 @@
+# Lesson rules-10 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: 指揮官の損害
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: ルールブック：指揮官損害判定、ヘクスに単独でいる指揮官との戦闘、指揮官の退却、指揮官の切腹
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: <b>中央の2ユニット</b>を出し、<b>移動終了</b>を押してください。
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: 前方には、指揮官のいる侍のユニットと、単独の騎馬の指揮官がいます。
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: 赤軍の<b>侍槍隊</b>を攻撃してください。そのユニットがブロックを失って生き残ると、指揮官は<b>指揮官損害判定</b>を受けます。白兵戦ではダイス1個で、刀が出ると指揮官は討たれます。射撃の後はダイス2個で、刀2つが必要です。
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: 除去された指揮官は、ユニットと同じく相手側に勝利バナーを1つ与えます。ユニットが除去された場合、残された指揮官はダイス1個で刀の判定をし、その後退却しなければなりません。
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: 単独の指揮官は戦えません。<b>足軽槍隊</b>で単独の<b>騎馬の指揮官</b>を攻撃してください。刀が1つでも出れば指揮官は除去されます。旗は数えません。生き残った単独の指揮官はどのみち1、2、3ヘクス退却しなければならず、その側は名誉と運を3つ失います。
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: 退却できない指揮官、または自軍のベースラインにいる指揮官は<b>切腹</b>しなければなりません。プレイヤーは退却の代わりに切腹を選ぶこともできます。勝利バナーは与えませんが、その側は名誉と運を5つ得て、命令カードを1枚無作為に失い、相手側は龍カードを1枚引きます。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: <b>左翼の2ユニット</b>を出し、単独でいる赤軍の<b>徒歩の指揮官</b>を撃ってください。弓兵はユニットには刀で命中しませんが、単独の指揮官には刀で命中します。除去するか追い払ってください。
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: よくできました。日本の多くの戦いは、指揮官を狙うことで勝敗が決まりました。

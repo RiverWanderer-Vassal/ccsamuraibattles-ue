@@ -4,40 +4,40 @@
 7c95a4ec: 射撃戦
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: ルールブック：戦闘、射撃
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: 弓や鉄砲を持つユニットは、2ヘクス以上離れた敵ユニットと戦えます。これが<b>射撃</b>です。<b>中央の2ユニット</b>を出してください。
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: 中央の2ユニットが命令を受けました。
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: 移動した足軽鉄砲隊は戦えず、弓兵は移動するとダイスが減ります。動かずにいましょう。何も動かさずに<b>移動終了</b>を押してください。
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: では戦闘です。命令を受けた各ユニットは、好きな順に一つずつ、1回戦います。
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: あなたの<b>侍弓隊</b>をクリックし、次に強調表示された<b>足軽槍隊</b>をクリックしてください。目標は射程内（自分のヘクスではなく目標のヘクスを数えます）で、視線が通っていなければなりません。間にいるユニット、指揮官、一部の地形は視線を遮ります。自分のユニットにポインターを重ねると射程とダイスがわかります。
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: ダイスは目標と同じ記号1つごとに命中します。この足軽槍隊には青の三角が命中します。弓兵の場合、刀は命中になりませんが、名誉と運が出るたびにトークンを1つ得ます。旗が出ると目標は退却することがあります。射撃を受けたユニットは反撃できません。
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: 次は<b>足軽鉄砲隊</b>で、強調表示されたどれかの目標を撃ってください。鉄砲隊は刀が出ても命中しますが、名誉と運は得られません。
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: 命中1つごとにブロックを1つ取り除きます。最後のブロックがなくなると敵ユニットは除去され、あなたは勝利バナーを1つ得ます。
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: 敵に隣接しているユニットは射撃できません。戦うなら、その敵と白兵戦をしなければなりません。<b>戦闘終了</b>を押してからターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: <b>左翼の2ユニット</b>を出し、2つのユニットで赤軍の<b>足軽弓隊</b>を撃ってください。緑の円が命中します。少なくとも1つ命中させてください。
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: よくできました。射撃は、刀が届く前に敵をすり減らします。

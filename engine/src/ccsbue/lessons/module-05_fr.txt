@@ -7,7 +7,7 @@
 f7505ee2: Utiliser le module
 
 # say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
-406d68f3:
+406d68f3: Tout ce que vous pourriez consulter autour de la table est dans le module. Le menu <b>Aide</b>, en haut de l'écran (sur Mac, dans la barre des menus), contient les <b>Règles</b> : le livret de règles de GMT et les règles du jeu en solo.
 
 # say: Open <b>Help › Rules</b> and choose any rule book.
 336298ee: Ouvrez <b>Aide › Règles</b> et choisissez un livret de règles.
@@ -19,13 +19,13 @@ f7505ee2: Utiliser le module
 e4430590: Les livrets de règles s'ouvrent dans votre navigateur web, à côté de la partie : vous pouvez continuer à jouer en lisant.
 
 # say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
-20e8cc1f:
+20e8cc1f: Les <b>Aides de jeu</b> (également dans le menu Aide) sont les feuilles de référence : la carte de référence de GMT et le tableau des terrains. Chacune s'ouvre en feuille entière : la molette zoome, un glisser la déplace. Ouvrez-les.
 
 # todo: In the menu bar, choose <b>Help › Player Aids</b>.
 717023af: Dans la barre des menus, choisissez <b>Aide › Aides de jeu</b>.
 
 # done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
-bbfb8b45: Dans une partie, les bulles du champ de bataille donnent les mêmes informations pour l'unité ou l'hexagone sous le pointeur.
+bbfb8b45: Dans une partie, les bulles du champ de bataille donnent les mêmes informations pour l'unité ou l'hex sous le pointeur.
 
 # say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
 fa3efe0c: Dans une partie, le bouton <b>Présentation du scénario</b> reprend la présentation de la bataille (objectifs, règles spéciales, unités et terrain du champ de bataille), et <b>Aides de jeu</b> à côté ouvre aussi les aides.

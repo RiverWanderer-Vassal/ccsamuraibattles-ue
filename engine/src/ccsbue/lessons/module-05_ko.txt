@@ -7,7 +7,7 @@
 f7505ee2: 모듈 사용법
 
 # say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
-406d68f3:
+406d68f3: 테이블에서 찾아볼 만한 것은 모두 모듈 안에 있습니다. 화면 위쪽(Mac에서는 메뉴 막대)의 <b>도움말</b> 메뉴에 <b>규칙</b>이 있습니다. GMT의 규칙서와 솔로 플레이 규칙입니다.
 
 # say: Open <b>Help › Rules</b> and choose any rule book.
 336298ee: <b>도움말 › 규칙</b>을 열고 아무 규칙서나 고르십시오.
@@ -19,7 +19,7 @@ f7505ee2: 모듈 사용법
 e4430590: 규칙서는 게임 옆의 웹 브라우저에서 열리므로, 읽으면서 계속 플레이할 수 있습니다.
 
 # say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
-20e8cc1f:
+20e8cc1f: <b>플레이어 보조 자료</b>(역시 도움말 메뉴에 있음)는 참고 시트입니다. GMT의 참고 카드와 지형표입니다. 각각 시트 전체로 열리며, 휠로 확대하고 끌어서 옮깁니다. 열어 보십시오.
 
 # todo: In the menu bar, choose <b>Help › Player Aids</b>.
 717023af: 메뉴 막대에서 <b>도움말 › 플레이어 보조 자료</b>를 고르십시오.

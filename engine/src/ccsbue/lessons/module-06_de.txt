@@ -7,25 +7,25 @@ e5c370d4: Speichern, Protokolle und Berichte
 f7505ee2: Das Modul benutzen
 
 # say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
-771081a1:
+771081a1: Du musst nie von Hand speichern. Jede Partie wird <b>laufend protokolliert</b>, in deinem Ordner Dokumente unter <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, ein Ordner für jede Schlacht und Partie: das Protokoll, der Chat, der Schlachtbericht und Bilder.
 
 # say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
 167d12e3: Wenn eine Schlacht endet, speichert <b>Speichern und beenden…</b> die Partie, ein Bild des Schlachtfelds und einen Schlachtbericht neben dem Protokoll und schließt sie dann.
 
 # say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
-2426c63b:
+2426c63b: <b>Öffnen</b> öffnet jede gespeicherte Partie und jedes Protokoll. Ein Protokoll lässt sich Schritt für Schritt abspielen, um zu sehen, wie eine Schlacht verlief. Partien aus dem klassischen Samurai-Battles-Modul holst du mit <b>Werkzeuge › Partie aus dem klassischen Modul importieren…</b> herein.
 
 # say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
-71bf984a:
+71bf984a: <b>Spielbericht</b> macht aus einer beendeten Partie einen Schlachtbericht: das Ergebnis, die Geschichte der Schlacht und Bilder, oder ein Video. Öffne ihn jetzt.
 
 # todo: Click <b>Report a game</b>, lit in the window.
-d6b0c4d8:
+d6b0c4d8: Klicke auf <b>Spielbericht</b>, im Fenster hervorgehoben.
 
 # done: Choose a finished game to report, or close it for now.
 1fb654f8: Wähle eine beendete Partie für den Bericht, oder schließ ihn vorerst.
 
 # say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
-20625e0f:
+20625e0f: Öffne <b>Spielbericht</b> noch einmal und drücke dann <b>Abschließen</b>.
 
 # success: Your games are kept, and easy to share.
 46f2b2f8: Deine Partien werden aufbewahrt und lassen sich leicht teilen.

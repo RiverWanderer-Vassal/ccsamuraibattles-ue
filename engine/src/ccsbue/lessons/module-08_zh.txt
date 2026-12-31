@@ -13,7 +13,7 @@ f7505ee2: 使用本模块
 b7d10458: 打开<b>帮助 › 询问 AI</b>，选择其中一个笔记本（如果没有 Google 账户，就选帮助 › 规则）。
 
 # say: Something looks wrong in a game? Press the speech bubble among the map buttons (or F8) and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
-0009fa19:
+0009fa19: 对局中有什么看起来不对？按地图按钮中的对话气泡（或 F8），说说刚才那个行动哪里不对。它会立即被报告，编号会回到聊天中。
 
 # say: <b>Help › Report an issue…</b> works at any time: say what happened, and tick what goes with it.
 c01f8dd9: <b>帮助 › 报告问题…</b>随时可用：说明发生了什么，并勾选要一并发送的内容。
@@ -22,7 +22,7 @@ c01f8dd9: <b>帮助 › 报告问题…</b>随时可用：说明发生了什么�
 32489349: 本窗口和剧本浏览器中的<b>反馈…</b>按钮，可以告诉我们你正在看的内容中哪里不清楚、有错或缺失。关闭对局时，请按<b>发送</b>把测试报告发给我们。
 
 # say: One last thing. Players of the classic <b>Samurai Battles module</b> can keep the look they know: the <b>Quick setup</b> offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
-679cb201:
+679cb201: 最后一件事。经典 <b>Samurai Battles 模块</b>的玩家可以保留熟悉的外观：<b>快速设置</b>提供经典的 Vassal 外观，带有工具栏和窗口，规则照样检查。不过请先用新界面玩几局：我们最想听的就是这方面的意见。
 
 # say: Press <b>Finish</b>. The rules courses come next if you are new to the game; otherwise, start a battle.
 38578f3e: 按<b>完成</b>。如果你初次接触这款游戏，接下来是规则课程；否则就开始一场战斗吧。

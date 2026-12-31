@@ -4,28 +4,28 @@
 e71f1539: 승리
 
 # rules: Rule book: End Game & Victory; Enemy Command Tent
-84ccd628:
+84ccd628: 규칙서: 게임 종료와 승리, 적 지휘 막사
 
 # say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
-3ee5f670:
+3ee5f670: 시나리오가 요구하는 수의 승리 깃발(여기서는 4)을 얻으면 이깁니다. 적 부대나 지휘관을 제거하면 1개를 얻습니다. 홍군의 <b>지휘 막사</b>(강조 표시)는 3개의 가치가 있으며, 지키는 부대가 없습니다.
 
 # done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
-2684241d:
+2684241d: 게임은 어느 한쪽이 필요한 깃발에 이르는 순간 끝납니다. 턴 도중이라도, 응전 중이라도 그렇습니다.
 
 # say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
-6780eb0e:
+6780eb0e: <b>중앙 2개 부대</b>를 내고 <b>사무라이 기마 창병</b>을 지휘 막사로 옮기십시오. 그곳에 들어간 부대는 멈춰야 합니다.
 
 # done: A unit that holds the enemy command tent at the start of its own turn takes it.
-121be08b:
+121be08b: 자기 턴이 시작될 때 적 지휘 막사를 차지하고 있는 부대는 그것을 점령합니다.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
-7e6ed520:
+7e6ed520: <b>이동 종료</b>를 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오. 기병은 홍군의 턴 동안 막사를 지켜야 합니다.
 
 # done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
-e23141bd:
+e23141bd: 막사를 점령했습니다. 승리 깃발 3개이며, 홍군은 명령 카드 한 장을 무작위로 잃었습니다. 깃발 하나가 남았습니다.
 
 # say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
-221a7d3d:
+221a7d3d: 하나 더. 손패에 명령 카드가 1장뿐인 채로 턴을 시작하는 플레이어는 항복해야 합니다. 이제 전투를 끝내십시오. <b>좌익 2개 부대</b>를 내고 마지막 블록만 남은 홍군의 <b>아시가루 창병</b>을 제거하십시오.
 
 # success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.
-5e902c5d:
+5e902c5d: 승리입니다! 이제 Samurai Battles의 규칙을 알게 되었습니다. 마지막이자 가장 전설적인 부분은 용 카드 레슨에서 다룹니다.

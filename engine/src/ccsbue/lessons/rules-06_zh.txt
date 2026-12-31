@@ -1,0 +1,37 @@
+# Lesson rules-06 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: 近战
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: 规则书：近战；反击
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: 与敌方部队相邻的部队与其进行<b>近战</b>。打出<b>中央两支部队</b>，按<b>结束移动</b>：两支部队都已与敌人相邻。
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: 把指针停在部队上可以看到它的近战骰数：武士枪队掷4颗，足轻枪队掷3颗。
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: 点击你的<b>武士枪队</b>，再点击他们前方高亮的<b>足轻枪队</b>。
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: 近战中，掷出目标自身符号的骰子命中，每把剑也都命中，按阶级有例外。每掷出一个荣誉与运势，你就获得一个标记。如果敌方部队幸存并留在原格，它会立即以同样方式<b>反击</b>。
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: 现在用你的<b>足轻枪队</b>攻击红军的<b>武士枪队</b>。红方部队无视蓝三角部队的1把剑、绿圆部队的2把剑：这是它们更高的阶级。
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: 同样，骑兵无视步兵的1把剑：这是它的体格。阶级和体格可以相加，只在近战中计算。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: 打出<b>左翼两支部队</b>，用你的<b>武士骑枪队</b>攻击红军的<b>足轻弓队</b>。武士骑兵对阶级较低的部队得不到荣誉与运势。至少命中1次。
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: 做得好。选择你的符号和阶级最占优势的战斗。

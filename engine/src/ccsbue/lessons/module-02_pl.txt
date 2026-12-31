@@ -19,10 +19,10 @@ a372297f: Na liście po lewej kliknij mały trójkąt obok grupy, a potem dowoln
 38fc8e45: Podgląd pokazuje pole bitwy, armie, potrzebne sztandary zwycięstwa i zasady specjalne bitwy.
 
 # say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
-22e275db:
+22e275db: Aby szybko znaleźć bitwę, wpisz część jej nazwy, kod, rok lub klan w polu <b>Szukaj</b>: spróbuj <i>Arita</i>.
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
-b280de80:
+b280de80: Kliknij pole <b>Szukaj</b> nad listą i wpisz <i>Arita</i>.
 
 # done: The list now shows only the battles that match.
 011746aa: Lista pokazuje teraz tylko pasujące bitwy.
@@ -64,7 +64,7 @@ a30c0cff: Przyciski przewodnika pod podglądem pokazują bitwę po kawałku: cel
 6866a214: Te same przewodniki są proponowane na początku gry.
 
 # say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
-f0a459d2:
+f0a459d2: W sekcji <b>Gracze</b> wybierz, jak chcesz grać: przeciw <b>Varrobotowi</b>, przeciwnikowi komputerowemu; przeciw innemu graczowi, przy tym komputerze lub online; <b>solo</b>, grając obiema armiami; albo jako widz. Potem wybierz swoją armię. Poniżej są <b>opcje</b> bitwy.
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
 2f36eebd: <b>Graj Ręcznie</b> wyłącza sprawdzanie zasad od pierwszego ruchu: sam przesuwasz figury i rzucasz kośćmi, jak przy stole. Zostaw to pole puste, aby moduł sprawdzał za ciebie każdą zasadę.
@@ -73,7 +73,7 @@ f0a459d2:
 2ab1a865: <b>Rozpocznij bitwę</b>, na samym dole, rozstawia bitwę. Nie musisz teraz żadnej zaczynać.
 
 # say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-9b898738:
+9b898738: Wpisz <i>Kori</i> w polu <b>Szukaj</b>, kliknij pasującą bitwę, obejrzyj jej przewodnik <b>Cele</b>, a potem naciśnij <b>Zakończ</b>.
 
 # success: You can find any battle and see what makes it special before you play it.
 ffd52987: Teraz potrafisz znaleźć każdą bitwę i zobaczyć, co ją wyróżnia, zanim w nią zagrasz.

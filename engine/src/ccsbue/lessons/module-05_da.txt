@@ -7,7 +7,7 @@
 f7505ee2: Brug af modulet
 
 # say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
-406d68f3:
+406d68f3: Alt, hvad du kunne slå op ved bordet, findes i modulet. Menuen <b>Hjælp</b> øverst på skærmen (på en Mac i menulinjen) rummer <b>Regler</b>: GMT's regelbog og reglerne for solospil.
 
 # say: Open <b>Help › Rules</b> and choose any rule book.
 336298ee: Åbn <b>Hjælp › Regler</b>, og vælg en regelbog.
@@ -19,7 +19,7 @@ f7505ee2: Brug af modulet
 e4430590: Regelbøger åbner i din webbrowser ved siden af spillet, så du kan spille videre, mens du læser.
 
 # say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
-20e8cc1f:
+20e8cc1f: <b>Spillerhjælp</b> (også i menuen Hjælp) er oversigtsarkene: GMT's oversigtskort og terræntabellen. Hvert åbner som et helt ark: hjulet zoomer, og et træk flytter det. Åbn dem.
 
 # todo: In the menu bar, choose <b>Help › Player Aids</b>.
 717023af: Vælg <b>Hjælp › Spillerhjælp</b> i menulinjen.

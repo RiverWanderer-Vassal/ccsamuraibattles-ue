@@ -1,0 +1,43 @@
+# Lesson rules-09 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: Vinde terræn
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: Regelbog: Særlige handlinger: Vinde terræn; Ekstra nærkamp
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Spil <b>To enheder centrum</b>, og tryk på <b>Afslut bevægelse</b>.
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: Dine Samurai-rytterspydbærere står over for en enlig enhed Ashigaru-infanteri, spydbærere.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: Angrib <b>Ashigaru-infanteri, spydbærere</b> med dine <b>Samurai-rytterspydbærere</b>.
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: En nærkamp, der eliminerer den fjendtlige enhed eller driver den ud af sit felt, er en succes.
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: Din enhed må nu <b>vinde terræn</b>: flytte ind i det felt, fjenden forlod. Klik på det fremhævede felt (eller tryk på <b>Ryk frem</b>).
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: At vinde terræn er aldrig tvunget, men en enhed, der bliver, giver afkald på sin ekstra nærkamp. En enhed, der slår tilbage, vinder aldrig terræn.
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: Kavaleri, og infanteri med en leder, der vinder terræn, må straks kæmpe igen: en <b>ekstra nærkamp</b> mod en vilkårlig fjendtlig enhed ved siden af. Angrib det fremhævede <b>Ashigaru-infanteri, bueskytter</b>.
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: Lykkes den ekstra nærkamp også, må enheden vinde terræn igen, men den må ikke kæmpe en tredje gang i denne tur.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: Spil <b>To enheder venstre fløj</b>. Angrib det røde <b>Ashigaru-infanteri, spydbærere</b> med dit <b>Samurai-infanteri, spydbærere</b> og deres leder, og vind terræn ind i deres felt.
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: Godt gået. En leder gør en vundet kamp til en chance for at slå til igen.

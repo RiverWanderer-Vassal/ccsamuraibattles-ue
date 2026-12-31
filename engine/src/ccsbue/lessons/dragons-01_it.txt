@@ -1,0 +1,37 @@
+# Lesson dragons-01 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: Giocare una carta Drago
+
+# rules: Rule book: Dragon Cards
+e573ecfc: Regolamento: Carte Drago
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: Le carte Drago sono il lato leggendario di Samurai Battles. Le tieni in una seconda mano, accanto alle carte Comando. Ognuna mostra il suo costo in Onore e Fortuna, quando può essere giocata e il suo effetto. Passa il puntatore su una carta per leggerla.
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: Devi pagare il costo con i tuoi segnalini quando giochi la carta. Alcune carte non costano nulla.
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: Gioca <b>Due unità al centro</b>. Poi ti viene chiesto se giocare insieme una carta Drago: gioca <b>Attacco ashigaru</b>.
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: Pagato. In questo turno la tua Fanteria ashigaru, lancieri tira 1 dado in più in corpo a corpo.
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: Premi <b>Termina il movimento</b>, poi attacca con entrambe le tue unità di <b>Fanteria ashigaru, lancieri</b>: ognuna tira 4 dadi invece di 3. Se puoi guadagnare terreno, premi <b>Resta</b>.
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: Ogni giocatore può giocare solo 1 carta Drago per turno, quindi in un turno ne entrano in gioco al massimo 2, una per parte. Se due si contraddicono, vince la seconda giocata.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: Premi <b>Termina il combattimento</b> se compare, poi chiudi il turno: <b>Fine turno (pesca)</b>. Avendo giocato una carta Drago, in questo turno non puoi scartarne una per un segnalino. Prendi una nuova carta Drago.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Il tuo turno è finito e l'esercito rosso ha giocato il suo turno.
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: Gioca <b>Due unità a sinistra</b> insieme a <b>Frecce incendiarie</b> e fai sparare entrambe le unità d'arco sulla <b>Fanteria ashigaru, arcieri</b> rossa con 1 dado in più ciascuna.
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: Ben fatto. Conserva le tue carte Drago per il momento in cui ribaltano una battaglia.

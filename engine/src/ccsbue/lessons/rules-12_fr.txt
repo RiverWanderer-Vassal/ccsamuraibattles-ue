@@ -4,40 +4,40 @@
 92d140bd: Terrain et ligne de vue
 
 # rules: Rule book: Battlefield Terrain; Line of Sight
-ebb33230:
+ebb33230: Livret de règles : Terrain du champ de bataille ; Ligne de vue
 
 # say: Terrain changes how units move and battle. Hover over a terrain tile to read its rules. A unit entering a forest must stop; a unit on a hill, or attacking one, rolls at most a set number of dice.
-2dfd3160:
+2dfd3160: Le terrain modifie la façon dont les unités se déplacent et combattent. Survolez une tuile de terrain pour lire ses règles. Une unité qui entre dans une forêt doit s'arrêter ; une unité sur une colline, ou qui en attaque une, lance au plus un nombre fixé de dés.
 
 # done: Terrain usually limits the dice to a maximum: it does not take dice away from a unit that rolls fewer anyway.
-486378aa:
+486378aa: Le terrain limite le plus souvent les dés à un maximum : il n'en retire pas à une unité qui en lance moins de toute façon.
 
 # say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
-54c581bc:
+54c581bc: Jouez <b>Deux unités au centre</b> et appuyez sur <b>Terminer le mouvement</b>.
 
 # done: Your Samurai Infantry Spearmen face an enemy on a hill.
-677857d8:
+677857d8: Votre Infanterie samouraï, lanciers fait face à un ennemi sur une colline.
 
 # say: Attack the <b>Ashigaru Infantry Spearmen</b> on the hill. Your Samurai Infantry Spearmen roll 4 dice in the open, but attacking up a hill they roll at most 2.
-e3a783cb:
+e3a783cb: Attaquez l'<b>Infanterie ashigaru, lanciers</b> sur la colline. Votre Infanterie samouraï, lanciers lance 4 dés à découvert, mais en attaquant en haut d'une colline, 2 au plus.
 
 # done: Uphill fighting is hard. Up there, the defenders battle back with at most 3 dice.
-60265cad:
+60265cad: Combattre en montée est difficile. Là-haut, les défenseurs ripostent avec 3 dés au plus.
 
 # say: Now click your <b>Samurai Infantry Bowmen</b>. Of the two Ashigaru Infantry Bowmen in range, only one is lit: the forest blocks the line of sight to the other. Fire at the lit one.
-30a7ed43:
+30a7ed43: Cliquez maintenant sur votre <b>Infanterie samouraï, archers</b>. Des deux unités d'Infanterie ashigaru, archers à portée, une seule est en évidence : la forêt bloque la ligne de vue vers l'autre. Tirez sur celle qui est en évidence.
 
 # done: Units, Leaders, forests, hills and buildings block line of sight; rivers, fields and fords do not. A line along the edge of a blocking hex is blocked only if there is a block on both sides.
-32cb1839:
+32cb1839: Les unités, les chefs, les forêts, les collines et les bâtiments bloquent la ligne de vue ; les rivières, les champs et les gués non. Une ligne qui longe le bord d'un hex bloquant n'est bloquée que s'il y a un obstacle des deux côtés.
 
 # say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-02a3855f:
+02a3855f: Appuyez sur <b>Terminer le combat</b> s'il est affiché, puis terminez le tour : <b>Fin du tour (piocher)</b>, et prenez 2 jetons Honneur &amp; Fortune.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Votre tour est terminé, et l'armée rouge a joué son tour.
 
 # say: Play <b>Order Two Units Left</b>. One Red unit stands in a forest, one in the open. Choose your targets well and score at least 1 hit on the <b>Ashigaru Infantry Spearmen</b> in the open.
-e6103dfa:
+e6103dfa: Jouez <b>Deux unités à gauche</b>. Une unité rouge est dans une forêt, une autre à découvert. Choisissez bien vos cibles et obtenez au moins 1 touche sur l'<b>Infanterie ashigaru, lanciers</b> à découvert.
 
 # success: Well done. Strike where the ground favours you, and make the enemy come to you through the woods.
-fdb425e3:
+fdb425e3: Bien joué. Frappez là où le terrain vous favorise, et obligez l'ennemi à venir à vous à travers les bois.

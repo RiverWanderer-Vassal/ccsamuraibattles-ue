@@ -1,0 +1,37 @@
+# Lesson rules-14 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Zwerm van lichtingen
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Regelboek: Ongeregelde lichtingsinfanterie; Zwerm van lichtingen
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>Ongeregelde lichtingsinfanterie</b> zijn boeren die in dienst zijn geperst: een groene cirkel, 2 dobbelstenen in handgemeen en geen afstandswapens. Drie van zulke eenheden staan naast dezelfde rode eenheid <b>Ashigaru-infanterie, speerdragers</b>. Speel <b>Drie eenheden centrum</b> en druk op <b>Beweging beëindigen</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: Op zichzelf zou elk van deze eenheden maar 2 dobbelstenen gooien, en de Ashigaru-infanterie, speerdragers zou om de beurt tegen elk van hen terugvechten.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Klik op de opgelichte eenheid <b>Ongeregelde lichtingsinfanterie</b> en dan op de opgelichte <b>Ashigaru-infanterie, speerdragers</b>.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Als twee of meer eenheden Ongeregelde lichtingsinfanterie met een bevel naast dezelfde vijandelijke eenheid staan en die in handgemeen aanvallen, mogen ze <b>zwermen</b>: samen één aanval doen.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Druk op <b>Zwermen</b>: alle drie lichtingseenheden gooien hun dobbelstenen samen, 6 dobbelstenen in één handgemeen.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Als de vijandelijke eenheid overleeft en blijft staan, vecht ze terug tegen maar <b>één</b> van de zwermende eenheden, naar eigen keuze. Alle drie lichtingseenheden hebben deze beurt nu gevochten.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: Nog twee dingen over lichtingseenheden: een vijand die ze aanvalt, krijgt geen Eer &amp; Fortuin uit de dobbelstenen, en elke vlag die tegen ze gegooid wordt, laat ze 2 hexen terugtrekken, niet 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Speel <b>Twee eenheden links</b> en laat je twee lichtingseenheden links zwermen tegen de rode <b>Ashigaru-infanterie, boogschutters</b>. Scoor minstens 1 treffer.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Goed gedaan. Lichtingseenheden zijn alleen zwak, maar een zwerm slaat hard toe en krijgt maar één keer terugvechten te verduren.

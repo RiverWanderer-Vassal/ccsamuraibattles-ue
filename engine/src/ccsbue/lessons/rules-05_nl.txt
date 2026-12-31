@@ -4,40 +4,40 @@
 7c95a4ec: Afstandsgevecht
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: Regelboek: Gevecht; Afstandsgevecht (vuur)
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: Eenheden met bogen of haakbussen mogen een vijandelijke eenheid op 2 of meer hexen afstand aanvallen: dat is het <b>afstandsgevecht</b>. Speel <b>Twee eenheden centrum</b>.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: Je twee eenheden in het centrum hebben een bevel.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: Ashigaru-infanterie, haakbusschutters die beweegt, mag niet vechten, en boogschutters gooien minder dobbelstenen na het bewegen. Blijf staan: druk op <b>Beweging beëindigen</b> zonder te bewegen.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: Nu de gevechten. Elke eenheid met een bevel vecht één keer, een voor een, in de volgorde die je wilt.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: Klik op je <b>Samoerai-infanterie, boogschutters</b> en dan op de opgelichte <b>Ashigaru-infanterie, speerdragers</b>. Het doel moet binnen bereik zijn (tel zijn hex mee, niet de jouwe) en in zichtlijn: eenheden, aanvoerders en sommig terrein ertussen blokkeren die. Beweeg over je eenheid om haar bereik en dobbelstenen te zien.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: Een dobbelsteen scoort een treffer voor elk symbool dat gelijk is aan dat van het doel: een blauwe driehoek raakt deze Ashigaru-infanterie, speerdragers. Voor boogschutters is een zwaard geen treffer, maar elke gegooide Eer &amp; Fortuin levert je een fiche op. Een vlag kan het doel laten terugtrekken. Een eenheid die beschoten wordt, mag niet terugvechten.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: Laat nu je <b>Ashigaru-infanterie, haakbusschutters</b> vuren op een opgelicht doel naar keuze. Haakbusschutters raken ook met elk gegooid zwaard, maar krijgen geen Eer &amp; Fortuin.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: Elke treffer haalt een blok weg. Als het laatste blok verdwijnt, is de vijandelijke eenheid uitgeschakeld en krijg je een overwinningsbanier.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: Een eenheid naast een vijand mag helemaal niet vuren: als ze vecht, moet ze die vijand in handgemeen bevechten. Druk op <b>Gevecht beëindigen</b> en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: Speel <b>Twee eenheden links</b> en laat beide eenheden vuren op de rode <b>Ashigaru-infanterie, boogschutters</b>. Een groene cirkel raakt hen. Scoor minstens 1 treffer.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: Goed gedaan. Vuur op afstand slijt de vijand af voordat je zwaarden hem bereiken.

@@ -7,13 +7,13 @@
 f7505ee2: Korzystanie z modułu
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: To jest okno gry z małym polem bitwy do ćwiczeń. Dowodzisz armią <b>niebieską</b> na dole; armia czerwona jest na górze. Pole bitwy to duży obszar pośrodku.
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: Wiersz nad polem bitwy zawsze mówi, co zrobić dalej.
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: Twoje <b>karty rozkazu</b> są na ręce, z boku okna (albo na dole, jak wybierzesz w opcjach wyświetlania); twoje żetony Honor i Fortuna oraz karty Smoka są liczone obok. Najedź na dowolną jednostkę na polu bitwy: jej okienko pokazuje, jak się porusza i walczy.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: Umieść wskaźnik na dowolnym bloku na polu bitwy i przytrzymaj go chwilę nieruchomo.
@@ -49,7 +49,7 @@ e510b351: Oko to narzędzie <b>linii widzenia</b>: kliknij je, a potem przeciąg
 f6c3a933: Kliknij oko jeszcze raz, by je schować.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>Więcej…</b> zawiera resztę: opcje wyświetlania (bloki lub etykiety, pole bitwy 3D, okienka, animacje i dźwięki), opcje gry, pole bitwy w osobnym oknie i nie tylko. Otwórz je i rozejrzyj się.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: Kliknij <b>Więcej…</b> pod dziennikiem bitwy po prawej.
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: Wybór wyświetlania dokonany tam dotyczy tej gry; wartości domyślne dla nowych gier to własne ustawienia tego modułu, w {settings}.
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: Zakrzywione strzałki pod dziennikiem bitwy: lewa cofa twoją ostatnią akcję (Ctrl/Cmd + Z robi to samo, podobnie <b>◀ Wstecz</b> w prawym górnym rogu); prawa ją przywraca. Akcji, która pokazała coś nowego, na przykład rzut kośćmi lub dobraną kartę, nie da się cofnąć.
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: <b>Notatki do bitwy</b> i <b>Pomoce gracza</b> są również pod dziennikiem bitwy; w grze także <b>Przewodnik po scenariuszu</b>.

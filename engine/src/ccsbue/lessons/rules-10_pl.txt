@@ -1,0 +1,37 @@
+# Lesson rules-10 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: Straty dowódców
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: Podręcznik zasad: Test strat dowódcy; Walka z samotnym dowódcą w heksie; Odwrót dowódców; Seppuku dowódcy
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Zagraj <b>Dwie jednostki w centrum</b> i naciśnij <b>Zakończ ruch</b>.
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: Przed tobą: jednostka samurajów z dowódcą i samotny dowódca konny.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: Zaatakuj czerwoną <b>Piechotę samurajów, włóczników</b>. Jeśli ich jednostka straci blok i przetrwa, ich dowódca musi przejść <b>test strat dowódcy</b>: 1 kość w walce wręcz, a miecz go zabija. Po ostrzale to 2 kości i 2 miecze.
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: Wyeliminowany dowódca daje drugiej stronie Sztandar Zwycięstwa, tak samo jak jednostka. Jeśli jednostka zostanie wyeliminowana, pozostały sam dowódca rzuca 1 kością przeciw mieczowi, a potem musi się cofnąć.
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: Samotny dowódca nie może walczyć. Zaatakuj samotnego <b>dowódcę konnego</b> swoją <b>Piechotą ashigaru, włócznikami</b>: każdy wyrzucony miecz go eliminuje. Flagi się nie liczą; samotny dowódca, który przetrwa, i tak musi się cofnąć o 1, 2 lub 3 heksy, a jego strona traci 3 Honoru i Fortuny.
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: Dowódca, który nie może się cofnąć lub stoi na własnej linii bazowej, musi popełnić <b>seppuku</b>; gracz może też wybrać je zamiast odwrotu. Nie daje to Sztandaru Zwycięstwa, ale jego strona zyskuje 5 Honoru i Fortuny i traci losową kartę rozkazu, a druga strona dobiera kartę Smoka.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: Zagraj <b>Dwie jednostki na lewym skrzydle</b> i ostrzelaj samotnego czerwonego <b>dowódcę pieszego</b>. Łucznicy trafiają samotnego dowódcę mieczem, choć jednostki mieczem nigdy nie trafiają. Wyeliminuj go albo przepędź.
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: Dobra robota. Polowanie na dowódców rozstrzygnęło wiele bitew w Japonii.

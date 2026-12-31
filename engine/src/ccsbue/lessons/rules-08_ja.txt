@@ -1,0 +1,43 @@
+# Lesson rules-08 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: 退却と名誉
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: ルールブック：退却、士気の支え、退却と名誉の損失、名誉欠如
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: <b>中央の2ユニット</b>を出し、<b>移動終了</b>を押してください。
+
+# done: Now watch the flags.
+3533ce6e: では旗に注目してください。
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: <b>侍槍隊</b>で<b>足軽槍隊</b>を攻撃してください。無視できない旗1つごとに、ユニットは自軍側へ1ヘクス退却します（雑兵は2ヘクス）。横へは退却せず、ほかのユニットのいるヘクスに入ることも通り抜けることもありません。
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: 退却しました。退却するたびに名誉と運を失います。緑の円か青の三角のユニットは1ヘクスにつき1つ、赤の四角は2つ、指揮官がいれば1ヘクスにつきさらに1つです。雑兵は合計2つ失います。退却できないユニットは、代わりに動けないヘクス1つにつきブロックを1つ失います。
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: あなたのユニットは空いたヘクスへ<b>前進</b>できます。その意味は次のレッスンでわかります。今は<b>とどまる</b>を押してください。
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: 退却させれば、敵の反撃も防げます。
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: あなたの<b>足軽槍隊</b>で赤軍の<b>侍槍隊</b>を攻撃してください。なかなか動かせません。赤の四角のユニットは旗を1つ無視でき、隣に味方ユニットが2つ（強調表示）いるユニットは支援を受けていて、さらに旗を1つ無視できます。
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: ユニットが無視できる旗は、ヘクスに指揮官がいれば1つ、支援を受けていれば1つ、赤の四角なら1つ、龍カードでいくつかですが、1回の判定で2つを超えることはありません。ユニットは隣り合わせにしておきましょう。
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: 持っている以上の名誉と運を失わなければならない側は、持っている分をすべて失い、<b>名誉欠如</b>の判定をします。ダイス4個に、払えなかったトークン1つにつき1個を足して振ります。出た記号1つごとに、その記号を持ついちばん近いユニットがブロックを1つ失います。<b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: <b>左翼の2ユニット</b>を出し、赤軍の<b>足軽弓隊</b>を押し返してください。支援のない単独のユニットです。
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: よくできました。孤立したユニットは押し返しやすく、1ヘクスごとにその軍の名誉が削られます。

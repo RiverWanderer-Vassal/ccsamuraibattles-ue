@@ -4,52 +4,52 @@
 ed5cebd3: 命令カードと命令
 
 # rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
-2a09cc55:
+2a09cc55: ルールブック：ゲームターン、フェイズ1 命令カードを出す、フェイズ2 ユニットと指揮官に命令する
 
 # say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
-06e7eca0:
+06e7eca0: どのターンも同じ流れです。<b>命令カード</b>を1枚出し、それが許すユニットに命令し、移動させ、戦わせ、新しいカードを引いてターンを終えます。
 
 # say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
-d87402d3:
+d87402d3: 手札は戦場の横にあります。その枚数が<b>指揮力</b>で、ここでは5枚です。
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
-fc4cd3c0:
+fc4cd3c0: <b>中央の2ユニット</b>を出してください。手札でクリックします。中央のセクション（強調表示）のユニットか指揮官2つに命令できます。
 
 # done: The card is played.
 5978decc: カードが出されました。
 
 # say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
-fb5fa3df:
+fb5fa3df: あなたの<b>侍槍隊</b>をクリックし、次に隣の<b>足軽槍隊</b>をクリックして命令してください。指揮官は侍に付属しているので、一緒に動き、自分の命令はいりません。
 
 # done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
-882c12af:
+882c12af: 2ユニットに命令しました。このターンに移動と戦闘ができるのは命令を受けたユニットだけで、どのユニットも命令は1回までです。
 
 # say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
-f3e10c6c:
+f3e10c6c: 点線が通っているヘクスは両方のセクションに属します。あなたの<b>足軽弓隊</b>は、中央のカードでも左翼のカードでも命令を受けられました。
 
 # say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
-53bbe8d0:
+53bbe8d0: セクションカードの兜は、ユニットといる指揮官が自分だけの命令を受けてユニットを離れられることを表します。兜のないカードでは分けられません。
 
 # say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
-51281142:
+51281142: このレッスンは命令だけを扱います。<b>移動終了</b>を押し、何も動かさずに移動を終えてください。届く範囲に敵がいないので、戦闘はありません。
 
 # done: Movement is over.
 50e5aa13: 移動が終わりました。
 
 # say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
-8290296b:
+8290296b: ターンは<b>ターン終了（引く）</b>で終わります。押すまでは、戻るでうっかりミスを取り消せます。いま押して、新しい命令カードを引いてください。
 
 # done: You drew a new card.
-0bd29015:
+0bd29015: 新しいカードを引きました。
 
 # say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
-edd7f7e1:
+edd7f7e1: 次に選びます。<b>龍カードを引く</b>か、<b>名誉と運2</b>トークンを取るかです。今回はトークンを取ってください。
 
 # done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
-7318383e:
+7318383e: トークンを2つ得て、赤軍がターンを行いました。またあなたの番です。
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
-6c181efe: <b>左翼の3ユニット</b>を出し、左の戦区のユニット3つに命令してください。
+6c181efe: <b>左翼の3ユニット</b>を出し、左のセクションのユニット3つに命令してください。
 
 # success: Well done: 3 units ordered on the left.
 10042d2f: よくできました。左翼のユニット3つに命令しました。

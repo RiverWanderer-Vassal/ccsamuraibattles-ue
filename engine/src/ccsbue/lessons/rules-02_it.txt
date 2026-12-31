@@ -4,49 +4,49 @@
 ed5cebd3: Carte Comando e ordini
 
 # rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
-2a09cc55:
+2a09cc55: Regolamento: Turno di gioco, Fase 1 Giocare una carta Comando, Fase 2 Attivare unità e Generali
 
 # say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
-06e7eca0:
+06e7eca0: Ogni turno va allo stesso modo: giochi una <b>carta Comando</b>, attivi le unità che consente, le muovi, combatti con loro e chiudi il turno pescando una nuova carta.
 
 # say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
-d87402d3:
+d87402d3: La tua mano è accanto al campo di battaglia. La sua dimensione è il tuo <b>comando</b>: qui 5 carte.
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
-fc4cd3c0:
+fc4cd3c0: Gioca <b>Due unità al centro</b>: fai clic su di essa nella tua mano. Può attivare 2 unità o Generali nel tuo settore centrale (evidenziato).
 
 # done: The card is played.
 5978decc: La carta è giocata.
 
 # say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
-fb5fa3df:
+fb5fa3df: Fai clic sulla tua <b>Fanteria samurai, lancieri</b>, poi sulla <b>Fanteria ashigaru, lancieri</b> accanto, per attivarle. Il Generale è aggregato ai samurai, quindi va con loro e non ha bisogno di un ordine suo.
 
 # done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
-882c12af:
+882c12af: Due unità attivate. Solo le unità attivate possono muovere e combattere in questo turno, e ogni unità riceve al massimo un ordine.
 
 # say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
-f3e10c6c:
+f3e10c6c: Un esagono attraversato dalla linea tratteggiata appartiene a entrambi i settori: la tua <b>Fanteria ashigaru, arcieri</b> avrebbe potuto essere attivata da una carta del centro o del fianco sinistro.
 
 # say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
-53bbe8d0:
+53bbe8d0: L'elmo su una carta di settore significa che un Generale con un'unità può ricevere un ordine suo, per lasciare l'unità; una carta senza elmo non può separarli.
 
 # say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
-51281142:
+51281142: Questa lezione riguarda solo gli ordini: premi <b>Termina il movimento</b> per finire il movimento senza muovere. Senza nemici a portata, non c'è combattimento.
 
 # done: Movement is over.
 50e5aa13: Il movimento è finito.
 
 # say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
-8290296b:
+8290296b: Il tuo turno finisce con <b>Fine turno (pesca)</b>: finché non lo premi, Indietro può ancora annullare uno sbaglio. Premilo ora per pescare una nuova carta Comando.
 
 # done: You drew a new card.
-0bd29015:
+0bd29015: Hai pescato una nuova carta.
 
 # say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
-edd7f7e1:
+edd7f7e1: Poi scegli: <b>Pesca una carta Drago</b> oppure <b>prendi 2 segnalini Onore e Fortuna</b>. Questa volta prendi i segnalini.
 
 # done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
-7318383e:
+7318383e: Hai guadagnato 2 segnalini e l'esercito rosso ha giocato il suo turno. Tocca di nuovo a te.
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
 6c181efe: Gioca <b>Tre unità a sinistra</b> e ordina 3 unità nel tuo settore sinistro.

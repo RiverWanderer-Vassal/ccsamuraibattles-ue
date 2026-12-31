@@ -1,0 +1,37 @@
+# Lesson rules-10 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: Bajas de Líderes
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: Reglamento: Tirada de bajas de Líder; Combate contra un Líder solo en un hexágono; Retirada de Líderes; Seppuku del Líder
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Juega <b>Dos unidades en el centro</b> y pulsa <b>Terminar movimiento</b>.
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: Delante de ti: una unidad samurái con su Líder y un Líder montado solo.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: Ataca a la <b>Infantería samurái, lanceros</b> roja. Si su unidad pierde un bloque y sobrevive, su Líder debe superar una <b>tirada de bajas de Líder</b>: 1 dado en cuerpo a cuerpo, y una espada lo mata. Tras el fuego a distancia son 2 dados y 2 espadas.
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: Un Líder eliminado da al otro bando un estandarte de victoria, igual que una unidad. Si la unidad es eliminada, el Líder que queda solo tira 1 dado contra una espada y luego debe retirarse.
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: Un Líder solo no puede combatir. Ataca al <b>Líder montado</b> solitario con tu <b>Infantería ashigaru, lanceros</b>: cualquier espada que salga lo elimina. Las banderas no cuentan; un Líder solo que sobrevive debe retirarse igualmente 1, 2 o 3 hexágonos, y su bando pierde 3 de Honor y Fortuna.
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: Un Líder que no puede retirarse, o que está en su propia línea de base, debe cometer <b>seppuku</b>; un jugador también puede elegirlo en lugar de retirarse. No da estandarte de victoria, pero su bando gana 5 de Honor y Fortuna y pierde una carta de mando al azar, y el otro bando roba una carta Dragón.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Pulsa <b>Terminar combate</b> si aparece y luego termina el turno: <b>Terminar turno (robar)</b>, y toma 2 fichas de Honor y Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Tu turno ha terminado y el ejército rojo ha jugado su turno.
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: Juega <b>Dos unidades en el flanco izquierdo</b> y dispara al <b>Líder a pie</b> rojo solitario. Los arqueros impactan a un Líder solo con una espada, aunque nunca impactan así a una unidad. Elimínalo o expúlsalo.
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: Bien hecho. Cazar Líderes fue la manera de ganar muchas batallas en Japón.

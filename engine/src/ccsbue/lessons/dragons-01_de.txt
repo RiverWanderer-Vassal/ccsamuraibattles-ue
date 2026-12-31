@@ -1,0 +1,37 @@
+# Lesson dragons-01 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: Eine Drachenkarte spielen
+
+# rules: Rule book: Dragon Cards
+e573ecfc: Regelbuch: Drachenkarten
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: Drachenkarten sind die sagenhafte Seite von Samurai Battles. Du hältst sie auf einer zweiten Hand, neben deinen Befehlskarten. Jede zeigt ihre Kosten in Ehre &amp; Glück, wann sie gespielt werden darf, und ihre Wirkung. Fahre über eine Karte, um sie zu lesen.
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: Du musst die Kosten aus deinen eigenen Markern bezahlen, wenn du die Karte spielst. Ein paar Karten kosten nichts.
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: Spiele <b>Zwei Einheiten im Zentrum</b>. Dann wirst du gefragt, ob du dazu eine Drachenkarte spielen willst: spiele <b>Ashigaru-Angriff</b>.
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: Bezahlt. In diesem Zug wirft deine Ashigaru-Infanterie, Speerträger im Nahkampf 1 Würfel mehr.
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: Drücke <b>Bewegung beenden</b> und greife dann mit deinen beiden Einheiten <b>Ashigaru-Infanterie, Speerträger</b> an: jede wirft 4 Würfel statt 3. Wenn du Boden gewinnen darfst, drücke <b>Stehen bleiben</b>.
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: Jeder Spieler darf in einem Zug nur 1 Drachenkarte spielen, also kommen in einem Zug höchstens 2 ins Spiel, eine von jeder Seite. Widersprechen sich zwei, gewinnt die zuletzt gespielte.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>. Da du eine Drachenkarte gespielt hast, darfst du in diesem Zug keine für einen Marker abwerfen. Nimm eine neue Drachenkarte.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: Spiele <b>Zwei Einheiten links</b> zusammen mit <b>Brandpfeile</b> und lass beide Bogeneinheiten mit je 1 Würfel mehr auf die rote <b>Ashigaru-Infanterie, Bogenschützen</b> schießen.
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: Gut gemacht. Heb deine Drachenkarten für den Moment auf, in dem sie eine Schlacht wenden.

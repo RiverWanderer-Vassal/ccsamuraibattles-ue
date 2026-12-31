@@ -1,0 +1,37 @@
+# Lesson rules-11 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Fin du tour
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Livret de règles : Phase 5 Fin du tour ; Honneur & Fortune
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Jouez <b>Deux unités au centre</b>. Cette leçon porte sur la fin du tour, ne déplacez donc rien : appuyez sur <b>Terminer le mouvement</b>, et sur <b>Terminer le combat</b> s'il est affiché. Si l'on vous demande une carte Dragon, appuyez sur <b>Pas de carte Dragon</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Vos unités ont fini. Maintenant le tour se termine.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Appuyez sur <b>Fin du tour (piocher)</b>. La carte de commandement jouée est défaussée et vous en piochez une nouvelle : votre main garde donc la même taille.
+
+# done: You drew a Command card.
+d2fd4afd: Vous avez pioché une carte de commandement.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: Vous n'avez joué aucune carte Dragon ce tour-ci : vous pouvez donc défausser 1 carte Dragon contre 1 jeton Honneur &amp; Fortune. Défaussez <b>Panique</b>.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Un jeton gagné. Une carte Dragon piochée ce tour-ci ne peut jamais être défaussée au cours du même tour.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Enfin, choisissez : piocher une <b>carte Dragon</b>, ou prendre <b>2 Honneur &amp; Fortune</b>. Vous pouvez en piocher une, que vous en ayez joué une ou non. Piochez une carte Dragon cette fois.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Vos cartes Dragon forment une main à part : les leçons sur les cartes Dragon montrent comment les jouer. Il n'y a aucune limite au nombre que vous pouvez en garder, ni à vos jetons Honneur &amp; Fortune.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Jouez n'importe quelle carte de commandement, puis terminez votre tour de façon à avoir au moins <b>8 Honneur &amp; Fortune</b> : défaussez une carte Dragon et prenez 2 jetons.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Bien joué. L'Honneur &amp; Fortune paie les retraites, l'inspiration et les cartes Dragon : n'en manquez jamais.

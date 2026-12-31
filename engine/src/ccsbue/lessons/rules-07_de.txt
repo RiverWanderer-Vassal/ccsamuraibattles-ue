@@ -1,0 +1,43 @@
+# Lesson rules-07 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: Inspirierende Anführer
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: Regelbuch: Vom Anführer inspirierter Nahkampf
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: Spiele <b>Zwei Einheiten im Zentrum</b> und befehlige dann deine <b>Samurai-Infanterie, Speerträger</b> (mit ihrem Anführer) und deine <b>Ashigaru-Infanterie, Speerträger</b>.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: Der allein stehende berittene Anführer hinter ihnen hat keinen Befehl und braucht für das Folgende auch keinen.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: Drücke <b>Bewegung beenden</b>: beide Einheiten stehen schon neben dem Feind.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: Ein Anführer kämpft nie selbst, aber er kann eine Einheit im Nahkampf <b>inspirieren</b>: gib 1 Ehre-&amp;-Glück-Marker aus, und die Einheit wirft 1 Würfel mehr.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: Greife die <b>Ashigaru-Infanterie, Speerträger</b> mit deiner <b>Samurai-Infanterie, Speerträger</b> an. Drücke vor dem Würfeln <b>Inspirieren</b>: ihr Anführer zu Fuß steht in ihrem Feld.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: Ein Würfel mehr. Damit erhältst du 1 Ehre-&amp;-Glück-Marker weniger, als Marker gewürfelt wurden. Eine Einheit kann in jedem Kampf einmal inspiriert werden, auch wenn sie zurückschlägt.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: Greife jetzt die rote <b>Samurai-Infanterie, Speerträger</b> mit deiner <b>Ashigaru-Infanterie, Speerträger</b> an und drücke wieder <b>Inspirieren</b>. Ein berittener Anführer inspiriert Einheiten in seinem eigenen Feld und in den Feldern neben ihm, 1 Marker je Einheit; ein Anführer zu Fuß nur seine eigene Einheit.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: Fürs Inspirieren ausgegebenes Ehre &amp; Glück geht zurück in den allgemeinen Vorrat. Behalte genug für Rückzüge und Drachenkarten.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: Spiele <b>Zwei Einheiten links</b> und greife die rote <b>Ashigaru-Infanterie, Bogenschützen</b> mit deiner inspirierten <b>Samurai-Infanterie, Speerträger</b> an.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: Gut gemacht. Ein inspirierter Angriff im richtigen Moment ist jeden Marker wert.

@@ -1,0 +1,37 @@
+# Lesson rules-06 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: 근접전
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: 규칙서: 근접전, 응전
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: 적 부대와 인접한 부대는 그 적과 <b>근접전</b>을 합니다. <b>중앙 2개 부대</b>를 내고 <b>이동 종료</b>를 누르십시오. 두 부대는 이미 적과 인접해 있습니다.
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: 부대 위에 포인터를 올리면 근접전 주사위를 볼 수 있습니다. 사무라이 창병은 4개, 아시가루 창병은 3개를 굴립니다.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: 당신의 <b>사무라이 창병</b>을 클릭한 다음 그 앞의 강조 표시된 <b>아시가루 창병</b>을 클릭하십시오.
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: 근접전에서는 목표 자신의 기호가 나온 주사위가 명중하고, 검도 모두 명중합니다(신분에 따른 예외가 있습니다). 명예와 운이 나올 때마다 토큰 하나를 얻습니다. 적 부대가 살아남아 자기 헥스에 머무르면 곧바로 같은 방식으로 <b>응전</b>합니다.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: 이제 당신의 <b>아시가루 창병</b>으로 홍군의 <b>사무라이 창병</b>을 공격하십시오. 빨간 사각형 부대는 파란 삼각형 부대의 검 1개와 초록 원 부대의 검 2개를 무시합니다. 신분이 높기 때문입니다.
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: 마찬가지로 기병은 보병의 검 1개를 무시합니다. 체격 때문입니다. 신분과 체격은 더해지며 근접전에서만 셉니다.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: <b>좌익 2개 부대</b>를 내고 <b>사무라이 기마 창병</b>으로 홍군의 <b>아시가루 궁병</b>을 공격하십시오. 사무라이 기병은 신분이 낮은 부대를 상대로는 명예와 운을 얻지 못합니다. 적어도 1번 명중시키십시오.
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: 잘했습니다. 자기 기호와 신분이 가장 크게 작용하는 싸움을 고르십시오.

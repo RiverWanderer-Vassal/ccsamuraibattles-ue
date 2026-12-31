@@ -1,0 +1,37 @@
+# Lesson rules-11 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: ターンの終わり
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: ルールブック：フェイズ5 ターンの終わり、名誉と運
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: <b>中央の2ユニット</b>を出してください。このレッスンはターンの終わりを扱うので、何も動かしません。<b>移動終了</b>を押し、<b>戦闘終了</b>が表示されていればそれも押してください。龍カードについて聞かれたら<b>龍カードなし</b>を押してください。
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: ユニットの行動は終わりました。ここでターンが終わります。
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: <b>ターン終了（引く）</b>を押してください。出した命令カードは捨て札になり、新しいカードを引くので、手札の枚数は変わりません。
+
+# done: You drew a Command card.
+d2fd4afd: 命令カードを引きました。
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: このターンは龍カードを出していないので、龍カードを1枚捨てて名誉と運のトークンを1つ得られます。<b>恐慌</b>を捨ててください。
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: トークンを1つ得ました。このターンに引いた龍カードは、同じターンには決して捨てられません。
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: 最後に選びます。<b>龍カード</b>を引くか、<b>名誉と運2</b>トークンを取るかです。龍カードを出したかどうかに関係なく引けます。今回は龍カードを引いてください。
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: 龍カードは別の手札になります。龍カードの出し方は龍カードのレッスンで扱います。持てる龍カードの枚数にも、名誉と運のトークンの数にも上限はありません。
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: どれかの命令カードを出し、<b>名誉と運8</b>トークン以上を持った状態でターンを終えてください。龍カードを1枚捨て、トークンを2つ取ります。
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: よくできました。名誉と運は退却、鼓舞、龍カードの支払いに使います。決して切らさないようにしましょう。

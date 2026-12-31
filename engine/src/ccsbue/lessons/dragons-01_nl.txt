@@ -1,0 +1,37 @@
+# Lesson dragons-01 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: Een drakenkaart spelen
+
+# rules: Rule book: Dragon Cards
+e573ecfc: Regelboek: Drakenkaarten
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: Drakenkaarten zijn de legendarische kant van Samurai Battles. Je houdt ze in een tweede hand, naast je bevelkaarten. Elke kaart toont haar kosten in Eer &amp; Fortuin, wanneer ze gespeeld mag worden, en haar effect. Beweeg over een kaart om haar te lezen.
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: Je moet de kosten uit je eigen fiches betalen wanneer je de kaart speelt. Een paar kaarten kosten niets.
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: Speel <b>Twee eenheden centrum</b>. Daarna word je gevraagd of je er een drakenkaart bij speelt: speel <b>Ashigaru-aanval</b>.
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: Betaald. Deze beurt gooit je Ashigaru-infanterie, speerdragers 1 dobbelsteen extra in handgemeen.
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: Druk op <b>Beweging beëindigen</b> en val dan aan met je beide eenheden <b>Ashigaru-infanterie, speerdragers</b>: elk gooit 4 dobbelstenen in plaats van 3. Als je terrein mag winnen, druk dan op <b>Blijven staan</b>.
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: Elke speler mag maar 1 drakenkaart per beurt spelen, dus er komen er per beurt hoogstens 2 in het spel, één van elke kant. Botsen er twee, dan wint de laatst gespeelde.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>. Omdat je een drakenkaart hebt gespeeld, mag je deze beurt er geen afleggen voor een fiche. Neem een nieuwe drakenkaart.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: Speel <b>Twee eenheden links</b> samen met <b>Brandpijlen</b> en laat beide booggewapende eenheden met elk 1 dobbelsteen extra vuren op de rode <b>Ashigaru-infanterie, boogschutters</b>.
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: Goed gedaan. Bewaar je drakenkaarten voor het moment waarop ze een veldslag doen kantelen.
