@@ -209,7 +209,7 @@ public final class GamePanel extends JPanel {
           if (st.equals("FIGURES") && ViewOptions.heavyOff(o)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
           it.addActionListener(ev -> { ViewOptions.setPieceKey(st); refresh(); }); pg.add(it); pm.add(it);
         }
-        m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true));
+        m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true)); m.add(optionItem(ViewOptions.Opt.FIGURE_ICONS, true)); m.add(optionItem(ViewOptions.Opt.FIGURE_LEADER_ICONS, true));
         continue;
       }
       if (o == ViewOptions.Opt.TOOLTIPS) {   // Unit details: With Shift key, On hover or Off (core UnitDetails, v0.208.0)

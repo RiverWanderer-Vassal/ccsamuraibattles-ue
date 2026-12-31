@@ -25,6 +25,10 @@ public final class ViewOptions {
     BLOCK_ICONS(false),
     /** Figures: the army-coloured base under each unit's figures. */
     FIGURE_BASES(true),
+    /** Figures: each unit's type symbol with its strength inside (Mark 31 Dec 2026, the default); off: the strength as in the Blocks view. */
+    FIGURE_ICONS(true),
+    /** Figures: the game's Leader symbols beside the Leader figures (circle, star, diamond; off by default, Mark 31 Dec 2026). */
+    FIGURE_LEADER_ICONS(false),
     /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). Off by default
      *  and never switched on by the Quick setup: by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand"). */
     BATTLE_CLOSEUP(false),
@@ -142,9 +146,9 @@ public final class ViewOptions {
   public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
   static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); PARENT.put(Opt.EDGE_BANNER_STRENGTH, Opt.EDGE_BANNERS); }
   /** The ticks shown only as part of a three-way choice (Pieces, Hover over pieces) or under one of its answers. */
-  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.ONE_BLOCK, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.BLOCK_ICONS, Opt.FIGURE_BASES);
+  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.ONE_BLOCK, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.BLOCK_ICONS, Opt.FIGURE_BASES, Opt.FIGURE_ICONS, Opt.FIGURE_LEADER_ICONS);
   /** Sub-options of one answer of a three-way choice: shown under it, greyed unless that answer is chosen. */
-  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS || o == Opt.BLOCK_ICONS ? false : o == Opt.FIGURE_BASES ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
+  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS || o == Opt.BLOCK_ICONS ? false : o == Opt.FIGURE_BASES || o == Opt.FIGURE_ICONS || o == Opt.FIGURE_LEADER_ICONS ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
 
   // ---- Pieces and Hover over pieces (core PieceLook, v0.130.0): one choice each, kept as the ticks they replace
 

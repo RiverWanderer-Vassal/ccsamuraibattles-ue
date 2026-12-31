@@ -1989,10 +1989,11 @@ public final class BoardCanvas extends JComponent {
   void paintUnitMarks(Graphics2D g, Piece u, double iw, double ih, double frontX, double frontY, int n) {
     double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
     if (u.special != null) { star(g, mx + 9, my + 9, 9); mx += 18; }
-    if (!ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX) && figures() && figArt(u) != null) typeMark(g, u, n, iw, ih, frontX, frontY, false);   // the number off: the symbol stays, it shows side and type
+    if (!ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX) && figures() && figArt(u) != null && ViewOptions.on(Opt.FIGURE_ICONS)) typeMark(g, u, n, iw, ih, frontX, frontY, false);   // the number off: the symbol stays, it shows side and type
     if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, on the front (front-right) block
       BufferedImage im = figures() ? null : blockArt(u); double[] lr = im == null ? null : BlockFaces.label(im);
-      if (lr == null) typeMark(g, u, n, iw, ih, frontX, frontY, true);   // Figures: the strength inside the unit's type symbol (Mark 31 Dec 2026, "C")
+      if (lr == null && ViewOptions.on(Opt.FIGURE_ICONS)) typeMark(g, u, n, iw, ih, frontX, frontY, true);   // Figures: the strength inside the unit's type symbol (Mark 31 Dec 2026, "C")
+      else if (lr == null) { Point2D at = markSpot(u, iw, ih, frontX, frontY); double upm = labelUpm(), gap = ccue.ui.PieceSizes.NUMERAL_GAP_MM * upm; ccue.ui.PieceSizes.numeralMm(g, n, at.getX() + gap, at.getY() + gap + 0.2 * upm, 0, 0, upm); }   // unit icons off: the Blocks view's numeral, in the same place
       else {   // blocks: Medieval's numeral at its one size, 6.3 mm, in the label's lower right (core numeralMm, v0.199.0; Mark 30 Dec 2026)
         double k = iw / im.getWidth(), bx = frontX - iw / 2, by = frontY - ih / 2;
         ccue.ui.PieceSizes.numeralMm(g, n, bx + lr[0] * k, by + lr[1] * k, lr[2] * k, lr[3] * k, lr[4] * k);
@@ -2012,10 +2013,15 @@ public final class BoardCanvas extends JComponent {
   static final Color PALE_EDGE = new Color(0xfbe3e3);
   /** Figures view: the unit's type symbol below its front figures, inside the hex, with its strength when {@code number}. */
   void typeMark(Graphics2D g, Piece u, int n, double iw, double ih, double frontX, double frontY, boolean number) {
+    Point2D at = markSpot(u, iw, ih, frontX, frontY);
+    comboSymbol(g, u.kind.symbol, number ? n : -1, at.getX(), at.getY(), ccue.ui.PieceSizes.NUMERAL_MM * labelUpm() * 1.55, sideColor(u.side), paleEdge(u.kind));
+  }
+  /** Figures view: where a unit's mark goes, below its front figures and inside its hex. */
+  Point2D markSpot(Piece u, double iw, double ih, double frontX, double frontY) {
     double upm = labelUpm(), cd = ccue.ui.PieceSizes.NUMERAL_MM * upm * 1.55, cx = frontX + iw * 0.30, cy = frontY + ih * 0.48 + cd * 0.30;
     Point2D hc = centre(u.hex); double vx = cx - hc.getX(), vy = cy - hc.getY(), lim = R * 0.866 - cd / 2 - upm, len = Math.hypot(vx, vy);
     if (len > lim) { cx = hc.getX() + vx * lim / len; cy = hc.getY() + vy * lim / len; }
-    comboSymbol(g, u.kind.symbol, number ? n : -1, cx, cy, cd, sideColor(u.side), paleEdge(u.kind));
+    return new Point2D.Double(cx, cy);
   }
   /** Figures view: a Leader drawn as his own full-length figure (Mark 31 Dec 2026: "leaders are fully length in this game"),
    *  unless the Leader's standard is chosen or his figure is missing. */
@@ -2098,7 +2104,7 @@ public final class BoardCanvas extends JComponent {
         if (!attached) base(g, l, new Point2D.Double(cx, foot), fw * 1.2, R * 0.35, d);
         java.util.List<Shape> ft = new ArrayList<>(); ft.add(ccue.ui.GroupShadow.foot(cx, foot, fw * 0.8)); ccue.ui.GroupShadow.paint(g, ft);
         drawSmooth(g, fg, cx - fw / 2, foot - fh, fw, fh);
-        leaderSymbol(g, commanderBlock(l) ? ccsbue.engine.Types.LeaderKind.COMMANDER : l.leaderKind, commanderBlock(l) ? new Color(0x1c1c1c) : sideColor(l.side), sideColor(l.side), cx + fw * 0.45, foot - fh * 0.86, ccue.ui.PieceSizes.STRENGTH_MM * labelUpm() * 1.05);
+        if (ViewOptions.on(Opt.FIGURE_LEADER_ICONS)) leaderSymbol(g, commanderBlock(l) ? ccsbue.engine.Types.LeaderKind.COMMANDER : l.leaderKind, commanderBlock(l) ? new Color(0x1c1c1c) : sideColor(l.side), sideColor(l.side), cx + fw * 0.45, foot - fh * 0.86, ccue.ui.PieceSizes.STRENGTH_MM * labelUpm() * 1.05);
         return;
       }
     }

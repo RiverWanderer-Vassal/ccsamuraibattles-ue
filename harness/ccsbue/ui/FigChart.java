@@ -18,6 +18,8 @@ public final class FigChart {
     ViewOptions.setQuiet(ViewOptions.Opt.STRENGTH, true);
     if (System.getProperty("bases") != null) ViewOptions.setQuiet(ViewOptions.Opt.FIGURE_BASES, Boolean.getBoolean("bases"));
     if (System.getProperty("strength") != null) ViewOptions.setQuiet(ViewOptions.Opt.STRENGTH, Boolean.getBoolean("strength"));
+    if (System.getProperty("icons") != null) ViewOptions.setQuiet(ViewOptions.Opt.FIGURE_ICONS, Boolean.getBoolean("icons"));
+    if (System.getProperty("leaderIcons") != null) ViewOptions.setQuiet(ViewOptions.Opt.FIGURE_LEADER_ICONS, Boolean.getBoolean("leaderIcons"));
     String text;
     if (a.length > 1) text = Scenarios.all().get(a[1]);
     else {

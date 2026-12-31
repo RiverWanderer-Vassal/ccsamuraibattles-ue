@@ -521,7 +521,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         continue;
       }
       if (o == ViewOptions.Opt.STRENGTH_ICONS || o == ViewOptions.Opt.BLOCK_ICONS) continue;   // Pieces answers now (core v0.210.0 "Pieces choices"), kept with ONE_BLOCK above
-      if (o == ViewOptions.Opt.FIGURE_BASES) {   // under one answer of Pieces
+      if (o == ViewOptions.Opt.FIGURE_BASES || o == ViewOptions.Opt.FIGURE_ICONS || o == ViewOptions.Opt.FIGURE_LEADER_ICONS) {   // under one answer of Pieces
         VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), PREF_SUB_MARK + o.text(), o.def);
         addOpt(gm, UI_TAB, cfg);
         prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
