@@ -43,7 +43,7 @@ final class Dragons {
     if (d == Dragon.NINJA_ASSASSIN && g.option("NO_NINJA_ASSASSIN")) return 0;
     int n = d.count;
     for (Dragon x : g.dragonDiscard) if (x == d) n--;
-    for (Dragon x : g.dragonHands.get(s.other())) if (x == d) n--;
+    if (!g.option(Game.REACT_SEEN)) for (Dragon x : g.dragonHands.get(s.other())) if (x == d) n--;   // (new games: never the opponent's hand)
     for (Dragon x : g.dragonPlayed.values()) if (x == d) n--;
     return Math.max(0, n);
   }

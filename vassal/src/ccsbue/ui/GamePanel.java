@@ -302,11 +302,6 @@ public final class GamePanel extends JPanel {
       for (JButton b : new JButton[] { flip, tour, sideButton, banner, concede }) { JMenuItem it = new JMenuItem(b.getText()); it.setEnabled(b.isEnabled() && !FrontDoor.suppressed(b)); it.setToolTipText(b.getToolTipText()); it.addActionListener(ev -> b.doClick()); m.add(it); }
       for (ViewOptions.Opt o : GAME_VIEW_OPTS) { JCheckBoxMenuItem it = new JCheckBoxMenuItem(o.text(), ViewOptions.on(o)); it.addActionListener(ev -> ViewOptions.set(o, it.isSelected())); m.add(it); }   // this game only
       Game gm = c.game();
-      if (gm != null) for (Side sd : Side.values()) if (c.canAct(sd)) {   // standing reaction choices
-        JCheckBoxMenuItem it = new JCheckBoxMenuItem(I18n.t("ui.panel.pauseReactions", I18n.side(gm, sd)), !skipping(gm, sd));
-        it.addActionListener(ev -> { if (it.isSelected()) skipReactions.remove(sd); else skipReactions.put(sd, "ALWAYS"); refresh(); });
-        m.add(it);
-      }
       if (gm != null && gm.historySize() > 0 && gm.phase() != Game.Phase.OVER && !c.isObserver()) {   // Hand corrections (core PlayFlow, v0.143.0; standard "Hand corrections")
         JMenu hc = new JMenu(I18n.t("ui.handFix.menu"));
         // made at once, logged; in a game with online dice against someone elsewhere, a correction to your own hand is
@@ -1096,6 +1091,7 @@ public final class GamePanel extends JPanel {
   }
   void donePrompt() {
     promptLine.removeAll(); promptLine.add(promptText);
+    if (wantReactTick) putReactTick();
     placeAnswers();
     pending.clear();
     bubbleUpdate();
@@ -1260,32 +1256,41 @@ public final class GamePanel extends JPanel {
     if (!t.contains(b.toString().trim())) promptText.setText((html ? "<html>" : "") + BattleNotes.esc(b.toString()) + (html ? t.substring(6) : t));
   }
 
-  /** Standing "skip reactions" choices per side: until the end of a turn (its key) or until further notice ("ALWAYS").
-   *  They answer a pause only while the hand holds no card that could answer it (core standard reactions.skipKeepsCard,
-   *  v0.201.1; Mark 31 Dec 2026, Medieval report 216: "It should be granted automatically whilst First Strike is in hand"). */
-  final java.util.EnumMap<Side, String> skipReactions = new java.util.EnumMap<>(Side.class);
-  static String turnKey(Game g) { return g.turnLabel() + ":" + g.active(); }
-  /** A reaction pause: the opponent's Dragon card windows and the defender's answer to a close combat. */
+  /** A reaction pause: a Dragon card window that answers the other side (its card, Leader move, roll, gaining ground) and
+   *  the defender's answer to a close combat. Which side is active does not matter: the attacker's answer to the defender's
+   *  roll is one too (core standard "Reactions: asked only when there is a real choice", (4) every pause). */
   static boolean reactionPause(Game g, Decision d) {
-    return d.side != null && d.side != g.active() && (d.kind == Kind.DRAGON || d.kind == Kind.RESPOND);
+    if (d.side == null) return false;
+    if (d.kind == Kind.RESPOND) return d.side != g.active() && !g.confirmRolls();   // (Confirmed rolls: the defender sees each roll, always asked)
+    if (d.kind != Kind.DRAGON || d.msg == null || d.msg.key == null) return false;
+    switch (d.msg.key) {
+      case "prompt.dragon.opp_card": case "prompt.dragon.opp_leader_move": case "prompt.dragon.after_opp_close_roll":
+      case "prompt.dragon.after_opp_ranged_roll": case "prompt.dragon.opp_gain_ground": return true;
+      default: return false;
+    }
   }
-  /** The pause offers a card this computer's hand holds (First Strike or a Dragon card): never skipped, no skip buttons.
-   *  The decision is as this computer sees it, so hidden hands offer only cards in the seen hand. */
+  /** The pause offers a card this computer's hand holds (First Strike or a Dragon card). The decision is as this computer
+   *  sees it, so hidden hands offer only cards in the seen hand. */
   static boolean holdsAnswer(Decision d) {
     for (String o : d.options) if (!"STAND".equals(o)) return true;
     return false;
   }
-  boolean skipping(Game g, Side s) { String k = skipReactions.get(s); return k != null && (k.equals("ALWAYS") || k.equals(turnKey(g))); }
-  void addSkipButtons(Game g, Decision d) {
-    if (holdsAnswer(d)) return;   // a card in hand that could answer: the pause is asked, never skipped
-    button(I18n.t("ui.panel.skipReactionsTurn"), Role.DECLINE, () -> { skipReactions.put(d.side, turnKey(g)); declineReaction(d); });
-    button(I18n.t("ui.panel.skipReactionsAlways"), Role.DECLINE, () -> { skipReactions.put(d.side, "ALWAYS"); declineReaction(d); });
+  /** "Only ask when I hold a reaction card" as a tick on the reaction prompt itself (the same setting as in Settings). */
+  void addReactTick() { wantReactTick = true; }   // added by donePrompt, after the answers are placed
+  boolean wantReactTick;
+  void putReactTick() {
+    wantReactTick = false;
+    JCheckBox t = new JCheckBox(I18n.t("ui.opt.REACT_ONLY_HOLDING"), ViewOptions.on(ViewOptions.Opt.REACT_ONLY_HOLDING));
+    t.setName("ui.opt.REACT_ONLY_HOLDING"); t.setOpaque(false);
+    t.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.panel.reactOnlyTip")));
+    t.addActionListener(e -> ViewOptions.set(ViewOptions.Opt.REACT_ONLY_HOLDING, t.isSelected()));
+    promptLine.add(t);
   }
   void declineReaction(Decision d) { act(d.kind == Kind.RESPOND ? new Action(Action.Type.RESPOND, "STAND") : new Action(Action.Type.DECLINE)); }
 
   void refreshPrompt() {
     Game g = c.game(); Decision d = g.decision();
-    pending.clear(); tag.set(null, null, null); ask = null; promptText.splitY = -1;
+    pending.clear(); tag.set(null, null, null); ask = null; promptText.splitY = -1; wantReactTick = false;
     List<String[]> steps = tourSteps(g);
     if (tourStep >= 0 && tourStep < steps.size()) {
       int n = steps.size();
@@ -1330,8 +1335,10 @@ public final class GamePanel extends JPanel {
     boolean mine = c.canActOn(d);
     if (!(mine && (d.kind == Kind.CHOOSE_CARD || d.kind == Kind.SOLO_KEEP || d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD))) ccue.ui.CardChooser.close();
     setTag(g, d, mine);
-    if (mine && reactionPause(g, d) && skipping(g, d.side) && !holdsAnswer(d) && flashText == null) {   // a standing choice answers it
-      promptText.setText(I18n.t("ui.panel.reactionSkipped"));
+    if (mine && !c.isObserver() && reactionPause(g, d) && ViewOptions.on(ViewOptions.Opt.REACT_ONLY_HOLDING) && !holdsAnswer(d) && flashText == null) {
+      // no card that could answer, and the player only wants asking when holding one: passed at once, no delay (Mark,
+      // 31 Dec 2026: "The tell is a given. Do not have a delay.")
+      promptText.setText(" ");
       SwingUtilities.invokeLater(() -> { if (c.game().decision() == d) declineReaction(d); });
       donePrompt(); return;
     }
@@ -1424,7 +1431,7 @@ public final class GamePanel extends JPanel {
           hideFs = true;
         }
         for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) wholeCardOnHover(button(respondLabel(o), o.equals("STAND") ? Role.DECLINE : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
-        if (reactionPause(g, d)) addSkipButtons(g, d);
+        if (reactionPause(g, d)) addReactTick();
         break;
       }
       case IGNORE_FLAGS:
@@ -1458,7 +1465,7 @@ public final class GamePanel extends JPanel {
         }
         else for (String o : d.options) wholeCardOnHover(button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(o)), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.DRAGON, o))), o);
         button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.noDragon" : "ui.panel.keepDragons"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
-        if (reactionPause(g, d)) addSkipButtons(g, d);
+        if (reactionPause(g, d)) addReactTick();
         break;
       case CHOOSE_CARD:
       { final String kp = dp;
@@ -1493,8 +1500,6 @@ public final class GamePanel extends JPanel {
     if (backReset != null) { pending.add(backReset[0]); pending.add(backReset[1]); }
     donePrompt();
   }
-  /** Reactions skipped: for one turn ("turn:side"), or until further notice (More... turns it off again). */
-  String skipReactionsTurn; boolean skipReactionsAlways; int autoStandAt = -1;
   /** Team play, once a game: the Commander's Guide opens by itself. */
   String guideShownFor;
   void guideOnce(Game g) {
