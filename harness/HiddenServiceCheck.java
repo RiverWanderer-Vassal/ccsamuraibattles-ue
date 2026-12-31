@@ -58,12 +58,17 @@ public final class HiddenServiceCheck {
 
   static String gidOf(Action start) { for (String o : start.args) if (o.startsWith("DICE:")) return o.substring(5); return null; }
   static final Random R = new Random(9); static final RandomPlayer RP = new RandomPlayer(R);
-  static Action choose(Client me) { for (int i = 0; i < 20; i++) { Action x = RP.choose(me.game); if (x == null) return null; if (x.type != Action.Type.CONCEDE && x.type != Action.Type.OVERRIDE) return x; } return null; }
+  /** Varrobot plays (-Dplayer=bot; else random legal choices): from the player's own copy, with only the cards it holds. */
+  static final boolean BOT = "bot".equals(System.getProperty("player"));
+  static final HeuristicBot HB = new HeuristicBot();
+  static long slowest; static int trials, trialFails;
+  static Action choose(Client me) { for (int i = 0; i < 20; i++) { Action x = BOT ? HB.choose(me.game, R) : RP.choose(me.game); if (x == null) return null; if (x.type != Action.Type.CONCEDE && x.type != Action.Type.OVERRIDE) return x; } return null; }
 
   public static void main(String[] args) throws Exception {
     Fair.SERVICE_MODULE = "CCSBue"; HiddenPlay.WATCH_MS = 0; HiddenPlay.FINISH_MS = 500;
     int steps = Integer.parseInt(args[0]); boolean old = false;
     for (int i = 1; i < args.length; i++) game(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[i])), "UTF-8"), steps, old);
+    System.out.println("trials " + trials + ", refused " + trialFails + ", slowest step " + slowest + " ms"); if (trialFails > 0) fails++;
     System.out.println(fails == 0 ? "HiddenServiceCheck ALL OK (" + oks + ")" : "HiddenServiceCheck FAILURES: " + fails); System.exit(fails == 0 ? 0 : 1);
   }
   static String view(Game g) { StringBuilder b = new StringBuilder(); b.append(g.phase()).append(g.turn()).append(g.active()).append(g.hiddenPlace()).append(g.hiddenLastDeal()); for (Side s : Side.values()) b.append(g.banners(s)).append(g.hiddenHeld(s)); for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks); return b.toString(); }
@@ -87,7 +92,12 @@ public final class HiddenServiceCheck {
       for (int i = 0; i < 400; i++) { boolean[] ok = { true }; edt(() -> { me.refresh(); for (Card c : me.game.hand(me.side)) if (c.isHidden()) ok[0] = false; }); if (ok[0]) break; Thread.sleep(10); }
       edt(() -> { for (Card c : me.game.hand(me.side)) check(!c.isHidden(), sc.code + ": own hand seen"); for (Card c : me.other.game.hand(me.side)) check(c.isHidden() || me.other.game.hiddenShown().values().stream().anyMatch(x -> x[0].equals(c.name())), sc.code + ": the other computer does not see it"); a[0] = choose(me); });
       if (a[0] == null) break;
-      me.refused = null; edt(() -> me.act(a[0])); settle(me);
+      edt(() -> {   // the screen's trial of this move, on this computer's own view (Game.again): never refused when legal
+        Decision md = me.game.decision();
+        if (md != null && md.kind == Decision.Kind.RESPOND && md.options.contains("FIRST_STRIKE")) { boolean held = me.game.hand(me.side).contains(Card.FIRST_STRIKE); check(held, sc.code + ": First Strike offered only when held"); if (!held) System.out.println("  offered in " + md.kind + " side " + md.side + " me " + me.side + " opts " + md.options + " hand " + me.game.hand(me.side) + " solo " + me.game.options()); }
+        trials++; try { me.game.trial(Action.decode(a[0].core())); } catch (HiddenHands.Need nd) { } catch (RuntimeException e) { trialFails++; System.out.println("TRIAL REFUSED " + a[0].core() + ": " + e.getMessage()); }
+      });
+      me.refused = null; long ts = System.nanoTime(); edt(() -> me.act(a[0])); settle(me); slowest = Math.max(slowest, (System.nanoTime() - ts) / 1000000);
       if (me.refused != null) { n--; if (++refused > 3000) throw new IllegalStateException("stuck at " + d + ": " + me.refused); continue; }
       check(view(A.game).equals(view(B.game)), sc.code + " step " + n + ": both computers agree");
     }

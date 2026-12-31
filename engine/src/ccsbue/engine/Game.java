@@ -271,6 +271,23 @@ public final class Game {
     HiddenHands v = new HiddenHands("", "", true); v.opener = pub; v.omniscient = true;
     return replay(s, encoded, new Random(0), v);
   }
+  /** This game replayed in full; with hidden hands as this computer sees it (its own cards known, as hiddenView set them),
+   *  so a trial of this player's move plays their real cards (the Napoleonics bot test of 31 Dec 2026: a replay without
+   *  the view treats the player's own cards as unknown). */
+  public Game again() { return again(encodedHistory()); }
+  /** This game, seen as again() sees it, with this player's action tried on it: with hidden hands the player's own
+   *  cards it names are turned up first, as when it is made for real. Throws as apply would (a HiddenHands.NeedDeal when
+   *  the action needs a card from the service: legal, and dealt when it is made). */
+  public Game trial(Action a) {
+    Game c = again(); Action t = Action.decode(a.encode());
+    if (c.hh == null) { c.applyRecorded(t); return c; }
+    HiddenHands.prepare(c, t);
+    for (int i = 0; ; i++) try { c.applyRecorded(t); return c; } catch (HiddenHands.NeedReveal n) { if (i > 3 || !HiddenHands.revealOwn(c, t, n)) throw n; }
+  }
+  /** The first steps of this game's history replayed, seen as again() sees them. */
+  public Game again(List<String> encoded) {
+    return hh == null ? replay(scenario, encoded) : replay(scenario, encoded, new java.security.SecureRandom(), hh);
+  }
   static Game replay(Scenario s, List<String> encoded, Random rng, HiddenHands view) {
     Game g = new Game(s, rng); g.hhBefore = view;
     for (String e : encoded) g.applyRecorded(Action.decode(e));

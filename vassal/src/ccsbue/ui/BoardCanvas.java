@@ -2529,7 +2529,7 @@ public final class BoardCanvas extends JComponent {
     Piece en = gm.unitAt(h); if (en == null) en = gm.leaderAt(h);
     if (en == null || en.side == d.side) return false;
     Game t;
-    try { t = Game.replay(gm.scenario, gm.encodedHistory()); t.apply(new Action(Action.Type.MOVES_DONE)); }
+    try { t = gm.again(); t.apply(new Action(Action.Type.MOVES_DONE)); }
     catch (RuntimeException ex) { return false; }
     if (t.lastStepRevealed()) return false;   // ending movement would show dice or cards: the player ends it by the button
     Decision td = t.decision();
@@ -2621,7 +2621,7 @@ public final class BoardCanvas extends JComponent {
     // core DoubleClick (v0.183.0): ending the orders always goes ahead; ending movement needs only that the side can act
     // next, not the double-clicked piece (Mark, 30 Dec 2026: "End movement anyway")
     final boolean endOrders = d.kind == Kind.ORDER;
-    ccue.ui.DoubleClick.Verdict v = ccue.ui.DoubleClick.judge(mode, skip, endOrders, () -> new SkipTrial(Game.replay(gm.scenario, gm.encodedHistory())),
+    ccue.ui.DoubleClick.Verdict v = ccue.ui.DoubleClick.judge(mode, skip, endOrders, () -> new SkipTrial(gm.again()),
         t -> { Decision nd = t.g.decision(); return nd != null && !nd.pieces.isEmpty() && (nd.kind == Kind.MOVE || nd.kind == Kind.COMBAT); });
     if (v == ccue.ui.DoubleClick.Verdict.PASS) return false;
     if (v == ccue.ui.DoubleClick.Verdict.NOTHING) return true;

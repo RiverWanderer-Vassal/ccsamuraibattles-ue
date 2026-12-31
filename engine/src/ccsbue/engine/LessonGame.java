@@ -126,7 +126,7 @@ public final class LessonGame extends LessonRun<Game, Action> {
    * "ordered @x,y [@x,y...]"; "eliminated @x,y"; "lost @x,y N" (N blocks or more lost, or gone); "occupy x,y"; "inrange N"
    * (N of the player's ordered units could battle an enemy now); "banners N"; "orders N"; "honor N" (Honor &amp; Fortune
    * tokens); "dragons N" (Dragon cards held); "dragonplayed [CARD...]"; "at @x,y HEX"; "moved @x,y"; "retreated @x,y";
-   * "intact @x,y"; "full @x,y" (back to full strength); "turn" (the player's turn is over); "ended" (the turn under way
+   * "intact @x,y"; "battled @x,y" (the unit has battled this turn, or is gone); "full @x,y" (back to full strength); "turn" (the player's turn is over); "ended" (the turn under way
    * when the try began is over); "enemylost N"; "deciding KIND" (the player is asked for a decision of that kind).
    */
   @Override protected boolean holdsGame(String c, String[] w) {
@@ -149,6 +149,7 @@ public final class LessonGame extends LessonRun<Game, Action> {
       case "at": { Piece p = startPiece(w[1]); return p != null && !p.gone && p.hex != null && p.hex.equals(Board.parse(w[2])); }
       case "moved": { Piece p = startPiece(w[1]); return p != null && (p.gone || p.hex == null || !p.hex.equals(Board.parse(w[1].replace("@L", "").replace("@", "")))); }
       case "retreated": { Piece p = startPiece(w[1]); return p != null && !p.gone && p.hex != null && !p.hex.equals(Board.parse(w[1].replace("@L", "").replace("@", ""))); }
+      case "battled": { Piece p = startPiece(w[1]); return p != null && (p.gone || p.hex == null || p.battled); }
       case "intact": { Piece p = startPiece(w[1]); return p != null && !p.gone && p.hex != null && p.blocks >= p.startBlocks; }
       case "full": { Piece p = startPiece(w[1]); return p != null && !p.gone && p.hex != null && p.blocks >= p.kind.blocks; }
       case "turn": return game.active() != player;
