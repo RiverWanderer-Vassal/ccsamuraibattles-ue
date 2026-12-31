@@ -88,6 +88,11 @@ final class GameFlow {
   /** How the winner's last banner came, read from the final turn: several banners in that turn, a Leader lost, a unit
    *  that could not retreat, one already down to its last block, or a place held. Units by their formal names with
    *  their clan, as the battle log names them ("a Takeda Ashigaru Infantry Bowmen unit"). */
+  /** "a Takeda Ashigaru Infantry Bowmen unit": the formal name with its clan. */
+  static String unitName(Game g, ccsbue.engine.Piece p) {
+    String formal = I18n.side(g, p.side) + " " + I18n.text().kind(p.kind);
+    return I18n.t(formal.matches("(?i)^[aeiou].*") ? "ui.flow.lead.unitAn" : "ui.flow.lead.unit", formal);
+  }
   static ccue.ui.GameOver.Finish finish(Game g) {
     if (g.phase() != Game.Phase.OVER || g.winner() == null || g.isDraw()) return null;
     Side w = g.winner();
@@ -95,14 +100,20 @@ final class GameFlow {
     if (bl.isEmpty() || info.size() != bl.size()) return null;
     int lastTurn = info.get(info.size() - 1)[0], inLast = 0;
     for (int[] i : info) if (i[0] == lastTurn) inLast++;
-    if (inLast >= 2) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.STORM); f.banners = inLast; return f; }
     Msg why = bl.get(bl.size() - 1);
+    if (inLast >= 2) {   // a storm of banners: name the last one lost when it was a unit or Leader (core v0.201.0)
+      ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.STORM); f.banners = inLast;
+      if ("banner.piece".equals(why.key) && why.args.length > 0 && why.args[0] instanceof Msg.P) {
+        ccsbue.engine.Piece p = g.piece(((Msg.P) why.args[0]).id);
+        if (p != null) f.unit = p.isLeader() ? I18n.r(g, Msg.of("banner.piece", why.args[0])) : unitName(g, p);
+      }
+      return f;
+    }
     if ("banner.piece".equals(why.key) && why.args.length > 0 && why.args[0] instanceof Msg.P) {
       ccsbue.engine.Piece p = g.piece(((Msg.P) why.args[0]).id);
       String name = I18n.r(g, Msg.of("banner.piece", why.args[0]));
       if (p.isLeader()) { ccue.ui.GameOver.Finish f = new ccue.ui.GameOver.Finish(ccue.ui.GameOver.Finish.Kind.LEADER); f.unit = name; return f; }
-      String formal = I18n.side(g, p.side) + " " + I18n.text().kind(p.kind);   // "Takeda Ashigaru Infantry Bowmen"
-      String a = I18n.t(formal.matches("(?i)^[aeiou].*") ? "ui.flow.lead.unitAn" : "ui.flow.lead.unit", formal);
+      String a = unitName(g, p);
       // a retreat it could not complete, in its last log lines
       List<Msg> lm = g.logMsgs(); boolean blocked = false;
       for (int i = lm.size() - 1, n = 0; i >= 0 && n < 12; i--, n++) {

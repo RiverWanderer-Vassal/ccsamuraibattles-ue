@@ -2,6 +2,7 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
 Next build
 - The hand's own window fits its cards the same way as in the other games (core); nothing looks different.
+- At the end of a game, the closing words now say which unit fell last before saying who took it (core).
 
 0.0.92 (30 Dec 2026) - One block view, Japanese film music
 - New Pieces choice "One block, its strength as a number", as in the other games: each unit one block at GMT's size with its
