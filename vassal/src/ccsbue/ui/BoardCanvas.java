@@ -93,6 +93,8 @@ public final class BoardCanvas extends JComponent {
   Hex hover;
   /** A Command card played, landed over its section (standards, "A card played lands where it acts"). */
   final CardLanding landing = new CardLanding(this);
+  /** A Command card of that side still on show on this screen (core CardLanding.showing). */
+  public boolean cardShowing(Side s) { return landing.showing(x -> x == s); }
   /** Test harness: point at a hex. */
   public void hoverForTest(Hex h) { hover = h; }
   /** Test harness: put every landed card away, as a click does. */

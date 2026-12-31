@@ -2937,6 +2937,19 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       public void changed() { if (panel != null) panel.refresh(); }
       public void said(String reason) { GameModule.getGameModule().warn(I18n.t("ui.ai.why", I18n.t("ui.ai.level." + computerSeatLevel), reason)); }
       public void failed(Throwable x) { panelFlash(I18n.t("ui.ai.failed", String.valueOf(x))); }
+      // before the step that ends its turn, the computer waits (up to 5 s) while its card still shows here (core v0.204.0;
+      // Mark, 31 Dec 2026: "the bot should pause for 5 seconds before ending a turn if a card is still displayed")
+      public boolean cardShown(Game g) {
+        ccue.seat.SeatPlayers.Choice c = ccue.seat.SeatPlayers.choice(g.options());
+        if (c == null || panel == null) return false;
+        Side ai; try { ai = Side.valueOf(c.side); } catch (RuntimeException e) { return false; }
+        return panel.board().cardShowing(ai);
+      }
+      public boolean endsTurn(Game g, Action a) {
+        if (!cardShown(g)) return false;   // (the copy only while a card shows)
+        try { Game cp = Game.replay(g.scenario, g.encodedHistory()); int t = cp.turn(); Side s = cp.active(); cp.apply(a); return cp.turn() != t || cp.active() != s; }
+        catch (RuntimeException e) { return false; }
+      }
     }, "ccsbue-ai");
     computer = new ComputerSeatTimerRef(t);
     t.start();
