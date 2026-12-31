@@ -1499,6 +1499,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         if (o.startsWith("DICE:")) v = max(v, "0.0.7");
         if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.94");   // hidden hands (0.0.43; on, with the two-copy faults fixed, from 0.0.94)
         if (o.equals(ccsbue.engine.HiddenHands.ROLLS)) v = max(v, "0.0.96");   // hidden hands: each card tied to the dice rolled so far
+        if (o.startsWith(ccsbue.engine.HiddenHands.DRAGONS + ":")) v = max(v, "0.0.99");   // hidden hands: the Dragon cards dealt by the service too
         else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
         else if (o.equals(Game.HELD_START)) v = max(v, "0.0.15");
         else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.0.58");

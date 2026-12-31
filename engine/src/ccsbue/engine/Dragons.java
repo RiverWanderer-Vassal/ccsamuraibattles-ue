@@ -20,13 +20,13 @@ final class Dragons {
   // =============================================================== eligibility
 
   static boolean canPlay(Game g, Side s, Dragon d) {
-    return g.dragonPlayed.get(s) == null && g.dragonHands.get(s).contains(d) && g.honor.get(s) >= d.cost && g.phase != Phase.OVER;
+    return g.dragonPlayed.get(s) == null && g.mayHoldDragon(s, d) && g.honor.get(s) >= d.cost && g.phase != Phase.OVER;   // (hidden Dragon cards: every kind the hand may hold, as every computer sees it)
   }
   /** Cards of this window the side could play now (context-free checks only). */
   static List<Dragon> eligible(Game g, Side s, Dragon.Window w) {
     List<Dragon> l = new ArrayList<>();
     if (g.dragonPlayed.get(s) != null) return l;
-    for (Dragon d : new LinkedHashSet<>(g.dragonHands.get(s))) if (d.window == w && canPlay(g, s, d) && useful(g, s, d)) l.add(d);
+    for (Dragon d : g.dragonsMayHold(s)) if (d.window == w && canPlay(g, s, d) && useful(g, s, d)) l.add(d);
     return l;
   }
   // ---- hidden hands: reaction windows pause whenever the side could hold a card, judged only from what the opponent
@@ -102,7 +102,7 @@ final class Dragons {
   private static boolean water(Game g, Hex h) { Terrain t = g.board.terrain(h); return t == Terrain.RIVER || t == Terrain.FORD || t == Terrain.BRIDGE; }
 
   static void pay(Game g, Side s, Dragon d) {
-    g.need(canPlay(g, s, d), "err.cannotPlayDragon", d);
+    g.need(canPlay(g, s, d) && g.dragonHands.get(s).contains(d), "err.cannotPlayDragon", d);   // (a hidden card is shown first: HiddenHands.prepare)
     g.dragonHands.get(s).remove(d);
     g.payDragon(s, d.cost);
     g.dragonPlayed.put(s, d);
@@ -321,7 +321,7 @@ final class Dragons {
     List<Dragon> l = new ArrayList<>();
     if (g.dragonPlayed.get(s) != null) return l;
     boolean close = type != Combat.Strike.Type.RANGED;
-    for (Dragon x : new LinkedHashSet<>(g.dragonHands.get(s))) {
+    for (Dragon x : g.dragonsMayHold(s)) {
       if (!canPlay(g, s, x)) continue;
       switch (x) {
         case DESPERATE_CHARGE: if (close && a.blocks == 1) l.add(x); break;

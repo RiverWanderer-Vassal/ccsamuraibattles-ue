@@ -43,7 +43,10 @@ public enum Dragon {
   WILD_WINDS("Wild Winds",                          1, 2, Window.OPP_CARD),
   WHITE_DRAGON("White Dragon",                      1, 2, Window.ALONGSIDE),
   WHITE_FOX_SPIRIT("White Fox Spirit",              1, 3, Window.OPP_CARD),
-  WISE_ADVISOR("Wise Advisor",                      1, 3, Window.END_OF_TURN);
+  WISE_ADVISOR("Wise Advisor",                      1, 3, Window.END_OF_TURN),
+  // hidden hands: a Dragon card nobody has shown is held as a stand-in, as the Command cards are (Card H01..H64; Mark,
+  // 31 Dec 2026: "protect dragon cards"); no copies in the deck, no window
+  X01("Hidden Dragon card", 0, 0, Window.HIDDEN), X02("Hidden Dragon card", 0, 0, Window.HIDDEN), X03("Hidden Dragon card", 0, 0, Window.HIDDEN), X04("Hidden Dragon card", 0, 0, Window.HIDDEN), X05("Hidden Dragon card", 0, 0, Window.HIDDEN), X06("Hidden Dragon card", 0, 0, Window.HIDDEN), X07("Hidden Dragon card", 0, 0, Window.HIDDEN), X08("Hidden Dragon card", 0, 0, Window.HIDDEN), X09("Hidden Dragon card", 0, 0, Window.HIDDEN), X10("Hidden Dragon card", 0, 0, Window.HIDDEN), X11("Hidden Dragon card", 0, 0, Window.HIDDEN), X12("Hidden Dragon card", 0, 0, Window.HIDDEN), X13("Hidden Dragon card", 0, 0, Window.HIDDEN), X14("Hidden Dragon card", 0, 0, Window.HIDDEN), X15("Hidden Dragon card", 0, 0, Window.HIDDEN), X16("Hidden Dragon card", 0, 0, Window.HIDDEN), X17("Hidden Dragon card", 0, 0, Window.HIDDEN), X18("Hidden Dragon card", 0, 0, Window.HIDDEN), X19("Hidden Dragon card", 0, 0, Window.HIDDEN), X20("Hidden Dragon card", 0, 0, Window.HIDDEN), X21("Hidden Dragon card", 0, 0, Window.HIDDEN), X22("Hidden Dragon card", 0, 0, Window.HIDDEN), X23("Hidden Dragon card", 0, 0, Window.HIDDEN), X24("Hidden Dragon card", 0, 0, Window.HIDDEN), X25("Hidden Dragon card", 0, 0, Window.HIDDEN), X26("Hidden Dragon card", 0, 0, Window.HIDDEN), X27("Hidden Dragon card", 0, 0, Window.HIDDEN), X28("Hidden Dragon card", 0, 0, Window.HIDDEN), X29("Hidden Dragon card", 0, 0, Window.HIDDEN), X30("Hidden Dragon card", 0, 0, Window.HIDDEN), X31("Hidden Dragon card", 0, 0, Window.HIDDEN), X32("Hidden Dragon card", 0, 0, Window.HIDDEN), X33("Hidden Dragon card", 0, 0, Window.HIDDEN), X34("Hidden Dragon card", 0, 0, Window.HIDDEN), X35("Hidden Dragon card", 0, 0, Window.HIDDEN), X36("Hidden Dragon card", 0, 0, Window.HIDDEN), X37("Hidden Dragon card", 0, 0, Window.HIDDEN), X38("Hidden Dragon card", 0, 0, Window.HIDDEN), X39("Hidden Dragon card", 0, 0, Window.HIDDEN), X40("Hidden Dragon card", 0, 0, Window.HIDDEN);
 
   /** When a card may be played (from the card's Phase of Play). */
   public enum Window {
@@ -59,10 +62,13 @@ public enum Dragon {
     BEFORE_BATTLE_BACK,    // before your battle back roll
     AFTER_SUCCESS,         // after your successful close combat
     OPP_GAIN_GROUND,       // in reaction to your opponent's unit gaining ground
-    END_OF_TURN            // at the end of your turn
+    END_OF_TURN,           // at the end of your turn
+    HIDDEN                 // a stand-in (hidden hands): never played as itself
   }
 
   public final String title; public final int count, cost; public final Window window;
   Dragon(String t, int n, int c, Window w) { title = t; count = n; cost = c; window = w; }
+  /** A stand-in for a Dragon card nobody has shown (hidden hands). */
+  public boolean isHidden() { return window == Window.HIDDEN; }
   @Override public String toString() { return title; }
 }

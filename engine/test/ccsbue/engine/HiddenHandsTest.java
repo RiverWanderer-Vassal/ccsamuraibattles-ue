@@ -68,6 +68,8 @@ public class HiddenHandsTest {
     void giveBack(List<String[]> cards) { for (String[] c : cards) { String[] x = dealt.get(Integer.parseInt(c[0])); if (!x[0].equals(c[1]) || !x[1].equals(c[2])) throw new IllegalStateException("give back mismatch"); pool.add(c[1]); } }
   }
 
+  /** The Dragon deck's dealer (a second service game) of the game being played, or null (a game without HiddenHands.DRAGONS). */
+  static Dealer curD;
   /** Applies a fresh action as the module does: asks the dealer for whatever the game says it needs, then sends it on. */
   static Action play(Game actor, Game other, Dealer dl, Action a) {
     HiddenHands.prepare(actor, a);
@@ -78,10 +80,18 @@ public class HiddenHandsTest {
       catch (IllegalArgumentException e) { if (a.hiddenParts()) System.out.println("REFUSED with hidden parts: " + a.encode() + " : " + e.getMessage() + " at " + actor.decision); throw e; }
     }
     for (String r : a.hiddenReveals()) dl.held.remove(Integer.parseInt(r.split("!")[0]));
+    if (curD != null) for (String r : a.hiddenReveals('D')) curD.held.remove(Integer.parseInt(r.split("!")[0]));
     other.applyRecorded(Action.decode(a.encode()));
     return a;
   }
   static void handle(Game actor, Dealer dl, Action a, HiddenHands.Need n0) {
+    if (n0.pile == 'D') {   // the Dragon deck: its own dealer
+      try { throw n0; }
+      catch (HiddenHands.NeedDeal n) { a.withDeal('D', curD.deal(n, a)); }
+      catch (HiddenHands.NeedReveal n) { if (!HiddenHands.revealOwn(actor, a, n)) for (int k : n.ks) if (actor.hh.dragonOpener.apply(k) == null) a.withReveal('D', curD.reveal(k)); }
+      catch (HiddenHands.NeedBack n) { curD.giveBack(n.cards); StringBuilder b = new StringBuilder(); for (String[] c : n.cards) { if (b.length() > 0) b.append(','); b.append(c[0]); } a.withBack('D', b.toString()); dragonBacks++; }
+      return;
+    }
     for (int tries = 0; tries < 1; tries++) {
       try { throw n0; }
       catch (HiddenHands.NeedDeal n) { a.withDeal(dl.deal(n, a)); for (String f : dl.faceUp) a.withReveal(f); }
@@ -92,7 +102,8 @@ public class HiddenHandsTest {
     }
   }
 
-  static boolean poolWarned;
+  static boolean poolWarned; static int dragonBacks, dragonGames;
+  static int dragonStandIns(Game g, Side s) { int n = 0; for (Dragon c : g.dragonHands.get(s)) if (c.isHidden()) n++; return n; }
   static int standIns(Game g, Side s) { int n = 0; for (Card c : g.hands.get(s)) if (c.isHidden()) n++; if (s == g.active()) for (Card c : g.drawChoice) if (c.isHidden()) n++; return n; }
 
   /** The public state both computers must agree on. */
@@ -101,6 +112,8 @@ public class HiddenHandsTest {
     b.append(g.phase).append('|').append(g.turn).append('|').append(g.active()).append('|').append(g.decision).append('|').append(g.deck.size()).append('\n');
     for (Side s : Side.values()) b.append(s).append(':').append(g.hands.get(s)).append('|').append(g.banners(s)).append('\n');
     b.append(g.discard).append('\n');
+    for (Side s : Side.values()) b.append(s).append(":D").append(g.dragonHands.get(s)).append('|').append(g.honor(s)).append('\n');
+    b.append(g.dragonDiscard).append('|').append(g.dragonDeck.size()).append('|').append(g.dragonPlayed).append('\n');
     if (g.hh != null) b.append(g.hh).append('\n');
     for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks).append(p.gone ? "g" : "").append(';');
     return b.toString();
@@ -122,13 +135,17 @@ public class HiddenHandsTest {
         Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION));
         Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed);
         opts.add(HiddenHands.PROOF);   // (every CCSB game with hidden hands)
+        boolean dragons = gi % 2 == 1 || Boolean.getBoolean("dragons");   // every other game: the Dragon cards dealt too (a second service game)
+        curD = null;
+        if (dragons) { String dg = String.format("%016x", (seed * 31 + 7) & 0xffffffffffffL); curD = new Dealer(dg, HiddenHands.dragonDeckOf(Scenario.parse(t), opts), seed + 99); opts.add(HiddenHands.DRAGONS + ":" + dg); dragonGames++; }
+        final Dealer dd = curD;
         Game A = new Game(Scenario.parse(t), new Random(seed)), B = new Game(Scenario.parse(t), new Random(seed + 1));
-        A.hiddenView(k -> dl.open(k, Side.TOP), Side.TOP, false); B.hiddenView(k -> dl.open(k, Side.BOTTOM), Side.BOTTOM, false);
-        String w = sc0.code + " game " + gi;
+        A.hiddenView(k -> dl.open(k, Side.TOP), dd == null ? null : k -> dd.open(k, Side.TOP), Side.TOP, false); B.hiddenView(k -> dl.open(k, Side.BOTTOM), dd == null ? null : k -> dd.open(k, Side.BOTTOM), Side.BOTTOM, false);
+        String w = sc0.code + " game " + gi + (dragons ? " (Dragon cards hidden)" : "");
         Random r = new Random(seed); int refused = 0;
         try {
           play(A, B, dl, Game.startAction(opts));
-          check(A.hiddenHands() && B.hiddenHands(), w + ": hidden hands on");
+          check(A.hiddenHands() && B.hiddenHands() && A.hiddenDragons() == dragons && B.hiddenDragons() == dragons, w + ": hidden hands on");
           int n = 0;
           for (; n < steps && A.phase() != Game.Phase.OVER; n++) {
             Decision d = A.decision();
@@ -146,17 +163,27 @@ public class HiddenHandsTest {
               Side mine = g == A ? Side.TOP : Side.BOTTOM, theirs = mine.other();
               for (Card c : g.hand(mine)) check(!c.isHidden(), w + " step " + n + ": own hand seen as it is");
               for (Card c : g.hand(theirs)) check(c.isHidden() || !g.hands.get(theirs).isEmpty() && g.hands.get(theirs).contains(c), w + " step " + n + ": the other hand stays hidden");
+              if (dragons) {
+                for (Dragon c : g.dragonHand(mine)) check(!c.isHidden(), w + " step " + n + ": own Dragon cards seen as they are");
+                for (Dragon c : g.dragonHand(theirs)) check(c.isHidden() || g.dragonHands.get(theirs).contains(c), w + " step " + n + ": the other Dragon cards stay hidden");
+              }
             }
             if (dl.pool.size() != A.deck.size() && !poolWarned) { poolWarned = true; System.out.println(w + " step " + n + ": dealer pool " + dl.pool.size() + " != deck " + A.deck.size() + " after " + sent + "\n discard " + A.discard + " hands " + A.hands); }
             int held = 0; for (Side s : Side.values()) held += standIns(A, s);
             if (System.getProperty("trace") != null && n >= Integer.getInteger("trace")) System.out.println("TRACE " + n + " " + sent.encode() + " held " + held + "/" + dl.held.size() + " " + A.hands + " " + A.drawChoice);
             check(held == dl.held.size(), w + " step " + n + ": stand-ins " + held + " = cards held at the dealer " + dl.held.size() + " after " + sent + " hands " + A.hands + " choice " + A.drawChoice + " active " + A.active());
+            if (dd != null) {
+              int dh = 0; for (Side s : Side.values()) dh += dragonStandIns(A, s);
+              check(dh == dd.held.size(), w + " step " + n + ": Dragon stand-ins " + dh + " = Dragon cards held at the dealer " + dd.held.size() + " after " + sent);
+              check(dd.pool.size() == A.dragonDeck.size(), w + " step " + n + ": Dragon deck " + A.dragonDeck.size() + " = dealer's " + dd.pool.size() + " after " + sent);
+              for (Side s : Side.values()) check(A.dragonHands.get(s).size() == dragonStandIns(A, s) + (int) A.dragonHands.get(s).stream().filter(x -> !x.isHidden()).count(), "count");
+            }
           }
           
           Game re = Game.replay(Scenario.parse(t), A.encodedHistory());
           check(state(re).equals(state(A)), w + ": replays to the same game");
-          Game pub = Game.replayHidden(Scenario.parse(t), A.encodedHistory(), k -> dl.open(k, null), null, true);
-          int left = 0; for (Side s : Side.values()) for (Card c : pub.hand(s)) if (c.isHidden()) left++;
+          Game pub = Game.replayHidden(Scenario.parse(t), A.encodedHistory(), k -> dl.open(k, null), dd == null ? null : k -> dd.open(k, null), null, true);
+          int left = 0; for (Side s : Side.values()) { for (Card c : pub.hand(s)) if (c.isHidden()) left++; for (Dragon c : pub.dragonHand(s)) if (c.isHidden()) left++; }
           check(state(pub).equals(state(A)), w + ": published replay is the same game");
           check(left == 0, w + ": published, no stand-in left (" + left + ")");
           if (A.phase() == Game.Phase.OVER) {   // the game over: the service publishes every card, recorded in the game as a note
@@ -168,6 +195,17 @@ public class HiddenHandsTest {
             Action pa = new Action(Action.Type.NOTE, HiddenHands.PUBLISH, "TOP", HiddenHands.publishText(all));
             A.apply(pa); B.applyRecorded(Action.decode(pa.encode()));
             Action twice = new Action(Action.Type.NOTE, HiddenHands.PUBLISH, "BOTTOM", HiddenHands.publishText(all)); B.apply(twice); A.applyRecorded(Action.decode(twice.encode()));
+            if (dd != null) {   // the Dragon cards, published by a note of their own
+              Map<Integer, String[]> alld = new TreeMap<>(); for (Map.Entry<Integer, String[]> e : dd.dealt.entrySet()) alld.put(e.getKey(), new String[] { e.getValue()[0], e.getValue()[1] });
+              Integer kd = A.hh.dragons.live.isEmpty() ? null : A.hh.dragons.live.values().iterator().next();
+              if (kd != null) { Map<Integer, String[]> badd = new TreeMap<>(alld); badd.put(kd, new String[] { alld.get(kd)[0], "AAAAAAAAAAAAAAAAAAAAAA" }); boolean rb = false;
+                try { A.apply(new Action(Action.Type.NOTE, HiddenHands.PUBLISH_D, "TOP", HiddenHands.publishText(badd))); } catch (IllegalArgumentException e) { rb = true; }
+                check(rb, w + ": a published Dragon card that does not match its deal is refused"); }
+              Action pd = new Action(Action.Type.NOTE, HiddenHands.PUBLISH_D, "TOP", HiddenHands.publishText(alld));
+              A.apply(pd); B.applyRecorded(Action.decode(pd.encode()));
+              check(A.hiddenPublished('D') && B.hiddenPublished('D'), w + ": Dragon cards published on both computers");
+              for (Game g : new Game[] { A, B, Game.replay(Scenario.parse(t), A.encodedHistory()) }) for (Side s : Side.values()) for (Dragon c : g.dragonHands.get(s)) check(!c.isHidden(), w + ": published, every Dragon card shown (" + c + ")");
+            }
             check(A.hiddenPublished() && B.hiddenPublished() && state(A).equals(state(B)), w + ": published on both computers, which agree");
             for (Game g : new Game[] { A, B, Game.replay(Scenario.parse(t), A.encodedHistory()) }) for (Side s : Side.values()) for (Card c : g.hands.get(s)) check(!c.isHidden(), w + ": published, every card shown (" + c + ")");
             Game rp = Game.replay(Scenario.parse(t), A.encodedHistory());
@@ -180,6 +218,7 @@ public class HiddenHandsTest {
       }
     }
     wire(); tamper(first); attacks(first); plain(first);
+    System.out.println(dragonGames + " games with the Dragon cards hidden, " + dragonBacks + " Dragon reshuffles");
     System.out.println(skipped + " battles skipped (not supported), " + played + " games, " + actions + " actions, " + deals + " deals, " + reveals + " reveals, " + backs + " reshuffles, " + "0 cards drawn face up, " + published + " finished games published");
     System.out.println(fail == 0 ? "HiddenHandsTest ALL OK (" + pass + ")" : "HiddenHandsTest FAILURES: " + fail);
     if (fail > 0) System.exit(1);
@@ -189,7 +228,8 @@ public class HiddenHandsTest {
   static Action choose(Game me, Decision d, Random r) {
     RandomPlayer rp = new RandomPlayer(r);
     for (int i = 0; i < 20; i++) {
-      Action a = rp.choose(me);
+      Action a;
+      try { a = rp.choose(me); } catch (IllegalArgumentException e) { System.out.println("NO CHOICE at " + me.decision() + " (game: " + me.decision + ")"); throw e; }
       if (a == null) return null;
       if ((a.type == Action.Type.PLAY_CARD || a.type == Action.Type.CHOOSE_CARD) && a.arg(0) != null) {
         Card c; try { c = Card.valueOf(a.arg(0)); } catch (IllegalArgumentException e) { return a; }   // (an option: ARRIVE, DEVOTIO...)
@@ -206,6 +246,12 @@ public class HiddenHandsTest {
     Action b = Action.decode(a.encode());
     check(b.encode().equals(a.encode()) && b.core().equals("PLAY_CARD|ORDER_2_LEFT") && b.hiddenDeals().size() == 1 && b.hiddenReveals().size() == 1 && "1,2".equals(b.hiddenBack()) && b.seed().equals("ab"), "wire text round-trips: " + b.encode());
     check(Action.decode("PLAY_CARD|ORDER_2_LEFT").encode().equals("PLAY_CARD|ORDER_2_LEFT"), "an action without hidden parts is unchanged");
+    Action c = new Action(Action.Type.DRAGON, "AMBUSH").withSeed('S', "cd", "4:s");
+    c.withReveal('D', "3!AMBUSH!c2FsdA==").withDeal('D', "2!TOP!5:" + "0".repeat(64) + ":-!sig").withBack('D', "1").withReveal("9!ORDER_1_LEFT!eA==");
+    Action e = Action.decode(c.encode());
+    check(e.encode().equals(c.encode()) && e.core().equals("DRAGON|AMBUSH") && e.hiddenReveals('D').size() == 1 && e.hiddenDeals('D').size() == 1 && "1".equals(e.hiddenBack('D')) && e.hiddenReveals().size() == 1 && e.hiddenDeals().isEmpty(), "Dragon parts round-trip: " + e.encode());
+    Action f = Action.decode(new Action(Action.Type.DRAGON, "AMBUSH").withReveal('D', "3!AMBUSH!eA==").encode());
+    check(f.hiddenReveals('D').size() == 1 && f.hiddenReveals().isEmpty(), "Dragon parts alone round-trip");
   }
 
   /** A reveal that is not the card dealt is refused; so is a card played without being shown, and a deal not used. */

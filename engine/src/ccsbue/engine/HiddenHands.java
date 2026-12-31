@@ -13,9 +13,11 @@ import java.util.function.IntFunction;
  * computer's game is the same public view: a card nobody has shown is held as a stand-in ({@link Card#isHidden()},
  * H01..H64), bound here to the service's card number k and its fingerprint. Only the owner's computer knows what it is
  * ({@link #opener}); the rules decide everything on public information (Game.mayHold: First Strike).
- * <p>Samurai Battles: the Command cards only. Order One Unit's two cards drawn at the end of the turn are held as
- * stand-ins too (Game.drawChoice); the one kept stays hidden, the one discarded is shown. The Dragon cards are not dealt
- * by the service: they stay as before.
+ * <p>Samurai Battles: the Command cards. Order One Unit's two cards drawn at the end of the turn are held as
+ * stand-ins too (Game.drawChoice); the one kept stays hidden, the one discarded is shown. Games started with
+ * {@link #DRAGONS} have the Dragon cards dealt the same way, from a second service game tied to the first
+ * ({@link DragonPile}, pile 'D'; Mark, 31 Dec 2026: "Core standard should be to protect all cards"; as the Napoleonics
+ * Tactician pile). Older games keep their Dragon cards as before.
  *
  * <p>Each action carries what the service did for it (Action: {@code |~HD} deals, {@code |~HR} reveals, {@code |~HB}
  * cards given back), so every computer and every replay reaches the same state. A fresh action that needs one of these
@@ -44,6 +46,18 @@ public final class HiddenHands {
    *  depends on the number of the last service roll the game has used, so a card asked for before a turn's dice is not the
    *  card the game draws. Games without it go on as they were. */
   public static final String ROLLS = "HANDS_ROLLS";
+  /** The start option naming the Dragon deck's service game ("HIDDEN_DRAGONS:gameId"): the service deals the Dragon cards
+   *  too, as a second game tied to the first (its room and seats). Games without it keep their Dragon cards as before. */
+  public static final String DRAGONS = "HIDDEN_DRAGONS";
+  /** The Dragon deck's service game in these start options, or null. */
+  public static String dragonGame(Collection<String> options) {
+    for (String o : options) if (o.startsWith(DRAGONS + ":")) return o.substring(DRAGONS.length() + 1);
+    return null;
+  }
+  /** The Dragon pile, or null (a game without {@link #DRAGONS}). */
+  DragonPile dragons;
+  /** This computer's own Dragon cards (every one once published): k to {card, salt}, or null. Not state. */
+  transient IntFunction<String[]> dragonOpener;
   /** The number of the last service roll used (0: none yet), or -1 in a game not tied to the dice. */
   int rolls = -1;
   /** Tests: deals made by a stand-in dealer carry no service signature. */
@@ -74,7 +88,7 @@ public final class HiddenHands {
   /** Deals asked of the service and used by no action, found by the action being applied (both players are told). */
   int unusedNow;
   /** The deals the service has numbered so far that this game never used. */
-  int unused() { return lastDeal - used.size(); }
+  int unused() { return lastDeal - used.size() + (dragons == null ? 0 : dragons.lastDeal - dragons.used.size()); }
 
   /** This computer's own cards (and every card once the game is published): k to {card, salt}, or null. Not state. */
   transient IntFunction<String[]> opener;
@@ -97,11 +111,12 @@ public final class HiddenHands {
   HiddenHands copy() {
     HiddenHands h = new HiddenHands(module, gameId, proof);
     h.live.putAll(live); h.slots.putAll(slots); h.owner.putAll(owner); h.shown.putAll(shown); h.back.addAll(back); h.lastDeal = lastDeal; h.used.addAll(used); h.place = place; h.rolls = rolls; h.published = published;
-    h.opener = opener; h.viewer = viewer; h.omniscient = omniscient;
+    h.opener = opener; h.viewer = viewer; h.omniscient = omniscient; h.dragonOpener = dragonOpener;
+    if (dragons != null) { h.dragons = h.new DragonPile(dragons.gameId); dragons.copyTo(h.dragons); }
     return h;
   }
   /** Takes the transient parts (this computer's key, side) from the game's previous state (a restore). */
-  void keep(HiddenHands old) { if (old != null) { opener = old.opener; viewer = old.viewer; omniscient = old.omniscient; } }
+  void keep(HiddenHands old) { if (old != null) { opener = old.opener; viewer = old.viewer; omniscient = old.omniscient; dragonOpener = old.dragonOpener; } }
 
   /** Whether hidden hands can be used in this game (start options set): every Samurai Battles battle can (no special rule
    *  looks into the deck or at a hand's cards; the Dragon cards stay as they are). */
@@ -113,6 +128,12 @@ public final class HiddenHands {
     for (Card c : Card.values()) if (!c.isHidden()) for (int i = 0; i < c.count; i++) l.add(c.name());
     return l;
   }
+  /** The Dragon deck a game deals from (card names, as the service registers it): every Dragon card the scenario uses. */
+  public static List<String> dragonDeckOf(Scenario sc, Set<String> startOptions) {
+    List<String> l = new ArrayList<>();
+    for (Dragon d : Dragon.values()) if (!d.isHidden() && !(d == Dragon.NINJA_ASSASSIN && sc.option("NO_NINJA_ASSASSIN"))) for (int i = 0; i < d.count; i++) l.add(d.name());
+    return l;
+  }
   /** The seat name a side's cards are dealt to. */
   static String seat(Side s) { return s.name(); }
   String context(int k, Side s) { return Hands.context(module, gameId, k, seat(s)); }
@@ -120,18 +141,24 @@ public final class HiddenHands {
   // ---------------------------------------------------------------- what the module asks the service for
 
   /** A refused fresh action: what it needs from the service before it can be applied. */
-  public abstract static class Need extends IllegalArgumentException { Need(String m) { super(m); } }
+  public abstract static class Need extends IllegalArgumentException {
+    /** The pile: 'H' the Command cards, 'D' the Dragon cards (a second service game, {@link #DRAGONS}). */
+    public final char pile;
+    Need(char p, String m) { super(m); pile = p; } }
   /** count cards dealt to side. */
   public static final class NeedDeal extends Need { public final Side side; public final int count;
     /** Where the deal is made, the deals used before it and the cards given back: the service signs them. */
     public final String place, used, back; /** The last roll used, or -1 ({@link #ROLLS}). */ public final int rolls;
-    NeedDeal(Side s, int n, String place, String used, String back, int rolls) { super("hidden hands: a deal of " + n + " to " + s + " is needed"); side = s; count = n; this.place = place; this.used = used; this.back = back; this.rolls = rolls; } }
+    NeedDeal(Side s, int n, String place, String used, String back, int rolls) { this('H', s, n, place, used, back, rolls); }
+    NeedDeal(char p, Side s, int n, String place, String used, String back, int rolls) { super(p, "hidden hands: a deal of " + n + " " + p + " to " + s + " is needed"); side = s; count = n; this.place = place; this.used = used; this.back = back; this.rolls = rolls; } }
   /** These cards shown (k: owner's computer reveals its own; another's through the service, for a rule). */
   public static final class NeedReveal extends Need { public final List<Integer> ks; public final List<Side> owners; public final String reason;
-    NeedReveal(List<Integer> ks, List<Side> owners, String reason) { super("hidden hands: cards " + ks + " must be shown"); this.ks = ks; this.owners = owners; this.reason = reason; } }
+    NeedReveal(List<Integer> ks, List<Side> owners, String reason) { this('H', ks, owners, reason); }
+    NeedReveal(char p, List<Integer> ks, List<Side> owners, String reason) { super(p, "hidden hands: " + p + " cards " + ks + " must be shown"); this.ks = ks; this.owners = owners; this.reason = reason; } }
   /** These shown cards given back to the service's deck: {k, card, salt}. */
   public static final class NeedBack extends Need { public final List<String[]> cards;
-    NeedBack(List<String[]> c) { super("hidden hands: " + c.size() + " cards must go back to the deck"); cards = c; } }
+    NeedBack(List<String[]> c) { this('H', c); }
+    NeedBack(char p, List<String[]> c) { super(p, "hidden hands: " + c.size() + " " + p + " cards must go back to the deck"); cards = c; } }
 
   /** A deal as an action records it: "d!seat!slots!sig". */
   public static String dealText(int d, String seat, List<Hands.Slot> slots, String sig) { return d + "!" + seat + "!" + Hands.wire(slots) + "!" + sig; }
@@ -170,6 +197,8 @@ public final class HiddenHands {
       if (owner.get(k) != actor) others.computeIfAbsent(owner.get(k), x -> new ArrayList<>()).add(c);
     }
     for (Map.Entry<Side, List<Card>> e : others.entrySet()) for (Card c : e.getValue()) heldBefore.put(c, Collections.frequency(g.hands.get(e.getKey()), c));
+    if (dragons != null) dragons.begin(g, a, actor);
+    else if (!a.ddeals.isEmpty() || !a.dreveals.isEmpty() || a.dback != null) throw new IllegalArgumentException("hidden hands: no Dragon pile");
   }
   /** Cards a rule of this action took from a hand at random (Wild Winds), each "SIDE:CARD": one may come back as a card
    *  of the same name, so the hand's count alone does not show that it was taken. */
@@ -240,7 +269,153 @@ public final class HiddenHands {
       if (!g.holds(s, e.getKey())) { ks.add(e.getValue()); who.add(s); }   // (the hand, or Order One Unit's two cards to choose from)
     }
     if (!ks.isEmpty()) throw new NeedReveal(ks, who, "a card leaves the hand");
+    if (dragons != null) dragons.end(g);
     pending = null; faceUp = null;
+  }
+
+  // ---------------------------------------------------------------- the Dragon cards: a second pile
+
+  /** The Dragon cards of a game started with {@link #DRAGONS}: dealt by a second service game tied to the first (one deck
+   *  per service game), held as stand-ins X01..X40 ({@link Dragon#isHidden()}) until shown, as the Command cards above.
+   *  Every deal is signed with the game's place, the Dragon deals used and the Dragon cards given back. A Dragon card
+   *  leaves a hand only by being played or discarded by its owner (who shows it); none is taken by a rule. */
+  final class DragonPile {
+    final String gameId;
+    final EnumMap<Dragon, Integer> live = new EnumMap<>(Dragon.class);
+    final TreeMap<Integer, Hands.Slot> slots = new TreeMap<>();
+    final TreeMap<Integer, Side> owner = new TreeMap<>();
+    final TreeMap<Integer, String[]> shown = new TreeMap<>();
+    final TreeSet<Integer> back = new TreeSet<>();
+    int lastDeal;
+    final TreeSet<Integer> used = new TreeSet<>();
+    private transient Deque<Object[]> pending;   // {d, Side, List<Slot>, int[] next, action hash, signature}
+    private transient String backNow;
+    private transient Map<Side, List<Dragon>> others; private transient Map<String, Integer> heldBefore;
+
+    DragonPile(String gameId) { this.gameId = gameId; }
+    void copyTo(DragonPile h) { h.live.putAll(live); h.slots.putAll(slots); h.owner.putAll(owner); h.shown.putAll(shown); h.back.addAll(back); h.lastDeal = lastDeal; h.used.addAll(used); }
+    String context(int k, Side s) { return Hands.context(module, gameId, k, seat(s)); }
+    Dragon standIn(int k) { for (Map.Entry<Dragon, Integer> e : live.entrySet()) if (e.getValue() == k) return e.getKey(); return null; }
+
+    void begin(Game g, Action a, Side actor) {
+      pending = new ArrayDeque<>(); backNow = a.dback; others = new EnumMap<>(Side.class); heldBefore = new HashMap<>();
+      String hash = Fair.actionHash(a.core());
+      int d0 = lastDeal; Set<Integer> dealtNow = new HashSet<>();
+      for (String t : a.ddeals) {
+        String[] f = t.split("!", 4);
+        if (f.length != 4) throw new IllegalArgumentException("hidden hands: bad Dragon deal");
+        int d = Integer.parseInt(f[0]); Side s = Side.valueOf(f[1]); List<Hands.Slot> sl = Hands.unwire(f[2]);
+        if (d <= d0 || sl.isEmpty()) throw new IllegalArgumentException("hidden hands: Dragon deal " + d + " out of order");
+        for (Hands.Slot x : sl) if (slots.containsKey(x.k) || !dealtNow.add(x.k)) throw new IllegalArgumentException("hidden hands: Dragon card " + x.k + " dealt twice");
+        d0 = d; pending.add(new Object[] { d, s, sl, new int[1], hash, f[3] });   // (its signature is checked as it is drawn: draw)
+      }
+      for (String t : a.dreveals) {
+        String[] f = t.split("!", 3);
+        if (f.length != 3) throw new IllegalArgumentException("hidden hands: bad Dragon reveal");
+        int k = Integer.parseInt(f[0]); Dragon c;
+        try { c = Dragon.valueOf(f[1]); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("hidden hands: Dragon card " + k + " is not a card"); }
+        Dragon ph = standIn(k);
+        if (ph == null || c.isHidden()) throw new IllegalArgumentException("hidden hands: Dragon card " + k + " is not held");
+        if (!slots.get(k).fp.equals(Hands.fingerprint(context(k, owner.get(k)), f[1], f[2]))) throw new IllegalArgumentException("hidden hands: Dragon card " + k + " does not match what was dealt");
+        live.remove(ph); shown.put(k, new String[] { f[1], f[2] });
+        g.swapDragon(ph, c);
+        if (owner.get(k) != actor) others.computeIfAbsent(owner.get(k), x -> new ArrayList<>()).add(c);
+      }
+      for (Map.Entry<Side, List<Dragon>> e : others.entrySet()) for (Dragon c : e.getValue()) heldBefore.put(e.getKey() + ":" + c, Collections.frequency(g.dragonHands.get(e.getKey()), c));
+    }
+
+    Dragon draw(Game g, Side s, int want) {
+      if (s == null) throw new IllegalStateException("hidden hands: a Dragon draw without its seat");
+      Object[] d = pending.peek();
+      if (d == null || d[1] != s) throw new NeedDeal('D', s, Math.max(1, want), place, Hands.numberText(used), Hands.numberText(back), rolls);
+      @SuppressWarnings("unchecked") List<Hands.Slot> sl = (List<Hands.Slot>) d[2]; int[] next = (int[]) d[3];
+      if (next[0] == 0) {   // the deal was made here in the game, from this deck, for this action
+        if (verify && !Hands.dealSigned(module, gameId, (Integer) d[0], place, (String) d[4], seat(s), sl, Hands.numberText(used), Hands.numberText(back), rolls, (String) d[5]))
+          throw new IllegalArgumentException("hidden hands: Dragon deal " + d[0] + " does not check out");
+        unusedNow += (Integer) d[0] - lastDeal - 1;
+      }
+      Hands.Slot x = sl.get(next[0]++);
+      if (next[0] >= sl.size()) { pending.remove(); lastDeal = (Integer) d[0]; used.add(lastDeal); }
+      slots.put(x.k, x); owner.put(x.k, s);
+      for (Dragon c : Dragon.values()) if (c.isHidden() && !live.containsKey(c)) { live.put(c, x.k); return c; }
+      throw new IllegalStateException("hidden hands: more hidden Dragon cards than stand-ins");
+    }
+
+    /** The Dragon discards go back into the Dragon deck: the service must have them back first. */
+    void reshuffle(Game g) {
+      List<Integer> down = new ArrayList<>(); List<Side> whose = new ArrayList<>();
+      for (Dragon c : g.dragonDiscard) if (c.isHidden() && live.containsKey(c)) { down.add(live.get(c)); whose.add(owner.get(live.get(c))); }
+      if (!down.isEmpty()) throw new NeedReveal('D', down, whose, "a card leaves the hand");
+      List<String[]> give = new ArrayList<>(); Set<Integer> taken = new HashSet<>();
+      for (Dragon c : g.dragonDiscard) for (Map.Entry<Integer, String[]> e : shown.entrySet())
+        if (!back.contains(e.getKey()) && !taken.contains(e.getKey()) && e.getValue()[0].equals(c.name()) && !inHand(g, e.getKey(), c)) {
+          taken.add(e.getKey()); give.add(new String[] { String.valueOf(e.getKey()), e.getValue()[0], e.getValue()[1] }); break; }
+      if (give.isEmpty()) return;
+      StringBuilder ks = new StringBuilder(); for (String[] x : give) { if (ks.length() > 0) ks.append(','); ks.append(x[0]); }
+      if (!ks.toString().equals(backNow)) throw new NeedBack('D', give);
+      for (String[] x : give) back.add(Integer.parseInt(x[0]));
+      backNow = null;
+    }
+    /** Shown card k is still one of the copies of c in a hand (Ninja Thief takes a card back from the discards). */
+    private boolean inHand(Game g, int k, Dragon c) {
+      Side s = owner.get(k); if (s == null) return false;
+      for (Side h : Side.values()) {
+        int held = Collections.frequency(g.dragonHands.get(h), c); if (held == 0) continue;
+        int later = 0;   // the hand's copies are the latest shown copies of c
+        for (Map.Entry<Integer, String[]> e : shown.descendingMap().entrySet()) if (e.getValue()[0].equals(c.name()) && !back.contains(e.getKey())) { if (e.getKey() == k) return later < held; later++; }
+      }
+      return false;
+    }
+
+    void end(Game g) {
+      if (!pending.isEmpty()) throw new IllegalArgumentException("hidden hands: a Dragon deal was not used");
+      if (backNow != null) throw new IllegalArgumentException("hidden hands: Dragon cards given back without a reshuffle");
+      for (Map.Entry<Side, List<Dragon>> e : others.entrySet()) for (Dragon c : new LinkedHashSet<>(e.getValue()))
+        if (heldBefore.get(e.getKey() + ":" + c) - Collections.frequency(g.dragonHands.get(e.getKey()), c) < Collections.frequency(e.getValue(), c)) throw new IllegalArgumentException("hidden hands: a Dragon card of the other side shown that no rule takes");
+      List<Integer> ks = new ArrayList<>(); List<Side> who = new ArrayList<>();
+      for (Map.Entry<Dragon, Integer> e : live.entrySet()) {
+        Side s = owner.get(e.getValue());
+        if (!g.dragonHands.get(s).contains(e.getKey())) { ks.add(e.getValue()); who.add(s); }
+      }
+      if (!ks.isEmpty()) throw new NeedReveal('D', ks, who, "a card leaves the hand");
+      pending = null;
+    }
+
+    void publishFrom(Game g, Map<Integer, String[]> m) {
+      for (Map.Entry<Dragon, Integer> e : new ArrayList<>(live.entrySet())) {
+        int k = e.getValue(); String[] c = m.get(k);
+        if (c == null) throw new IllegalArgumentException("hidden hands: Dragon card " + k + " is not among the published cards");
+        Dragon real;
+        try { real = Dragon.valueOf(c[0]); } catch (IllegalArgumentException x) { throw new IllegalArgumentException("hidden hands: Dragon card " + k + " is not a card"); }
+        if (real.isHidden() || !slots.get(k).fp.equals(Hands.fingerprint(context(k, owner.get(k)), c[0], c[1]))) throw new IllegalArgumentException("hidden hands: Dragon card " + k + " does not match what was dealt");
+        live.remove(e.getKey()); shown.put(k, c); g.swapDragon(e.getKey(), real);
+      }
+    }
+
+    /** The card a stand-in is, as this computer knows it, else the stand-in. */
+    Dragon seen(Dragon c) {
+      if (c == null || !c.isHidden() || dragonOpener == null) return c;
+      Integer k = live.get(c); if (k == null) return c;
+      if (!omniscient && viewer != owner.get(k) && viewer != null) return c;
+      String[] o = dragonOpener.apply(k);
+      return o != null && slots.get(k).fp.equals(Hands.fingerprint(context(k, owner.get(k)), o[0], o[1])) ? Dragon.valueOf(o[0]) : c;
+    }
+    List<Dragon> seen(List<Dragon> l) {
+      boolean any = false; for (Dragon c : l) if (c.isHidden()) { any = true; break; }
+      if (!any) return l;
+      List<Dragon> out = new ArrayList<>(l.size()); for (Dragon c : l) out.add(seen(c)); return out;
+    }
+    boolean revealOwn(Action a, NeedReveal n) {
+      boolean all = true;
+      for (int k : n.ks) {
+        String[] o = dragonOpener == null ? null : dragonOpener.apply(k);
+        if (o != null && slots.containsKey(k) && slots.get(k).fp.equals(Hands.fingerprint(context(k, owner.get(k)), o[0], o[1]))) a.withReveal('D', revealText(k, o[0], o[1]));
+        else all = false;
+      }
+      return all;
+    }
+    List<Hands.Slot> held(Side s) { List<Hands.Slot> l = new ArrayList<>(); for (int k : live.values()) if (owner.get(k) == s) l.add(slots.get(k)); l.sort(Comparator.comparingInt(x -> x.k)); return l; }
+    @Override public String toString() { return "D:" + live + "|" + shown.keySet() + "|" + back + "|" + Hands.numberText(used); }
   }
 
   // ---------------------------------------------------------------- the game over: every card published
@@ -291,6 +466,18 @@ public final class HiddenHands {
   }
   /** The cards have been published into the game (state). */
   boolean published;
+  /** The table note that records every Dragon card once the service has published them: "NOTE|HANDSD|side|k!card!salt;..". */
+  public static final String PUBLISH_D = "HANDSD";
+  static IntFunction<String[]> publishedDragonsIn(List<String> encoded) {
+    Map<Integer, String[]> all = null;
+    for (String e : encoded) if (e.startsWith("NOTE|" + PUBLISH_D + "|")) all = parsePublish(Action.decode(e).arg(2));
+    if (all == null) return null;
+    final Map<Integer, String[]> m = all;
+    return m::get;
+  }
+  /** Applies a Dragon publish note (the Command cards' note comes first). */
+  void publishDragons(Game g, String text) { if (dragons != null && !dragonsPublished) { dragons.publishFrom(g, parsePublish(text)); dragonsPublished = true; } }
+  boolean dragonsPublished;
 
   // ---------------------------------------------------------------- this computer's fresh actions
 
@@ -301,6 +488,7 @@ public final class HiddenHands {
     if (a.askedAt != null && !a.askedAt.equals(now)) {
       Set<String> dealt = new HashSet<>(); for (String d : a.hdeals) for (Hands.Slot x : Hands.unwire(d.split("!", 4)[2])) dealt.add(String.valueOf(x.k));
       a.hreveals.removeIf(x -> dealt.contains(x.substring(0, x.indexOf('!')))); a.hdeals.clear(); a.hback = null;
+      a.ddeals.clear(); a.dback = null;   // (no Dragon card is drawn face up)
     }
     a.askedAt = now;
   }
@@ -309,6 +497,7 @@ public final class HiddenHands {
   public static Action prepare(Game g, Action a) {
     HiddenHands h = g.hh;
     if (h != null && h.proof) askAgain(g, a);
+    if (h != null && h.dragons != null && h.dragonOpener != null && h.viewer != null) prepareDragon(g, h, a);
     if (h == null || h.opener == null || h.viewer == null) return a;
     Decision d = g.decision;
     Card named = null;
@@ -329,10 +518,30 @@ public final class HiddenHands {
     }
     return a;
   }
+  /** A Dragon card the action plays or discards (DRAGON|card.., DRAGON|DRAGON:card.., a reaction or a card before the
+   *  roll named in a RESPOND) is shown from this computer's own Dragon cards. */
+  private static void prepareDragon(Game g, HiddenHands h, Action a) {
+    if (a.type != Action.Type.DRAGON && a.type != Action.Type.RESPOND) return;
+    Dragon named = dragonNamed(a.arg(0));
+    if (named == null) return;
+    List<Dragon> mine = g.dragonHands.get(h.viewer);
+    if (mine.contains(named)) return;   // shown already
+    for (Dragon c : mine) if (c.isHidden() && h.dragons.seen(c) == named) {
+      int k = h.dragons.live.get(c); String[] o = h.dragonOpener.apply(k);
+      a.withReveal('D', revealText(k, o[0], o[1])); return;
+    }
+  }
+  /** The Dragon card an option names ("CARD" or "DRAGON:CARD"), or null. */
+  static Dragon dragonNamed(String o) {
+    if (o == null) return null;
+    if (o.startsWith("DRAGON:")) o = o.substring(7);
+    try { Dragon d = Dragon.valueOf(o); return d.isHidden() ? null : d; } catch (IllegalArgumentException e) { return null; }
+  }
   /** The card a reaction plays (First Strike), or null. */
   static Card cardOfResponse(String r) { return "FIRST_STRIKE".equals(r) ? Card.FIRST_STRIKE : null; }
   /** Adds to the action the reveals of this computer's own cards among those needed; true when no other is needed. */
   public static boolean revealOwn(Game g, Action a, NeedReveal n) {
+    if (n.pile == 'D') return g.hh != null && g.hh.dragons != null && g.hh.dragons.revealOwn(a, n);
     HiddenHands h = g.hh; boolean all = true;
     for (int k : n.ks) {
       String[] o = h == null || h.opener == null ? null : h.opener.apply(k);
@@ -362,5 +571,5 @@ public final class HiddenHands {
   Map<Integer, String[]> shownCards() { return Collections.unmodifiableMap(shown); }
 
   /** A public digest of the hidden state (stand-ins and their numbers; the cards shown). */
-  @Override public String toString() { return live + "|" + shown.keySet() + "|" + back + "|" + lastDeal + (proof ? "|" + Hands.numberText(used) + "@" + place : "") + (published ? "|published" : ""); }
+  @Override public String toString() { return live + "|" + shown.keySet() + "|" + back + "|" + lastDeal + (proof ? "|" + Hands.numberText(used) + "@" + place : "") + (published ? "|published" : "") + (dragons == null ? "" : "/" + dragons + (dragonsPublished ? "|published" : "")); }
 }
