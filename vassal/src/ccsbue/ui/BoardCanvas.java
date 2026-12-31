@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.ui;
+import ccue.ui.Magnifier;
 import ccue.engine.Side;
 
 import ccue.engine.Side;
@@ -2475,6 +2476,9 @@ public final class BoardCanvas extends JComponent {
         if (selected != null && u != null && u.side != gm.piece(selected).side) {   // an enemy it may not attack: why not (core RulesNote)
           String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.ATTACK, h);
           if (rn != null) { panel.flash(rn); return; }
+        }
+        if (u != null && u.side == d.side && !d.pieces.contains(u.id) && !Objects.equals(selected, u.id)) {   // an ordered unit with nothing to battle: why (core v0.206.0)
+          String why = RuleNotes.noBattle(gm, u); if (why != null) panel.flash(why);
         }
         selected = (u != null && (d.pieces.contains(u.id) || gm.canUnorder(u)) && !Objects.equals(selected, u.id)) ? u.id : null;   // an ordered unit may be picked to take its order back
         if (selected != null && !c.canActPiece(d, u)) { panel.flash(I18n.t("ui.panel.notYourSection")); selected = null; }

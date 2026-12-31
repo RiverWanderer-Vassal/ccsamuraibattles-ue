@@ -108,6 +108,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("skipCheck")) { skipCheck(gm, m, out); return; }
     if (Boolean.getBoolean("dicePress")) { dicePress(gm, m, out); return; }
     if (Boolean.getBoolean("landCheck")) { landCheck(gm, m, out); return; }
+    if (Boolean.getBoolean("classicShot")) { classicShot(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
     if (Boolean.getBoolean("rollCheck")) { rollCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
@@ -638,11 +639,11 @@ public class CCSBHarness {
       java.lang.reflect.Method pa = fc.getDeclaredMethod("probeAt", Point.class); pa.setAccessible(true);
       java.lang.reflect.Method sc = fc.getDeclaredMethod("showCard"); sc.setAccessible(true);
       java.lang.reflect.Field lm = fc.getDeclaredField("lastMouse"); lm.setAccessible(true);
-      java.lang.reflect.Field mk = ccsbue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
+      java.lang.reflect.Field mk = ccue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
       SwingUtilities.invokeAndWait(() -> { try { lm.set(fi, fh); pa.invoke(fi, fh); sc.invoke(fi); } catch (Exception e) { e.printStackTrace(log); } });
       Thread.sleep(400); card = mk.get(null) != null;
       BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 810)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/s_hover.png"));
-      SwingUtilities.invokeAndWait(ccsbue.ui.Magnifier::hide);
+      SwingUtilities.invokeAndWait(ccue.ui.Magnifier::hide);
     }
     java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);
     SwingUtilities.invokeAndWait(() -> { try { st.invoke(sb, 0); } catch (Exception e) { e.printStackTrace(log); } }); idle(); Thread.sleep(600);
@@ -667,7 +668,7 @@ public class CCSBHarness {
       java.lang.reflect.Method sc = fc.getDeclaredMethod("showCard"); sc.setAccessible(true);
       java.lang.reflect.Field lm = fc.getDeclaredField("lastMouse"); lm.setAccessible(true);
       java.lang.reflect.Field hh = fc.getDeclaredField("hoverHex"); hh.setAccessible(true);
-      java.lang.reflect.Field mk = ccsbue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
+      java.lang.reflect.Field mk = ccue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
       JComponent pane = (JComponent) fi; Point hit = null;
       for (int y = 20; y < pane.getHeight() - 20 && hit == null; y += 6) for (int x = 20; x < pane.getWidth() - 60 && hit == null; x += 6) {
         Point ip = (Point) ti.invoke(fi, x, y); Board.Hex h = probe.previewHexAt(ip);
@@ -678,7 +679,7 @@ public class CCSBHarness {
         Thread.sleep(400); card = mk.get(null) != null;
         log.println("TOURS hover at " + hit + " hex " + hh.get(fi) + " card shown " + card);
         BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 810)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/t_hover.png"));
-        SwingUtilities.invokeAndWait(ccsbue.ui.Magnifier::hide);
+        SwingUtilities.invokeAndWait(ccue.ui.Magnifier::hide);
       } else log.println("TOURS hover: no unit found on the preview");
     }
     java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);
@@ -796,6 +797,57 @@ public class CCSBHarness {
   }
   /** -DlandCheck: a played card lands at the new size (core v0.204.0: 7.56 hex radii, never under 284 px) and every card
    *  is cleared when the turn ends. */
+  /** The Classic Vassal look (ccsbue.vassal.ClassicToolbar): the look switched on as the Quick setup's classic answer does,
+   *  a battle started; its toolbar, the card manifest, Card counts and a roll under the rules. RESULT CLASSIC OK|FAIL. */
+  static void collect(Container c, List<Component> out) { for (Component k : c.getComponents()) { out.add(k); if (k instanceof Container) collect((Container) k, out); } }
+  static void classicShot(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    { // the settings list this opening (decided as the module opened): every tab's labels, the classic few when the look was saved before
+      java.lang.reflect.Field cpf = CCSBUEModule.class.getDeclaredField("look"); cpf.setAccessible(true);
+      int[] total = new int[1]; List<String> shown = new ArrayList<>();
+      SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Field otf = VASSAL.preferences.PrefsEditor.class.getDeclaredField("optionsTab"); otf.setAccessible(true);
+        JTabbedPane tabs = (JTabbedPane) otf.get(gm.getPrefs().getEditor());
+        for (int i = 0; i < tabs.getTabCount(); i++) if (tabs.getTitleAt(i).startsWith("Game")) {
+          List<Component> all = new ArrayList<>(); collect((Container) tabs.getComponentAt(i), all);
+          for (Component x : all) if (x instanceof JLabel && ((JLabel) x).getText() != null && !((JLabel) x).getText().trim().isEmpty()) { total[0]++; shown.add(tabs.getTitleAt(i) + ": " + ((JLabel) x).getText().trim()); }
+            else if (x instanceof JCheckBox && ((JCheckBox) x).getText() != null && !((JCheckBox) x).getText().isEmpty()) { total[0]++; shown.add(tabs.getTitleAt(i) + ": " + ((JCheckBox) x).getText().trim()); }
+        }
+      } catch (Exception e) { e.printStackTrace(log); } });
+      log.println("CLASSIC settings this opening: classic " + ((ccue.vassal.ClassicLook) cpf.get(m)).classicSettings() + ", " + total[0] + " shown" + (total[0] < 40 ? " " + shown : ""));
+    }
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method lf = CCSBUEModule.class.getDeclaredMethod("lookFromQuickSetup", boolean.class); lf.setAccessible(true); lf.invoke(m, true); } catch (Exception e) { e.printStackTrace(log); } });
+    idle(); Thread.sleep(500); idle();
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle(); Thread.sleep(800); idle();
+    int[] n = new int[3]; List<String> tips = new ArrayList<>();
+    SwingUtilities.invokeAndWait(() -> { try {
+      Class<?> ct = Class.forName("ccsbue.vassal.ClassicToolbar"); java.lang.reflect.Field mf = ct.getDeclaredField("made"); mf.setAccessible(true);
+      List<?> made = (List<?>) mf.get(null); n[0] = made.size();
+      for (Object o : made) if (o instanceof JButton) { JButton b = (JButton) o; if (b.isShowing()) n[1]++; if (b.getIcon() != null) n[2]++; tips.add(b.getToolTipText()); }
+    } catch (Exception e) { e.printStackTrace(log); } });
+    log.println("CLASSIC toolbar parts " + n[0] + " buttons showing " + n[1] + " with their icons " + n[2] + ": " + tips);
+    boolean aidsHidden = true; for (Component c : gm.getToolBar().getComponents()) if (c instanceof JButton && c.isShowing() && ccsbue.ui.I18n.t("ui.panel.playerAids").equals(((JButton) c).getText())) aidsHidden = false;
+    log.println("CLASSIC Player Aids button hidden: " + aidsHidden);
+    snap(gm, out + "/classic_battlefield.png");
+    ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) find(gm.getPlayerWindow(), ccsbue.ui.GamePanel.class);
+    int[] steps = new int[2];
+    SwingUtilities.invokeAndWait(() -> { gp.classicManifest(); steps[0] = m.game().historySize(); gp.classicRoll(3); steps[1] = m.game().historySize(); gp.classicCounts(); });
+    log.println("CLASSIC roll under the rules: steps " + steps[0] + "->" + steps[1] + " canRoll " + gp.classicCanRoll() + " | counts " + ccsbue.ui.CardManifest.counts(m.game()));
+    Thread.sleep(1500); idle();
+    int[] rows = new int[1];
+    SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && "ccue.cardManifest".equals(tw.getName())) {
+      JTree t = (JTree) findIn(((JDialog) tw).getContentPane(), JTree.class);
+      if (t != null) { for (int i = 0; i < t.getRowCount() && i < 12; i++) t.expandRow(i); rows[0] = t.getRowCount(); List<String> rs = new ArrayList<>(); for (int i = 0; i < Math.min(14, t.getRowCount()); i++) rs.add(String.valueOf(t.getPathForRow(i).getLastPathComponent())); log.println("CLASSIC manifest first rows " + rs); }
+      try { BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getRootPane().paint(g2); g2.dispose(); ImageIO.write(im, "png", new File(out + "/classic_manifest.png")); } catch (Exception e) { e.printStackTrace(log); }
+    } });
+    log.println("CLASSIC manifest rows " + rows[0]);
+    boolean ok = n[0] > 15 && n[1] == n[2] && n[1] >= 18 && aidsHidden && rows[0] > 10 && steps[0] == steps[1];
+    if (!Boolean.getBoolean("classicKeep")) SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method lf = CCSBUEModule.class.getDeclaredMethod("lookFromQuickSetup", boolean.class); lf.setAccessible(true); lf.invoke(m, false); } catch (Exception e) { e.printStackTrace(log); } });   // the test home back to the Ultimate Edition look (-DclassicKeep keeps it, to check the next opening's settings)
+    SwingUtilities.invokeAndWait(() -> { try { GameModule.getGameModule().getPrefs().save(); } catch (Exception e) { e.printStackTrace(log); } });
+    log.println("RESULT CLASSIC " + (ok ? "OK" : "FAIL"));
+  }
+
   static void landCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "land"); GameModule.getGameModule().setUserId("land"); });
     SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
@@ -1005,7 +1057,7 @@ public class CCSBHarness {
       while (true) {
         try {
           Thread.sleep(300);
-          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))
+          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"ccue.cardManifest".equals(w.getName()) && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))
               && !(Boolean.getBoolean("overCheck") && "Game over".equals(((JDialog) w).getTitle()))) {   // overCheck reads the game-over window itself
             JDialog d = (JDialog) w;
             List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs);

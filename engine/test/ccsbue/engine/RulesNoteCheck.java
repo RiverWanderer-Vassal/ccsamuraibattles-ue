@@ -34,6 +34,11 @@ public final class RulesNoteCheck {
             }
             for (Map.Entry<Hex, Integer> e : dest.entrySet()) g.moveSigns(p, e.getKey(), e.getValue());
           }
+          if (d != null && d.kind == Decision.Kind.COMBAT) for (Piece p : g.units(g.active)) if (p.ordered && !p.gone && p.hex != null) {   // core v0.206.0: an ordered unit that can't battle says why
+            String w = g.whyNoBattle(p); boolean can = d.pieces.contains(p.id);
+            if (can == (w != null)) { fails++; System.out.println("FAIL whyNoBattle " + (can ? "reason for a unit that can battle " : "no reason for a unit that can't ") + sc.code + " " + p + " " + w); }
+            if (w != null) reasons.merge("noBattle " + w.replaceAll(":.*", ""), 1, Integer::sum);
+          }
           if (d != null && d.kind == Decision.Kind.COMBAT) for (int id : d.pieces) {
             Piece p = g.piece(id); List<Hex> t = g.targets(p);
             for (Piece e : g.pieces()) if (!e.gone && e.hex != null && e.side != p.side) {

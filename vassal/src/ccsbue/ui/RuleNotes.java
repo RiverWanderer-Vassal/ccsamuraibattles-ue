@@ -31,6 +31,13 @@ final class RuleNotes implements RulesNote.Source<Game, Piece, Hex> {
     }
   }
 
+  /** "Rules note: <why this ordered unit can battle nothing now>", or null (core standard "A unit that can't battle
+   *  says why", v0.206.0). */
+  static String noBattle(Game g, Piece p) {
+    String r = rule(g.whyNoBattle(p));
+    return r == null ? null : RulesNote.text(r);
+  }
+
   /** The kind of step a point on the board means for the picked piece now. */
   static RulesNote.Kind kindNow(Game g) {
     Decision d = g == null ? null : g.decision(); if (d == null) return RulesNote.Kind.OTHER;

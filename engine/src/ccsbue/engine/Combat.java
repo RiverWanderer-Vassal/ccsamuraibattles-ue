@@ -111,6 +111,23 @@ final class Combat {
     if (!los(g, p.hex, h)) return "why.los";
     return null;
   }
+  /** Why an ordered unit of the active side can battle nothing now, as a rule key ("why.movedFar:2"), or null when it
+   *  has a target (core standard "A unit that can't battle says why", v0.206.0; CCN #195). */
+  static String whyNoBattle(Game g, Piece p) {
+    if (p == null || p.hex == null || p.isLeader() || p.side != g.active || !p.ordered || !targets(g, p).isEmpty()) return null;
+    if (p.battled && !(holdAndShoot(g) && p.fires < 2)) return "why.battled";
+    if (p.noBattle) {
+      if (p.efficient) return "why.efficient";
+      if (p.moved > Moves.battleAllowance(g, p)) return "why.movedFar:" + Moves.battleAllowance(g, p);
+      Terrain t = g.board.terrain(p.hex);
+      if (p.moved > 0 && (t == Terrain.BUILDING || t == Terrain.RAVINE || t == Terrain.CASTLE)) return "why.enteredNoBattle";
+      if (p.moved > 0 && (t == Terrain.FENCE || t == Terrain.PALISADE) && p.kind.cavalry()) return "why.cavFenceNoBattle";
+      return "why.noBattleOrder";
+    }
+    if (p.kind.cavalry() && g.board.terrain(p.hex) == Terrain.CASTLE) return "why.cavOnCastle";
+    if (p.kind.arquebus() && p.moved > 0) return "why.arquebusMoved";
+    return p.missile() ? "why.noTargetRanged:" + p.range() : "why.noTargetClose";
+  }
   /** The enemy piece a battle in this hex would strike: a unit, or a lone leader. */
   static Piece enemyAt(Game g, Hex h, Side s) {
     Piece u = g.unitAt(h); if (u != null) return u.side != s ? u : null;
@@ -223,11 +240,41 @@ final class Combat {
     final int att; final Hex target; final int bonus; final Seq seq = new Seq();
     int stage; Strike strike, first, back; int defId; boolean ranged, ambush;
     Hex vacated, attHex;
+    /** Levy Infantry Swarm: the other Levy units combining with this attack, with the hexes they attack from; the lead
+     *  (the unit striking, gaining ground and taking a bonus combat) is the announced unit while it stands, else the next. */
+    final List<Integer> swarm = new ArrayList<>(); final Map<Integer, Hex> swarmHex = new HashMap<>();
+    int lead; String pendingFirst;
 
-    Battle(Piece a, Hex t, int bonus) { att = a.id; target = t; this.bonus = bonus; }
+    Battle(Piece a, Hex t, int bonus) { att = a.id; lead = a.id; target = t; this.bonus = bonus; }
+
+    /** The swarm's units still in the hexes they attack from, the lead first. */
+    List<Piece> attackers(Game g) {
+      List<Piece> l = new ArrayList<>();
+      Piece a = g.piece(att);
+      if (!a.gone && attHex != null && attHex.equals(a.hex)) l.add(a);
+      for (int id : swarm) { Piece m = g.piece(id); if (!m.gone && swarmHex.get(id).equals(m.hex)) l.add(m); }
+      return l;
+    }
+    /** Ordered Levy units that could swarm with this announced Levy attack: adjacent to the target, free to close combat. */
+    static List<Integer> swarmPartners(Game g, Piece a, Hex t) {
+      List<Integer> l = new ArrayList<>();
+      if (!g.option(Game.SWARM) || a.kind != Kind.LI) return l;
+      for (Piece u : g.units(a.side)) {
+        if (u == a || u.gone || u.kind != Kind.LI || !u.ordered || u.battled || u.hex == null) continue;
+        if (Board.distance(u.hex, t) != 1 || !canBattle(g, u) || !closeAllowed(g, u)) continue;
+        if (!targets(g, u).contains(t)) continue;
+        l.add(u.id);
+      }
+      return l;
+    }
+    private Strike attack(Game g, Piece a, Piece d, Strike.Type t) {
+      Strike st = new Strike(seq, a, d, t);
+      for (Piece m : attackers(g)) if (m != a) st.with.add(m.id);
+      return st;
+    }
 
     @Override public Decision run(Game g) {
-      Piece a = g.piece(att);
+      Piece a = g.piece(lead);
       switch (stage) {
         case 0: {
           Piece d = enemyAt(g, target, a.side);
@@ -238,23 +285,28 @@ final class Combat {
           if (ranged) { a.fires++; g.log("log.fires", Msg.p(a), Msg.p(d)); strike = new Strike(seq, a, d, Strike.Type.RANGED); stage = 9; g.push(strike); return null; }
           g.log(bonus > 0 ? "log.bonusCombat" : "log.closeCombat", Msg.p(a), Msg.p(d));
           if (d.isLeader()) { strike = new Strike(seq, a, d, Strike.Type.CLOSE); stage = 3; g.push(strike); return null; }
-          stage = 1;
-          List<String> opts = responses(g, a, d);
-          if (opts.size() > 1 || respondPossible(g, a, d) || g.confirmRolls()) {   // pause whenever a response could be held (hidden hands); Confirmed rolls: the defender always answers
-            Decision dd = g.dec(Decision.Kind.RESPOND, d.side, "prompt.respond", Msg.p(d), Msg.p(a));
-            dd.options.addAll(opts); dd.subject = d.id;
-            return dd;
+          if (bonus == 0) {   // Levy Infantry Swarm: the attacker may combine the other Levy units adjacent to the target
+            List<Integer> ps = swarmPartners(g, a, target);
+            if (!ps.isEmpty()) {
+              stage = 11;
+              Decision dd = g.dec(Decision.Kind.CHOOSE, a.side, "prompt.swarm", Msg.p(a), Msg.p(d), ps.size());
+              dd.options.add("SWARM"); dd.options.add("ALONE"); dd.subject = a.id; dd.pieces.addAll(ps); dd.hexes.add(target);
+              return dd;
+            }
           }
-          stage = 2;
-          return run(g);
+          return respondStage(g, a, d);
         }
+        case 12: return respondStage(g, a, g.piece(defId));
+        case 13: return pickFirstTarget(g, g.piece(defId));   // the defender picks the swarm unit its First Strike or Ambush strikes
         case 2: {   // the attack
           Piece d = g.piece(defId);
-          strike = new Strike(seq, a, d, bonus > 0 ? Strike.Type.BONUS : Strike.Type.CLOSE);
+          strike = attack(g, a, d, bonus > 0 ? Strike.Type.BONUS : Strike.Type.CLOSE);
           stage = 3; g.push(strike); return null;
         }
         case 10: {  // after the defender's First Strike or Ambush: the attacker, if still in place, attacks as ordered
-          if (a.gone || !attHex.equals(a.hex)) { g.log("log.firstStrikeStops", Msg.p(a)); return null; }
+          List<Piece> left = attackers(g);
+          if (left.isEmpty()) { g.log("log.firstStrikeStops", Msg.p(a)); return null; }
+          lead = left.get(0).id;
           Piece d = g.piece(defId);
           if (d.gone || !target.equals(d.hex)) return null;
           stage = 2; return run(g);
@@ -271,6 +323,14 @@ final class Combat {
           }
           if (first != null) return null;   // the defender battled first: no battle back
           if (d.isLeader() || !canBattleBack(g, d)) return null;
+          List<Piece> at = attackers(g);
+          if (at.size() > 1) {   // a swarm: the defender battles back against one of its units, of its choice (Richard Borg: yes)
+            stage = 14;
+            Decision dd = g.dec(Decision.Kind.SELECT_PIECE, d.side, "prompt.swarmBack", Msg.p(d));
+            for (Piece m : at) dd.pieces.add(m.id);
+            dd.subject = d.id; return dd;
+          }
+          if (!at.isEmpty()) a = at.get(0);
           stage = 8;
           back = new Strike(seq, d, a, Strike.Type.BATTLE_BACK);
           g.log("log.battleBack", Msg.p(d), Msg.p(a));
@@ -298,13 +358,37 @@ final class Combat {
           dd.hexes.addAll(hs); dd.canDecline = true; dd.subject = a.id;
           return dd;
         }
-        default: return null;   // 1, 4, 7: waiting for input; 8, 9: done
+        default: return null;   // 1, 4, 7, 11, 14: waiting for input; 8, 9: done
       }
     }
 
     @Override public boolean accept(Game g, Action a) {
-      Piece at = g.piece(att);
+      Piece at = g.piece(lead);
       switch (stage) {
+        case 11: {
+          if (a.type != Action.Type.RESPOND) return false;
+          String o = a.arg(0);
+          if ("ALONE".equals(o)) { stage = 12; return true; }
+          if (!"SWARM".equals(o)) return false;
+          for (int id : swarmPartners(g, at, target)) { Piece m = g.piece(id); swarm.add(id); swarmHex.put(id, m.hex); m.battled = true; }
+          g.log("log.swarm", Msg.p(at), swarm.size(), Msg.p(g.piece(defId)));
+          stage = 12; return true;
+        }
+        case 13: {
+          if (a.type != Action.Type.SELECT_PIECE) return false;
+          Piece m = g.piece(a.intArg(0));
+          if (!attackers(g).contains(m)) return false;
+          return strikeFirst(g, g.piece(defId), m, pendingFirst);
+        }
+        case 14: {
+          if (a.type != Action.Type.SELECT_PIECE) return false;
+          Piece m = g.piece(a.intArg(0)), d = g.piece(defId);
+          if (!attackers(g).contains(m)) return false;
+          stage = 8;
+          back = new Strike(seq, d, m, Strike.Type.BATTLE_BACK);
+          g.log("log.battleBack", Msg.p(d), Msg.p(m));
+          g.push(back); return true;
+        }
         case 1: {
           if (a.type != Action.Type.RESPOND) return false;
           Piece d = g.piece(defId);
@@ -314,14 +398,16 @@ final class Combat {
             if (g.solo != null) { g.need(g.solo.mayPlayOutOfTurn(g, d.side, Card.FIRST_STRIKE), "err.cardNotInHand"); g.solo.playOutOfTurn(g, d.side, Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); }   // CDG: face up only, its slot refilled at the end of the turn
             else { g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); }
             g.log("log.firstStrike", d.side, Msg.p(d));
-            first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
-            stage = 10; g.push(first); return true;
+            if (!swarm.isEmpty()) { pendingFirst = o; stage = 13; return true; }
+            return strikeFirst(g, d, at, o);
           }
           if (o.equals("STAND")) { stage = 2; return true; }
           Dragon dr = Dragon.valueOf(o);
           Dragons.pay(g, d.side, dr);
           switch (dr) {
-            case AMBUSH: first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE); seq.fx.add("AMBUSH:" + d.id); stage = 10; g.push(first); return true;
+            case AMBUSH:
+              if (!swarm.isEmpty()) { pendingFirst = o; stage = 13; return true; }
+              return strikeFirst(g, d, at, o);
             case PRACTICE_OF_AIKIDO: seq.fx.add("AIKIDO:" + at.id); break;
             case BRAVERY: seq.fx.add("BRAVE:" + d.id); break;
             case PERSONAL_CHALLENGE: Dragons.personalChallenge(g, d.side, at, d); break;
@@ -350,6 +436,30 @@ final class Combat {
         }
         default: return false;
       }
+    }
+
+    private Decision respondStage(Game g, Piece a, Piece d) {
+      stage = 1;
+      List<String> opts = responses(g, a, d);
+      if (opts.size() > 1 || respondPossible(g, a, d) || g.confirmRolls()) {   // pause whenever a response could be held (hidden hands); Confirmed rolls: the defender always answers
+        Decision dd = g.dec(Decision.Kind.RESPOND, d.side, "prompt.respond", Msg.p(d), Msg.p(a));
+        dd.options.addAll(opts); dd.subject = d.id;
+        return dd;
+      }
+      stage = 2;
+      return run(g);
+    }
+    /** First Strike or Ambush against a swarm: the defender picks the Levy unit it strikes (Richard Borg: yes). */
+    private boolean strikeFirst(Game g, Piece d, Piece at, String o) {
+      if (o.equals("AMBUSH")) seq.fx.add("AMBUSH:" + d.id);
+      first = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
+      stage = 10; g.push(first); return true;
+    }
+    private Decision pickFirstTarget(Game g, Piece d) {
+      stage = 13;
+      Decision dd = g.dec(Decision.Kind.SELECT_PIECE, d.side, "prompt.swarmFirst", Msg.p(d));
+      for (Piece m : attackers(g)) dd.pieces.add(m.id);
+      dd.subject = d.id; return dd;
     }
 
     /** The defender's choices: stand, First Strike (if in hand), Dragon cards played before the opponent's roll. */
@@ -437,6 +547,8 @@ final class Combat {
   static final class Strike implements Game.Proc {
     enum Type { RANGED, CLOSE, BONUS, BATTLE_BACK, FIRST_STRIKE }
     final Seq seq; final int att, def; final Type type;
+    /** Levy Infantry Swarm: the other Levy units rolling their dice with this close combat (all at the same time). */
+    final List<Integer> with = new ArrayList<>();
     int stage, flags, ignored, maxIgnore, hitsDone, hits, honorSyms, swordsRolled; boolean ignoreAll, shockAsked;
     /** Confirmed rolls: the target's side has been shown this roll coming (Ranged Combat, Battle Back, First Strike). */
     boolean seenAsked, seen;
@@ -555,6 +667,7 @@ final class Combat {
         Decision pre = preRoll(g, at, d);
         if (pre == null || !pre.options.contains(o)) return false;
         if ("INSPIRE".equals(o)) {
+          Piece swarmLead = at; at = toInspire(g, at, d); if (at == null) at = swarmLead;
           g.spendHonor(at.side, 1); if (!seq.inspired.add(at.id)) seq.inspireN.merge(at.id, 1, Integer::sum); else seq.inspireN.put(at.id, 1);
           boolean plus = false; for (Piece l : inspirers(g, at)) if (g.scenario.leaderRule(l, "inspireplus")) plus = true;
           seq.inspireDice.merge(at.id, plus ? 2 : 1, Integer::sum);
@@ -584,7 +697,7 @@ final class Combat {
     /** The roller's pre-roll choices (close combat: inspire; Dragon cards before the roll); null if there is no choice. */
     Decision preRoll(Game g, Piece a, Piece d) {
       List<String> o = new ArrayList<>();
-      if (close() && !d.isLeader() && canInspire(g, seq, a)) o.add("INSPIRE");
+      if (close() && !d.isLeader() && toInspire(g, a, d) != null) o.add("INSPIRE");
       if (close() && !d.isLeader()) for (Dragon x : Dragons.eligibleBeforeRoll(g, a.side, seq, a, d, type)) o.add(x.name());
       if (!close() && !d.isLeader()) for (Dragon x : Dragons.eligibleBeforeRoll(g, a.side, seq, a, d, type)) o.add(x.name());
       if (o.isEmpty() && !g.confirmRolls()) return null;   // Confirmed rolls: the roller always presses Roll
@@ -593,7 +706,9 @@ final class Combat {
       dd.options.addAll(o); dd.subject = a.id;
       dd.dice = dice(g, a, d);
       dd.bonusDice = close() && seq.inspired.contains(a.id) ? seq.inspireDice.getOrDefault(a.id, 1) : 0;
-      boolean plus = false; for (Piece l : inspirers(g, a)) if (g.scenario.leaderRule(l, "inspireplus")) plus = true;
+      if (close()) for (Piece m : swarmers(g, d)) if (seq.inspired.contains(m.id)) dd.bonusDice += seq.inspireDice.getOrDefault(m.id, 1);
+      Piece ti = close() && !d.isLeader() ? toInspire(g, a, d) : null;
+      boolean plus = false; for (Piece l : inspirers(g, ti == null ? a : ti)) if (g.scenario.leaderRule(l, "inspireplus")) plus = true;
       dd.inspireGain = plus ? 2 : 1;
       return dd;
     }
@@ -638,6 +753,7 @@ final class Combat {
       if (close()) {
         gain = honor;
         if (seq.inspired.contains(a.id) && gain > 0) gain--;
+        for (Piece m : swarmers(g, d)) if (seq.inspired.contains(m.id) && gain > 0) gain--;   // each inspired Levy of a swarm
         if (a.kind.cavalry() && a.kind.samurai() && (d.kind.symbol == Symbol.TRIANGLE || d.kind.symbol == Symbol.CIRCLE)) gain = 0;
         if (d.kind == Kind.LI) gain = 0;
       } else if (a.kind.bow()) gain = honor;
@@ -678,6 +794,24 @@ final class Combat {
 
     /** Battle dice for this strike (Reference Card, Terrain Effects Chart; card and Dragon bonuses after the terrain maximum). */
     int dice(Game g, Piece a, Piece d) {
+      int n = diceOf(g, a, d);
+      for (Piece m : swarmers(g, d)) n += Math.max(0, diceOf(g, m, d));
+      return n;
+    }
+    /** The swarm's other units still next to the target (each rolls its own dice: terrain, inspiration). */
+    List<Piece> swarmers(Game g, Piece d) {
+      List<Piece> l = new ArrayList<>();
+      if (!close() || d.hex == null) return l;
+      for (int id : with) { Piece m = g.piece(id); if (!m.gone && m.hex != null && Board.distance(m.hex, d.hex) == 1) l.add(m); }
+      return l;
+    }
+    /** The swarm unit (the lead first) the next Inspire goes to, or null. */
+    Piece toInspire(Game g, Piece a, Piece d) {
+      if (canInspire(g, seq, a) && !seq.inspired.contains(a.id)) return a;
+      for (Piece m : swarmers(g, d)) if (canInspire(g, seq, m) && !seq.inspired.contains(m.id)) return m;
+      return canInspire(g, seq, a) ? a : null;
+    }
+    int diceOf(Game g, Piece a, Piece d) {
       Terrain ta = g.board.terrain(a.hex), td = exposed(g, d) ? Terrain.CLEAR : g.board.terrain(d.hex);
       Kind k = a.kind;
       int n;

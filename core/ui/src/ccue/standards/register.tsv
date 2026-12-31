@@ -108,3 +108,4 @@ buttons.greyMask	Greyed buttons: stone mask at 60% over the whole button, hover 
 pieces.choices	Pieces choices: Blocks, Figures, One block with a number, One block with strength icons, Labels; number tick only for Blocks and Figures	screen	Display › Pieces: the five words in order (those with art); strength numbers off: Labels still numbered	v0.210.0
 terrain.byRuleCore	Terrain a special rule changes: words from core TerrainByRule	code	TerrainByRule\.	v0.210.1
 combat.endsItself	Combat ends by itself when it is over (no Finish combat press); Back still takes back what revealed nothing	screen	Attack with the last unit that can battle: once its fight ends the turn moves to the draw with no Finish combat press	v0.210.2
+lessons.core	Lessons on core (core Lesson, LessonRun, LessonCoach)	code	ccue\.lesson\.|LessonRun|LessonCoach	v0.211.1	ccnue,ccaue,ccsbue

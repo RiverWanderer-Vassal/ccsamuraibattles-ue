@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.ui;
+import ccue.ui.Magnifier;
 import ccue.engine.Side;
 import ccue.engine.Msg;
 
@@ -273,7 +274,12 @@ public final class GamePanel extends JPanel {
         @Override public void actionPerformed(ActionEvent e) { if (c.redoSteps() > 0) c.requestRedo(); }
         @Override public boolean isEnabled() { return c != null && c.redoSteps() > 0; }   // else Page Down stays Vassal's (the next step through a log)
       });
-      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), "ccsbueComment");   // a comment on the last action (test reports; Mark, 16 Nov 2026)
+      // F8 holds the clocks (or resumes them), as in the classic modules; a comment on the last action is Ctrl/Cmd+J, or
+      // Shift+F8 (core standard "F8 holds the clocks; Ctrl/Cmd+J comments", v0.206.0; F8 needs Fn on many keyboards)
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), "ccsbueClocks");
+      am.put("ccsbueClocks", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (c.game() != null) { c.toggleClocks(); repaint(); } } });
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, InputEvent.SHIFT_DOWN_MASK), "ccsbueComment");
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_J, menu), "ccsbueComment");
       am.put("ccsbueComment", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (comment != null) comment.run(); } });
     }
     // Function keys wherever the focus is (core KeyRouter, standards "Function keys work wherever the focus is"; Mark,
@@ -772,6 +778,55 @@ public final class GamePanel extends JPanel {
 
   ccue.ui.KeyRouter fnKeys;
   static boolean gameWindow(Window active, Window main) { return ccue.ui.BattlefieldWindow.isActive() || ccue.ui.KeyRouter.ownedBy(active, main); }
+  // ---- the Classic Vassal toolbar's buttons (ccsbue.vassal.ClassicToolbar; Mark, 31 Dec 2026: "implement classic vassal look")
+  /** The classic Red / Blue Player buttons: show (or stop showing) that army's hand, as a click on its army bar. */
+  public void classicHand(Side s) {
+    Game g = c.game(); if (g == null) return;
+    if (pinnedHand == s) pinnedHand = null; else { pinnedHand = s; pinnedTurn = g.turn(); }
+    hand.repaint();
+  }
+  /** The classic Decks window: the hand in a window of its own. */
+  public void classicDecks() { if (c.game() != null) detachHand(); }
+  /** The classic Card Counts: what is left in each deck and discard pile. */
+  public void classicCounts() { Game g = c.game(); if (g != null) flash(CardManifest.counts(g)); }
+  /** Whether this player may roll dice by hand now: an army of theirs in Manual. */
+  public boolean classicCanRoll() {
+    Game g = c.game(); if (g == null || g.historySize() == 0 || g.phase() == Game.Phase.OVER) return false;
+    for (Side s : Side.values()) if (g.manual(s) && c.canAct(s) && c.canSeeHand(s)) return true;
+    return false;
+  }
+  /** The classic dice buttons (1 to 7 dice): a roll by hand in Manual; under the rules the module rolls each battle's
+   *  dice when its target is picked, so the button says so. */
+  public void classicRoll(int n) {
+    if (classicCanRoll()) act(manualAction("ROLL", String.valueOf(n)));
+    else flash(I18n.t("ui.classic.diceRules"));
+  }
+  /** The classic Terrain and Units windows: the pieces off the battlefield (core OffBoardPalette), in Manual. */
+  public void classicPalette() {
+    Game g = c.game();
+    if (g == null || !g.anyManual()) { flash(I18n.t("ui.classic.paletteManual")); return; }
+    board.offBoard.toggle(this);
+  }
+  /** The classic Unit sound on / off buttons: the module's sounds. */
+  public void classicSound(boolean on) { ViewOptions.set(ViewOptions.Opt.SOUND, on); flash(I18n.t(on ? "ui.classic.soundOnDone" : "ui.classic.soundOffDone")); }
+  /** The classic Show/Hide unit letter: the Labels view, or back to blocks. */
+  public void classicLetters() { ViewOptions.setPieces(ViewOptions.pieces() == ccue.ui.PieceLook.Style.LABELS ? ccue.ui.PieceLook.Style.BLOCKS : ccue.ui.PieceLook.Style.LABELS); refresh(); }
+  /** The classic Show/Hide block numbers: the strength numbers. */
+  public void classicNumbers() { ViewOptions.set(ViewOptions.Opt.STRENGTH, !ViewOptions.on(ViewOptions.Opt.STRENGTH)); refresh(); }
+  /** The classic Show/Hide block icons: the strength icons (in the Labels view). */
+  public void classicIcons() {
+    if (ViewOptions.pieces() != ccue.ui.PieceLook.Style.LABELS) ViewOptions.setPieces(ccue.ui.PieceLook.Style.LABELS);
+    ViewOptions.set(ViewOptions.Opt.STRENGTH_ICONS, !ViewOptions.on(ViewOptions.Opt.STRENGTH_ICONS)); refresh();
+  }
+  /** The classic Notes: the battle's notes. */
+  public void classicNotes() { BattleNotes.show(this, c.game()); }
+  /** The classic Charts: the player aids (F1). */
+  public void classicCharts() { PlayerAids.toggle(this); }
+  /** The classic card manifest: the Command and Dragon cards, where each copy is. */
+  public void classicManifest() { CardManifest.toggle(this, c::game, c::canSeeHand); }
+  /** The classic End Turn / Clear Board: the phase's finish button, as F12. */
+  public void classicFinish() { finishKey(); }
+
   /** F12: the phase's finish button, when one shows. */
   void finishKey() {
     String done = I18n.t("ui.panel.doneOrdering");
@@ -791,7 +846,7 @@ public final class GamePanel extends JPanel {
   public static java.util.function.Supplier<String> debugHeader = () -> "CCSB UE (stand-alone)";
   static final int DEBUG_LINES = 25;
   /** Debug details: what the module and the game are, the decision in hand, the last log lines and every action. */
-  /** The comment window (F8, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
+  /** The comment window (Ctrl/Cmd+J or Shift+F8, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
   public static Runnable comment;
   public static String debugText(Game g) {
     Decision d = g.decision();
@@ -1467,6 +1522,10 @@ public final class GamePanel extends JPanel {
           String label = o.equals("ROLL") ? (d.dice <= 0 ? I18n.t("ui.panel.rollDice") : d.bonusDice > 0 ? I18n.t("ui.panel.rollNInspired", d.dice, d.bonusDice) : I18n.t("ui.panel.rollN", d.dice))
               : o.equals("INSPIRE") ? I18n.t(d.bonusDice > 0 ? "ui.panel.inspireMore" : "ui.panel.inspirePlus", Math.max(1, d.inspireGain)) : I18n.text().option(o);
           JButton b = button(label, o.equals("ROLL") ? Role.GO : o.equals("INSPIRE") ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(o.equals("INSPIRE") ? new Action(Action.Type.INSPIRE) : new Action(Action.Type.RESPOND, o)));
+          // each place sized for every wording it takes in this run: Roll's words grow once Inspire adds dice, Inspire's
+          // change after the first (core FixedButtons; the fixed-buttons check caught Roll widening by 154 px)
+          if (o.equals("ROLL")) at(b, "ROLL", I18n.t("ui.panel.rollN", 88), I18n.t("ui.panel.rollNInspired", 88, 88), I18n.t("ui.panel.rollDice"));
+          else if (o.equals("INSPIRE")) at(b, "INSPIRE", I18n.t("ui.panel.inspirePlus", 8), I18n.t("ui.panel.inspireMore", 8));
           wholeCardOnHover(b, o);
         }
         break;
@@ -1713,7 +1772,7 @@ public final class GamePanel extends JPanel {
     final BufferedImage card = im;
     b.addMouseListener(new MouseAdapter() {
       @Override public void mouseEntered(MouseEvent e) {
-        if (!b.isShowing()) return;
+        if (!b.isShowing() || !ccue.ui.CardZoom.enlarge(b.getIcon() == null ? 0 : b.getIcon().getIconWidth())) return;   // a card on a button is small: Never turns it off
         Point p = b.getLocationOnScreen(); int w = 260, h = (int) Math.round(w * card.getHeight() / (double) card.getWidth());
         Magnifier.show(b, "cardbtn" + o, Magnifier.card(card, w), new Point(p.x, Math.max(0, p.y - h - 10)));
       }
@@ -1979,7 +2038,7 @@ public final class GamePanel extends JPanel {
             Magnifier.show(HandBar.this, "dhelp" + hj + dcards.get(hj), dragonHelp(dcards.get(hj)), horizontal || handWin != null ? new Point(p.x, p.y + r.height + 8) : new Point(p.x + w(), Math.max(0, p.y - 120)));
             return;
           }
-          if (!ViewOptions.on(ViewOptions.Opt.CARD_ZOOM) || zoomed()) { Magnifier.hide(); return; }   // already as large as the zoom
+          if (!ccue.ui.CardZoom.enlarge(cw)) { Magnifier.hide(); return; }   // Enlarge cards on hover (core CardZoom, v0.205.0): never when already as large as the zoom
           int j = dhit(e.getPoint());
           if (j >= 0) {
             Dragon dc = dcards.get(j);
@@ -2414,10 +2473,10 @@ public final class GamePanel extends JPanel {
       setToolTipText("");
       MouseAdapter zoom = new MouseAdapter() {
         @Override public void mouseMoved(MouseEvent e) {
-          Game g = c.game(); if (g == null || !ViewOptions.on(ViewOptions.Opt.CARD_ZOOM)) return;
+          Game g = c.game(); if (g == null) return;
           Card cd = null;
-          if (play.contains(at(e))) cd = g.played();
-          else if (discR().contains(at(e)) && !g.discardPile().isEmpty()) cd = g.discardPile().get(g.discardPile().size() - 1);
+          if (play.contains(at(e))) { if (ccue.ui.CardZoom.enlarge(play.width)) cd = g.played(); }
+          else if (discR().contains(at(e)) && !g.discardPile().isEmpty() && ccue.ui.CardZoom.enlarge(discR().width)) cd = g.discardPile().get(g.discardPile().size() - 1);
           if (cd == null) { Magnifier.hide(); return; }
           BufferedImage im = CardFaces.image(cd); if (im == null) return;
           Point p = new Point(0, 0); SwingUtilities.convertPointToScreen(p, CardTable.this);

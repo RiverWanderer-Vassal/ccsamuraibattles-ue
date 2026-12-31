@@ -76,7 +76,6 @@ final class CcsbQuickSetup implements QuickSetupGame {
     set(Opt.ARROWS, full);
     set(Opt.MOVE_SIGNS, full);
     set(Opt.TOOLTIPS, !clean);
-    set(Opt.CARD_ZOOM, !clean);
     // Show
     Profile.Show s = p.show;
     // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")
@@ -104,8 +103,22 @@ final class CcsbQuickSetup implements QuickSetupGame {
     // where the player usually plays (core ScreenLayouts): the starting layout when the answer changes; kept per set of screens after
     Profile was = stored.get();
     if (CCSBUEModule.getInstance() != null && (was == null || p.screen != was.screen)) ScreenLayoutsCcsb.start(CCSBUEModule.getInstance(), p.screen);
+    // the look chosen ("Like the classic Samurai Battles module"): the Classic Vassal look (the classic module's toolbar and a
+    // short settings list), as Ancients; a change of look moves it, Custom leaves it as it is
+    if (!guest && CCSBUEModule.getInstance() != null && p.look != Profile.Look.CUSTOM) {
+      Profile.Look wasLook = was == null ? null : was.lookOf(ccue.ui.GraphicsPower.light(), this::offers);
+      if (p.look != wasLook) CCSBUEModule.getInstance().lookFromQuickSetup(p.look == Profile.Look.V4);
+    }
   }
   @Override public boolean offersScreen() { return true; }
+  /** The earlier Vassal module (core v0.44.0): the classic Samurai Battles module, which plays without rules checks. */
+  @Override public String earlierModule(Profile.Earlier e) { return e == Profile.Earlier.RULES_FREE ? ccsbue.ui.I18n.t("ui.classic.earlierModule") : null; }
+  /** "Like the classic module" preselected when the classic module is on this computer and the Quick setup has never been
+   *  answered here (as Ancients and Napoleonics; Mark, 19 Dec 2026: "keep the recommendation on UE"). */
+  @Override public boolean prefersV4Look() {
+    CCSBUEModule m = CCSBUEModule.getInstance();
+    return !guest && m != null && (m.quickSetup == null || !m.quickSetup.answered()) && CCSBUEModule.EARLIER.found(1500);
+  }
   /** Samurai Battles has lessons (the Tutorial: the module course and the rule book's lessons), so Quick setup may
    *  speak of them (core QuickSetupGame.hasLessons). */
   @Override public boolean hasLessons() { return !ccsbue.engine.LessonGame.library().isEmpty(); }
