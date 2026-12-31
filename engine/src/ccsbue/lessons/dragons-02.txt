@@ -1,0 +1,60 @@
+# The Dragon cards course: our own words, following the rule book.
+lesson: dragons-02
+course: dragons
+title: Reactions and First Strike
+rules: Rule book: Dragon Cards; First Strike
+seed: 60
+player: BOTTOM
+hand: TOP ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT ORDER_2_RIGHT
+hand: BOTTOM FIRST_STRIKE ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+dragons: BOTTOM BRAVERY
+pre: PLAY_CARD|ORDER_2_CENTER
+pre: DECLINE
+pre: MOVES_DONE
+pre: ATTACK|@5,7|5,8
+scenario:
+name: Dragon cards 2 — Reactions and First Strike
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red first
+side: BOTTOM Blue cards=5 dragons=1 honor=6 colour=blue
+banners: 4
+unit: BOTTOM AB 2,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SSPC 11,9 art=Samurai_Spearmen_Cavalry.png
+unit: TOP SSP 5,7 art=Red-SSp2.png
+unit: TOP SSP 7,7 art=Red-SSp2.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: 5,7 5,8
+say: The Red army moves first this time: it played <b>Order Two Units Center</b>, and its Samurai Infantry Spearmen attack yours. Some cards answer the enemy in their turn: these are <b>reactions</b>, and you are asked before the dice roll.
+say: Play the Dragon card <b>Bravery</b> (1 Honor &amp; Fortune): your unit may ignore every flag rolled against it in this combat. If flags are rolled, ignore them all.
+card: DRAGON:BRAVERY
+do: RESPOND|BRAVERY
+do: RESPOND|* x+
+do: ROLL x+
+do: IGNORE_FLAGS|1 or IGNORE_FLAGS|2 or IGNORE_FLAGS|3 or IGNORE_FLAGS|4 x+
+check: at @5,8 5,8
+done: Your Samurai held their ground, and since they stayed in their hex they battled back.
+
+step:
+light: 7,7 7,8
+say: Now their other Samurai Infantry Spearmen attack your <b>Ashigaru Infantry Spearmen</b>. Answer with the Command card <b>First Strike</b>: your unit battles first, and if the attacker is eliminated or driven back, its attack never comes.
+card: FIRST_STRIKE
+auto: ATTACK|@7,7|7,8
+do: RESPOND|FIRST_STRIKE
+do: RESPOND|* x+
+do: ROLL x+
+do: IGNORE_FLAGS|* x+
+do: RETREAT|* x+
+check: at @7,8 7,8 and retreated @7,7
+done: First Strike is a Command card played in the enemy's turn: you draw a new Command card for it at the end of their turn. A unit that strikes first never gains ground.
+
+try:
+from: pre
+say: Meet the first attack again, your own way: keep your <b>Samurai Infantry Spearmen</b> in their hex until the Red turn ends.
+goal: at @5,8 5,8 and ended
+solve: RESPOND|BRAVERY
+success: Well done. A reaction kept in hand can spoil the enemy's best attack.

@@ -1,0 +1,37 @@
+# Lesson module-03 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: How much the module does for you
+75cf4bf8: Hvor meget modulet gør for dig
+
+# rules: Using the module
+f7505ee2: Brug af modulet
+
+# say: The module knows the rules, so it can do as much or as little of the work as you like. You choose a <b>play level</b>:
+9787ee3d: Modulet kender reglerne, så det kan gøre så meget eller så lidt af arbejdet, som du vil. Du vælger et <b>spilniveau</b>:
+
+# say: <b>Hands on</b>: you do every step yourself; the module only stops what the rules forbid. <b>Standard</b>: the module does the obvious book-keeping, such as hits and retreats with only one way to go. <b>Full auto</b>: more of the routine is done for you, so the game moves at the pace of your decisions.
+28ed4187: <b>Alt selv</b>: du tager hvert trin selv; modulet stopper kun det, reglerne forbyder. <b>Standard</b>: modulet klarer det oplagte regnskab, som træffere og tilbagetog med kun én vej. <b>Helt automatisk</b>: mere rutine klares for dig, og spillet går i takt med dine beslutninger.
+
+# say: There is also <b>Manual</b>: the rules checking is off and you play as at the table, by drag and drop and the right-click menus.
+6f826df6: Der er også <b>Manuel</b>: regelkontrollen er slået fra, og du spiller som ved bordet, med træk og slip og menuerne under højre museknap.
+
+# say: The <b>Quick setup</b> asks how you like to play and sets the module up to suit you: your name, how much the module does, how the battlefield looks and sounds. Open it now.
+60bbdde2: <b>Hurtig opsætning</b> spørger, hvordan du kan lide at spille, og indstiller modulet efter det: dit navn, hvor meget modulet gør, hvordan slagmarken ser ud og lyder. Åbn den nu.
+
+# todo: Click the <b>Quick setup…</b> button, lit in the window.
+1d4f8151: Klik på knappen <b>Hurtig opsætning…</b>, fremhævet i vinduet.
+
+# done: Walk through its pages, choosing what suits you. The answer marked with a star is the usual choice.
+4538988d: Gå siderne igennem, og vælg det, der passer dig. Svaret med en stjerne er det sædvanlige valg.
+
+# say: You can change everything later. In a game, <b>More…</b> holds the display options for that game and the rest. The defaults for new games are this module's own settings, in <b>{settings}</b>.
+22955216: Du kan ændre alt senere. I et spil rummer <b>Mere…</b> det spils visningsvalg og resten. Standardværdierne for nye spil er modulets egne indstillinger, i <b>{settings}</b>.
+
+# say: In a game, <b>More…</b> also lets you turn the rules off for a moment (Manual), to fix something by hand, and on again. Online, your opponent is asked first.
+c8070d39: I et spil kan du med <b>Mere…</b> også slå reglerne fra et øjeblik (Manuel) for at rette noget i hånden og så slå dem til igen. Online bliver din modstander spurgt først.
+
+# say: Open the <b>Quick setup</b> once more and go through it to the end, then press <b>Finish</b>.
+bae39d1d: Åbn <b>Hurtig opsætning</b> én gang til, og gå den helt igennem; tryk så på <b>Afslut</b>.
+
+# success: The module is now set up the way you like to play.
+5a84a5ad: Modulet er nu indstillet efter den måde, du spiller på.

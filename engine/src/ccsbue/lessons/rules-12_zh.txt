@@ -1,0 +1,43 @@
+# Lesson rules-12 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: 地形与视线
+
+# rules: Rule book: Battlefield Terrain; Line of Sight
+ebb33230:
+
+# say: Terrain changes how units move and battle. Hover over a terrain tile to read its rules. A unit entering a forest must stop; a unit on a hill, or attacking one, rolls at most a set number of dice.
+2dfd3160:
+
+# done: Terrain usually limits the dice to a maximum: it does not take dice away from a unit that rolls fewer anyway.
+486378aa:
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc:
+
+# done: Your Samurai Infantry Spearmen face an enemy on a hill.
+677857d8:
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> on the hill. Your Samurai Infantry Spearmen roll 4 dice in the open, but attacking up a hill they roll at most 2.
+e3a783cb:
+
+# done: Uphill fighting is hard. Up there, the defenders battle back with at most 3 dice.
+60265cad:
+
+# say: Now click your <b>Samurai Infantry Bowmen</b>. Of the two Ashigaru Infantry Bowmen in range, only one is lit: the forest blocks the line of sight to the other. Fire at the lit one.
+30a7ed43:
+
+# done: Units, Leaders, forests, hills and buildings block line of sight; rivers, fields and fords do not. A line along the edge of a blocking hex is blocked only if there is a block on both sides.
+32cb1839:
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f:
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb:
+
+# say: Play <b>Order Two Units Left</b>. One Red unit stands in a forest, one in the open. Choose your targets well and score at least 1 hit on the <b>Ashigaru Infantry Spearmen</b> in the open.
+e6103dfa:
+
+# success: Well done. Strike where the ground favours you, and make the enemy come to you through the woods.
+fdb425e3:

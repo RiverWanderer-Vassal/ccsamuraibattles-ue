@@ -1114,6 +1114,23 @@ public final class GamePanel extends JPanel {
       default: return false;
     }
   }
+  /** The lesson step's light (LessonWindow, as CCA UE's): hexes "x,y", "UNITS:side", "LEADERS", "KIND:SSP,AB",
+   *  "SECTION:LEFT", "RIVER" and terrain tokens (T:HILL, T:FOREST, T:BUILDING...); drawn under the play's own highlights. */
+  public String lessonSpec;
+  public List<Board.Hex> lessonHexes() {
+    List<Board.Hex> l = new ArrayList<>();
+    Game g = c.game(); if (g == null || lessonSpec == null || lessonSpec.isEmpty()) return l;
+    for (String tok : lessonSpec.trim().split("\\s+")) {
+      if (tok.matches("\\d+,\\d+")) { Board.Hex h = Board.parse(tok); if (!l.contains(h)) l.add(h); }
+      else if (tok.equals("LEADERS")) { for (Piece p : g.pieces()) if (p.isLeader() && !p.gone && p.hex != null && !l.contains(p.hex)) l.add(p.hex); }
+      else if (tok.startsWith("KIND:")) { Set<String> k = new HashSet<>(Arrays.asList(tok.substring(5).split(","))); for (Piece p : g.pieces()) if (!p.isLeader() && !p.gone && p.hex != null && k.contains(p.kind.name()) && !l.contains(p.hex)) l.add(p.hex); }
+      else if (tok.startsWith("SECTION:")) { Board.Flank f = Board.Flank.valueOf(tok.substring(8)); for (Board.Hex h : g.board.allHexes()) if (g.board.flanks(h, c.viewSide()).contains(f) && !l.contains(h)) l.add(h); }
+      else if (tok.equals("RIVER")) { for (Board.Hex h : g.board.allHexes()) { Board.Terrain t = g.board.terrain(h); if ((t == Board.Terrain.RIVER || t == Board.Terrain.FORD || t == Board.Terrain.BRIDGE) && !l.contains(h)) l.add(h); } }
+      else if (tok.startsWith("T:")) { Board.Terrain want; try { want = Board.Terrain.valueOf(tok.substring(2)); } catch (IllegalArgumentException e) { continue; } for (Board.Hex h : g.board.allHexes()) if (g.board.terrain(h) == want && !l.contains(h)) l.add(h); }
+      else if (tok.startsWith("UNITS:")) { Side sd = Side.valueOf(tok.substring(6)); for (Piece p : g.pieces()) if (p.side == sd && !p.gone && p.hex != null && !p.isLeader() && !l.contains(p.hex)) l.add(p.hex); }
+    }
+    return l;
+  }
   /** Hexes highlighted by the current tour step. */
   public List<Board.Hex> tourHexes() {
     List<Board.Hex> l = new ArrayList<>();

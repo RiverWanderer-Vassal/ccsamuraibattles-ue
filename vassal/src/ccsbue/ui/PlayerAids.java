@@ -49,6 +49,7 @@ public final class PlayerAids {
   /** The page last shown (its tab's title), opened first next time. */
   private static String lastTab;
   public static void show(Component near) {
+    ccue.ui.Coach.signal("aids.open");   // the module tutorial
     ccsbue.engine.Game cur = game.get(); Object key = cur == null ? "" : cur.scenario;
     if (frame != null && frame.isDisplayable() && shownFor == key) { frame.setState(java.awt.Frame.NORMAL); frame.setVisible(true); frame.toFront(); return; }   // already open: bring it forward
     shownFor = key;

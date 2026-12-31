@@ -735,6 +735,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final ccue.vassal.AiNotebooks AI_NOTEBOOKS = new ccue.vassal.AiNotebooks("ccsb", java.util.Map.of()).refresh();
   /** The line Ask AI copies: the game, the scenario, and whose turn and phase it is. */
   String aiContext() {
+    ccue.ui.Coach.signal("askai.open");   // asked as the menu item is chosen: the module tutorial's signal
     Game g = game;
     if (g == null || g.scenario == null) return I18n.t("ui.askNb.contextNone");
     String sc = g.scenario.name + (g.scenario.date == null || g.scenario.date.isEmpty() ? "" : " (" + g.scenario.date + ")");
@@ -750,12 +751,17 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ccue.vassal.ModuleMenus.Help h = new ccue.vassal.ModuleMenus.Help();
     // Help › Rules (core RuleBooks): GMT's own published copies of the rule book and the CDG Solo System's rules and
     // playsheets (gmtgames.com), opened in the browser. The module carries no GMT rule book (GMT Fan Creation Policy)
-    h.menu(ccue.vassal.ModuleMenus.Place.RULES, new ccue.vassal.RuleBooks("ccsbue", I18n::t)
+    ccue.vassal.RuleBooks books = new ccue.vassal.RuleBooks("ccsbue", I18n::t)
         .add("ui.rules.base", "-", RULES_URL)
         .add("ui.rules.cdgSolo", "-", CDG_RULES_URL)
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
-        .add("ui.rules.po3", "-", PO3_URL)   // Power of Three (published for C&C Napoleonics; GMT's own copy)
-        .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow()));
+        .add("ui.rules.po3", "-", PO3_URL);   // Power of Three (published for C&C Napoleonics; GMT's own copy)
+    // built here rather than by RuleBooks.menu so that choosing a book gives the module tutorial its signal (as CCA UE)
+    VASSAL.tools.menu.MenuProxy rules = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.rules.menu"));
+    for (ccue.vassal.RuleBooks.Book b : books.offered()) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b.labelKey)) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccue.ui.Coach.signal("rules.open"); books.open(GameModule.getGameModule().getPlayerWindow(), b); }
+    }));
+    h.menu(ccue.vassal.ModuleMenus.Place.RULES, rules);
     // this scenario's page on commandsandcolors.net: first in Community › (where Samurai Battles had it; Mark's ruling on its place is open)
     h.scenarioPageInCommunity(true);
     h.item(ccue.vassal.ModuleMenus.Place.SCENARIO_PAGE, I18n.t("ui.module.menuScenarioPage"), () -> {
@@ -885,7 +891,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     }
     // Start here (core standard "First battle path"): first until the player has finished a battle, then second, after
     // New game (as CCN UE); never in the Guest Module
-    ccue.ui.FrontDoor.Action startHere = !Edition.GUEST && !startHereNever() ? ccue.ui.FrontDoor.Action.staying(I18n.t("ui.first.button"), I18n.t("ui.first.buttonTip"), this::showStartHere) : null;
+    ccue.ui.FrontDoor.Action startHere = !Edition.GUEST && !startHereNever() ? ccue.ui.FrontDoor.Action.staying(startHereLabel(), I18n.t("ui.first.buttonTip"), this::showStartHere) : null;
     if (startHere != null && !busy && !firstBattleDone()) s.verbs.add(startHere);
     // the first verb is Browse scenarios, never "New game" (core v0.172.0 StartStrings; Mark, 30 Dec 2026)
     if (Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.browse"), I18n.t("ui.guest.browseTip"), this::showStart));
@@ -2088,10 +2094,21 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   boolean hintsOn() { ensurePref("ccsbue.FIRST_NOHINTS"); return !pref("ccsbue.FIRST_NOHINTS"); }
   /** A Start here battle is under way: its hints follow the game. */
   String firstCode; ccue.ui.StartHere.Hints hints;
+  /** "Start here · step N of 3": the step suggested (core StartHere.suggested), as CCA UE's Start Screen. */
+  String startHereLabel() {
+    ccue.ui.StartHere.Host c = new ccue.ui.StartHere.Host(); Set<String> done = lessonsDone();
+    List<String> rules = rulesLessons(), module = moduleLessons();
+    c.rulesStep = !rules.isEmpty(); c.moduleStep = !module.isEmpty(); c.rulesDone = done.containsAll(rules); c.moduleDone = done.containsAll(module); c.knowsBoardGame = knowsBoardGame();
+    return ccue.ui.StartHere.steps(c) < 2 ? I18n.t("ui.first.button") : I18n.t("ui.first.buttonStep", ccue.ui.StartHere.suggested(c), ccue.ui.StartHere.steps(c));
+  }
   void showStartHere() {
     ccue.ui.StartHere.Host h = new ccue.ui.StartHere.Host();
     h.words = I18n::t;
-    h.rulesStep = false; h.moduleStep = false;   // no lessons yet: the battle step alone
+    // the three steps (core StartHere): the first rules lessons, the module course, then the battle
+    Set<String> done = lessonsDone(); List<String> rules = rulesLessons(), module = moduleLessons();
+    h.rulesStep = !rules.isEmpty(); h.moduleStep = !module.isEmpty();
+    h.rulesDone = done.containsAll(rules); h.moduleDone = done.containsAll(module); h.knowsBoardGame = knowsBoardGame();
+    h.openCourse = c -> showTutorial("module".equals(c) ? module : rules);
     h.starters = starters();
     h.play = code -> { firstCode = code; showStart(); if (browser != null) browser.firstBattle(code); };
     // Start here ends in the battle (core v0.167.0, StartHere.Host.start): the starter begins at once, a side at random, against the computer
@@ -2143,7 +2160,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (frontCard != null) holder.remove(frontCard);
     frontCard = ccue.ui.FrontDoor.card(frontSpec(), null);
     holder.add(frontCard, "front");
-    if (!Edition.GUEST && !startHereNever() && !firstBattleDone()) ccue.ui.StartHere.goldFrame(frontCard, I18n.t("ui.first.button"));   // a new player: Start here framed in gold
+    if (!Edition.GUEST && !startHereNever() && !firstBattleDone()) ccue.ui.StartHere.goldFrame(frontCard, startHereLabel());   // a new player: Start here framed in gold
     show("front");
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
     if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
@@ -2234,14 +2251,61 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     importNow = open; GameModule.getGameModule().getGameState().setup(true);
     SwingUtilities.invokeLater(() -> { if (importNow != null && game == null) { Runnable r = importNow; importNow = null; r.run(); } });
   }
-  /** Learn: the How-to-play video, the rules FAQ and the player aids. */
+  /** Learn: the Tutorial first (its lessons, as CCA UE's), then the How-to-play video, the rules FAQ and the player aids. */
   void learn() {
-    Object[] opts = { I18n.t("ui.front.video"), I18n.t("ui.front.faq"), I18n.t("ui.panel.playerAids"), I18n.t("ui.module.close") };
+    Object[] opts = { I18n.t("ui.front.tutorial"), I18n.t("ui.front.video"), I18n.t("ui.front.faq"), I18n.t("ui.panel.playerAids"), I18n.t("ui.module.close") };
     int k = JOptionPane.showOptionDialog(holder, "<html><body style='width:360px'>" + I18n.t("ui.front.learnText") + "</body></html>", I18n.t("ui.front.learn"),
         JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, opts, opts[0]);
-    if (k == 0) VASSAL.tools.BrowserSupport.openURL(HOW_TO_PLAY_URL);
-    else if (k == 1) VASSAL.tools.BrowserSupport.openURL("https://www.commandsandcolors.net/samuraibattles/the-game.html");
-    else if (k == 2) PlayerAids.show(GameModule.getGameModule().getPlayerWindow());
+    if (k == 0) showTutorial();
+    else if (k == 1) VASSAL.tools.BrowserSupport.openURL(HOW_TO_PLAY_URL);
+    else if (k == 2) VASSAL.tools.BrowserSupport.openURL("https://www.commandsandcolors.net/samuraibattles/the-game.html");
+    else if (k == 3) PlayerAids.show(GameModule.getGameModule().getPlayerWindow());
+  }
+  /** The lessons finished on this computer (a hidden preference: the ticks on the course list). */
+  static final String LESSONS_DONE = "ccsbue.LESSONS_DONE";
+  Set<String> lessonsDone() {
+    GameModule gm = GameModule.getGameModule();
+    if (gm.getPrefs().getOption(LESSONS_DONE) == null) gm.getPrefs().addOption(null, new VASSAL.configure.StringConfigurer(LESSONS_DONE, "", ""));
+    Set<String> done = new TreeSet<>();
+    Object v = gm.getPrefs().getValue(LESSONS_DONE);
+    if (v != null) for (String x : v.toString().split(",")) if (!x.trim().isEmpty()) done.add(x.trim());
+    return done;
+  }
+  void lessonDone(Set<String> done) { lessonsDone(); GameModule.getGameModule().getPrefs().setValue(LESSONS_DONE, String.join(",", done)); savePrefs(); }
+  /** The lessons Start here's first two steps name: the first rules lessons and the whole module course. */
+  static List<String> courseLessons(String course, int max) {
+    List<String> l = new ArrayList<>();
+    for (ccsbue.lessons.Lesson x : ccsbue.engine.LessonGame.library()) if (x.course.equals(course) && l.size() < max) l.add(x.id);
+    return l;
+  }
+  static List<String> rulesLessons() { return courseLessons("rules", 6); }   // up to close combat (Leaders come before battle in the rule book)
+  static List<String> moduleLessons() { return courseLessons("module", 99); }
+  boolean knowsBoardGame() {
+    try { return quickSetup.stored().experience == ccue.setup.Profile.Experience.BOARD_GAME; } catch (RuntimeException e) { return false; }
+  }
+  /** The Tutorial (as CCA UE's): the module course and the rule book's lessons, in the full module and the Guest alike (a
+   *  lesson is no game: nothing is saved or logged). */
+  void showTutorial() { showTutorial(null); }
+  /** A module-course step's "open:": the Start Screen ("front") or the scenario browser ("browser", or "browser.reset" for
+   *  a fresh one), when no game is on (a game is never closed for a lesson). */
+  void coachOpen(String what) {
+    if (game != null || what == null) return;
+    switch (what) {
+      case "front": showFront(); break;
+      case "browser": if (browser == null || !browser.isShowing()) showStart(); break;
+      case "browser.reset": showStart(); break;
+      default:
+    }
+  }
+  /** The Tutorial; with lessons (Start here's steps 1 and 2) the first of them not yet done starts at once, and finishing
+   *  them brings Start here back with the step ticked. */
+  void showTutorial(List<String> startAmong) {
+    Set<String> done = lessonsDone();
+    ccsbue.ui.LessonWindow.opener = this::coachOpen;
+    ccsbue.ui.LessonWindow.showCourses(GameModule.getGameModule().getPlayerWindow(), done, id -> {
+      done.add(id); lessonDone(done);
+      if (startAmong != null && done.containsAll(startAmong) && startAmong.contains(id) && !startHereNever() && !firstBattleDone()) SwingUtilities.invokeLater(this::showStartHere);
+    }, startAmong);
   }
   /** The How-to-play video; until the videos are published, the game's page on commandsandcolors.net. */
   static final String HOW_TO_PLAY_URL = "https://www.commandsandcolors.net/samuraibattles";
@@ -2484,6 +2548,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   // ---------------------------------------------------------------- Report a game (core ReportDialog; ccsbue.ui.GameReport)
   /** Report a game: the open game, one log, several logs of one game joined in play order, or a match. */
   void showReportDialog(ccue.ui.ReportDialog.Source pre) {
+    ccue.ui.Coach.signal("report.open");   // the module tutorial
     if (ccue.ui.OneWindow.front("ccsb.report")) return;   // a report is being made: its window comes to the front
     ccue.ui.ReportDialog.Spec s = new ccue.ui.ReportDialog.Spec();
     s.t = (k, x) -> I18n.has(k) ? I18n.t(k, x) : null;

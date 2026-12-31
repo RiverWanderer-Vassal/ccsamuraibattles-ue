@@ -1,0 +1,66 @@
+# Course "Using the module": the scenario browser (as CCN UE's module-02). Our own words.
+lesson: module-02
+course: module
+title: Choosing a battle
+rules: Using the module
+where: module
+
+step:
+open: browser.reset
+point: name:coach.browser.list
+say: This is the <b>scenario browser</b>. The list on the left holds every battle, in groups (by box at first; <b>Group by</b> above the list changes that).
+say: Open a group with the small triangle beside its name, and click a battle in it to see it.
+wait: browser.select
+todo: In the list on the left, click the small triangle beside a group, then click any battle in it.
+done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
+
+step:
+point: name:coach.browser.search
+say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
+wait: browser.search
+todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
+done: The list now shows only the battles that match.
+
+step:
+point: name:coach.browser.search
+say: A search stays until you clear it, and while it is there the list hides every other battle. Clear the <b>Search</b> box now.
+wait: browser.searchClear
+todo: Delete the text in the <b>Search</b> box.
+done: Every battle is listed again.
+
+step:
+point: name:coach.browser.length
+say: The format bar and the <b>Length</b> filter narrow the list. Choose a length.
+wait: browser.length
+todo: Above the list, click <b>Length</b> and choose any length.
+done: Filters and search work together.
+
+step:
+point: name:coach.browser.length
+say: Like a search, a filter stays until you set it back. Set <b>Length</b> back to <i>Any</i>.
+wait: browser.lengthAny
+todo: Click <b>Length</b> and choose <i>Any</i>.
+done: Every battle is listed again. If the list ever looks short, check the Search box and the filters.
+
+step:
+point: key:ui.browser.tours.objectives
+say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
+wait: click:key:ui.browser.tours.objectives
+todo: Under the preview, click <b>Objectives</b>.
+done: The same tours are offered when a game starts.
+
+step:
+point: name:coach.browser.players
+say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
+
+step:
+point: key:ui.browser.playManual
+say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
+say: <b>Start the battle</b>, at the foot, sets the battle out. You don't need to start one now.
+
+try:
+open: browser.reset
+say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
+point: name:coach.browser.search key:ui.browser.tours.objectives
+goal: seen browser.search and seen click:key:ui.browser.tours.objectives
+success: You can find any battle and see what makes it special before you play it.

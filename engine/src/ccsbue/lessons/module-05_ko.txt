@@ -1,0 +1,40 @@
+# Lesson module-05 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Rules and player aids
+332b45f7: 규칙과 플레이어 보조 자료
+
+# rules: Using the module
+f7505ee2: 모듈 사용법
+
+# say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
+406d68f3:
+
+# say: Open <b>Help › Rules</b> and choose any rule book.
+336298ee: <b>도움말 › 규칙</b>을 열고 아무 규칙서나 고르십시오.
+
+# todo: In the menu bar, choose <b>Help › Rules</b>, then any rule book.
+8c78c27b: 메뉴 막대에서 <b>도움말 › 규칙</b>을 고른 다음 아무 규칙서나 고르십시오.
+
+# done: The rule books open in your web browser, beside the game, so you can keep playing while you read.
+e4430590: 규칙서는 게임 옆의 웹 브라우저에서 열리므로, 읽으면서 계속 플레이할 수 있습니다.
+
+# say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+20e8cc1f:
+
+# todo: In the menu bar, choose <b>Help › Player Aids</b>.
+717023af: 메뉴 막대에서 <b>도움말 › 플레이어 보조 자료</b>를 고르십시오.
+
+# done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
+bbfb8b45: 게임 중에는 전장의 작은 창이 포인터 아래의 부대나 헥스에 대해 같은 정보를 보여 줍니다.
+
+# say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
+fa3efe0c: 게임 중에는 <b>시나리오 둘러보기</b> 버튼이 전투 둘러보기(목표, 특수 규칙, 전장의 부대와 지형)를 다시 보여 주고, 옆의 <b>플레이어 보조 자료</b>도 보조 자료를 엽니다.
+
+# say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
+d581fd61: 전투마다의 특수 규칙은 각 목표의 작은 창과 <b>전투 노트</b>에도 있습니다.
+
+# say: Open a rule book and the player aids once more, then press <b>Finish</b>.
+8ca826a3: 규칙서와 플레이어 보조 자료를 한 번 더 연 다음 <b>완료</b>를 누르십시오.
+
+# success: Help is never more than a menu away.
+44ed0631: 도움은 언제나 메뉴 하나 거리에 있습니다.

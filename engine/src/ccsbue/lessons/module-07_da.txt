@@ -1,0 +1,25 @@
+# Lesson module-07 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Chat and playing online
+ccb46b76: Chat og spil online
+
+# rules: Using the module
+f7505ee2: Brug af modulet
+
+# say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+fb016104: I et spil står <b>chatten</b> ved siden af slagmarken (med <b>Mere…</b> vælger du hvor, eller giver den sit eget vindue). Skriv en linje, og tryk Enter for at sende den til alle ved bordet.
+
+# say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+e563a237: En linje, der begynder med <b>#</b>, er en kommentar om spillet: den gemmes sammen med spillets log, så du, din modstander og modulets udviklere kan finde den senere.
+
+# say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+257afa67: <b>Deltag</b> forbinder til Vassals server. I hovedrummet går du ind i et spillerum eller opretter et; tag en plads dér, og modulet sætter slaget op for begge spillere.
+
+# say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+c47a309f:
+
+# say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+f9f5a8e0: Tryk på <b>Afslut</b>. Kursets sidste lektion viser, hvor du får hjælp, og hvordan du fortæller os, hvad du bemærker.
+
+# success: You can play online and by email.
+57edfe1b: Nu kan du spille online og pr. e-mail.

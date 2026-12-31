@@ -1,0 +1,37 @@
+# Lesson module-03 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: How much the module does for you
+75cf4bf8: 모듈이 얼마나 대신해 주는가
+
+# rules: Using the module
+f7505ee2: 모듈 사용법
+
+# say: The module knows the rules, so it can do as much or as little of the work as you like. You choose a <b>play level</b>:
+9787ee3d: 모듈은 규칙을 알기 때문에 원하는 만큼 일을 맡길 수 있습니다. <b>플레이 수준</b>을 고르십시오.
+
+# say: <b>Hands on</b>: you do every step yourself; the module only stops what the rules forbid. <b>Standard</b>: the module does the obvious book-keeping, such as hits and retreats with only one way to go. <b>Full auto</b>: more of the routine is done for you, so the game moves at the pace of your decisions.
+28ed4187: <b>모두 직접</b>: 모든 단계를 직접 하고, 모듈은 규칙이 금지하는 것만 막습니다. <b>표준</b>: 명중이나 길이 하나뿐인 후퇴처럼 뻔한 처리는 모듈이 합니다. <b>완전 자동</b>: 더 많은 일상 작업이 자동으로 되고, 게임은 당신의 결정 속도로 진행됩니다.
+
+# say: There is also <b>Manual</b>: the rules checking is off and you play as at the table, by drag and drop and the right-click menus.
+6f826df6: <b>수동</b>도 있습니다. 규칙 확인이 꺼지고, 끌어다 놓기와 오른쪽 클릭 메뉴로 테이블에서처럼 플레이합니다.
+
+# say: The <b>Quick setup</b> asks how you like to play and sets the module up to suit you: your name, how much the module does, how the battlefield looks and sounds. Open it now.
+60bbdde2: <b>빠른 설정</b>은 어떻게 플레이하고 싶은지 묻고 모듈을 그에 맞춥니다. 이름, 모듈이 맡을 범위, 전장의 모습과 소리입니다. 지금 열어 보십시오.
+
+# todo: Click the <b>Quick setup…</b> button, lit in the window.
+1d4f8151: 창에서 강조된 <b>빠른 설정…</b> 버튼을 클릭하십시오.
+
+# done: Walk through its pages, choosing what suits you. The answer marked with a star is the usual choice.
+4538988d: 페이지를 넘기며 마음에 드는 것을 고르십시오. 별표가 붙은 답이 보통의 선택입니다.
+
+# say: You can change everything later. In a game, <b>More…</b> holds the display options for that game and the rest. The defaults for new games are this module's own settings, in <b>{settings}</b>.
+22955216: 모든 것은 나중에 바꿀 수 있습니다. 게임 중에는 <b>더 보기…</b>에 그 게임의 표시 옵션 등이 있습니다. 새 게임의 기본값은 이 모듈 자체의 설정(<b>{settings}</b>)에 있습니다.
+
+# say: In a game, <b>More…</b> also lets you turn the rules off for a moment (Manual), to fix something by hand, and on again. Online, your opponent is asked first.
+c8070d39: 게임 중에는 <b>더 보기…</b>에서 규칙을 잠시 끄고(수동) 손으로 무언가를 고친 뒤 다시 켤 수도 있습니다. 온라인에서는 먼저 상대에게 묻습니다.
+
+# say: Open the <b>Quick setup</b> once more and go through it to the end, then press <b>Finish</b>.
+bae39d1d: <b>빠른 설정</b>을 한 번 더 열어 끝까지 진행한 다음 <b>완료</b>를 누르십시오.
+
+# success: The module is now set up the way you like to play.
+5a84a5ad: 이제 모듈이 당신의 플레이 방식에 맞게 설정되었습니다.

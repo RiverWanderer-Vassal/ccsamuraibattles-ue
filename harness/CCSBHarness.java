@@ -65,6 +65,7 @@ public class CCSBHarness {
       log.println(t[0].contains("Game Display | Game Manual | Game Setup | Game System") && !t[0].contains("CCSB") ? "RESULT OK tabs" : "RESULT FAIL tabs");
       return;
     }
+    if (Boolean.getBoolean("moduleCourse")) { ModuleCourseCheck.run(gm, m, out, log); Runtime.getRuntime().halt(0); }
     if (Boolean.getBoolean("fixedCheck")) { fixedCheck(gm, m, out); return; }
     if (Boolean.getBoolean("mapCheck")) {
       SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ss = CCSBUEModule.class.getDeclaredMethod("showStart"); ss.setAccessible(true); ss.invoke(m); } catch (Exception e) { e.printStackTrace(log); } });

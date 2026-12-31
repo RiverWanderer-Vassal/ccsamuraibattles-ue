@@ -119,8 +119,9 @@ final class CcsbQuickSetup implements QuickSetupGame {
     CCSBUEModule m = CCSBUEModule.getInstance();
     return !guest && m != null && (m.quickSetup == null || !m.quickSetup.answered()) && CCSBUEModule.EARLIER.found(1500);
   }
-  /** No lessons in Samurai Battles: Quick setup speaks of Start here's first battle instead (core v0.167.0). */
-  @Override public boolean hasLessons() { return false; }
+  /** Samurai Battles has lessons (the Tutorial: the module course and the rule book's lessons), so Quick setup may
+   *  speak of them (core QuickSetupGame.hasLessons). */
+  @Override public boolean hasLessons() { return !ccsbue.engine.LessonGame.library().isEmpty(); }
 
   @Override public boolean offers(Profile.Units u) { return true; }
   /** The solo card systems (CDG Solo System, Power of Three) as well as open hands. */

@@ -1,0 +1,59 @@
+# The Dragon cards course: our own words, following the rule book.
+lesson: dragons-03
+course: dragons
+title: Tactic cards
+rules: Rule book: Command Cards: Tactic Cards
+seed: 1
+player: BOTTOM
+hand: BOTTOM HOLD_AND_SHOOT CAVALRY_CHARGE ORDER_2_LEFT ORDER_3_CENTER ORDER_2_RIGHT
+scenario:
+name: Dragon cards 3 — Tactic cards
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM SSP 2,9 art=Samurai_Spearmen_v5.png
+unit: BOTTOM SB 6,9 art=Samurai_Bowmen.png
+unit: BOTTOM AA 7,9 art=Ashigaru_Arquebusiers.png
+unit: BOTTOM SSPC 11,9 art=Samurai_Spearmen_Cavalry.png
+unit: TOP AB 6,6 art=Red-AB.png
+unit: TOP ASP 8,6 art=Red-ASP.png
+unit: TOP ASP 11,5 art=Red-ASP.png
+unit: TOP SSP 3,3 art=Red-SSp2.png
+end
+
+step:
+say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+card: HOLD_AND_SHOOT
+done: Hover over a card in your hand to read it.
+
+step:
+say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+card: HOLD_AND_SHOOT
+do: PLAY_CARD|HOLD_AND_SHOOT
+do: ORDERS_DONE x+
+do: MOVES_DONE x+
+done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+
+step:
+light: 6,9 7,9
+say: Fire each of your two units twice, at any lit targets.
+do: ATTACK|@6,9|* or ATTACK|@7,9|* x4
+done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: 11,9 11,5
+say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+goal: lost @11,5 1
+solve: PLAY_CARD|CAVALRY_CHARGE
+solve: MOVE|@11,9|11,6
+solve: MOVES_DONE
+solve: ATTACK|@11,9|11,5
+success: Well done. The right card at the right moment is worth a whole section of orders.

@@ -1,0 +1,62 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-11
+course: rules
+title: End of turn
+rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+dragons: BOTTOM PANIC TEA_CEREMONY
+scenario:
+name: Lesson 11 — End of turn
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=4 colour=red
+side: BOTTOM Blue cards=5 dragons=2 honor=4 first colour=blue
+banners: 4
+unit: BOTTOM SSP 2,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,9 art=Samurai_Spearmen_v5.png
+unit: BOTTOM ASP 7,9 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+unit: TOP ASP 4,3 art=Red-ASP.png
+unit: TOP SSP 6,3 art=Red-SSp2.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: DECLINE x+
+do: MOVES_DONE
+do: DECLINE x+
+do: COMBAT_DONE x+
+done: Your units are done. Now the turn ends.
+
+step:
+say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+do: RESPOND|END_TURN
+done: You drew a Command card.
+
+step:
+say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+card: DRAGON:PANIC
+do: DRAGON|PANIC
+done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+
+step:
+say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+do: RESPOND|DRAGON
+done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+
+try:
+say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+goal: honor 8
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: DECLINE
+solve: MOVES_DONE
+solve: RESPOND|END_TURN
+solve: DRAGON|TEA_CEREMONY
+solve: RESPOND|HONOR
+success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.

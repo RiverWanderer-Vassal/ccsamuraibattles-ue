@@ -1,0 +1,40 @@
+# Lesson module-05 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Rules and player aids
+332b45f7: Regeln und Spielhilfen
+
+# rules: Using the module
+f7505ee2: Das Modul benutzen
+
+# say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
+406d68f3:
+
+# say: Open <b>Help › Rules</b> and choose any rule book.
+336298ee: Öffne <b>Hilfe › Regeln</b> und wähle ein beliebiges Regelbuch.
+
+# todo: In the menu bar, choose <b>Help › Rules</b>, then any rule book.
+8c78c27b: Wähle in der Menüleiste <b>Hilfe › Regeln</b>, dann ein beliebiges Regelbuch.
+
+# done: The rule books open in your web browser, beside the game, so you can keep playing while you read.
+e4430590: Die Regelbücher öffnen sich in deinem Webbrowser neben der Partie, sodass du beim Lesen weiterspielen kannst.
+
+# say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+20e8cc1f:
+
+# todo: In the menu bar, choose <b>Help › Player Aids</b>.
+717023af: Wähle in der Menüleiste <b>Hilfe › Spielhilfen</b>.
+
+# done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
+bbfb8b45: In einer Partie zeigen die Hinweisfenster auf dem Schlachtfeld dieselben Angaben für die Einheit oder das Feld unter dem Zeiger.
+
+# say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
+fa3efe0c: In einer Partie wiederholt der Knopf <b>Szenario-Rundgang</b> den Rundgang der Schlacht (Ziele, Sonderregeln, die Einheiten und das Gelände auf dem Schlachtfeld), und <b>Spielhilfen</b> daneben öffnet ebenfalls die Hilfen.
+
+# say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
+d581fd61: Die eigenen Sonderregeln einer Schlacht stehen auch im Hinweisfenster jedes Ziels und in den <b>Schlachtnotizen</b>.
+
+# say: Open a rule book and the player aids once more, then press <b>Finish</b>.
+8ca826a3: Öffne noch einmal ein Regelbuch und die Spielhilfen, dann drücke <b>Abschließen</b>.
+
+# success: Help is never more than a menu away.
+44ed0631: Hilfe ist nie mehr als ein Menü entfernt.

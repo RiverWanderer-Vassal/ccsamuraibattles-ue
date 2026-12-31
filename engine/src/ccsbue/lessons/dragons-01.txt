@@ -1,0 +1,67 @@
+# The Dragon cards course: our own words, following the rule book.
+lesson: dragons-01
+course: dragons
+title: Playing a Dragon card
+rules: Rule book: Dragon Cards
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+dragons: BOTTOM ASHIGARU_ATTACK FIRE_ARROWS
+scenario:
+name: Dragon cards 1 — Playing a Dragon card
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=2 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM AB 2,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SB 3,9 art=Samurai_Bowmen.png
+unit: BOTTOM ASP 5,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SSPC 11,9 art=Samurai_Spearmen_Cavalry.png
+unit: TOP AB 3,6 art=Red-AB.png
+unit: TOP ASP 5,7 art=Red-ASP.png
+unit: TOP AB 7,7 art=Red-AB.png
+unit: TOP SSP 10,3 art=Red-SSp2.png
+end
+
+step:
+say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+card: DRAGON:ASHIGARU_ATTACK
+done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+card: DRAGON:ASHIGARU_ATTACK
+do: PLAY_CARD|ORDER_2_CENTER
+do: DRAGON|ASHIGARU_ATTACK
+done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+
+step:
+say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+do: MOVES_DONE
+do: ATTACK|@5,8|5,7
+do: RESPOND|* x+
+do: IGNORE_FLAGS|* x+
+do: DECLINE x+
+do: ATTACK|@7,8|7,7
+do: RESPOND|* x+
+do: IGNORE_FLAGS|* x+
+do: DECLINE x+
+done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+do: COMBAT_DONE x+
+do: DECLINE x+
+do: RESPOND|END_TURN
+do: RESPOND|DRAGON
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+goal: dragonplayed FIRE_ARROWS
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: DRAGON|FIRE_ARROWS
+success: Well done. Save your Dragon cards for the moment they turn a battle.

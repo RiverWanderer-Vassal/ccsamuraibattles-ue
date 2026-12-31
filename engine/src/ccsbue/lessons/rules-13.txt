@@ -1,0 +1,58 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-13
+course: rules
+title: Victory
+rules: Rule book: End Game & Victory; Enemy Command Tent
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 13 — Victory
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+tent: TOP 6,6
+tile: 6,6 CommandTent-166-163.png 0
+unit: BOTTOM SSP 3,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM AB 2,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSPC 6,8 art=Samurai_Spearmen_Cavalry.png
+unit: BOTTOM ASP 8,9 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+unit: TOP ASP 3,7 art=Red-ASP.png blocks=1
+unit: TOP SSP 9,4 art=Red-SSp2.png
+unit: TOP AB 11,3 art=Red-AB.png
+end
+
+step:
+light: 6,6
+say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
+done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
+
+step:
+light: 6,8 6,6
+say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: ORDERS_DONE x+
+do: MOVE|@6,8|6,6
+done: A unit that holds the enemy command tent at the start of its own turn takes it.
+
+step:
+say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
+do: MOVES_DONE
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+check: banners 3
+done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
+
+try:
+light: SECTION:LEFT 3,7
+say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
+goal: banners 4
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@3,8|3,7
+solve: ATTACK|@2,9|3,7
+success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.

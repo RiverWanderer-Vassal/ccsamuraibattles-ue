@@ -1,0 +1,40 @@
+# Lesson module-05 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Rules and player aids
+332b45f7: 规则和玩家辅助卡
+
+# rules: Using the module
+f7505ee2: 使用本模块
+
+# say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
+406d68f3:
+
+# say: Open <b>Help › Rules</b> and choose any rule book.
+336298ee: 打开<b>帮助 › 规则</b>，选择任意一本规则书。
+
+# todo: In the menu bar, choose <b>Help › Rules</b>, then any rule book.
+8c78c27b: 在菜单栏中选择<b>帮助 › 规则</b>，再选择任意一本规则书。
+
+# done: The rule books open in your web browser, beside the game, so you can keep playing while you read.
+e4430590: 规则书会在游戏旁边的网页浏览器中打开，你可以边读边继续玩。
+
+# say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+20e8cc1f:
+
+# todo: In the menu bar, choose <b>Help › Player Aids</b>.
+717023af: 在菜单栏中选择<b>帮助 › 玩家辅助卡</b>。
+
+# done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
+bbfb8b45: 对局中，战场上的小窗口会显示指针下部队或六角格的同样信息。
+
+# say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
+fa3efe0c: 对局中，<b>剧本导览</b>按钮会重播战斗导览（目标、特殊规则、战场上的部队和地形），旁边的<b>玩家辅助卡</b>也能打开辅助卡。
+
+# say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
+d581fd61: 每场战斗自己的特殊规则也写在每个目标的小窗口和<b>战役笔记</b>中。
+
+# say: Open a rule book and the player aids once more, then press <b>Finish</b>.
+8ca826a3: 再打开一次规则书和玩家辅助卡，然后按<b>完成</b>。
+
+# success: Help is never more than a menu away.
+44ed0631: 帮助永远只隔一个菜单。
