@@ -1867,7 +1867,7 @@ public final class BoardCanvas extends JComponent {
     // the shared label sizes, per piece type (core PieceSizes, v0.192.0; Mark, 30 Dec 2026: "the same label and single block
     // scales across all games - per piece type", medium): foot 21 mm, mounted 24 mm
     ccue.ui.PieceSizes.Kind kind = labelKind(u); double upm = labelUpm();
-    double w = kind.wMm * upm, h = kind.hMm * upm, side = FRAME_MM * upm, band = side, tagH = w * 10 / 57.0;
+    double w = kind.labelW() * upm, h = kind.labelH() * upm, side = FRAME_MM * upm, band = side, tagH = w * 10 / 57.0;   // the Labels view's sizes (core v0.215.0: foot 24 mm, mounted from core)
     // the same army-colour edge all round as the Leaders (core BORDER_MM; Mark 30 Dec 2026: "give CCSB units the same alround
     // colour margin as CCSB leaders"); the type tag sits just inside the top edge
     double x = p.getX() - w / 2, y = p.getY() - h / 2 + R * 0.04;
@@ -1881,7 +1881,7 @@ public final class BoardCanvas extends JComponent {
     if (ip0 != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip0);
     Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-    ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y + side, tagH);
+    ccue.ui.PieceSizes.codeMm(g, u.kind.name(), p.getX(), y + side + tagH / 2, upm);   // the code in the strength numeral's form, one size on every label (core v0.215.0; Mark 31 Dec 2026)
     // Labels always show the number (core v0.210.0 "Pieces choices"; the strength tick is for Blocks and Figures)
     ccue.ui.PieceSizes.numeralMm(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, upm);   // Medieval's numeral at its one size (core v0.199.0; Mark 30 Dec 2026)
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
@@ -1939,7 +1939,8 @@ public final class BoardCanvas extends JComponent {
    *  leader behind the unit. and scale to match GMT relative dimensions"). */
   ccue.ui.PieceSizes.Places labelPlaces(Piece u) {
     Piece l = u == null ? null : g().leaderAt(u.hex);
-    return ccue.ui.PieceSizes.places(labelKind(u), l == null ? null : labelKind(l), ViewOptions.oneBlock());
+    if (!ViewOptions.oneBlock()) return ccue.ui.PieceSizes.labelPlaces(labelKind(u), l == null ? null : labelKind(l));   // Labels: places at the Labels sizes (core v0.215.0)
+    return ccue.ui.PieceSizes.places(labelKind(u), l == null ? null : labelKind(l), true);
   }
   /** Board units a millimetre (a GMT hex at true size). */
   double labelUpm() { return ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM); }
@@ -1951,10 +1952,10 @@ public final class BoardCanvas extends JComponent {
   /** Labels: a Leader's tall block, the portrait filling its face, edged in the army's colour (core PieceSizes.tallFace). */
   void paintLabelLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d, BufferedImage pic) {
     ccue.ui.PieceSizes.Kind kind = labelKind(l); double upm = labelUpm();
-    double w = kind.wMm * upm, h = kind.hMm * upm, x = p.getX() - w / 2, y = p.getY() - h / 2;
+    double w = kind.labelW() * upm, h = kind.labelH() * upm, x = p.getX() - w / 2, y = p.getY() - h / 2;
     Color army = armyColour(l);
     // the picture fitted inside the frame without stretching (core onBlock: the label less 1 mm all round)
-    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.onBlock(a, kind.wMm, kind.hMm));
+    BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.onBlock(a, kind.labelW(), kind.labelH()));
     double side = FRAME_MM * upm;
     if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
     Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
