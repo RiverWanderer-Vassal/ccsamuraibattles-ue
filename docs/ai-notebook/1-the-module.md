@@ -1,14 +1,14 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles - Ultimate Edition for Vassal 0.0.94: module description and reuse guide
+# Commands & Colors: Samurai Battles - Ultimate Edition for Vassal 0.0.95: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.211.2 (c504f0c)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.212.0 (6e1c937)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.0.94; **library description:** Taking Samurai Battles fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.211.2 (c504f0c))
+- **Version:** 0.0.95; **library description:** Taking Samurai Battles fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.212.0 (6e1c937))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 
@@ -16,31 +16,12 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.94
+### What is new in 0.0.95
 
 ```
-0.0.94 (31 Dec 2026) - Hidden hands, Levy Infantry Swarm, classic Vassal look, lessons
-- Privacy notice (Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
-- Tutorial: a course on using the module, 13 rules lessons and 3 Dragon card lessons.
-- Lessons now appear in the chosen language.
-- Levy Infantry Swarm (rule book): two or more ordered Levy Irregular Infantry units next to the same enemy unit may combine their close combat and roll all their dice at once; the defender battles back against one of them, its choice. New games only.
-- Played cards land about twice as large, easy to read on a laptop, and clear from every screen when the turn ends; Varrobot waits up to 5 seconds before ending its turn while its card still shows (core).
-- Classic Vassal look: answer "Like the classic Samurai Battles module" in Quick setup, or pick it under Preferences › Look, and the toolbar is laid out as the classic module's, with its own icons (army hands, Decks, Card counts, 1 to 7 dice, Terrain and Units, sound on and off, unit letters, block numbers and icons, Notes, Charts, the card manifest, End turn) and Preferences show only a short list. The new card manifest is a list you open by deck and by card: each card shows how many copies are in hand, in play or discarded, and how many are still hidden, each in its own colour (core). "Ultimate Edition features" under it brings this module's own toolbar and settings back.
-- Enlarge cards on hover: Automatic (new default: only when a card is too small to read), Always or Never, in place of the old tick (core).
-- F8 now pauses or restarts both clocks, as in the classic modules; a comment on the last action is Ctrl+J (Cmd+J on a Mac) or Shift+F8 (core).
-- Clicking an ordered unit that has nothing to battle says why, as a rules note (core).
-- Hover cards are drawn inside the module's window (core).
-- On the pre-roll prompt, the Roll and Inspire buttons keep their places after an Inspire.
-- Translations: one form of address and one word for each game term in every language.
-- Battle back or decline: every time a unit may battle back you are asked: Battle Back (+1 die) when a Leader can inspire it, Battle Back, or a red Decline (the rule book's "may battle back"). Varrobot chooses too. New games only.
-- Combat ends by itself: when no ordered unit has anything left to battle, the game goes straight to End turn, without a Finish combat press, and Back never stops at an empty combat step. The turn still waits for you. New games only.
-- Unit details, in place of "Hover over pieces": With Shift key (new default: a small label with the unit's name and strength, and its full details while you hold Shift, placed clear of the unit), On hover, or Off (core).
-- The note under a played card saying how to put it away now shows when you point at the card, and for your first few cards: On hover (default), Always or Off, in Preferences (core).
-- Special-rule terrain is named as the rule names it: Lake Yogo (plays as River), and impassable hills marked "In this battle" (core).
-- Hidden hands: in a new game against another person, online or by email, each player's Command cards now stay on that player's own computer: the other computer, the saved games and the logs never hold them until the game is over, when every card is shown so films, reports and replays work as before. On by default; untick "Hidden hands" when setting up for a casual game. Both players need this build. Against Varrobot, and for two players at one computer, nothing changes. The Dragon cards are not hidden this way.
-- A game started with this build's new rules (Battle back or decline, Combat ends by itself, Levy Infantry Swarm, hidden hands) tells a player with an older module to update, rather than going wrong part-way.
-- By email: while the moves made since your last visit are still being shown, the game asks you to wait a moment before acting, so nothing you do can be lost.
-- Pieces: Blocks, Figures, One block with a number, One block with strength icons (new), Labels, in that order. Labels and One block always show the strength; the Block counts tick is for Blocks and Figures.
+0.0.95 (31 Dec 2026) - Sign in with Discord to play other people; hidden hands warnings
+- Sign in with Discord to play other people (Mark, 31 Dec 2026: "make it mandatory"): a two-player game starts, and is joined, only by players signed in with Discord. The module offers the sign-in when it is needed. Solo games and games against the computer need none, and games already under way go on as they were. In every language.
+- Hidden hands, warnings (Mark, 31 Dec 2026: "a popup as well as to the log"): both players see a window, and the log a line, when a card was asked for before it was due or the cards are not dealt from this battle's deck; you see one, and the log a line, when the other computer looks at a card of yours that no rule shows, or takes your seat. New card draws are held to a tighter limit.
 ```
 
 ### Materials in the module
@@ -70,7 +51,7 @@ Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the 
 
 **Data resources:** `ccsbue/i18n (.properties)` 21; `ccsbue/lessons (.txt)` 276; `ccsbue/scenarios (.tsv)` 2; `ccsbue/scenarios (.txt)` 104
 
-**Translations (keys per language):** da 2656, de 2656, en 2144, es 2656, fr 2656, it 2656, ja 2656, ko 2656, nl 2656, pl 2656, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2656
+**Translations (keys per language):** da 2664, de 2664, en 2152, es 2664, fr 2664, it 2664, ja 2664, ko 2664, nl 2664, pl 2664, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2664
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 52 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
