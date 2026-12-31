@@ -718,6 +718,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final ccue.vassal.AiNotebooks AI_NOTEBOOKS = new ccue.vassal.AiNotebooks("ccsb", java.util.Map.of()).refresh();
   /** The line Ask AI copies: the game, the scenario, and whose turn and phase it is. */
   String aiContext() {
+    ccue.ui.Coach.signal("askai.open");   // asked as the menu item is chosen: the module tutorial's signal
     Game g = game;
     if (g == null || g.scenario == null) return I18n.t("ui.askNb.contextNone");
     String sc = g.scenario.name + (g.scenario.date == null || g.scenario.date.isEmpty() ? "" : " (" + g.scenario.date + ")");
@@ -733,12 +734,17 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     ccue.vassal.ModuleMenus.Help h = new ccue.vassal.ModuleMenus.Help();
     // Help › Rules (core RuleBooks): GMT's own published copies of the rule book and the CDG Solo System's rules and
     // playsheets (gmtgames.com), opened in the browser. The module carries no GMT rule book (GMT Fan Creation Policy)
-    h.menu(ccue.vassal.ModuleMenus.Place.RULES, new ccue.vassal.RuleBooks("ccsbue", I18n::t)
+    ccue.vassal.RuleBooks books = new ccue.vassal.RuleBooks("ccsbue", I18n::t)
         .add("ui.rules.base", "-", RULES_URL)
         .add("ui.rules.cdgSolo", "-", CDG_RULES_URL)
         .add("ui.rules.cdgSheet", "-", CDG_SHEETS_URL)
-        .add("ui.rules.po3", "-", PO3_URL)   // Power of Three (published for C&C Napoleonics; GMT's own copy)
-        .menu("ui.rules.menu", GameModule.getGameModule().getPlayerWindow()));
+        .add("ui.rules.po3", "-", PO3_URL);   // Power of Three (published for C&C Napoleonics; GMT's own copy)
+    // built here rather than by RuleBooks.menu so that choosing a book gives the module tutorial its signal (as CCA UE)
+    VASSAL.tools.menu.MenuProxy rules = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.rules.menu"));
+    for (ccue.vassal.RuleBooks.Book b : books.offered()) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b.labelKey)) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccue.ui.Coach.signal("rules.open"); books.open(GameModule.getGameModule().getPlayerWindow(), b); }
+    }));
+    h.menu(ccue.vassal.ModuleMenus.Place.RULES, rules);
     // this scenario's page on commandsandcolors.net: first in Community › (where Samurai Battles had it; Mark's ruling on its place is open)
     h.scenarioPageInCommunity(true);
     h.item(ccue.vassal.ModuleMenus.Place.SCENARIO_PAGE, I18n.t("ui.module.menuScenarioPage"), () -> {

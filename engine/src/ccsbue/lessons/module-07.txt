@@ -1,0 +1,22 @@
+# Course "Using the module": chat and playing online (as CCN UE's module-09). Our own words.
+lesson: module-07
+course: module
+title: Chat and playing online
+rules: Using the module
+where: module
+
+step:
+say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+
+step:
+open: front
+point: key:ui.front.join
+say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+
+step:
+say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+
+try:
+say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+success: You can play online and by email.

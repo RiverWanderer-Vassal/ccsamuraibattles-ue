@@ -1,0 +1,42 @@
+# Course "Using the module" (as CCN UE's; Mark, 30 Nov 2026: "walk a newbie through how to use the module"). Our own words.
+lesson: module-01
+course: module
+title: The Start Screen
+rules: Using the module
+where: module
+
+step:
+open: front
+say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
+say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
+
+step:
+point: key:ui.front.newGame
+say: <b>New game</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it.
+
+step:
+point: key:ui.front.join
+say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
+
+step:
+point: key:ui.front.open
+say: <b>Open</b> opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
+
+step:
+point: key:start.report
+say: <b>Report…</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
+
+step:
+point: key:ui.front.learn
+say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the two courses on the rules and the reference sections.
+
+step:
+point: key:setup.aboutButton key:start.about
+say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
+
+try:
+open: front
+say: Open the <b>About</b> page, have a look, then come back here and press <b>Finish</b>.
+point: key:start.about
+goal: seen click:key:start.about
+success: That is the Start Screen. Next lesson: choosing a battle.

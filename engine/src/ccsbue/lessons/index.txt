@@ -1,3 +1,11 @@
+module-01
+module-02
+module-03
+module-04
+module-05
+module-06
+module-07
+module-08
 rules-01
 rules-02
 rules-03
@@ -13,3 +21,4 @@ rules-12
 rules-13
 dragons-01
 dragons-02
+dragons-03

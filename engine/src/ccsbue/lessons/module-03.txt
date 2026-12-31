@@ -1,0 +1,30 @@
+# Course "Using the module": play levels and the Quick setup (as CCN UE's module-03). Our own words.
+lesson: module-03
+course: module
+title: How much the module does for you
+rules: Using the module
+where: module
+
+step:
+open: front
+say: The module knows the rules, so it can do as much or as little of the work as you like. You choose a <b>play level</b>:
+say: <b>Hands on</b>: you do every step yourself; the module only stops what the rules forbid. <b>Standard</b>: the module does the obvious book-keeping, such as hits and retreats with only one way to go. <b>Full auto</b>: more of the routine is done for you, so the game moves at the pace of your decisions.
+say: There is also <b>Manual</b>: the rules checking is off and you play as at the table, by drag and drop and the right-click menus.
+
+step:
+point: key:setup.aboutButton
+say: The <b>Quick setup</b> asks how you like to play and sets the module up to suit you: your name, how much the module does, how the battlefield looks and sounds. Open it now.
+wait: click:key:setup.aboutButton
+todo: Click the <b>Quick setup…</b> button, lit in the window.
+done: Walk through its pages, choosing what suits you. The answer marked with a star is the usual choice.
+
+step:
+say: You can change everything later. In a game, <b>More…</b> holds the display options for that game and the rest. The defaults for new games are this module's own settings, in <b>{settings}</b>.
+say: In a game, <b>More…</b> also lets you turn the rules off for a moment (Manual), to fix something by hand, and on again. Online, your opponent is asked first.
+
+try:
+open: front
+say: Open the <b>Quick setup</b> once more and go through it to the end, then press <b>Finish</b>.
+point: key:setup.aboutButton
+goal: seen click:key:setup.aboutButton
+success: The module is now set up the way you like to play.
