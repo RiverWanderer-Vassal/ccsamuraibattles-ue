@@ -105,6 +105,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
     if (Boolean.getBoolean("skipCheck")) { skipCheck(gm, m, out); return; }
+    if (Boolean.getBoolean("dicePress")) { dicePress(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
     if (Boolean.getBoolean("rollCheck")) { rollCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
@@ -759,6 +760,31 @@ public class CCSBHarness {
     }
     log.println("SKIP asked with a card " + asked + ", passed without " + passed + ", wrong " + bad + ", phase " + m.game().phase());
     log.println(bad == 0 && asked > 0 && passed > 0 ? "RESULT OK skip" : "RESULT FAIL skip");
+  }
+  /** -DdicePress: dice on the battlefield take a press only on a die or the caption (core v0.202.0, DiceLanding.pressed):
+   *  every point inside the dice's outer box but off them, units included, goes to the board. */
+  static void dicePress(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "dice"); GameModule.getGameModule().setUserId("dice"); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.DICE_ON_BOARD, true); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.ANIMATION, false);
+    ccsbue.ui.BoardCanvas bc = (ccsbue.ui.BoardCanvas) find(gm.getPlayerWindow(), ccsbue.ui.BoardCanvas.class);
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    int rolls = 0, gap = 0, onUnit = 0, bad = 0, lastRolls = 0; boolean shot = false;
+    for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER && (onUnit == 0 || rolls < 20); i++) {
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
+      if (m.game().rolls.size() == lastRolls) continue;
+      lastRolls = m.game().rolls.size();
+      idle(); Thread.sleep(120);
+      int[][] res = new int[1][];
+      SwingUtilities.invokeAndWait(() -> { bc.paintImmediately(0, 0, bc.getWidth(), bc.getHeight()); res[0] = ccsbue.ui.DicePressProbe.probe(bc, m.game()); });
+      if (res[0] == null) continue;
+      rolls++; gap += res[0][1]; onUnit += res[0][2]; bad += res[0][3];
+      if (!shot && res[0][2] > 0) { snap(gm, out + "/dice_press.png"); shot = true; }
+    }
+    log.println("DICEPRESS rolls " + rolls + ", points off the dice in their box " + gap + ", of them on units " + onUnit + ", wrong " + bad);
+    log.println(rolls > 0 && gap > 0 && onUnit > 0 && bad == 0 ? "RESULT OK dicePress" : "RESULT FAIL dicePress");
   }
   static void edgeCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "edge"); GameModule.getGameModule().setUserId("edge"); });
