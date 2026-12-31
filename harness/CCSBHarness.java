@@ -798,7 +798,22 @@ public class CCSBHarness {
    *  is cleared when the turn ends. */
   /** The Classic Vassal look (ccsbue.vassal.ClassicToolbar): the look switched on as the Quick setup's classic answer does,
    *  a battle started; its toolbar, the card manifest, Card counts and a roll under the rules. RESULT CLASSIC OK|FAIL. */
+  static void collect(Container c, List<Component> out) { for (Component k : c.getComponents()) { out.add(k); if (k instanceof Container) collect((Container) k, out); } }
   static void classicShot(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    { // the settings list this opening (decided as the module opened): every tab's labels, the classic few when the look was saved before
+      java.lang.reflect.Field cpf = CCSBUEModule.class.getDeclaredField("classicPrefs"); cpf.setAccessible(true);
+      int[] total = new int[1]; List<String> shown = new ArrayList<>();
+      SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Field otf = VASSAL.preferences.PrefsEditor.class.getDeclaredField("optionsTab"); otf.setAccessible(true);
+        JTabbedPane tabs = (JTabbedPane) otf.get(gm.getPrefs().getEditor());
+        for (int i = 0; i < tabs.getTabCount(); i++) if (tabs.getTitleAt(i).startsWith("Game")) {
+          List<Component> all = new ArrayList<>(); collect((Container) tabs.getComponentAt(i), all);
+          for (Component x : all) if (x instanceof JLabel && ((JLabel) x).getText() != null && !((JLabel) x).getText().trim().isEmpty()) { total[0]++; shown.add(tabs.getTitleAt(i) + ": " + ((JLabel) x).getText().trim()); }
+            else if (x instanceof JCheckBox && ((JCheckBox) x).getText() != null && !((JCheckBox) x).getText().isEmpty()) { total[0]++; shown.add(tabs.getTitleAt(i) + ": " + ((JCheckBox) x).getText().trim()); }
+        }
+      } catch (Exception e) { e.printStackTrace(log); } });
+      log.println("CLASSIC settings this opening: classic " + cpf.get(m) + ", " + total[0] + " shown" + (total[0] < 40 ? " " + shown : ""));
+    }
     SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method lf = CCSBUEModule.class.getDeclaredMethod("lookFromQuickSetup", boolean.class); lf.setAccessible(true); lf.invoke(m, true); } catch (Exception e) { e.printStackTrace(log); } });
     idle(); Thread.sleep(500); idle();
     SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
@@ -826,6 +841,7 @@ public class CCSBHarness {
     } });
     log.println("CLASSIC manifest rows " + rows[0]);
     boolean ok = n[0] > 15 && n[1] == n[2] && n[1] >= 18 && aidsHidden && rows[0] > 10 && steps[0] == steps[1];
+    SwingUtilities.invokeAndWait(() -> { try { GameModule.getGameModule().getPrefs().save(); } catch (Exception e) { e.printStackTrace(log); } });   // the look kept: the next opening shows the classic settings
     log.println("RESULT CLASSIC " + (ok ? "OK" : "FAIL"));
   }
 

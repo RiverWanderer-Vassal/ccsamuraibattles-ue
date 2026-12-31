@@ -33,7 +33,7 @@ public final class CardManifest {
     t.setRowHeight(Math.max(20, t.getFontMetrics(t.getFont()).getHeight() + 4));
     t.setAutoCreateRowSorter(true);
     DefaultTableCellRenderer num = new DefaultTableCellRenderer(); num.setHorizontalAlignment(SwingConstants.CENTER);
-    for (int i = 1; i < m.getColumnCount(); i++) { t.getColumnModel().getColumn(i).setCellRenderer(num); t.getColumnModel().getColumn(i).setPreferredWidth(80); }
+    for (int i = 1; i < m.getColumnCount(); i++) { t.getColumnModel().getColumn(i).setCellRenderer(num); t.getColumnModel().getColumn(i).setPreferredWidth(i == 4 ? 130 : 80); }
     t.getColumnModel().getColumn(0).setPreferredWidth(260);
     JLabel foot = new JLabel(); foot.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
     Runnable upd = () -> { m.reload(); foot.setText(counts(game.get())); };
@@ -42,7 +42,7 @@ public final class CardManifest {
     d.addWindowListener(new java.awt.event.WindowAdapter() { @Override public void windowClosed(java.awt.event.WindowEvent e) { tick.stop(); if (open == d) open = null; } });
     d.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     d.add(new JScrollPane(t), BorderLayout.CENTER); d.add(foot, BorderLayout.SOUTH);
-    d.setSize(640, Math.min(760, 120 + t.getRowHeight() * m.getRowCount()));
+    d.setSize(760, Math.min(760, 120 + t.getRowHeight() * m.getRowCount()));
     d.setLocationRelativeTo(near);
     d.setVisible(true);
     open = d;
@@ -74,7 +74,7 @@ public final class CardManifest {
       for (Dragon c : Dragon.values()) {
         int disc = 0; for (Dragon x : g.dragonDiscardPile()) if (x == c) disc++;
         int held = 0; for (Side s : Side.values()) for (Dragon x : g.dragonHand(s)) if (x == c) held++;
-        int copies = c.count; if (copies <= 0 || total == 0) continue;
+        int copies = c == Dragon.NINJA_ASSASSIN && g.scenario.option("NO_NINJA_ASSASSIN") ? 0 : c.count; if (copies <= 0 || total == 0) continue;   // a card the scenario leaves out
         ns.add(I18n.text().dragon(c)); rs.add(new int[] { copies, disc, 0, held, Math.max(0, copies - disc - held) });
       }
       names.clear(); names.addAll(ns); rows.clear(); rows.addAll(rs);
