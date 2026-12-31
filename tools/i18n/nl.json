@@ -2548,7 +2548,7 @@
  "why.noBattleOrder": "Het bevel van deze eenheid laat haar deze beurt bewegen maar niet vechten",
  "why.noFireCard": "De eenheden van deze kaart mogen niet schieten",
  "why.noMissile": "Alleen eenheden met afstandswapens vechten op afstand: deze eenheid moet naast haar doel staan",
- "why.noTargetClose": "Geen vijandelijke eenheid of alleenstaande leider staat naast deze eenheid: ze vecht alleen in man-tegen-mangevecht",
+ "why.noTargetClose": "Geen vijandelijke eenheid of alleenstaande aanvoerder staat naast deze eenheid: ze vecht alleen in handgemeen",
  "why.noTargetRanged": "Geen vijand staat naast deze eenheid of in zicht binnen {0|one:# hex|other:# hexen}",
  "why.notOrdered": "Alleen eenheden met een bevel bewegen en vechten",
  "why.occupied": "Beweging: een eenheid mag haar beweging niet eindigen in de hex van een andere eenheid",

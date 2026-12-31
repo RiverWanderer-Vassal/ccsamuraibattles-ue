@@ -2548,7 +2548,7 @@
  "why.noBattleOrder": "L'ordine di questa unità le permette di muovere ma non di combattere in questo turno",
  "why.noFireCard": "Le unità di questa carta non possono tirare",
  "why.noMissile": "Solo le unità con armi da lancio combattono a distanza: questa unità deve essere adiacente al bersaglio",
- "why.noTargetClose": "Nessuna unità nemica né capo isolato è adiacente a questa unità: combatte solo in mischia",
+ "why.noTargetClose": "Nessuna unità nemica né Generale da solo è adiacente a questa unità: combatte solo corpo a corpo",
  "why.noTargetRanged": "Nessun nemico è adiacente a questa unità o in vista entro {0|one:# esagono|other:# esagoni}",
  "why.notOrdered": "Solo le unità attivate muovono e combattono",
  "why.occupied": "Movimento: un'unità non può terminare il movimento nell'esagono di un'altra unità",

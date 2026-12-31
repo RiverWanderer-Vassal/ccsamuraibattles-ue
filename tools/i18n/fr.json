@@ -2548,7 +2548,7 @@
  "why.noBattleOrder": "L'ordre de cette unité lui permet de se déplacer mais pas de combattre ce tour",
  "why.noFireCard": "Les unités de cette carte ne peuvent pas tirer",
  "why.noMissile": "Seules les unités armées de projectiles combattent à distance : cette unité doit être adjacente à sa cible",
- "why.noTargetClose": "Aucune unité ennemie ni chef isolé n'est adjacent à cette unité : elle ne combat qu'au corps à corps",
+ "why.noTargetClose": "Aucune unité ennemie ni chef seul n'est adjacent à cette unité : elle ne combat qu'au corps à corps",
  "why.noTargetRanged": "Aucun ennemi n'est adjacent à cette unité ni en vue à {0|one:# hex|other:# hex} ou moins",
  "why.notOrdered": "Seules les unités ayant reçu un ordre se déplacent et combattent",
  "why.occupied": "Mouvement : une unité ne peut pas finir son déplacement dans l'hex d'une autre unité",

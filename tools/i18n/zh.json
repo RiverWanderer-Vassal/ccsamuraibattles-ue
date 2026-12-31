@@ -2548,7 +2548,7 @@
  "why.noBattleOrder": "该部队的命令让它本回合可以移动但不能战斗",
  "why.noFireCard": "此卡的部队不能远程攻击",
  "why.noMissile": "只有装备投射武器的部队才能远程攻击：该部队必须与目标相邻",
- "why.noTargetClose": "该部队旁没有敌方部队或孤立的将领：它只能进行近战",
+ "why.noTargetClose": "该部队旁没有敌方部队或单独将领：它只能进行近战",
  "why.noTargetRanged": "该部队旁没有敌人，{0|other:#格}以内也看不到敌人",
  "why.notOrdered": "只有受命部队才能移动和战斗",
  "why.occupied": "移动：部队不能在另一部队所在的格结束移动",
