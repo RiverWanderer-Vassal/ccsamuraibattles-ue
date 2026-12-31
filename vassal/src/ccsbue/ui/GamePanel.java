@@ -821,7 +821,7 @@ public final class GamePanel extends JPanel {
   /** The classic Charts: the player aids (F1). */
   public void classicCharts() { PlayerAids.toggle(this); }
   /** The classic card manifest: the Command and Dragon cards, where each copy is. */
-  public void classicManifest() { CardManifest.toggle(this, c::game, c::canSeeHand); }
+  public void classicManifest() { CardManifest.toggle(this, c::game, this::shownHand, this::dragonUp); }   // the manifest lists a hand's cards only where the screen shows their faces
   /** The classic End Turn / Clear Board: the phase's finish button, as F12. */
   public void classicFinish() { finishKey(); }
 
@@ -2051,7 +2051,7 @@ public final class GamePanel extends JPanel {
           int i = hit(e.getPoint());
           if (i < 0) { Magnifier.hide(); return; }
           Card cd = cards.get(i);
-          if (i < upOf.size() ? !upOf.get(i) : !faceUp(handSide(), cd)) { Magnifier.hide(); return; }
+          if (i < upOf.size() ? !upOf.get(i) : !(i < handPos.size() ? faceUpAt(handSide(), shown(c.game(), handSide()), handPos.get(i)) : faceUp(handSide(), cd))) { Magnifier.hide(); return; }
           BufferedImage im = CardFaces.image(cd); if (im == null) return;
           Rectangle r = rects.get(i); Point p = new Point(r.x, r.y); SwingUtilities.convertPointToScreen(p, HandBar.this);
           Magnifier.show(HandBar.this, "hand" + i + cd, Magnifier.card(im, ZOOM_W), horizontal ? new Point(p.x, p.y + r.height + 8) : new Point(p.x + w(), Math.max(0, p.y - 120)));
@@ -2182,7 +2182,7 @@ public final class GamePanel extends JPanel {
         gr.setColor(Color.WHITE); gr.setFont(new Font("SansSerif", Font.BOLD, 10));
         drawFit(gr, I18n.t("ui.panel.dragonHand", nd), dTop + 12);
         int dstep = nd <= 1 ? dch : Math.max(10, Math.min(dch + GAP, (dArea - 24 - dch) / (nd - 1)));
-        boolean up = c.canAct(s) && !(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM) && !faceUp(s, null));
+        boolean up = dragonUp(s);
         for (int k = 0; k < nd; k++) {
           Rectangle r = new Rectangle((W - dcw) / 2, dTop + 16 + k * dstep, dcw, dch);
           BufferedImage im = up ? CardFaces.image(dh.get(k)) : CardFaces.dragonBack();
@@ -2197,7 +2197,7 @@ public final class GamePanel extends JPanel {
       if (fromBottom) H -= 0; 
       int avail = H - y - 6 - 42 - dArea;
       int n = h.size();
-      boolean anyUp = false; for (Card cd : h) if (faceUp(s, cd)) anyUp = true;
+      boolean anyUp = false; for (int k = 0; k < h.size(); k++) if (faceUpAt(s, h, k)) anyUp = true;
       int step = n <= 1 ? CH : Math.max(18, Math.min((anyUp ? CH + GAP : 30), (avail - CH) / (n - 1)));
       List<Rectangle> pos = new ArrayList<>();
       for (int k = 0; k < n; k++) {
@@ -2210,7 +2210,7 @@ public final class GamePanel extends JPanel {
         int k = fromBottom ? n - 1 - j : j;
         Card cd = h.get(k); Rectangle r = pos.get(k);
         boolean hot = playable && d.cards.contains(cd);
-        drawCard(gr, r, faceUp(s, cd) ? CardFaces.image(cd) : CardFaces.back(), hot, cd == selectedCard && k == selectedPos);
+        drawCard(gr, r, faceUpAt(s, h, k) ? CardFaces.image(cd) : CardFaces.back(), hot, cd == selectedCard && k == selectedPos);
         if (playable && !d.cards.contains(cd)) { gr.setColor(new Color(0, 0, 0, 110)); gr.fillRoundRect(r.x, r.y, r.width, r.height, 7, 7); }
         rects.add(r); cards.add(cd); handPos.add(k);
       }
@@ -2229,7 +2229,7 @@ public final class GamePanel extends JPanel {
       int x0 = right - areaW;
       gr.setColor(new Color(0x5a2a22)); gr.fillRoundRect(x0, top - 2, areaW, dch + 18, 8, 8);
       gr.setColor(Color.WHITE); gr.setFont(new Font("SansSerif", Font.BOLD, 10)); drawFitIn(gr, I18n.t("ui.panel.dragonHand", nd), x0, areaW, top + 9);
-      boolean up = c.canAct(s) && !(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM) && !faceUp(s, null));
+      boolean up = dragonUp(s);
       for (int k = 0; k < nd; k++) {
         Rectangle r = new Rectangle(x0 + 4 + k * stepX, top + 13, dcw, dch);
         BufferedImage im = up ? CardFaces.image(dh.get(k)) : CardFaces.dragonBack();
@@ -2258,7 +2258,7 @@ public final class GamePanel extends JPanel {
         Card cd = h.get(k);
         Rectangle r = new Rectangle(x0 + k * step, y - (lifted(cd, k) ? 4 : 0), CW, CH);
         boolean hot = playable && d.cards.contains(cd);
-        boolean up = faceUp(s, cd);
+        boolean up = faceUpAt(s, h, k);
         drawCard(gr, r, up ? CardFaces.image(cd) : CardFaces.back(), hot, lifted(cd, k));
         slotOf.add(-1); upOf.add(up);
         if (playable && !d.cards.contains(cd)) { gr.setColor(new Color(0, 0, 0, 110)); gr.fillRoundRect(r.x, r.y, r.width, r.height, 7, 7); }
@@ -2290,7 +2290,7 @@ public final class GamePanel extends JPanel {
         int row = k / cols, col = k % cols;
         Rectangle r = new Rectangle(bx + col * step, by + row * (CH + rowExtra + gapY) - (lifted(cd, k) ? 6 : 0), CW, CH);
         boolean hot = playable && d.cards.contains(cd);
-        boolean up = faceUp(s, cd);
+        boolean up = faceUpAt(s, h, k);
         drawCard(gr, r, up ? CardFaces.image(cd) : CardFaces.back(), hot, lifted(cd, k));
         slotOf.add(-1); upOf.add(up);
         if (playable && !d.cards.contains(cd)) { gr.setColor(new Color(0, 0, 0, 110)); gr.fillRoundRect(r.x, r.y, r.width, r.height, 7, 7); }
@@ -2440,13 +2440,34 @@ public final class GamePanel extends JPanel {
   boolean passPlay() { return handOver().active(); }
   private void repaintAll() { repaint(); for (Window w : Window.getWindows()) if (w.isShowing()) w.repaint(); }
 
-  boolean faceUp(Side s, Card cd) {
+  /** Whether this screen shows the side's Dragon cards face up (rule book: "Keep the Dragon cards a secret from the opposing player"). */
+  /** The side's Command cards whose faces this screen shows: the face-up cards of a CDG display, else the hand's cards by {@link #faceUp}. */
+  List<Card> shownHand(Side s) {
+    Game g = c.game(); List<Card> out = new ArrayList<>(); if (g == null) return out;
+    if (g.solo != null && g.solo.mode == Solo.Mode.CDG && g.solo.display.get(s) != null) {   // CDG: the display's face-up cards lie open on the table
+      for (List<Solo.Slotted> slot : g.solo.display.get(s)) for (Solo.Slotted x : slot) if (x.up) out.add(x.card);
+      return out;
+    }
+    List<Card> h = g.hand(s); for (int k = 0; k < h.size(); k++) if (faceUpAt(s, h, k)) out.add(h.get(k));
+    return out;
+  }
+  boolean dragonUp(Side s) { return c.canAct(s) && !(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM) && !faceUp(s, null)); }
+
+  /** {@link #faceUp} for the card at place k of hand h: under Power of Three only one copy is the card the side kept, so a
+   *  second copy of it drawn since stays unseen like any other draw. */
+  boolean faceUpAt(Side s, List<Card> h, int k) {
+    Card cd = h.get(k); Game g = c.game();
+    boolean second = g != null && g.solo != null && g.solo.mode == Solo.Mode.PO3 && cd == g.solo.kept.get(s) && h.subList(0, k).contains(cd);
+    return faceUp(s, cd, !second);
+  }
+  boolean faceUp(Side s, Card cd) { return faceUp(s, cd, true); }
+  private boolean faceUp(Side s, Card cd, boolean keptCopy) {
     Game g = c.game(); if (g == null || !c.canAct(s) || !c.canSeeHand(s)) return false;   // team play: the Overall Commander's hand is his alone
     if (passPlay()) return handOver().mayShow(s.name());   // pass and play: the side whose player pressed sees its hand, nobody else any
     if (!(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))) return true;   // not solo: your own hand
     if (ViewOptions.on(ViewOptions.Opt.SOLO_SHOW_HANDS)) return true;
     Decision d = g.decision();
-    if (g.solo != null && g.solo.mode == Solo.Mode.PO3 && cd != null && !Boolean.TRUE.equals(g.solo.seen.get(s)) && g.solo.kept.get(s) != cd)   // Power of Three: cards drawn stay unseen until the side's turn
+    if (g.solo != null && g.solo.mode == Solo.Mode.PO3 && cd != null && !Boolean.TRUE.equals(g.solo.seen.get(s)) && (!keptCopy || g.solo.kept.get(s) != cd))   // Power of Three: cards drawn stay unseen until the side's turn
       return cd == Card.FIRST_STRIKE && d != null && d.side == s && d.kind == Kind.RESPOND && d.options.contains("FIRST_STRIKE");
     if (g.solo != null && g.solo.mode == Solo.Mode.CDG && cd == null) return true;   // CDG: Dragon cards lie face up beside the display
     if (d != null && d.side == s && d.kind != Kind.RESPOND) return true;

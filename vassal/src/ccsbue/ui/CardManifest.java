@@ -24,26 +24,32 @@ public final class CardManifest {
   private CardManifest() {}
 
   /** Opens the manifest, or closes it when it is open. */
-  public static void toggle(Component near, java.util.function.Supplier<Game> game, java.util.function.Predicate<Side> seen) {
-    ccue.ui.CardManifest.toggle(near, I18n.t("ui.manifest.title"), host(game, seen), "ccsbue/cardManifest");
+  public static void toggle(Component near, java.util.function.Supplier<Game> game, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen) {
+    ccue.ui.CardManifest.toggle(near, I18n.t("ui.manifest.title"), host(game, seen, dragonSeen), "ccsbue/cardManifest");
   }
 
-  static ccue.ui.CardManifest.Host host(java.util.function.Supplier<Game> game, java.util.function.Predicate<Side> seen) {
+  static ccue.ui.CardManifest.Host host(java.util.function.Supplier<Game> game, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen) {
     return new ccue.ui.CardManifest.Host() {
-      @Override public List<Deck> decks() { Game g = game.get(); return g == null ? Collections.emptyList() : decksOf(g, seen); }
+      @Override public List<Deck> decks() { Game g = game.get(); return g == null ? Collections.emptyList() : decksOf(g, seen, dragonSeen); }
       @Override public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
     };
   }
 
-  /** The decks as this player may see them. */
-  static List<Deck> decksOf(Game g, java.util.function.Predicate<Side> seen) {
+  /**
+   * The decks as this viewer may see them: a hand's card is listed only where the screen shows its face ({@code seen}:
+   * GamePanel.shownHand, so solo with hands hidden, pass and play, Power of Three's unseen draws, a CDG display's face-down cards and observers list nothing
+   * more than the screen shows), and a side's Dragon cards only where the screen shows them ({@code dragonSeen}). Every
+   * other copy reads Hidden. Core v0.212.1 ManifestPrivacy, harness ManifestPrivacyCheck.
+   */
+  static List<Deck> decksOf(Game g, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen) {
     List<Deck> out = new ArrayList<>();
+    Map<Side, List<Card>> shown = new EnumMap<>(Side.class); for (Side s : Side.values()) shown.put(s, seen.apply(s));
     List<Row> cmd = new ArrayList<>();
     for (Card c : Card.values()) {
       if (c.count <= 0) continue;
       List<Place> ps = new ArrayList<>();
-      for (Side s : Side.values()) if (seen.test(s)) { int n = 0; for (Card x : g.hand(s)) if (x == c) n++; if (n > 0) ps.add(new Place(Role.IN_HAND, I18n.t("ui.classic.mfHand", I18n.side(g, s)), n)); }
-      boolean inHand = false; for (Side s : Side.values()) if (seen.test(s) && g.hand(s).contains(c)) inHand = true;
+      for (Side s : Side.values()) { int n = 0; for (Card x : shown.get(s)) if (x == c) n++; if (n > 0) ps.add(new Place(Role.IN_HAND, I18n.t("ui.classic.mfHand", I18n.side(g, s)), n)); }
+      boolean inHand = false; for (Side s : Side.values()) if (shown.get(s).contains(c)) inHand = true;
       if (g.played() == c && !inHand) ps.add(new Place(Role.IN_PLAY, null, 1));   // still shown in the hand it came from, else in play
       int d = 0; for (Card x : g.discardPile()) if (x == c) d++;
       if (d > 0) ps.add(new Place(Role.DISCARDED, null, d));
@@ -55,7 +61,7 @@ public final class CardManifest {
       int copies = c == Dragon.NINJA_ASSASSIN && g.scenario.option("NO_NINJA_ASSASSIN") ? 0 : c.count;   // a card the scenario leaves out
       if (copies <= 0) continue;
       List<Place> ps = new ArrayList<>();
-      for (Side s : Side.values()) { int n = 0; for (Dragon x : g.dragonHand(s)) if (x == c) n++; if (n > 0) ps.add(new Place(Role.IN_HAND, I18n.t("ui.classic.mfHand", I18n.side(g, s)), n)); }   // face up: both hands seen
+      for (Side s : Side.values()) if (dragonSeen.test(s)) { int n = 0; for (Dragon x : g.dragonHand(s)) if (x == c) n++; if (n > 0) ps.add(new Place(Role.IN_HAND, I18n.t("ui.classic.mfHand", I18n.side(g, s)), n)); }   // secret from the other side (rule book)
       int d = 0; for (Dragon x : g.dragonDiscardPile()) if (x == c) d++;
       if (d > 0) ps.add(new Place(Role.DISCARDED, null, d));
       dr.add(new Row(I18n.dragon(c), copies, ps));
