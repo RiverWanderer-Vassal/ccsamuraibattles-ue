@@ -1,0 +1,76 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-12
+course: rules
+title: Terrain and line of sight
+rules: Rule book: Battlefield Terrain; Line of Sight
+seed: 3
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 12 — Terrain and line of sight
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+terrain: HILL 5,7
+tile: 5,7 Hill-166_163_2.png 0
+terrain: FOREST 8,8
+tile: 8,8 ForestA-163.png 0
+terrain: FOREST 2,7
+tile: 2,7 ForestB-166_163.png 0
+unit: BOTTOM SSP 2,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM SB 8,9 art=Samurai_Bowmen.png
+unit: BOTTOM SBC 11,9 art=Samurai_Bowmen_Cavalry.png
+unit: TOP SSP 2,7 art=Red-SSp2.png
+unit: TOP ASP 3,7 art=Red-ASP.png
+unit: TOP ASP 5,7 art=Red-ASP.png
+unit: TOP AB 7,7 art=Red-AB.png
+unit: TOP AB 9,7 art=Red-AB.png
+end
+
+step:
+light: T:HILL T:FOREST
+say: Terrain changes how units move and battle. Hover over a terrain tile to read its rules. A unit entering a forest must stop; a unit on a hill, or attacking one, rolls at most a set number of dice.
+done: Terrain usually limits the dice to a maximum: it does not take dice away from a unit that rolls fewer anyway.
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: MOVES_DONE
+done: Your Samurai Infantry Spearmen face an enemy on a hill.
+
+step:
+light: 5,8 5,7
+say: Attack the <b>Ashigaru Infantry Spearmen</b> on the hill. Your Samurai Infantry Spearmen roll 4 dice in the open, but attacking up a hill they roll at most 2.
+do: ATTACK|@5,8|5,7
+do: RESPOND|* x+
+do: IGNORE_FLAGS|* x+
+done: Uphill fighting is hard. Up there, the defenders battle back with at most 3 dice.
+
+step:
+light: 8,9 8,8
+say: Now click your <b>Samurai Infantry Bowmen</b>. Of the two Ashigaru Infantry Bowmen in range, only one is lit: the forest blocks the line of sight to the other. Fire at the lit one.
+do: ATTACK|@8,9|7,7
+do: RESPOND|* x+
+done: Units, Leaders, forests, hills and buildings block line of sight; rivers, fields and fords do not. A line along the edge of a blocking hex is blocked only if there is a block on both sides.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT T:FOREST
+say: Play <b>Order Two Units Left</b>. One Red unit stands in a forest, one in the open. Choose your targets well and score at least 1 hit on the <b>Ashigaru Infantry Spearmen</b> in the open.
+goal: lost @3,7 1
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@2,8|3,7
+solve: ATTACK|@3,9|3,7
+success: Well done. Strike where the ground favours you, and make the enemy come to you through the woods.

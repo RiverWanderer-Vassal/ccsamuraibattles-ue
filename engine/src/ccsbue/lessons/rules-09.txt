@@ -1,0 +1,75 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-09
+course: rules
+title: Gaining ground
+rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 9 — Gaining ground
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM SSP 2,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSPC 5,8 art=Samurai_Spearmen_Cavalry.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+leader: BOTTOM FOOT 2,8 art=FootLeader.png
+unit: TOP ASP 2,7 art=Red-ASP.png
+unit: TOP AB 2,6 art=Red-AB.png
+unit: TOP ASP 5,7 art=Red-ASP.png
+unit: TOP AB 5,6 art=Red-AB.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: MOVES_DONE
+done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+
+step:
+light: 5,8 5,7
+say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+do: ATTACK|@5,8|5,7
+do: RESPOND|* x+
+check: retreated @5,7 or eliminated @5,7
+done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+
+step:
+light: 5,7
+say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+do: ADVANCE|5,7
+done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+
+step:
+light: 5,6
+say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+do: BONUS_ATTACK|5,6
+do: RESPOND|* x+
+do: DECLINE x+
+done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+goal: occupy 2,7
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: ORDERS_DONE
+solve: MOVES_DONE
+solve: ATTACK|@2,8|2,7
+solve: INSPIRE
+solve: ADVANCE|2,7
+success: Well done. A Leader turns a won fight into a chance to strike again.

@@ -1,0 +1,69 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-10
+course: rules
+title: Leader casualties
+rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+seed: 13
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 10 — Leader casualties
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM SB 2,9 art=Samurai_Bowmen.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+unit: TOP SSP 5,7 art=Red-SSp2.png
+leader: TOP FOOT 5,7 art=Red-ArmyLeader.png
+leader: TOP MOUNTED 7,7 art=Red-MountedLeader.png
+leader: TOP FOOT 3,6 art=Red-ArmyLeader.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: MOVES_DONE
+done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+
+step:
+light: 5,8 5,7
+say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+do: ATTACK|@5,8|5,7
+do: ROLL x+
+do: RESPOND|* x+
+do: IGNORE_FLAGS|* x+
+done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+
+step:
+light: 7,8 7,7
+say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+do: ATTACK|@7,8|7,7
+do: ROLL x+
+do: RESPOND|* x+
+do: IGNORE_FLAGS|* x+
+do: DECLINE x+
+done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+goal: eliminated @L3,6 or retreated @L3,6
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@3,9|*
+solve: ATTACK|@2,9|*
+success: Well done. Hunting Leaders is how many battles in Japan were won.

@@ -298,7 +298,7 @@ public final class LessonGame {
       apply(answer(game));
     }
   }
-  /** The fixed policy: play the first card, order and move nothing, no Dragon card, no Inspire, stand, keep the flags, the
+  /** The fixed policy: play the first card, order and move nothing, no Dragon card, no Inspire, stand, ignore every flag it may, the
    *  first hex, Honor &amp; Fortune at the end of the turn. */
   static Action answer(Game g) {
     Decision d = g.decision();
@@ -312,7 +312,7 @@ public final class LessonGame {
       case PREROLL: return new Action(Action.Type.RESPOND, "ROLL");
       case END_CHOICE: return new Action(Action.Type.RESPOND, d.options.contains("HONOR") ? "HONOR" : d.options.get(0));
       case DRAGON: case DRAGON_DISCARD: return new Action(Action.Type.DECLINE);
-      case IGNORE_FLAGS: return new Action(Action.Type.IGNORE_FLAGS, "0");
+      case IGNORE_FLAGS: return new Action(Action.Type.IGNORE_FLAGS, String.valueOf(d.max));
       case RETREAT: return new Action(Action.Type.RETREAT, d.hexes.get(0).toString());
       case LEADER_RETREAT: return new Action(Action.Type.LEADER_RETREAT, d.hexes.isEmpty() ? d.options.get(0) : d.hexes.get(0).toString());
       case ADVANCE: return d.canDecline ? new Action(Action.Type.DECLINE) : new Action(Action.Type.ADVANCE, d.hexes.get(0).toString());
