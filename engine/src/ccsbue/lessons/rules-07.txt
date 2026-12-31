@@ -1,0 +1,78 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-07
+course: rules
+title: Inspired Leaders
+rules: Rule book: Leader Inspired Close Combat
+seed: 83
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 7 — Inspired Leaders
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM SSP 2,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+leader: BOTTOM FOOT 5,8 art=FootLeader.png
+leader: BOTTOM MOUNTED 7,9 art=MountedLeader.png
+leader: BOTTOM FOOT 2,8 art=FootLeader.png
+unit: TOP AB 2,7 art=Red-AB.png
+unit: TOP ASP 5,7 art=Red-ASP.png
+unit: TOP SSP 7,7 art=Red-SSp2.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: ORDER|@5,8
+do: ORDER|@7,8
+do: ORDERS_DONE x+
+done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+
+step:
+say: Press <b>Finish movement</b>: both units are already next to the enemy.
+do: MOVES_DONE
+done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+
+step:
+light: 5,8 5,7
+say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+do: ATTACK|@5,8|5,7
+do: INSPIRE
+do: RESPOND|* x+
+check: at @5,7 5,7
+done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+
+step:
+light: 7,8 7,9
+say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+do: ATTACK|@7,8|7,7
+do: INSPIRE
+do: RESPOND|* x+
+check: at @7,7 7,7
+done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+goal: lost @2,7 1
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: ORDERS_DONE
+solve: MOVES_DONE
+solve: ATTACK|@2,8|2,7
+solve: INSPIRE
+success: Well done. An inspired attack at the right moment is worth every token.

@@ -1,0 +1,66 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-06
+course: rules
+title: Close combat
+rules: Rule book: Close Combat; Battle Back
+seed: 25
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 6 — Close combat
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM SSPC 2,8 art=Samurai_Spearmen_Cavalry.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+unit: TOP AB 2,7 art=Red-AB.png
+unit: TOP ASP 5,7 art=Red-ASP.png
+unit: TOP SSP 7,7 art=Red-SSp2.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: MOVES_DONE
+done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+
+step:
+light: 5,8 5,7
+say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+do: ATTACK|@5,8|5,7
+do: ROLL x+
+do: RESPOND|* x+
+check: at @5,7 5,7
+done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+
+step:
+light: 7,8 7,7
+say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+do: ATTACK|@7,8|7,7
+do: ROLL x+
+do: RESPOND|* x+
+check: at @7,7 7,7
+done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+goal: lost @2,7 1
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@2,8|2,7
+success: Well done. Pick fights where your symbol and rank count most.

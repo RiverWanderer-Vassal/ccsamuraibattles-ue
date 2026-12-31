@@ -1,0 +1,65 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-05
+course: rules
+title: Ranged combat
+rules: Rule book: Battle; Ranged Combat (Fire)
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 5 — Ranged combat
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=4 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=4 first colour=blue
+banners: 4
+unit: BOTTOM AA 2,9 art=Ashigaru_Arquebusiers.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SB 6,9 art=Samurai_Bowmen.png
+unit: BOTTOM AA 8,9 art=Ashigaru_Arquebusiers.png
+unit: BOTTOM SSPC 11,9 art=Samurai_Spearmen_Cavalry.png
+unit: TOP AB 3,6 art=Red-AB.png
+unit: TOP ASP 6,6 art=Red-ASP.png
+unit: TOP SSP 9,5 art=Red-SSp2.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+done: Your two centre units are ordered.
+
+step:
+say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
+do: MOVES_DONE
+done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
+
+step:
+light: 6,9 6,6
+say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
+do: ATTACK|@6,9|6,6
+done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
+
+step:
+light: 8,9
+say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
+do: ATTACK|@8,9|*
+done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
+
+step:
+say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
+goal: lost @3,6 1
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@3,9|*
+solve: ATTACK|@2,9|*
+success: Well done. Ranged fire wears the enemy down before your swords reach them.
