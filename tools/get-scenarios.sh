@@ -14,9 +14,9 @@ CLONE="$CACHE/art-gmt"; export GIT_TERMINAL_PROMPT=0
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$CACHE"
   git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$REPO.git" "$CLONE"
-  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/classic-toolbar/"
+  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/classic-toolbar/" "/$GAME/sources/figures/"
 else
-  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/classic-toolbar/"
+  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/classic-toolbar/" "/$GAME/sources/figures/"
   git -C "$CLONE" fetch -q --depth 1 origin HEAD
   git -C "$CLONE" reset -q --hard FETCH_HEAD
 fi
@@ -47,4 +47,9 @@ python3 tools/i18n/scen.py write >/dev/null && echo "scenario text: $(ls tools/i
 if [ -d "$CLONE/$GAME/sources/classic-toolbar/images" ]; then
   mkdir -p art; for f in "$CLONE/$GAME/sources/classic-toolbar/images"/*; do cp "$f" "art/cl_$(basename "$f")"; done
   echo "classic toolbar icons: $(ls art | grep -c '^cl_') in art/"
+fi
+# The Figures view's cut-outs (art-gmt cc-samurai-battles/sources/figures, fig_<block art name>.png): into art/ as they are
+if [ -d "$CLONE/$GAME/sources/figures" ]; then
+  mkdir -p art; for f in "$CLONE/$GAME/sources/figures"/fig_*.png; do cp "$f" art/; done
+  echo "figure cut-outs: $(ls art | grep -c '^fig_') in art/"
 fi
