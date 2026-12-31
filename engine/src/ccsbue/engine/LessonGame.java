@@ -288,7 +288,10 @@ public final class LessonGame {
   void answerOthers(boolean keepPhase) {
     for (int guard = 0; guard < 200; guard++) {
       Decision d = game.decision();
-      if (d == null || d.side == null || d.side == player || game.phase() == Game.Phase.OVER) return;
+      if (d == null || d.side == null || game.phase() == Game.Phase.OVER) return;
+      // the player's Dragon window with no card to play (a reaction pauses even then, so a hand is never given away): passed
+      if (d.side == player && (d.kind == Decision.Kind.DRAGON || d.kind == Decision.Kind.DRAGON_DISCARD) && d.options.isEmpty()) { apply(new Action(Action.Type.DECLINE)); continue; }
+      if (d.side == player) return;
       if (keepPhase && (d.kind == Decision.Kind.PLAY_CARD || d.kind == Decision.Kind.ORDER || d.kind == Decision.Kind.MOVE || d.kind == Decision.Kind.COMBAT)) return;
       if (keepPhase && ownAnswerNext()) return;   // the lesson plays the other side's reply itself
       if (inTry() && d.kind == Decision.Kind.PLAY_CARD) return;   // the other side's turn: the try's turn is over
