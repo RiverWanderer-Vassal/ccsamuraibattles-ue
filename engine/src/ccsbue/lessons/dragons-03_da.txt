@@ -1,0 +1,37 @@
+# Lesson dragons-03 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Tactic cards
+647b300d: Taktikkort
+
+# rules: Rule book: Command Cards: Tactic Cards
+5a107beb: Regelbog: Kommandokort: Taktikkort
+
+# say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+7148cf30: Ud over sektionskort rummer kommandobunken <b>taktikkort</b> (krydsede sværd på en sort sekskant). De giver ordre til enheder hvor som helst på slagmarken, ofte til at bevæge sig eller kæmpe på måder, grundreglerne ikke tillader. Terrænreglerne gælder stadig.
+
+# done: Hover over a card in your hand to read it.
+2c012843: Hold markøren over et kort på din hånd for at læse det.
+
+# say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+fe943d6b: Spil <b>Hold og skyd</b>: op til 4 enheder med buer eller arkebuser, der ikke står ved siden af en fjende, får ordre. De må ikke flytte, men hver må skyde <b>to gange</b>.
+
+# done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+8d2b7d83: Dit Samurai-infanteri, bueskytter og Ashigaru-infanteri, arkebusérer har fået ordre.
+
+# say: Fire each of your two units twice, at any lit targets.
+3627a2d4: Lad hver af dine to enheder skyde to gange, på vilkårlige fremhævede mål.
+
+# done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+4cc1db52: Fire salver fra to enheder. Andre taktikkort giver enheder ordre efter deres symbol, giver kavaleriet et angreb eller kopierer det kort, din modstander lige har spillet.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+a2220892: Spil <b>Kavaleriangreb</b>. Dine <b>Samurai-rytterspydbærere</b> må flytte 3 felter og alligevel kæmpe, og slår 1 terning ekstra i nærkamp hele turen. Angrib det røde <b>Ashigaru-infanteri, spydbærere</b>, og få et træf.
+
+# success: Well done. The right card at the right moment is worth a whole section of orders.
+ec93873b: Godt gået. Det rette kort i rette øjeblik er en hel sektion af ordrer værd.

@@ -7,13 +7,13 @@ d745a16c: Der Startbildschirm
 f7505ee2: Das Modul benutzen
 
 # say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
-18f1cfde:
+18f1cfde: Willkommen bei <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. Dieser kurze Kurs zeigt dir das Modul selbst: wie du eine Schlacht beginnst, dich auf dem Schlachtfeld zurechtfindest und deine Partien aufbewahrst, berichtest und teilst.
 
 # say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
 7e9ff64b: Dieser Trainer bleibt rechts am Bildschirm. Ein Schritt, der dich um etwas bittet, geht von selbst weiter, sobald du es getan hast; sonst drückst du <b>Weiter</b>. Der Teil des Moduls, um den es in einem Schritt geht, ist blau umrandet.
 
 # say: <b>Browse scenarios</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it. Until you have fought your first battle, <b>Start here</b> beside it leads you step by step: these lessons, then a first battle.
-6ad961dc:
+6ad961dc: <b>Szenarien durchsuchen</b> öffnet den Szenario-Browser: jede Schlacht des Moduls mit einer Vorschau ihres Schlachtfelds, ihren Sonderregeln und den Arten, sie zu spielen. Die nächste Lektion führt dich hindurch. Bis du deine erste Schlacht geschlagen hast, führt dich <b>Hier beginnen</b> daneben Schritt für Schritt: diese Lektionen, dann eine erste Schlacht.
 
 # say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
 34b93f05: <b>Beitreten</b> bringt dich zu Vassals eigenem Server, um online gegen jemanden zu spielen: Such dir einen Spielraum, nimm Platz, und die Schlacht wird für euch beide aufgebaut.
@@ -22,13 +22,13 @@ f7505ee2: Das Modul benutzen
 1632399a: <b>Öffnen</b> öffnet eine gespeicherte Partie oder ein Protokoll: eine früher gespeicherte Partie, einen Zug, den man dir per E-Mail geschickt hat, oder eine beendete Partie, die du Schritt für Schritt durchgehst.
 
 # say: <b>Turn-based games…</b> plays a game a turn at a time, at your own pace: each move is kept online, so there are no files to swap.
-04216772:
+04216772: <b>Rundenbasierte Partien…</b> spielt eine Partie Zug um Zug, in deinem eigenen Tempo: jeder Zug wird online aufbewahrt, also gibt es keine Dateien zu tauschen.
 
 # say: <b>Report a game</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
-1e4a6079:
+1e4a6079: <b>Spielbericht</b> erstellt einen Schlachtbericht über eine beendete Partie: das Ergebnis, Bilder des Schlachtfelds und die Geschichte der Schlacht, fertig zum Teilen.
 
 # say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the lessons on the rules, and the Dragon cards and special rules.
-2063f618:
+2063f618: Unter <b>Lernen</b> hast du dieses Tutorial gefunden. Dort gibt es auch das Video zur Spielanleitung, die Regel-FAQ und die Spielhilfen. Das Tutorial enthält diesen Kurs, die Lektionen zu den Regeln sowie die Drachenkarten und Sonderregeln.
 
 # say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
 cfc2e916: <b>Schnelleinrichtung…</b> stellt ein paar Fragen dazu, wie du gern spielst, und richtet das Modul passend ein; du kannst sie jederzeit erneut durchlaufen. <b>Über…</b> zeigt die Version, die Mitwirkenden und wo man das Spiel kaufen kann.

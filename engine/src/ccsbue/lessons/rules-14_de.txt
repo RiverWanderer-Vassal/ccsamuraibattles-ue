@@ -1,0 +1,37 @@
+# Lesson rules-14 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Aufgebot schwärmt
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Regelbuch: Irreguläre Aufgebotsinfanterie; Aufgebot schwärmt
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>Irreguläre Aufgebotsinfanterie</b> sind zum Dienst gepresste Bauern: ein grüner Kreis, 2 Würfel im Nahkampf und keine Fernwaffen. Drei solche Einheiten stehen neben derselben roten Einheit <b>Ashigaru-Infanterie, Speerträger</b>. Spiele <b>Drei Einheiten im Zentrum</b> und drücke <b>Bewegung beenden</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: Für sich allein würfe jede dieser Einheiten nur 2 Würfel, und die Ashigaru-Infanterie, Speerträger würde gegen jede von ihnen nacheinander zurückschlagen.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Klicke auf die hervorgehobene Einheit <b>Irreguläre Aufgebotsinfanterie</b> und dann auf die hervorgehobene <b>Ashigaru-Infanterie, Speerträger</b>.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Stehen zwei oder mehr Einheiten Irreguläre Aufgebotsinfanterie mit Befehl neben derselben feindlichen Einheit und greifen sie im Nahkampf an, dürfen sie <b>schwärmen</b>: sich zu einem Angriff zusammentun.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Drücke <b>Schwärmen</b>: alle drei Aufgebotseinheiten werfen ihre Würfel zusammen, 6 Würfel in einem Nahkampf.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Überlebt die feindliche Einheit und bleibt stehen, schlägt sie nur gegen <b>eine</b> der schwärmenden Einheiten zurück, nach eigener Wahl. Alle drei Aufgebotseinheiten haben in diesem Zug jetzt gekämpft.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: Noch zwei Dinge über Aufgebotseinheiten: ein Feind, der sie angreift, erhält durch die Würfel kein Ehre &amp; Glück, und jede gegen sie gewürfelte Flagge lässt sie 2 Felder zurückweichen, nicht 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Spiele <b>Zwei Einheiten links</b> und lass deine zwei Aufgebotseinheiten links gegen die rote <b>Ashigaru-Infanterie, Bogenschützen</b> schwärmen. Erziele mindestens 1 Treffer.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Gut gemacht. Aufgebotseinheiten sind allein schwach, aber ein Schwarm trifft hart und muss nur einmal Zurückschlagen hinnehmen.

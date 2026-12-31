@@ -4,10 +4,10 @@
 a77d52dd: Pole bitwy
 
 # rules: Rule book: Introduction, Battlefield Game Board, Units, Leaders & Blocks
-45de08a5:
+45de08a5: Podręcznik zasad: Wprowadzenie, Plansza pola bitwy, Jednostki, Dowódcy i bloki
 
 # say: Welcome. You command the <b>Blue</b> army, at the bottom of the battlefield; the Red army is at the top.
-73abaedb:
+73abaedb: Witaj. Dowodzisz armią <b>niebieską</b>, na dole pola bitwy; armia czerwona jest na górze.
 
 # say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
 285846d8: Ta pierwsza lekcja to przegląd pola bitwy: naciśnij <b>Dalej</b> (lub strzałkę w prawo), aby przejść dalej.
@@ -16,34 +16,34 @@ a77d52dd: Pole bitwy
 f9e1254c: Linie przerywane dzielą pole bitwy na trzy <b>sekcje</b>: lewe skrzydło (podświetlone), centrum i prawe skrzydło, tak jak widzisz je ze swojej strony.
 
 # say: Most Command cards order units in one section, so the section a unit stands in decides which cards may order it. A hex the dotted line runs through belongs to both sections.
-d7dc7b2c:
+d7dc7b2c: Większość kart rozkazu wydaje rozkazy jednostkom w jednej sekcji, więc sekcja, w której stoi jednostka, decyduje, które karty mogą wydać jej rozkaz. Heks, przez który biegnie kropkowana linia, należy do obu sekcji.
 
 # say: These are your <b>units</b>. Each is four blocks: it loses one for each hit, and is eliminated when its last block goes.
-3f8cf5cb:
+3f8cf5cb: To są twoje <b>jednostki</b>. Każda ma cztery bloki: traci jeden za każde trafienie i zostaje wyeliminowana, gdy zniknie jej ostatni blok.
 
 # say: Hover over a unit to see how far it moves, the dice it rolls in Close Combat and at range, and how it retreats.
-b435beeb:
+b435beeb: Najedź na jednostkę, aby zobaczyć, jak daleko się porusza, ile kości rzuca w walce wręcz i w ostrzale oraz jak się cofa.
 
 # say: The symbol on a block shows a unit's rank. A <b>red square</b> marks the Samurai: here your Samurai Infantry Spearmen, Samurai Infantry Bowmen, Samurai Spearmen Cavalry and Samurai Bowmen Cavalry. They are the best armoured and the proudest.
-3b0dabbe:
+3b0dabbe: Symbol na bloku pokazuje rangę jednostki. <b>Czerwony kwadrat</b> oznacza samurajów: tutaj twoją Piechotę samurajów, włóczników, Piechotę samurajów, łuczników, Kawalerię samurajów, włóczników i Kawalerię samurajów, łuczników. Są najlepiej opancerzeni i najdumniejsi.
 
 # say: A <b>blue triangle</b> marks the Ashigaru Infantry Spearmen, and a <b>green circle</b> the Ashigaru Infantry Bowmen and Ashigaru Infantry Arquebusiers (and the Levy Irregular Infantry, met later). A battle die showing a unit's symbol scores a hit on it.
-b26a42bf:
+b26a42bf: <b>Niebieski trójkąt</b> oznacza Piechotę ashigaru, włóczników, a <b>zielone koło</b> Piechotę ashigaru, łuczników i Piechotę ashigaru, arkebuzerów (oraz Nieregularną piechotę z poboru, poznaną później). Kość bitewna z symbolem jednostki zadaje jej trafienie.
 
 # say: These are the Red units you face.
-9fb30fb6:
+9fb30fb6: To są czerwone jednostki, z którymi się mierzysz.
 
 # say: These are the <b>Leaders</b>. A Leader is not a unit: a foot Leader has a white circle, a mounted Leader a white star. A Leader in a friendly unit's hex is attached to it, moves with it, lets it ignore a flag and may inspire it in Close Combat.
-26d486ed:
+26d486ed: To są <b>dowódcy</b>. Dowódca nie jest jednostką: dowódca pieszy ma białe koło, dowódca konny białą gwiazdę. Dowódca w heksie przyjaznej jednostki jest do niej przyłączony, porusza się z nią, pozwala jej zignorować jedną flagę i może natchnąć ją w walce wręcz.
 
 # say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
 1ebf46b4: <b>Teren</b> zmienia ruch, walkę i linię wzroku: tu wzgórze i las. Najedź kursorem na heks, aby zobaczyć jego efekty.
 
 # say: <b>Honor &amp; Fortune</b> tokens measure your army's discipline and pay for Dragon cards and for inspiring a unit; a unit that retreats costs you tokens. Your tokens and Dragon cards are shown beside your hand.
-0931cdd9:
+0931cdd9: Żetony <b>Honor i Fortuna</b> mierzą dyscyplinę twojej armii i opłacają karty Smoka oraz natchnienie jednostki; jednostka, która się cofa, kosztuje cię żetony. Twoje żetony i karty Smoka są pokazane obok ręki.
 
 # say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the battle sets (4 here) wins.
-b9a0962c:
+b9a0962c: <b>Zwycięstwo:</b> każda wroga jednostka lub dowódca, których wyeliminujesz, daje ci Sztandar Zwycięstwa. Wygrywa strona, która pierwsza zdobędzie liczbę wyznaczoną przez bitwę (tu 4).
 
 # say: Hover over the units, the Leaders and the terrain to see what they do. Press <b>Finish</b> when you are ready.
-8922771b:
+8922771b: Najedź na jednostki, dowódców i teren, aby zobaczyć, co robią. Naciśnij <b>Zakończ</b>, gdy będziesz gotowy.

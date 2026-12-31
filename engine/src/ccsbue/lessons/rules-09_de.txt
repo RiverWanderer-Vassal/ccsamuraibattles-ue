@@ -1,0 +1,43 @@
+# Lesson rules-09 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: Boden gewinnen
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: Regelbuch: Sonderaktionen: Boden gewinnen; Bonus-Nahkampf
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Spiele <b>Zwei Einheiten im Zentrum</b> und drücke <b>Bewegung beenden</b>.
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: Deine Samurai-Speerreiter stehen einer allein stehenden Einheit Ashigaru-Infanterie, Speerträger gegenüber.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: Greife die <b>Ashigaru-Infanterie, Speerträger</b> mit deinen <b>Samurai-Speerreitern</b> an.
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: Ein Nahkampf, der die feindliche Einheit ausschaltet oder aus ihrem Feld vertreibt, ist ein Erfolg.
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: Deine Einheit darf jetzt <b>Boden gewinnen</b>: in das Feld ziehen, das der Feind verlassen hat. Klicke auf das hervorgehobene Feld (oder drücke <b>Vorrücken</b>).
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: Boden gewinnen ist nie Pflicht, aber eine Einheit, die stehen bleibt, verzichtet auf ihren Bonus-Nahkampf. Eine Einheit, die zurückschlägt, gewinnt nie Boden.
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: Kavallerie und Infanterie mit Anführer, die Boden gewinnen, dürfen sofort noch einmal kämpfen: ein <b>Bonus-Nahkampf</b> gegen eine beliebige feindliche Einheit neben ihnen. Greife die hervorgehobene <b>Ashigaru-Infanterie, Bogenschützen</b> an.
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: Ist auch der Bonus-Nahkampf erfolgreich, darf die Einheit wieder Boden gewinnen, aber in diesem Zug nicht ein drittes Mal kämpfen.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: Spiele <b>Zwei Einheiten links</b>. Greife die rote <b>Ashigaru-Infanterie, Speerträger</b> mit deiner <b>Samurai-Infanterie, Speerträger</b> und ihrem Anführer an und gewinne Boden in ihr Feld.
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: Gut gemacht. Ein Anführer macht aus einem gewonnenen Kampf die Gelegenheit, erneut zuzuschlagen.

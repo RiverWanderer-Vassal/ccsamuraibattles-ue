@@ -7,19 +7,19 @@
 f7505ee2: De module gebruiken
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: Dit is een spelvenster met een klein oefenslagveld. Jij voert het <b>blauwe</b> leger onderaan aan; het rode leger staat bovenaan. Het slagveld is het grote vlak in het midden.
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: De regel boven het slagveld zegt altijd wat je nu moet doen.
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: Je <b>bevelkaarten</b> zitten in je hand, aan de zijkant van het venster (of onderaan, zoals je in de weergaveopties kiest); je Eer &amp; Fortuin-fiches en drakenkaarten worden ernaast geteld. Beweeg over een eenheid op het slagveld: de pop-up laat zien hoe ze beweegt en vecht.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: Zet de aanwijzer op een blok op het slagveld en houd hem even stil.
 
 # done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
-b4341796: Aanwijzen werkt bij eenheden, leiders, terrein, kaarten en doelen. Hoeveel het toont, is een weergaveoptie.
+b4341796: Aanwijzen werkt bij eenheden, aanvoerders, terrein, kaarten en doelen. Hoeveel het toont, is een weergaveoptie.
 
 # say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
 2c9cde36: De knoppen langs de rechterrand van het slagveld zijn de <b>kaartknoppen</b>. Zoom in met <b>+</b> (of Ctrl/Cmd + scrollwiel; sleep het slagveld om het te verschuiven).
@@ -49,7 +49,7 @@ e510b351: Het oog is het hulpmiddel voor de <b>zichtlijn</b>: klik erop en sleep
 f6c3a933: Klik nog eens op het oog om het op te bergen.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>Meer…</b> bevat de rest: de weergaveopties (blokken of labels, het 3D-slagveld, de pop-ups, animaties en geluiden), de opties van de partij, het slagveld in een eigen venster, en meer. Open het en kijk rond.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: Klik op <b>Meer…</b>, onder het gevechtslogboek rechts.
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: Een weergavekeuze daar geldt voor dit spel; de standaardwaarden voor nieuwe spellen zijn de eigen instellingen van deze module, in {settings}.
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: De gebogen pijlen onder het slaglogboek: de linker neemt je laatste actie terug (Ctrl/Cmd + Z doet hetzelfde, en ook <b>◀ Terug</b> rechtsboven); de rechter zet hem weer terug. Een actie die iets nieuws liet zien, zoals een dobbelworp of een getrokken kaart, kan niet worden teruggenomen.
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: De <b>Slagnotities</b> en de <b>Spelershulpen</b> staan ook onder het gevechtslogboek; in een spel ook de <b>Rondleiding scenario</b>.

@@ -16,7 +16,7 @@ e563a237: En linje, der begynder med <b>#</b>, er en kommentar om spillet: den g
 257afa67: <b>Deltag</b> forbinder til Vassals server. I hovedrummet går du ind i et spillerum eller opretter et; tag en plads dér, og modulet sætter slaget op for begge spillere.
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: Du kan også spille et <b>turbaseret</b> spil, én tur ad gangen: åbn filen, din modstander sendte (Åbn), spil din tur, og send den gemte fil tilbage. Modulet kan træffe nogle af den fraværende spillers valg for vedkommende, som et tilbagetog med kun én vej.
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: Tryk på <b>Afslut</b>. Kursets sidste lektion viser, hvor du får hjælp, og hvordan du fortæller os, hvad du bemærker.

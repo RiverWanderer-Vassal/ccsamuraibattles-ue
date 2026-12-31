@@ -7,7 +7,7 @@
 f7505ee2: Usar el módulo
 
 # say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
-406d68f3:
+406d68f3: Todo lo que podrías consultar en la mesa está en el módulo. El menú <b>Ayuda</b>, en la parte superior de la pantalla (en un Mac, en la barra de menús), contiene las <b>Reglas</b>: el reglamento de GMT y las reglas para jugar en solitario.
 
 # say: Open <b>Help › Rules</b> and choose any rule book.
 336298ee: Abre <b>Ayuda › Reglas</b> y elige cualquier reglamento.
@@ -19,7 +19,7 @@ f7505ee2: Usar el módulo
 e4430590: Los reglamentos se abren en tu navegador web, junto a la partida, para que puedas seguir jugando mientras lees.
 
 # say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
-20e8cc1f:
+20e8cc1f: Las <b>Ayudas de juego</b> (también en el menú Ayuda) son las hojas de referencia: la tarjeta de referencia de GMT y la tabla de terrenos. Cada una se abre como hoja entera: la rueda amplía y arrastrar la mueve. Ábrelas.
 
 # todo: In the menu bar, choose <b>Help › Player Aids</b>.
 717023af: En la barra de menús, elige <b>Ayuda › Ayudas de juego</b>.

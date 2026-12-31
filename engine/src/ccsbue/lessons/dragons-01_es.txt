@@ -1,0 +1,37 @@
+# Lesson dragons-01 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: Jugar una carta Dragón
+
+# rules: Rule book: Dragon Cards
+e573ecfc: Reglamento: Cartas Dragón
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: Las cartas Dragón son la parte legendaria de Samurai Battles. Las tienes en una segunda mano, junto a tus cartas de mando. Cada una muestra su coste en Honor y Fortuna, cuándo puede jugarse y su efecto. Pasa el puntero sobre una carta para leerla.
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: Debes pagar el coste con tus propias fichas cuando juegas la carta. Unas pocas cartas no cuestan nada.
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: Juega <b>Dos unidades en el centro</b>. Después se te pregunta si quieres jugar una carta Dragón junto con ella: juega <b>Ataque ashigaru</b>.
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: Pagado. Este turno tu Infantería ashigaru, lanceros tira 1 dado más en cuerpo a cuerpo.
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: Pulsa <b>Terminar movimiento</b> y luego ataca con tus dos unidades de <b>Infantería ashigaru, lanceros</b>: cada una tira 4 dados en vez de 3. Si puedes ganar terreno, pulsa <b>Quedarse</b>.
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: Cada jugador puede jugar solo 1 carta Dragón por turno, así que como mucho entran en juego 2 en un turno, una de cada bando. Si dos chocan, gana la segunda que se jugó.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: Pulsa <b>Terminar combate</b> si aparece y luego termina el turno: <b>Terminar turno (robar)</b>. Como has jugado una carta Dragón, no puedes descartar una por una ficha este turno. Toma una carta Dragón nueva.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Tu turno ha terminado y el ejército rojo ha jugado su turno.
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: Juega <b>Dos unidades en el flanco izquierdo</b> junto con <b>Flechas incendiarias</b> y dispara con las dos unidades de arco a la <b>Infantería ashigaru, arqueros</b> roja, con 1 dado más cada una.
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: Bien hecho. Guarda tus cartas Dragón para el momento en que cambien el curso de una batalla.

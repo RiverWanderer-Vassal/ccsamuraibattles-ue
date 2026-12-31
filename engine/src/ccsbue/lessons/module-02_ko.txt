@@ -19,10 +19,10 @@ a372297f: 왼쪽 목록에서 그룹 옆의 작은 삼각형을 클릭한 다음
 38fc8e45: 미리보기에는 전장, 양군, 필요한 승리 깃발, 그 전투의 특수 규칙이 나옵니다.
 
 # say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
-22e275db:
+22e275db: 전투를 빨리 찾으려면 <b>검색</b> 칸에 이름의 일부, 코드, 연도 또는 가문을 입력하십시오. <i>Arita</i>를 입력해 보십시오.
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
-b280de80:
+b280de80: 목록 위의 <b>검색</b> 칸을 클릭하고 <i>Arita</i>를 입력하십시오.
 
 # done: The list now shows only the battles that match.
 011746aa: 이제 목록에는 일치하는 전투만 보입니다.
@@ -64,7 +64,7 @@ a30c0cff: 미리보기 아래의 둘러보기 버튼은 목표, 부대, 지휘�
 6866a214: 같은 둘러보기는 게임을 시작할 때도 제공됩니다.
 
 # say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
-f0a459d2:
+f0a459d2: <b>플레이어</b>에서 플레이 방식을 고르십시오. 컴퓨터 상대인 <b>Varrobot</b>과, 이 컴퓨터나 온라인에서 다른 플레이어와, 두 군대를 모두 맡는 <b>솔로</b>, 또는 관전입니다. 그다음 군대를 고르십시오. 그 아래에 전투의 <b>옵션</b>이 있습니다.
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
 2f36eebd: <b>수동으로 플레이</b>는 첫 수부터 규칙 확인을 끕니다. 테이블에서처럼 직접 말을 옮기고 주사위를 굴립니다. 체크하지 않으면 모듈이 모든 규칙을 대신 확인합니다.
@@ -73,7 +73,7 @@ f0a459d2:
 2ab1a865: 맨 아래의 <b>전투 시작</b>이 전투를 배치합니다. 지금 시작할 필요는 없습니다.
 
 # say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-9b898738:
+9b898738: <b>검색</b> 칸에 <i>Kori</i>를 입력하고, 맞는 전투를 클릭해 <b>목표</b> 둘러보기를 본 다음 <b>완료</b>를 누르십시오.
 
 # success: You can find any battle and see what makes it special before you play it.
 ffd52987: 이제 어떤 전투든 찾고, 플레이하기 전에 그 특징을 볼 수 있습니다.

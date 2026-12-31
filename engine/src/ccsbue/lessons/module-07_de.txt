@@ -16,7 +16,7 @@ e563a237: Eine Zeile, die mit <b>#</b> beginnt, ist ein Kommentar zur Partie: si
 257afa67: <b>Beitreten</b> verbindet mit Vassals eigenem Server. Tritt im Hauptraum einem Spielraum bei oder leg einen an; nimm darin Platz, und das Modul baut die Schlacht für beide Spieler auf.
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: Du kannst auch eine <b>rundenbasierte</b> Partie spielen, Zug um Zug: öffne die Datei, die dein Gegner geschickt hat (Öffnen), spiele deinen Zug und schicke die gespeicherte Datei zurück. Das Modul kann einige Entscheidungen des abwesenden Spielers für ihn treffen, etwa einen Rückzug mit nur einem möglichen Weg.
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: Drücke <b>Abschließen</b>. Die letzte Lektion dieses Kurses zeigt, wo du Hilfe bekommst und wie du uns mitteilst, was dir auffällt.

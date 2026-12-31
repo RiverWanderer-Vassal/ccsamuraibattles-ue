@@ -16,7 +16,7 @@ e563a237: Wiersz zaczynający się od <b>#</b> to komentarz o grze: zostaje zapi
 257afa67: <b>Dołącz</b> łączy z serwerem Vassala. W głównym pokoju dołącz do pokoju gry albo utwórz go; zajmij w nim miejsce, a moduł przygotuje bitwę dla obu graczy.
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: Możesz też grać partię <b>turową</b>, turę po turze: otwórz plik, który przysłał przeciwnik (Otwórz), zagraj swoją turę i odeślij zapisany plik. Moduł może podjąć za nieobecnego gracza niektóre decyzje, na przykład odwrót, który ma tylko jedną drogę.
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: Naciśnij <b>Zakończ</b>. Ostatnia lekcja tego kursu pokazuje, gdzie szukać pomocy i jak powiedzieć nam, co zauważysz.

@@ -4,46 +4,46 @@
 dc812752: 移動
 
 # rules: Rule book: Phase 3 Movement
-dcc2f3d2:
+dcc2f3d2: ルールブック：フェイズ3 移動
 
 # say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
-15062dd2:
+15062dd2: <b>中央の3ユニット</b>を出してください。中央のセクション（強調表示）のユニットか指揮官に3つまで命令します。
 
 # done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
-2c960b81:
+2c960b81: 中央にはちょうど3ユニットいるので、3つとも自動で命令を受けます。指揮官は付属している侍と一緒に動きます。
 
 # say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
-5299f8e1:
+5299f8e1: セクションに指揮官がいると、命令はあなたの確認を待ちます（兜のカードなら、代わりに指揮官だけに命令することもできます）。<b>命令終了</b>を押してください。
 
 # done: Now each ordered unit may move, one at a time, in any order you like.
-fc8eecd4:
+fc8eecd4: 命令を受けた各ユニットは、好きな順に一つずつ移動できます。
 
 # say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
-55da268d:
+55da268d: あなたの<b>足軽槍隊</b>をクリックすると、行けるヘクスが強調表示されます。1ヘクス動けばまだ戦えますが、2ヘクス動くとこのターンは戦えません。ヘクスをクリックしてそこへ動かしてください。
 
 # done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
-3dfb4682:
+3dfb4682: 移動しました。いつでもユニットにポインターを重ねれば、移動距離と戦える条件がわかります。
 
 # say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
-e0b47c68:
+e0b47c68: <b>足軽鉄砲隊</b>は2ヘクスまで動けますが、移動したらこのターンは戦えません。止まっているときがいちばんよく撃てるのです。1か2ヘクス動かしてください。
 
 # done: Moved: this unit will not battle this turn.
-d40c9b23:
+d40c9b23: 移動しました。このユニットはこのターンには戦いません。
 
 # say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
-9945c281:
+9945c281: <b>侍槍隊</b>は1ヘクスしか動けませんが、それでも戦えます。前へ動かしてください。指揮官も一緒に動きます。
 
 # done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
-33224232:
+33224232: どのユニットも、敵味方を問わず、ほかのユニットのいるヘクスに入ることも通り抜けることもできません。ユニットを通る経路は強調表示されません。
 
 # say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-7fd1f564:
+7fd1f564: <b>移動終了</b>を押してください。戦闘は次のレッスンで扱うので、続けてターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
 
 # say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
-3c76e69f:
+3c76e69f: <b>左翼の3ユニット</b>を出し、<b>騎馬槍侍</b>と<b>足軽弓隊</b>を動かしてください。騎兵は2ヘクス動いて戦えます。足軽弓隊と雑兵も2ヘクス動いて戦えます。森（強調表示）に入ったユニットはそこで止まらなければなりません。
 
 # success: Well done. Fast units decide many battles by being in the right place.
-4e010ba8:
+4e010ba8: よくできました。速いユニットは、正しい場所にいることで多くの戦いを決めます。

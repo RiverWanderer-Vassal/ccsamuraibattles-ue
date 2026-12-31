@@ -4,40 +4,40 @@
 92d140bd: 地形与视线
 
 # rules: Rule book: Battlefield Terrain; Line of Sight
-ebb33230:
+ebb33230: 规则书：战场地形；视线
 
 # say: Terrain changes how units move and battle. Hover over a terrain tile to read its rules. A unit entering a forest must stop; a unit on a hill, or attacking one, rolls at most a set number of dice.
-2dfd3160:
+2dfd3160: 地形会改变部队的移动和战斗方式。把指针停在地形板块上可以阅读它的规则。进入森林的部队必须停下；位于山丘上或攻击山丘的部队最多只能掷规定数量的骰子。
 
 # done: Terrain usually limits the dice to a maximum: it does not take dice away from a unit that rolls fewer anyway.
-486378aa:
+486378aa: 地形通常只是把骰数限制在上限以内：对本来就掷得更少的部队，它不会再减骰。
 
 # say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
-54c581bc:
+54c581bc: 打出<b>中央两支部队</b>，按<b>结束移动</b>。
 
 # done: Your Samurai Infantry Spearmen face an enemy on a hill.
-677857d8:
+677857d8: 你的武士枪队面对山丘上的敌人。
 
 # say: Attack the <b>Ashigaru Infantry Spearmen</b> on the hill. Your Samurai Infantry Spearmen roll 4 dice in the open, but attacking up a hill they roll at most 2.
-e3a783cb:
+e3a783cb: 攻击山丘上的<b>足轻枪队</b>。你的武士枪队在开阔地掷4颗骰子，但向山丘上进攻时最多掷2颗。
 
 # done: Uphill fighting is hard. Up there, the defenders battle back with at most 3 dice.
-60265cad:
+60265cad: 仰攻很艰难。山上的防守方最多用3颗骰子反击。
 
 # say: Now click your <b>Samurai Infantry Bowmen</b>. Of the two Ashigaru Infantry Bowmen in range, only one is lit: the forest blocks the line of sight to the other. Fire at the lit one.
-30a7ed43:
+30a7ed43: 现在点击你的<b>武士弓队</b>。射程内的两支足轻弓队中只有一支高亮：森林挡住了通往另一支的视线。射击高亮的那支。
 
 # done: Units, Leaders, forests, hills and buildings block line of sight; rivers, fields and fords do not. A line along the edge of a blocking hex is blocked only if there is a block on both sides.
-32cb1839:
+32cb1839: 部队、将领、森林、山丘和建筑阻挡视线；河流、田地和浅滩不阻挡。沿阻挡格边缘的视线，只有两侧都有阻挡时才被挡住。
 
 # say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-02a3855f:
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
 
 # say: Play <b>Order Two Units Left</b>. One Red unit stands in a forest, one in the open. Choose your targets well and score at least 1 hit on the <b>Ashigaru Infantry Spearmen</b> in the open.
-e6103dfa:
+e6103dfa: 打出<b>左翼两支部队</b>。红军一支部队在森林里，一支在开阔地。选好目标，对开阔地上的<b>足轻枪队</b>至少命中1次。
 
 # success: Well done. Strike where the ground favours you, and make the enemy come to you through the woods.
-fdb425e3:
+fdb425e3: 做得好。在地形对你有利的地方出击，让敌人穿过树林来找你。

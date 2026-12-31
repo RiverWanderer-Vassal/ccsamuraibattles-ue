@@ -1,0 +1,43 @@
+# Lesson rules-09 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: Guadagnare terreno
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: Regolamento: Azioni speciali: Guadagnare terreno; Corpo a corpo bonus
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Gioca <b>Due unità al centro</b> e premi <b>Termina il movimento</b>.
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: La tua Cavalleria samurai, lancieri fronteggia un'unità isolata di Fanteria ashigaru, lancieri.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: Attacca la <b>Fanteria ashigaru, lancieri</b> con la tua <b>Cavalleria samurai, lancieri</b>.
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: Un corpo a corpo che elimina l'unità nemica o la scaccia dal suo esagono è un successo.
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: La tua unità ora può <b>guadagnare terreno</b>: entrare nell'esagono lasciato dal nemico. Fai clic sull'esagono evidenziato (o premi <b>Avanza</b>).
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: Guadagnare terreno non è mai obbligatorio, ma un'unità che resta rinuncia al suo corpo a corpo bonus. Un'unità che risponde al combattimento non guadagna mai terreno.
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: La cavalleria, e la fanteria con un Generale, che guadagnano terreno possono combattere di nuovo subito: un <b>corpo a corpo bonus</b> contro qualsiasi unità nemica adiacente. Attacca la <b>Fanteria ashigaru, arcieri</b> evidenziata.
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: Se anche il corpo a corpo bonus ha successo, l'unità può guadagnare di nuovo terreno, ma non può combattere una terza volta in questo turno.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Premi <b>Termina il combattimento</b> se compare, poi chiudi il turno: <b>Fine turno (pesca)</b>, e prendi 2 segnalini Onore e Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Il tuo turno è finito e l'esercito rosso ha giocato il suo turno.
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: Gioca <b>Due unità a sinistra</b>. Attacca la <b>Fanteria ashigaru, lancieri</b> rossa con la tua <b>Fanteria samurai, lancieri</b> e il suo Generale, e guadagna terreno nel suo esagono.
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: Ben fatto. Un Generale trasforma un combattimento vinto nell'occasione di colpire ancora.

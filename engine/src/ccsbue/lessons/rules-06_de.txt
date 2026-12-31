@@ -1,0 +1,37 @@
+# Lesson rules-06 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: Nahkampf
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: Regelbuch: Nahkampf; Zurückschlagen
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: Eine Einheit neben einer feindlichen Einheit bekämpft sie im <b>Nahkampf</b>. Spiele <b>Zwei Einheiten im Zentrum</b> und drücke <b>Bewegung beenden</b>: beide Einheiten stehen schon neben dem Feind.
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: Fahre über eine Einheit, um ihre Nahkampfwürfel zu sehen: Samurai-Infanterie, Speerträger wirft 4, Ashigaru-Infanterie, Speerträger 3.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: Klicke auf deine <b>Samurai-Infanterie, Speerträger</b> und dann auf die hervorgehobene <b>Ashigaru-Infanterie, Speerträger</b> vor ihnen.
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: Im Nahkampf trifft ein Würfel mit dem eigenen Symbol des Ziels, und jedes Schwert trifft ebenfalls, mit Ausnahmen je nach Rang. Jedes gewürfelte Ehre &amp; Glück bringt dir einen Marker. Überlebt die feindliche Einheit und bleibt in ihrem Feld, kommt es sofort auf dieselbe Weise zum <b>Zurückschlagen</b>.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: Greife jetzt die rote <b>Samurai-Infanterie, Speerträger</b> mit deiner <b>Ashigaru-Infanterie, Speerträger</b> an. Eine Einheit mit rotem Quadrat ignoriert 1 Schwert von einer Einheit mit blauem Dreieck und 2 Schwerter von einer Einheit mit grünem Kreis: ihr höherer Rang.
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: Ebenso ignoriert Kavallerie 1 Schwert von Infanterie: ihre Statur. Rang und Statur zählen zusammen und gelten nur im Nahkampf.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: Spiele <b>Zwei Einheiten links</b> und greife die rote <b>Ashigaru-Infanterie, Bogenschützen</b> mit deinen <b>Samurai-Speerreitern</b> an. Samurai-Kavallerie erhält gegen Einheiten niedrigeren Rangs kein Ehre &amp; Glück. Erziele mindestens 1 Treffer.
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: Gut gemacht. Such dir Kämpfe aus, in denen dein Symbol und dein Rang am meisten zählen.

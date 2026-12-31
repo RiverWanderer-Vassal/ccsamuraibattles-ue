@@ -1,0 +1,37 @@
+# Lesson dragons-01 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: Zagrywanie karty Smoka
+
+# rules: Rule book: Dragon Cards
+e573ecfc: Podręcznik zasad: Karty Smoka
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: Karty Smoka to legendarna strona Samurai Battles. Trzymasz je na drugiej ręce, obok kart rozkazu. Każda pokazuje swój koszt w Honorze i Fortunie, kiedy można ją zagrać i jej efekt. Najedź na kartę, aby ją przeczytać.
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: Koszt płacisz z własnych żetonów, gdy zagrywasz kartę. Kilka kart nic nie kosztuje.
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: Zagraj <b>Dwie jednostki w centrum</b>. Potem padnie pytanie, czy zagrać razem z nią kartę Smoka: zagraj <b>Atak ashigaru</b>.
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: Zapłacone. W tej turze twoja Piechota ashigaru, włócznicy rzuca w walce wręcz 1 kością więcej.
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: Naciśnij <b>Zakończ ruch</b>, a potem zaatakuj obiema jednostkami <b>Piechoty ashigaru, włóczników</b>: każda rzuca 4 kośćmi zamiast 3. Jeśli możesz zyskać teren, naciśnij <b>Zostań</b>.
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: Każdy gracz może zagrać w turze tylko 1 kartę Smoka, więc w jednej turze do gry wchodzą najwyżej 2, po jednej z każdej strony. Jeśli dwie się wykluczają, wygrywa ta zagrana jako druga.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>. Skoro zagrałeś kartę Smoka, w tej turze nie możesz odrzucić żadnej za żeton. Weź nową kartę Smoka.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: Zagraj <b>Dwie jednostki na lewym skrzydle</b> razem z <b>Płonącymi strzałami</b> i ostrzelaj obiema jednostkami łuczników czerwoną <b>Piechotę ashigaru, łuczników</b>, każdą z 1 kością więcej.
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: Dobra robota. Zachowaj karty Smoka na chwilę, w której odwrócą losy bitwy.

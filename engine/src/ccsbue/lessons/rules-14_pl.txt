@@ -1,0 +1,37 @@
+# Lesson rules-14 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Rój poboru
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Podręcznik zasad: Nieregularna piechota z poboru; Rój poboru
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>Nieregularna piechota z poboru</b> to chłopi wcieleni siłą: zielone koło, 2 kości w walce wręcz i brak broni dystansowej. Trzy takie jednostki stoją obok tej samej czerwonej jednostki <b>Piechoty ashigaru, włóczników</b>. Zagraj <b>Trzy jednostki w centrum</b> i naciśnij <b>Zakończ ruch</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: W pojedynkę każda z tych jednostek rzucałaby tylko 2 kośćmi, a Piechota ashigaru, włócznicy wyprowadzałaby kontruderzenie przeciw każdej po kolei.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Kliknij podświetloną jednostkę <b>Nieregularnej piechoty z poboru</b>, a potem podświetloną <b>Piechotę ashigaru, włóczników</b>.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Gdy dwie lub więcej jednostek Nieregularnej piechoty z poboru z rozkazem stoją obok tej samej wrogiej jednostki i atakują ją wręcz, mogą wykonać <b>atak rojem</b>: połączyć się w jeden atak.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Naciśnij <b>Atak rojem</b>: wszystkie trzy jednostki z poboru rzucają kośćmi razem, 6 kości w jednej walce wręcz.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Jeśli wroga jednostka przetrwa i zostanie, wyprowadza kontruderzenie tylko przeciw <b>jednej</b> z atakujących rojem jednostek, wybranej przez siebie. Wszystkie trzy jednostki z poboru walczyły już w tej turze.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: Jeszcze dwie rzeczy o jednostkach z poboru: wróg, który je atakuje, nie zdobywa z kości Honoru i Fortuny, a każda wyrzucona przeciw nim flaga cofa je o 2 heksy, nie o 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Zagraj <b>Dwie jednostki na lewym skrzydle</b> i wykonaj atak rojem dwiema jednostkami z poboru z lewej na czerwoną <b>Piechotę ashigaru, łuczników</b>. Zadaj co najmniej 1 trafienie.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Dobra robota. Jednostki z poboru są słabe w pojedynkę, ale atak rojem uderza mocno i przyjmuje tylko jedno kontruderzenie.

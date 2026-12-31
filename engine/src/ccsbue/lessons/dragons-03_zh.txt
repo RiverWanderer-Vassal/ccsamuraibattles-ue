@@ -1,0 +1,37 @@
+# Lesson dragons-03 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Tactic cards
+647b300d: 战术卡
+
+# rules: Rule book: Command Cards: Tactic Cards
+5a107beb: 规则书：命令卡：战术卡
+
+# say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+7148cf30: 除了区域卡，命令牌堆中还有<b>战术卡</b>（黑色六边形上的交叉剑）。它们可以命令战场上任意位置的部队，常常让部队以基本规则不允许的方式移动或战斗。地形规则依然适用。
+
+# done: Hover over a card in your hand to read it.
+2c012843: 把指针停在手牌中的卡上即可阅读。
+
+# say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+fe943d6b: 打出<b>坚守射击</b>：最多4支不与敌人相邻、装备弓或铁炮的部队受命。它们不能移动，但每支可以射击<b>两次</b>。
+
+# done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+8d2b7d83: 你的武士弓队和足轻铁炮队已受命。
+
+# say: Fire each of your two units twice, at any lit targets.
+3627a2d4: 用你的两支部队各射击两次，目标可以是任意高亮目标。
+
+# done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+4cc1db52: 两支部队打出四轮齐射。其他战术卡有的按符号命令部队，有的让骑兵冲锋，还有的复制对手刚打出的卡。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+a2220892: 打出<b>骑兵冲锋</b>。你的<b>武士骑枪队</b>可以移动3格后仍然战斗，并且整个回合近战多掷1颗骰子。冲向红军的<b>足轻枪队</b>并命中一次。
+
+# success: Well done. The right card at the right moment is worth a whole section of orders.
+ec93873b: 做得好。在恰当时机打出恰当的卡，抵得上一整个区域的命令。

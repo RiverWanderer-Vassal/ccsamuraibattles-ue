@@ -16,7 +16,7 @@ e563a237: <b>#</b>으로 시작하는 줄은 게임에 대한 의견입니다. �
 257afa67: <b>참여</b>는 Vassal의 서버에 연결합니다. 메인 방에서 게임 방에 들어가거나 새로 만들고, 거기서 자리에 앉으면 모듈이 두 플레이어를 위해 전투를 준비합니다.
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: <b>턴제</b>로 한 턴씩 게임할 수도 있습니다. 상대가 보낸 파일을 열고(열기), 자기 턴을 진행한 다음 저장된 파일을 돌려보내십시오. 후퇴할 길이 하나뿐인 경우처럼, 자리에 없는 플레이어의 선택 일부는 모듈이 대신 답할 수 있습니다.
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: <b>완료</b>를 누르십시오. 이 과정의 마지막 강의는 도움을 얻는 곳과, 발견한 것을 우리에게 알리는 방법을 보여 줍니다.

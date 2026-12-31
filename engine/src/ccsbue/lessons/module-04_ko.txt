@@ -7,13 +7,13 @@
 f7505ee2: 모듈 사용법
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: 이것은 작은 연습용 전장이 있는 게임 창입니다. 당신은 아래쪽 <b>청</b>군을 지휘하고, 적군인 홍군은 위쪽에 있습니다. 전장은 가운데의 넓은 부분입니다.
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: 전장 위의 줄은 다음에 할 일을 항상 알려 줍니다.
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: <b>명령 카드</b>는 손패로, 창의 옆(표시 옵션에서 고르면 아래)에 있습니다. 명예와 운 토큰과 용 카드는 그 옆에 개수가 표시됩니다. 전장의 아무 부대 위에 포인터를 올려 보십시오. 팝업에 이동하고 전투하는 방식이 나옵니다.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: 전장의 아무 블록 위에 포인터를 올리고 잠시 그대로 두십시오.
@@ -49,7 +49,7 @@ e510b351: 눈 버튼은 <b>시선</b> 도구입니다. 클릭한 뒤 한 헥스�
 f6c3a933: 눈 버튼을 다시 클릭하면 치워집니다.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>더 보기…</b>에는 나머지가 있습니다. 표시 옵션(블록 또는 라벨, 3D 전장, 팝업, 애니메이션과 소리), 게임 옵션, 별도 창의 전장 등입니다. 열어서 살펴보십시오.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: 오른쪽 전투 기록 아래의 <b>더 보기…</b>를 클릭하십시오.
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: 그곳에서 고른 표시는 이 게임에 적용됩니다. 새 게임의 기본값은 이 모듈 자체의 설정({settings})에 있습니다.
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: 전투 기록 아래의 굽은 화살표 중 왼쪽은 마지막 행동을 되돌리고(Ctrl/Cmd + Z와 오른쪽 위의 <b>◀ 뒤로</b>도 같습니다), 오른쪽은 다시 실행합니다. 주사위 굴림이나 뽑은 카드처럼 새로운 것을 보여 준 행动은 되돌릴 수 없습니다.
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: <b>전투 노트</b>와 <b>플레이어 보조 자료</b>도 전투 기록 아래에 있고, 게임 중에는 <b>시나리오 둘러보기</b>도 있습니다.

@@ -4,46 +4,46 @@
 dc812752: Beweging
 
 # rules: Rule book: Phase 3 Movement
-dcc2f3d2:
+dcc2f3d2: Regelboek: Fase 3 Beweging
 
 # say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
-15062dd2:
+15062dd2: Speel <b>Drie eenheden centrum</b>: ze geeft tot 3 eenheden of aanvoerders in je middelste sectie een bevel (opgelicht).
 
 # done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
-2c960b81:
+2c960b81: Je hebt precies 3 eenheden in het centrum, dus alle drie krijgen voor je een bevel. De aanvoerder gaat mee met de samoerai bij wie hij is ingedeeld.
 
 # say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
-5299f8e1:
+5299f8e1: Met een aanvoerder in de sectie wachten de bevelen tot je ze nakijkt (een kaart met helm zou hem in plaats daarvan een eigen bevel kunnen geven). Druk op <b>Klaar met bevelen</b>.
 
 # done: Now each ordered unit may move, one at a time, in any order you like.
-fc8eecd4:
+fc8eecd4: Nu mag elke eenheid met een bevel bewegen, een voor een, in de volgorde die je wilt.
 
 # say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
-55da268d:
+55da268d: Klik op je <b>Ashigaru-infanterie, speerdragers</b>: de hexen die ze kan bereiken, lichten op. Ze beweegt 1 hex en mag nog vechten, of 2 hexen en vecht deze beurt niet. Klik op een hex om haar daarheen te bewegen.
 
 # done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
-3dfb4682:
+3dfb4682: Ze is bewogen. Beweeg op elk moment over een eenheid om te zien hoe ver ze beweegt en wanneer ze mag vechten.
 
 # say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
-e0b47c68:
+e0b47c68: <b>Ashigaru-infanterie, haakbusschutters</b> beweegt tot 2 hexen, maar zo'n eenheid die beweegt, mag deze beurt niet vechten: ze schieten het best als ze stilstaan. Beweeg haar 1 of 2 hexen.
 
 # done: Moved: this unit will not battle this turn.
-d40c9b23:
+d40c9b23: Bewogen: deze eenheid vecht deze beurt niet.
 
 # say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
-9945c281:
+9945c281: <b>Samoerai-infanterie, speerdragers</b> beweegt maar 1 hex en mag dan nog vechten. Beweeg haar naar voren: de aanvoerder beweegt mee.
 
 # done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
-33224232:
+33224232: Geen eenheid mag op of door een andere eenheid bewegen, vriend of vijand: een weg door een eenheid licht nooit op.
 
 # say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-7fd1f564:
+7fd1f564: Druk op <b>Beweging beëindigen</b>. Gevechten komen in de volgende lessen, dus beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
 
 # say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
-3c76e69f:
+3c76e69f: Speel <b>Drie eenheden links</b> en beweeg je <b>Samoerai-ruiterspeerdragers</b> en je <b>Ashigaru-infanterie, boogschutters</b>. Cavalerie beweegt 2 hexen en vecht; Ashigaru-infanterie, boogschutters en Ongeregelde lichtingsinfanterie bewegen ook 2 hexen en vechten. Een eenheid die een bos binnengaat (opgelicht), moet daar stoppen.
 
 # success: Well done. Fast units decide many battles by being in the right place.
-4e010ba8:
+4e010ba8: Goed gedaan. Snelle eenheden beslissen veel veldslagen door op de juiste plek te staan.

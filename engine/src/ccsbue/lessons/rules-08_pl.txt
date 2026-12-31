@@ -1,0 +1,43 @@
+# Lesson rules-08 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: Odwroty i honor
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: Podręcznik zasad: Odwroty; Wzmocnienie morale; Odwrót i utrata honoru; Brak honoru
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Zagraj <b>Dwie jednostki w centrum</b> i naciśnij <b>Zakończ ruch</b>.
+
+# done: Now watch the flags.
+3533ce6e: Teraz uważaj na flagi.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: Zaatakuj <b>Piechotę ashigaru, włóczników</b> swoją <b>Piechotą samurajów, włócznikami</b>. Każda flaga, której nie można zignorować, cofa jednostkę o 1 heks w stronę jej własnej strony (Nieregularną piechotę z poboru o 2 heksy), nigdy w bok i nigdy na inną jednostkę ani przez nią.
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: Cofnęli się. Każdy odwrót kosztuje Honor i Fortunę: 1 żeton za heks dla jednostki z zielonym kołem lub niebieskim trójkątem, 2 dla czerwonego kwadratu, 1 więcej za heks z dowódcą; Nieregularna piechota z poboru traci łącznie 2. Jednostka, która nie może się cofnąć, traci zamiast tego blok za każdy heks, którego nie może przejść.
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: Twoja jednostka może <b>zyskać teren</b>, wchodząc na pusty heks; następna lekcja pokaże, dlaczego. Na razie naciśnij <b>Zostań</b>.
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: Odwrót uniemożliwia też wrogowi kontruderzenie.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: Zaatakuj czerwoną <b>Piechotę samurajów, włóczników</b> swoją <b>Piechotą ashigaru, włócznikami</b>. Trudno będzie ich ruszyć: jednostka z czerwonym kwadratem może zignorować 1 flagę, a jednostka z 2 przyjaznymi jednostkami obok (podświetlonymi) ma wsparcie i może zignorować 1 flagę więcej.
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: Jednostka może zignorować 1 flagę z dowódcą w swoim heksie, 1 za wsparcie, 1 za czerwony kwadrat i kilka dzięki kartom Smoka, ale nigdy więcej niż 2 w jednym rzucie. Trzymaj jednostki ramię w ramię.
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: Jeśli strona musi stracić więcej Honoru i Fortuny, niż ma, traci wszystko, co ma, i wykonuje rzut na <b>brak honoru</b>: 4 kości plus 1 za każdy żeton, którego nie mogła zapłacić. Każdy wyrzucony symbol kosztuje blok w najbliższej jednostce z tym symbolem. Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: Zagraj <b>Dwie jednostki na lewym skrzydle</b> i odepchnij czerwoną <b>Piechotę ashigaru, łuczników</b>: stoi sama, bez wsparcia.
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: Dobra robota. Samotną jednostkę łatwo odepchnąć, a każdy heks kosztuje jej armię honor.

@@ -1,0 +1,43 @@
+# Lesson rules-08 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: Rückzüge und Ehre
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: Regelbuch: Rückzüge; Moral stärken; Rückzug & Ehrverlust; Mangel an Ehre
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Spiele <b>Zwei Einheiten im Zentrum</b> und drücke <b>Bewegung beenden</b>.
+
+# done: Now watch the flags.
+3533ce6e: Achte jetzt auf die Flaggen.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: Greife die <b>Ashigaru-Infanterie, Speerträger</b> mit deiner <b>Samurai-Infanterie, Speerträger</b> an. Jede Flagge, die nicht ignoriert werden kann, drängt eine Einheit 1 Feld zurück in Richtung ihrer eigenen Seite (Irreguläre Aufgebotsinfanterie 2 Felder), nie seitwärts und nie auf oder durch eine andere Einheit.
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: Sie haben sich zurückgezogen. Jeder Rückzug kostet Ehre &amp; Glück: 1 Marker je Feld für eine Einheit mit grünem Kreis oder blauem Dreieck, 2 für ein rotes Quadrat, 1 mehr je Feld mit einem Anführer; Irreguläre Aufgebotsinfanterie verliert insgesamt 2. Eine Einheit, die sich nicht zurückziehen kann, verliert stattdessen einen Block für jedes Feld, das sie nicht ziehen kann.
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: Deine Einheit darf in das leere Feld <b>Boden gewinnen</b>; die nächste Lektion zeigt, warum. Drücke vorerst <b>Stehen bleiben</b>.
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: Ein Rückzug verhindert auch, dass der Feind zurückschlägt.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: Greife die rote <b>Samurai-Infanterie, Speerträger</b> mit deiner <b>Ashigaru-Infanterie, Speerträger</b> an. Sie werden schwer zu bewegen sein: eine Einheit mit rotem Quadrat darf 1 Flagge ignorieren, und eine Einheit mit 2 befreundeten Einheiten neben sich (hervorgehoben) ist unterstützt und darf 1 Flagge mehr ignorieren.
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: Eine Einheit darf 1 Flagge ignorieren mit einem Anführer in ihrem Feld, 1 für Unterstützung, 1 für ein rotes Quadrat und einige durch Drachenkarten, aber nie mehr als 2 bei einem Wurf. Halte deine Einheiten Seite an Seite.
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: Muss eine Seite mehr Ehre &amp; Glück verlieren, als sie hat, verliert sie alles, was sie hat, und macht einen Wurf auf <b>Mangel an Ehre</b>: 4 Würfel plus 1 für jeden Marker, den sie nicht bezahlen konnte. Jedes gewürfelte Symbol kostet einen Block in der nächsten Einheit mit diesem Symbol. Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: Spiele <b>Zwei Einheiten links</b> und treibe die rote <b>Ashigaru-Infanterie, Bogenschützen</b> zurück: sie steht allein, ohne Unterstützung.
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: Gut gemacht. Eine allein stehende Einheit ist leicht zurückzudrängen, und jedes Feld kostet ihre Armee Ehre.

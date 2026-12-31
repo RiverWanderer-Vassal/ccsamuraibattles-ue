@@ -1,0 +1,43 @@
+# Lesson rules-09 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: 진격
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: 규칙서: 특수 행동: 진격, 보너스 근접전
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: <b>중앙 2개 부대</b>를 내고 <b>이동 종료</b>를 누르십시오.
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: 당신의 사무라이 기마 창병 앞에 홀로 있는 아시가루 창병 부대가 있습니다.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: <b>사무라이 기마 창병</b>으로 <b>아시가루 창병</b>을 공격하십시오.
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: 적 부대를 제거하거나 그 헥스에서 몰아낸 근접전은 성공입니다.
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: 이제 당신의 부대는 <b>진격</b>할 수 있습니다. 적이 떠난 헥스로 들어가는 것입니다. 강조 표시된 헥스를 클릭하십시오(또는 <b>전진</b>을 누르십시오).
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: 진격은 강제가 아니지만, 머무른 부대는 보너스 근접전을 포기합니다. 응전하는 부대는 결코 진격하지 않습니다.
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: 진격한 기병과 지휘관이 있는 보병은 곧바로 한 번 더 전투할 수 있습니다. 인접한 아무 적 부대를 상대로 하는 <b>보너스 근접전</b>입니다. 강조 표시된 <b>아시가루 궁병</b>을 공격하십시오.
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: 보너스 근접전도 성공하면 부대는 다시 진격할 수 있지만, 이번 턴에 세 번째로 전투할 수는 없습니다.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: <b>좌익 2개 부대</b>를 내십시오. <b>사무라이 창병</b>과 그 지휘관으로 홍군의 <b>아시가루 창병</b>을 공격하고 그 헥스로 진격하십시오.
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: 잘했습니다. 지휘관은 이긴 싸움을 다시 칠 기회로 바꿉니다.

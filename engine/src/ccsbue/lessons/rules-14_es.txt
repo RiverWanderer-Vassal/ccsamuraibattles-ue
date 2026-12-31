@@ -1,0 +1,37 @@
+# Lesson rules-14 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: Ataque en masa de levas
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: Reglamento: Infantería irregular de leva; Ataque en masa de levas
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: La <b>Infantería irregular de leva</b> son campesinos forzados al servicio: un círculo verde, 2 dados en cuerpo a cuerpo y ninguna arma a distancia. Tres de estas unidades están junto a la misma unidad roja de <b>Infantería ashigaru, lanceros</b>. Juega <b>Tres unidades en el centro</b> y pulsa <b>Terminar movimiento</b>.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: Por sí sola, cada una de estas unidades tiraría solo 2 dados, y la Infantería ashigaru, lanceros replicaría contra cada una por turno.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: Haz clic en la unidad de <b>Infantería irregular de leva</b> resaltada y luego en la <b>Infantería ashigaru, lanceros</b> resaltada.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: Cuando dos o más unidades de Infantería irregular de leva con orden están junto a la misma unidad enemiga y la atacan cuerpo a cuerpo, pueden <b>atacar en masa</b>: unirse en un solo ataque.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: Pulsa <b>En masa</b>: las tres unidades de leva tiran sus dados juntas, 6 dados en un solo cuerpo a cuerpo.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: Si la unidad enemiga sobrevive y se queda, replica solo contra <b>una</b> de las unidades que atacaron en masa, a su elección. Las tres unidades de leva ya han combatido este turno.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Pulsa <b>Terminar combate</b> si aparece y luego termina el turno: <b>Terminar turno (robar)</b>, y toma 2 fichas de Honor y Fortuna.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: Dos cosas más sobre las unidades de leva: un enemigo que las ataca no gana Honor y Fortuna con los dados, y cada bandera que sale contra ellas las hace retirarse 2 hexágonos, no 1.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: Juega <b>Dos unidades en el flanco izquierdo</b> y ataca en masa a la <b>Infantería ashigaru, arqueros</b> roja con tus dos unidades de leva de la izquierda. Consigue al menos 1 impacto.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: Bien hecho. Las unidades de leva son débiles solas, pero un ataque en masa golpea fuerte y solo recibe una réplica.

@@ -1,0 +1,43 @@
+# Lesson rules-07 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: 鼓舞する指揮官
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: ルールブック：指揮官に鼓舞された白兵戦
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: <b>中央の2ユニット</b>を出し、<b>侍槍隊</b>（指揮官付き）と<b>足軽槍隊</b>に命令してください。
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: 後ろにいる単独の騎馬の指揮官は命令を受けていませんが、この後のことには命令はいりません。
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: <b>移動終了</b>を押してください。2つのユニットはもう敵に隣接しています。
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: 指揮官自身は決して戦いませんが、白兵戦でユニットを<b>鼓舞</b>できます。名誉と運のトークンを1つ払うと、そのユニットはダイスを1個多く振ります。
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: <b>侍槍隊</b>で<b>足軽槍隊</b>を攻撃してください。ダイスを振る前に<b>鼓舞</b>を押します。そのヘクスに徒歩の指揮官がいるからです。
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: ダイスが1個増えました。その代わり、得られる名誉と運のトークンは出た数より1つ少なくなります。ユニットは各戦闘で1回鼓舞でき、反撃のときも同じです。
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: 次は、あなたの<b>足軽槍隊</b>で赤軍の<b>侍槍隊</b>を攻撃し、また<b>鼓舞</b>を押してください。騎馬の指揮官は自分のヘクスと隣接するヘクスのユニットを、ユニット1つにつきトークン1つで鼓舞できます。徒歩の指揮官は自分のユニットだけです。
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: 鼓舞に使った名誉と運は共通の山に戻ります。退却と龍カードのために十分残しておきましょう。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: <b>左翼の2ユニット</b>を出し、鼓舞した<b>侍槍隊</b>で赤軍の<b>足軽弓隊</b>を攻撃してください。
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: よくできました。ここぞという時の鼓舞した攻撃は、どのトークンにも見合う価値があります。

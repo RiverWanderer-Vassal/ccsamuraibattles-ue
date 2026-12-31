@@ -4,28 +4,28 @@
 e71f1539: 胜利
 
 # rules: Rule book: End Game & Victory; Enemy Command Tent
-84ccd628:
+84ccd628: 规则书：游戏结束与胜利；敌方指挥帐篷
 
 # say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
-3ee5f670:
+3ee5f670: 获得剧本要求数量的胜利旗即可获胜，这里是4面。消灭一支敌方部队或一名敌方将领得1面。红军的<b>指挥帐篷</b>（高亮）值3面，而且无人看守。
 
 # done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
-2684241d:
+2684241d: 一方达到所需胜利旗数量的那一刻游戏就结束，即使在回合中途，即使是在反击时。
 
 # say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
-6780eb0e:
+6780eb0e: 打出<b>中央两支部队</b>，把你的<b>武士骑枪队</b>移入指挥帐篷。进入其中的部队必须停下。
 
 # done: A unit that holds the enemy command tent at the start of its own turn takes it.
-121be08b:
+121be08b: 在己方回合开始时占据敌方指挥帐篷的部队即将其攻占。
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
-7e6ed520:
+7e6ed520: 按<b>结束移动</b>，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。你的骑兵必须在红军回合中守住帐篷。
 
 # done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
-e23141bd:
+e23141bd: 帐篷已攻占：3面胜利旗，红军随机失去了一张命令卡。还差一面旗。
 
 # say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
-221a7d3d:
+221a7d3d: 还有一点：回合开始时手中只有1张命令卡的玩家必须投降。现在结束这场战斗：打出<b>左翼两支部队</b>，消灭只剩最后一个方块的红军<b>足轻枪队</b>。
 
 # success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.
-5e902c5d:
+5e902c5d: 胜利！你已经掌握了 Samurai Battles 的规则。龙卡课程会展示最后、也最具传奇色彩的部分。

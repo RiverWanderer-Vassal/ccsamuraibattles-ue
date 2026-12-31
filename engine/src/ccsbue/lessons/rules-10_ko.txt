@@ -1,0 +1,37 @@
+# Lesson rules-10 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: 지휘관 손실
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: 규칙서: 지휘관 손실 판정, 헥스에 홀로 있는 지휘관과의 전투, 지휘관 후퇴, 지휘관 할복
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: <b>중앙 2개 부대</b>를 내고 <b>이동 종료</b>를 누르십시오.
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: 앞에는 지휘관이 있는 사무라이 부대와 홀로 있는 기마 지휘관이 있습니다.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: 홍군의 <b>사무라이 창병</b>을 공격하십시오. 그 부대가 블록을 잃고 살아남으면 지휘관은 <b>지휘관 손실 판정</b>을 받아야 합니다. 근접전에서는 주사위 1개이며, 검이 나오면 지휘관은 죽습니다. 사격 뒤에는 주사위 2개에 검 2개가 필요합니다.
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: 제거된 지휘관은 부대와 똑같이 상대편에 승리 깃발 하나를 줍니다. 부대가 제거되면 홀로 남은 지휘관은 주사위 1개로 검 판정을 한 뒤 후퇴해야 합니다.
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: 홀로 있는 지휘관은 전투할 수 없습니다. <b>아시가루 창병</b>으로 홀로 있는 <b>기마 지휘관</b>을 공격하십시오. 검이 하나라도 나오면 지휘관은 제거됩니다. 깃발은 세지 않습니다. 살아남은 홀로 있는 지휘관은 어쨌든 1, 2, 3헥스 후퇴해야 하며, 그 편은 명예와 운 3개를 잃습니다.
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: 후퇴할 수 없거나 자기 기준선에 있는 지휘관은 <b>할복</b>해야 합니다. 플레이어는 후퇴 대신 할복을 고를 수도 있습니다. 승리 깃발은 주지 않지만, 그 편은 명예와 운 5개를 얻고 명령 카드 한 장을 무작위로 잃으며, 상대편은 용 카드 한 장을 뽑습니다.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: <b>좌익 2개 부대</b>를 내고 홀로 있는 홍군의 <b>도보 지휘관</b>을 쏘십시오. 궁병은 부대에는 검으로 명중하지 않지만, 홀로 있는 지휘관에게는 검으로 명중합니다. 제거하거나 쫓아내십시오.
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: 잘했습니다. 일본의 많은 전투는 지휘관을 노려서 이겼습니다.

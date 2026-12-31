@@ -7,13 +7,13 @@
 f7505ee2: Usare il modulo
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: Questa è una finestra di gioco, con un piccolo campo di battaglia di prova. Comandi l'esercito <b>blu</b> in basso; l'esercito rosso è in alto. Il campo di battaglia è la grande area al centro.
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: La riga sopra il campo di battaglia dice sempre cosa fare dopo.
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: Le tue <b>carte Comando</b> sono nella tua mano, al lato della finestra (o in basso, come scegli nelle opzioni di visualizzazione); i tuoi segnalini Onore e Fortuna e le carte Drago sono contati accanto. Passa il puntatore su qualsiasi unità del campo di battaglia: il suo riquadro mostra come si muove e combatte.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: Porta il puntatore su un blocco qualsiasi del campo di battaglia e tienilo fermo un momento.
@@ -49,7 +49,7 @@ e510b351: L'occhio è lo strumento della <b>linea di vista</b>: fai clic su di e
 f6c3a933: Fai di nuovo clic sull'occhio per metterlo via.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>Altro…</b> contiene il resto: le opzioni di visualizzazione (blocchi o etichette, il campo di battaglia in 3D, i riquadri, le animazioni e i suoni), le opzioni della partita, il campo di battaglia in una finestra a parte e altro. Aprilo e dai un'occhiata.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: Fai clic su <b>Altro…</b>, sotto il registro di battaglia a destra.
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: Una scelta di visualizzazione fatta lì vale per questa partita; le impostazioni predefinite delle nuove partite sono le impostazioni proprie di questo modulo, in {settings}.
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: Le frecce curve sotto il diario di battaglia: quella a sinistra annulla la tua ultima azione (Ctrl/Cmd + Z fa lo stesso, e così <b>◀ Indietro</b> in alto a destra); quella a destra la ripristina. Un'azione che ha mostrato qualcosa di nuovo, come un tiro di dadi o una carta pescata, non si può annullare.
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: Le <b>Note sulla battaglia</b> e gli <b>Aiuti di gioco</b> sono anch'essi sotto il registro di battaglia; in una partita, anche la <b>Presentazione dello scenario</b>.

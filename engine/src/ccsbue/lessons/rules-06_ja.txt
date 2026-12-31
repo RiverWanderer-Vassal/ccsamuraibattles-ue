@@ -1,0 +1,37 @@
+# Lesson rules-06 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: 白兵戦
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: ルールブック：白兵戦、反撃
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: 敵ユニットに隣接したユニットは、その敵と<b>白兵戦</b>をします。<b>中央の2ユニット</b>を出し、<b>移動終了</b>を押してください。2つのユニットはもう敵に隣接しています。
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: ユニットにポインターを重ねると白兵戦のダイス数がわかります。侍槍隊は4個、足軽槍隊は3個です。
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: あなたの<b>侍槍隊</b>をクリックし、次にその前にいる強調表示された<b>足軽槍隊</b>をクリックしてください。
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: 白兵戦では、目標自身の記号が出たダイスが命中し、刀もすべて命中します（格による例外あり）。名誉と運が出るたびにトークンを1つ得ます。敵ユニットが生き残って自分のヘクスにとどまれば、すぐに同じやり方で<b>反撃</b>してきます。
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: 次は、あなたの<b>足軽槍隊</b>で赤軍の<b>侍槍隊</b>を攻撃してください。赤の四角のユニットは、青の三角のユニットからの刀1つと、緑の円のユニットからの刀2つを無視します。上位の格だからです。
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: 同じように、騎兵は歩兵からの刀1つを無視します。体格によるものです。格と体格は足し合わされ、白兵戦でだけ数えます。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: <b>左翼の2ユニット</b>を出し、<b>騎馬槍侍</b>で赤軍の<b>足軽弓隊</b>を攻撃してください。侍の騎兵は格の低いユニットに対しては名誉と運を得られません。少なくとも1つ命中させてください。
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: よくできました。自分の記号と格がいちばん生きる戦いを選びましょう。

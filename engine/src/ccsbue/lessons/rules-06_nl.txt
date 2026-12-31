@@ -1,0 +1,37 @@
+# Lesson rules-06 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: Handgemeen
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: Regelboek: Handgemeen; Terugvechten
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: Een eenheid naast een vijandelijke eenheid bevecht die in <b>handgemeen</b>. Speel <b>Twee eenheden centrum</b> en druk op <b>Beweging beëindigen</b>: beide eenheden staan al naast de vijand.
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: Beweeg over een eenheid om haar dobbelstenen voor handgemeen te zien: Samoerai-infanterie, speerdragers gooit er 4, Ashigaru-infanterie, speerdragers 3.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: Klik op je <b>Samoerai-infanterie, speerdragers</b> en dan op de opgelichte <b>Ashigaru-infanterie, speerdragers</b> voor hen.
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: In handgemeen raakt een dobbelsteen op het eigen symbool van het doel, en elk zwaard raakt ook, met uitzonderingen naar rang. Elke gegooide Eer &amp; Fortuin levert je een fiche op. Als de vijandelijke eenheid overleeft en in haar hex blijft, gaat ze meteen op dezelfde manier <b>terugvechten</b>.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: Val nu de rode <b>Samoerai-infanterie, speerdragers</b> aan met je <b>Ashigaru-infanterie, speerdragers</b>. Een eenheid met een rood vierkant negeert 1 zwaard van een eenheid met een blauwe driehoek, en 2 zwaarden van een eenheid met een groene cirkel: haar hogere rang.
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: Zo negeert cavalerie 1 zwaard van infanterie: haar gestalte. Rang en gestalte tellen samen en gelden alleen in handgemeen.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: Speel <b>Twee eenheden links</b> en val de rode <b>Ashigaru-infanterie, boogschutters</b> aan met je <b>Samoerai-ruiterspeerdragers</b>. Samoeraicavalerie krijgt geen Eer &amp; Fortuin tegen eenheden van lagere rang. Scoor minstens 1 treffer.
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: Goed gedaan. Kies gevechten waarin je symbool en je rang het zwaarst wegen.

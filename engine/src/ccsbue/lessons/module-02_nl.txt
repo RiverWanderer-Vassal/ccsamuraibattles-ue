@@ -19,10 +19,10 @@ a372297f: Klik in de lijst links op het driehoekje naast een groep en daarna op 
 38fc8e45: Het voorbeeld toont het slagveld, de legers, de benodigde overwinningsbanieren en de speciale regels van de veldslag.
 
 # say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
-22e275db:
+22e275db: Om snel een veldslag te vinden, typ je een deel van de naam, de code, een jaar of een clan in het vak <b>Zoeken</b>: probeer <i>Arita</i>.
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
-b280de80:
+b280de80: Klik in het vak <b>Zoeken</b> boven de lijst en typ <i>Arita</i>.
 
 # done: The list now shows only the battles that match.
 011746aa: De lijst toont nu alleen de veldslagen die overeenkomen.
@@ -55,7 +55,7 @@ b6c56717: Filters en zoeken werken samen.
 2385abf1: Alle veldslagen staan weer in de lijst. Lijkt de lijst ooit kort, kijk dan naar het zoekvak en de filters.
 
 # say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
-a30c0cff: De rondleidingknoppen onder het voorbeeld tonen de veldslag stukje voor stukje: de doelen, de eenheden, de leiders, het terrein. Druk op <b>Doelen</b>.
+a30c0cff: De rondleidingknoppen onder het voorbeeld tonen de veldslag stukje voor stukje: de doelen, de eenheden, de aanvoerders, het terrein. Druk op <b>Doelen</b>.
 
 # todo: Under the preview, click <b>Objectives</b>.
 460399e3: Klik onder het voorbeeld op <b>Doelen</b>.
@@ -64,7 +64,7 @@ a30c0cff: De rondleidingknoppen onder het voorbeeld tonen de veldslag stukje voo
 6866a214: Dezelfde rondleidingen worden aangeboden als een spel begint.
 
 # say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
-f0a459d2:
+f0a459d2: Bij <b>Spelers</b> kies je hoe je wilt spelen: tegen <b>Varrobot</b>, de computertegenstander; tegen een andere speler, aan deze computer of online; <b>solo</b>, met beide legers; of als toeschouwer. Kies dan je leger. Daaronder staan de <b>opties</b> van de veldslag.
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
 2f36eebd: <b>Handmatig spelen</b> zet de regelcontrole vanaf de eerste zet uit: je verplaatst de stukken en gooit de dobbelstenen zelf, zoals aan tafel. Laat het uitgevinkt om de module elke regel voor je te laten controleren.
@@ -73,7 +73,7 @@ f0a459d2:
 2ab1a865: <b>De slag beginnen</b>, helemaal onderaan, zet de veldslag op. Je hoeft er nu geen te beginnen.
 
 # say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-9b898738:
+9b898738: Typ <i>Kori</i> in het vak <b>Zoeken</b>, klik op een veldslag die past, volg de rondleiding <b>Doelen</b> en druk dan op <b>Afronden</b>.
 
 # success: You can find any battle and see what makes it special before you play it.
 ffd52987: Je kunt nu elke veldslag vinden en zien wat hem bijzonder maakt voordat je hem speelt.

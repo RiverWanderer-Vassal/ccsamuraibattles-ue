@@ -4,49 +4,49 @@
 ed5cebd3: Cartas de mando y órdenes
 
 # rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
-2a09cc55:
+2a09cc55: Reglamento: Turno de juego, Fase 1 Jugar una carta de mando, Fase 2 Dar órdenes a unidades y Líderes
 
 # say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
-06e7eca0:
+06e7eca0: Cada turno va igual: juegas una <b>carta de mando</b>, das orden a las unidades que permite, las mueves, combates con ellas y terminas el turno robando una carta nueva.
 
 # say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
-d87402d3:
+d87402d3: Tu mano está junto al campo de batalla. Su tamaño es tu <b>mando</b>: aquí 5 cartas.
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
-fc4cd3c0:
+fc4cd3c0: Juega <b>Dos unidades en el centro</b>: haz clic en ella en tu mano. Puede dar orden a 2 unidades o Líderes de tu sección central (resaltada).
 
 # done: The card is played.
 5978decc: La carta está jugada.
 
 # say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
-fb5fa3df:
+fb5fa3df: Haz clic en tu <b>Infantería samurái, lanceros</b> y luego en la <b>Infantería ashigaru, lanceros</b> de al lado para darles orden. El Líder está agregado a los samuráis, así que va con ellos y no necesita orden propia.
 
 # done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
-882c12af:
+882c12af: Dos unidades con orden. Solo las unidades con orden pueden moverse y combatir este turno, y cada unidad recibe como mucho una orden.
 
 # say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
-f3e10c6c:
+f3e10c6c: Un hexágono que atraviesa la línea de puntos pertenece a las dos secciones: tu <b>Infantería ashigaru, arqueros</b> podría haber recibido orden de una carta del centro o de una del flanco izquierdo.
 
 # say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
-53bbe8d0:
+53bbe8d0: El casco en una carta de sección significa que un Líder con una unidad puede recibir una orden propia para dejar la unidad; una carta sin casco no puede separarlos.
 
 # say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
-51281142:
+51281142: Esta lección trata solo de órdenes: pulsa <b>Terminar movimiento</b> para acabar tu movimiento sin mover. Sin enemigos a tu alcance, no hay combate.
 
 # done: Movement is over.
 50e5aa13: El movimiento ha terminado.
 
 # say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
-8290296b:
+8290296b: Tu turno termina con <b>Terminar turno (robar)</b>: hasta que lo pulses, Atrás aún puede deshacer un despiste. Púlsalo ahora para robar una carta de mando nueva.
 
 # done: You drew a new card.
-0bd29015:
+0bd29015: Has robado una carta nueva.
 
 # say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
-edd7f7e1:
+edd7f7e1: Luego elige: <b>Robar una carta Dragón</b> o <b>tomar 2 fichas de Honor y Fortuna</b>. Esta vez toma las fichas.
 
 # done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
-7318383e:
+7318383e: Has ganado 2 fichas y el ejército rojo ha jugado su turno. Vuelve a ser tu turno.
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
 6c181efe: Juega <b>Tres unidades en el flanco izquierdo</b> y ordena 3 unidades de tu sector izquierdo.

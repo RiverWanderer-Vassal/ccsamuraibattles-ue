@@ -1,0 +1,37 @@
+# Lesson dragons-03 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Tactic cards
+647b300d: Tactiekkaarten
+
+# rules: Rule book: Command Cards: Tactic Cards
+5a107beb: Regelboek: Bevelkaarten: Tactiekkaarten
+
+# say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+7148cf30: Naast sectiekaarten bevat de bevelstapel <b>tactiekkaarten</b> (gekruiste zwaarden op een zwarte zeshoek). Ze geven eenheden waar dan ook op het slagveld een bevel, vaak om te bewegen of te vechten op manieren die de basisregels niet toestaan. Terreinregels blijven gelden.
+
+# done: Hover over a card in your hand to read it.
+2c012843: Beweeg over een kaart in je hand om haar te lezen.
+
+# say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+fe943d6b: Speel <b>Standhouden en schieten</b>: tot 4 eenheden met bogen of haakbussen die niet naast een vijand staan, krijgen een bevel. Ze mogen niet bewegen, maar elk mag <b>twee keer</b> vuren.
+
+# done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+8d2b7d83: Je Samoerai-infanterie, boogschutters en Ashigaru-infanterie, haakbusschutters hebben een bevel.
+
+# say: Fire each of your two units twice, at any lit targets.
+3627a2d4: Laat elk van je twee eenheden twee keer vuren, op opgelichte doelen naar keuze.
+
+# done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+4cc1db52: Vier salvo's uit twee eenheden. Andere tactiekkaarten geven eenheden een bevel op basis van hun symbool, geven cavalerie een charge, of kopiëren de kaart die je tegenstander net speelde.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+a2220892: Speel <b>Cavaleriecharge</b>. Je <b>Samoerai-ruiterspeerdragers</b> mogen 3 hexen bewegen en toch vechten, en gooien de hele beurt 1 dobbelsteen extra in handgemeen. Charge de rode <b>Ashigaru-infanterie, speerdragers</b> en scoor een treffer.
+
+# success: Well done. The right card at the right moment is worth a whole section of orders.
+ec93873b: Goed gedaan. De juiste kaart op het juiste moment is een hele sectie aan bevelen waard.

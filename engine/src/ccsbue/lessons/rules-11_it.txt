@@ -1,0 +1,37 @@
+# Lesson rules-11 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Fine del turno
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Regolamento: Fase 5 Fine del turno; Onore e Fortuna
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Gioca <b>Due unità al centro</b>. Questa lezione riguarda la fine del turno, quindi non muovere nulla: premi <b>Termina il movimento</b>, e <b>Termina il combattimento</b> se compare. Se ti viene chiesto di una carta Drago, premi <b>Nessuna carta Drago</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Le tue unità hanno finito. Ora il turno finisce.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Premi <b>Fine turno (pesca)</b>. La carta Comando giocata viene scartata e ne peschi una nuova, quindi la tua mano resta della stessa dimensione.
+
+# done: You drew a Command card.
+d2fd4afd: Hai pescato una carta Comando.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: Non hai giocato carte Drago in questo turno, quindi puoi scartare 1 carta Drago per 1 segnalino Onore e Fortuna. Scarta <b>Panico</b>.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Un segnalino guadagnato. Una carta Drago pescata in questo turno non può mai essere scartata nello stesso turno.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Infine scegli: pescare una <b>carta Drago</b> o prendere <b>2 Onore e Fortuna</b>. Puoi pescarne una che tu ne abbia giocata una o no. Questa volta pesca una carta Drago.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Le tue carte Drago stanno in una mano a parte: le lezioni sulle carte Drago mostrano come giocarle. Non c'è limite a quante puoi tenerne, né ai tuoi segnalini Onore e Fortuna.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Gioca una carta Comando qualsiasi, poi chiudi il turno in modo da avere almeno <b>8 Onore e Fortuna</b>: scarta una carta Drago e prendi 2 segnalini.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Ben fatto. L'Onore e Fortuna paga ritirate, ispirazione e carte Drago: non restarne mai senza.

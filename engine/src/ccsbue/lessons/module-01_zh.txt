@@ -7,13 +7,13 @@ d745a16c: 开始界面
 f7505ee2: 使用本模块
 
 # say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
-18f1cfde:
+18f1cfde: 欢迎来到<b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>。这门简短的课程带你熟悉模块本身：如何开始一场战斗、如何在战场上找到方向，以及如何保存、报告和分享你的对局。
 
 # say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
 7e9ff64b: 本指南停留在屏幕右侧。要求你做某件事的步骤，在你完成后会自动继续；否则请按<b>下一步</b>。步骤所讲的模块部分会用蓝色圈出。
 
 # say: <b>Browse scenarios</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it. Until you have fought your first battle, <b>Start here</b> beside it leads you step by step: these lessons, then a first battle.
-6ad961dc:
+6ad961dc: <b>浏览剧本</b>打开剧本浏览器：模块中的每一场战斗，附带战场预览、特殊规则和各种玩法。下一课会带你逐一了解。在你打完第一场战斗之前，旁边的<b>从这里开始</b>会一步步引导你：先是这些课程，然后是第一场战斗。
 
 # say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
 34b93f05: <b>加入</b>带你到 Vassal 的服务器，与他人在线对战：找到一个游戏房间，坐上一个座位，战斗就会为你们两人布置好。
@@ -22,13 +22,13 @@ f7505ee2: 使用本模块
 1632399a: <b>打开</b>可打开已保存的对局或记录：你之前保存的对局、通过电子邮件收到的回合，或可逐步回看的已结束对局。
 
 # say: <b>Turn-based games…</b> plays a game a turn at a time, at your own pace: each move is kept online, so there are no files to swap.
-04216772:
+04216772: <b>回合制对局…</b>让你按自己的节奏一回合一回合地对局：每一步都保存在线上，所以不用交换文件。
 
 # say: <b>Report a game</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
-1e4a6079:
+1e4a6079: <b>对局报告</b>为一局已结束的对局生成战报：结果、战场图片和战斗经过，随时可以分享。
 
 # say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the lessons on the rules, and the Dragon cards and special rules.
-2063f618:
+2063f618: 你是在<b>学习</b>里找到这个教程的。那里还有玩法视频、规则常见问题和玩家辅助卡。教程包含这门课程、规则课程，以及龙卡和特殊规则。
 
 # say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
 cfc2e916: <b>快速设置…</b>会问几个关于你喜欢怎样玩的问题，并据此设置模块；随时可以重新运行。<b>关于…</b>显示版本、制作人员和购买游戏的地方。

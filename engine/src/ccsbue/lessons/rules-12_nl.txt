@@ -4,40 +4,40 @@
 92d140bd: Terrein en zichtlijn
 
 # rules: Rule book: Battlefield Terrain; Line of Sight
-ebb33230:
+ebb33230: Regelboek: Terrein van het slagveld; Zichtlijn
 
 # say: Terrain changes how units move and battle. Hover over a terrain tile to read its rules. A unit entering a forest must stop; a unit on a hill, or attacking one, rolls at most a set number of dice.
-2dfd3160:
+2dfd3160: Terrein verandert hoe eenheden bewegen en vechten. Beweeg over een terreintegel om de regels te lezen. Een eenheid die een bos binnengaat, moet stoppen; een eenheid op een heuvel, of die er een aanvalt, gooit hoogstens een vast aantal dobbelstenen.
 
 # done: Terrain usually limits the dice to a maximum: it does not take dice away from a unit that rolls fewer anyway.
-486378aa:
+486378aa: Terrein beperkt de dobbelstenen meestal tot een maximum: het neemt geen dobbelstenen af van een eenheid die er toch al minder gooit.
 
 # say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
-54c581bc:
+54c581bc: Speel <b>Twee eenheden centrum</b> en druk op <b>Beweging beëindigen</b>.
 
 # done: Your Samurai Infantry Spearmen face an enemy on a hill.
-677857d8:
+677857d8: Je Samoerai-infanterie, speerdragers staat tegenover een vijand op een heuvel.
 
 # say: Attack the <b>Ashigaru Infantry Spearmen</b> on the hill. Your Samurai Infantry Spearmen roll 4 dice in the open, but attacking up a hill they roll at most 2.
-e3a783cb:
+e3a783cb: Val de <b>Ashigaru-infanterie, speerdragers</b> op de heuvel aan. Je Samoerai-infanterie, speerdragers gooit op open land 4 dobbelstenen, maar bij een aanval een heuvel op hoogstens 2.
 
 # done: Uphill fighting is hard. Up there, the defenders battle back with at most 3 dice.
-60265cad:
+60265cad: Heuvelopwaarts vechten is zwaar. Daarboven vechten de verdedigers terug met hoogstens 3 dobbelstenen.
 
 # say: Now click your <b>Samurai Infantry Bowmen</b>. Of the two Ashigaru Infantry Bowmen in range, only one is lit: the forest blocks the line of sight to the other. Fire at the lit one.
-30a7ed43:
+30a7ed43: Klik nu op je <b>Samoerai-infanterie, boogschutters</b>. Van de twee eenheden Ashigaru-infanterie, boogschutters binnen bereik licht er maar één op: het bos blokkeert de zichtlijn naar de andere. Vuur op de opgelichte.
 
 # done: Units, Leaders, forests, hills and buildings block line of sight; rivers, fields and fords do not. A line along the edge of a blocking hex is blocked only if there is a block on both sides.
-32cb1839:
+32cb1839: Eenheden, aanvoerders, bossen, heuvels en gebouwen blokkeren de zichtlijn; rivieren, akkers en doorwaadbare plaatsen niet. Een lijn langs de rand van een blokkerende hex is alleen geblokkeerd als er aan beide kanten iets blokkeert.
 
 # say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-02a3855f:
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
 
 # say: Play <b>Order Two Units Left</b>. One Red unit stands in a forest, one in the open. Choose your targets well and score at least 1 hit on the <b>Ashigaru Infantry Spearmen</b> in the open.
-e6103dfa:
+e6103dfa: Speel <b>Twee eenheden links</b>. Eén rode eenheid staat in een bos, één op open land. Kies je doelen goed en scoor minstens 1 treffer op de <b>Ashigaru-infanterie, speerdragers</b> op open land.
 
 # success: Well done. Strike where the ground favours you, and make the enemy come to you through the woods.
-fdb425e3:
+fdb425e3: Goed gedaan. Sla toe waar het terrein je gunstig is, en laat de vijand door de bossen naar je toe komen.

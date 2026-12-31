@@ -1,0 +1,37 @@
+# Lesson rules-14 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: 징집병 떼 공격
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: 규칙서: 징집 비정규 보병, 징집병 떼 공격
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>징집 비정규 보병</b>은 억지로 끌려 나온 농민입니다. 초록 원, 근접전 주사위 2개이며 원거리 무기는 없습니다. 그런 부대 셋이 홍군의 같은 <b>아시가루 창병</b> 부대와 인접해 있습니다. <b>중앙 3개 부대</b>를 내고 <b>이동 종료</b>를 누르십시오.
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: 따로라면 이 부대들은 각각 주사위 2개만 굴리고, 아시가루 창병은 그 하나하나에 차례로 응전합니다.
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: 강조 표시된 <b>징집 비정규 보병</b> 부대를 클릭한 다음 강조 표시된 <b>아시가루 창병</b>을 클릭하십시오.
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: 명령받은 징집 비정규 보병 부대 둘 이상이 같은 적 부대와 인접해 근접전으로 공격할 때, <b>떼 지어 공격</b>할 수 있습니다. 하나의 공격으로 합치는 것입니다.
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: <b>떼 지어 공격</b>을 누르십시오. 징집병 부대 셋이 주사위를 함께 굴려, 한 번의 근접전에서 6개가 됩니다.
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: 적 부대가 살아남아 머무르면, 떼 지어 공격한 부대 가운데 스스로 고른 <b>하나</b>에게만 응전합니다. 징집병 부대 셋은 이번 턴에 모두 전투했습니다.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: 징집병 부대에 관해 두 가지 더. 이들을 공격하는 적은 주사위로 명예와 운을 얻지 못하며, 이들에게 나온 깃발마다 1헥스가 아니라 2헥스 후퇴합니다.
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: <b>좌익 2개 부대</b>를 내고 왼쪽의 징집병 부대 둘로 홍군의 <b>아시가루 궁병</b>을 떼 지어 공격하십시오. 적어도 1번 명중시키십시오.
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: 잘했습니다. 징집병 부대는 혼자서는 약하지만, 떼 지어 공격하면 강하게 치고 응전은 한 번만 받습니다.

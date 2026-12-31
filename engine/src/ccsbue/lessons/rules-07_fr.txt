@@ -1,0 +1,43 @@
+# Lesson rules-07 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: Chefs inspirés
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: Livret de règles : Corps à corps inspiré par un chef
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: Jouez <b>Deux unités au centre</b>, puis donnez un ordre à votre <b>Infanterie samouraï, lanciers</b> (avec son chef) et à votre <b>Infanterie ashigaru, lanciers</b>.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: Le chef monté isolé derrière eux n'a pas reçu d'ordre, et n'en a pas besoin pour la suite.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: Appuyez sur <b>Terminer le mouvement</b> : vos deux unités sont déjà au contact de l'ennemi.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: Un chef ne combat jamais lui-même, mais il peut <b>inspirer</b> une unité au corps à corps : dépensez 1 jeton Honneur &amp; Fortune et l'unité lance 1 dé de plus.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: Attaquez l'<b>Infanterie ashigaru, lanciers</b> avec votre <b>Infanterie samouraï, lanciers</b>. Avant le jet de dés, appuyez sur <b>Inspirer</b> : son chef à pied est dans son hex.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: Un dé de plus. Avec lui, vous gagnez 1 jeton Honneur &amp; Fortune de moins que les jetons obtenus aux dés. Une unité peut être inspirée une fois par combat, y compris quand elle riposte.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: Attaquez maintenant l'<b>Infanterie samouraï, lanciers</b> rouge avec votre <b>Infanterie ashigaru, lanciers</b>, et appuyez de nouveau sur <b>Inspirer</b>. Un chef monté inspire les unités de son propre hex et des hex adjacents, 1 jeton par unité ; un chef à pied seulement sa propre unité.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: L'Honneur &amp; Fortune dépensé pour inspirer retourne à la réserve commune. Gardez-en assez pour les retraites et les cartes Dragon.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Appuyez sur <b>Terminer le combat</b> s'il est affiché, puis terminez le tour : <b>Fin du tour (piocher)</b>, et prenez 2 jetons Honneur &amp; Fortune.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Votre tour est terminé, et l'armée rouge a joué son tour.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: Jouez <b>Deux unités à gauche</b> et attaquez l'<b>Infanterie ashigaru, archers</b> rouge avec votre <b>Infanterie samouraï, lanciers</b> inspirée.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: Bien joué. Une attaque inspirée au bon moment vaut chaque jeton.

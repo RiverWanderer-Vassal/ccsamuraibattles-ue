@@ -1,0 +1,37 @@
+# Lesson rules-11 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Fin del turno
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Reglamento: Fase 5 Fin del turno; Honor y Fortuna
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Juega <b>Dos unidades en el centro</b>. Esta lección trata del final del turno, así que no muevas nada: pulsa <b>Terminar movimiento</b>, y <b>Terminar combate</b> si aparece. Si te preguntan por una carta Dragón, pulsa <b>Ninguna carta Dragón</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Tus unidades han terminado. Ahora termina el turno.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Pulsa <b>Terminar turno (robar)</b>. La carta de mando que jugaste se descarta y robas una nueva, así que tu mano mantiene el mismo tamaño.
+
+# done: You drew a Command card.
+d2fd4afd: Has robado una carta de mando.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: No has jugado ninguna carta Dragón este turno, así que puedes descartar 1 carta Dragón a cambio de 1 ficha de Honor y Fortuna. Descarta <b>Pánico</b>.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Una ficha ganada. Una carta Dragón robada este turno nunca se puede descartar en el mismo turno.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Por último, elige: robar una <b>carta Dragón</b> o tomar <b>2 de Honor y Fortuna</b>. Puedes robar una tanto si jugaste una como si no. Esta vez roba una carta Dragón.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Tus cartas Dragón están en su propia mano: las lecciones de cartas Dragón muestran cómo jugarlas. No hay límite a cuántas puedes tener, ni a tus fichas de Honor y Fortuna.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Juega cualquier carta de mando y luego termina tu turno de modo que tengas al menos <b>8 de Honor y Fortuna</b>: descarta una carta Dragón y toma 2 fichas.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Bien hecho. El Honor y Fortuna paga retiradas, inspiración y cartas Dragón: no te quedes nunca sin él.

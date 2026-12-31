@@ -4,40 +4,40 @@
 7c95a4ec: Afstandskamp
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: Regelbog: Kamp; Fjernkamp (beskydning)
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: Enheder med buer eller arkebuser må kæmpe mod en fjendtlig enhed 2 eller flere felter væk: det er <b>fjernkamp</b>. Spil <b>To enheder centrum</b>.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: Dine to enheder i centrum har fået ordre.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: Ashigaru-infanteri, arkebusérer, der flytter, må ikke kæmpe, og bueskytter slår færre terninger efter at have flyttet. Bliv stående: tryk på <b>Afslut bevægelse</b> uden at flytte.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: Nu kampene. Hver enhed med ordre kæmper én gang, én ad gangen, i den rækkefølge, du vil.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: Klik på dit <b>Samurai-infanteri, bueskytter</b> og så på det fremhævede <b>Ashigaru-infanteri, spydbærere</b>. Målet skal være inden for rækkevidde (tæl dets felt med, ikke dit eget) og i sigtelinje: enheder, ledere og noget terræn imellem spærrer den. Hold markøren over din enhed for at se dens rækkevidde og terninger.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: En terning rammer for hvert symbol, der svarer til målets: en blå trekant rammer dette Ashigaru-infanteri, spydbærere. For bueskytter er et sværd intet træf, men hver slået Ære &amp; Lykke giver dig et mærke. Et flag kan få målet til at trække sig tilbage. En enhed, der beskydes, må ikke slå tilbage.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: Lad nu dit <b>Ashigaru-infanteri, arkebusérer</b> skyde på et vilkårligt fremhævet mål. Arkebusérer rammer også på hvert slået sværd, men får ingen Ære &amp; Lykke.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: Hvert træf fjerner en klods. Når den sidste klods forsvinder, er den fjendtlige enhed elimineret, og du får et sejrsbanner.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: En enhed ved siden af en fjende må slet ikke skyde: hvis den kæmper, skal den kæmpe mod den fjende i nærkamp. Tryk på <b>Afslut kamp</b>, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: Spil <b>To enheder venstre fløj</b>, og lad begge enheder skyde på det røde <b>Ashigaru-infanteri, bueskytter</b>. En grøn cirkel rammer dem. Få mindst 1 træf.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: Godt gået. Fjernkamp slider fjenden ned, før dine sværd når ham.

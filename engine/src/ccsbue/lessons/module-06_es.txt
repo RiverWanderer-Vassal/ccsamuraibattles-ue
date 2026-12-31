@@ -7,25 +7,25 @@ e5c370d4: Guardar, registros e informes
 f7505ee2: Usar el módulo
 
 # say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
-771081a1:
+771081a1: Nunca tienes que guardar a mano. Cada partida se <b>registra sobre la marcha</b>, en tu carpeta Documentos bajo <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, una carpeta por batalla y partida: el registro, el chat, el informe de batalla y las imágenes.
 
 # say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
 167d12e3: Cuando termina una batalla, <b>Guardar y salir…</b> guarda la partida, una imagen del campo de batalla y un informe de batalla junto al registro, y la cierra.
 
 # say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
-2426c63b:
+2426c63b: <b>Abrir</b> abre cualquier partida guardada o registro. Un registro se puede reproducir paso a paso para ver cómo fue una batalla. Las partidas jugadas con el módulo clásico de Samurai Battles se traen con <b>Herramientas › Importar una partida del módulo clásico…</b>.
 
 # say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
-71bf984a:
+71bf984a: <b>Informe de partida</b> convierte una partida terminada en un informe de batalla: el resultado, la historia de la batalla e imágenes, o un vídeo. Ábrelo ahora.
 
 # todo: Click <b>Report a game</b>, lit in the window.
-d6b0c4d8:
+d6b0c4d8: Haz clic en <b>Informe de partida</b>, resaltado en la ventana.
 
 # done: Choose a finished game to report, or close it for now.
 1fb654f8: Elige una partida terminada para el informe, o ciérralo por ahora.
 
 # say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
-20625e0f:
+20625e0f: Abre <b>Informe de partida</b> una vez más y luego pulsa <b>Terminar</b>.
 
 # success: Your games are kept, and easy to share.
 46f2b2f8: Tus partidas se guardan y son fáciles de compartir.

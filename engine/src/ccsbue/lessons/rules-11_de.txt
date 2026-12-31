@@ -1,0 +1,37 @@
+# Lesson rules-11 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Ende des Zuges
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Regelbuch: Phase 5 Ende des Zuges; Ehre & Glück
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Spiele <b>Zwei Einheiten im Zentrum</b>. In dieser Lektion geht es um das Ende des Zuges, also ziehe nichts: drücke <b>Bewegung beenden</b> und <b>Kampf beenden</b>, falls es angezeigt wird. Wirst du nach einer Drachenkarte gefragt, drücke <b>Keine Drachenkarte</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Deine Einheiten sind fertig. Jetzt endet der Zug.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Drücke <b>Zug beenden (ziehen)</b>. Die gespielte Befehlskarte wird abgeworfen, und du ziehst eine neue, also bleibt deine Hand gleich groß.
+
+# done: You drew a Command card.
+d2fd4afd: Du hast eine Befehlskarte gezogen.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: Du hast in diesem Zug keine Drachenkarte gespielt, also darfst du 1 Drachenkarte für 1 Ehre-&amp;-Glück-Marker abwerfen. Wirf <b>Panik</b> ab.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Ein Marker erhalten. Eine in diesem Zug gezogene Drachenkarte kann nie im selben Zug abgeworfen werden.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Zuletzt wähle: eine <b>Drachenkarte</b> ziehen oder <b>2 Ehre &amp; Glück</b>-Marker nehmen. Du darfst eine ziehen, ob du eine gespielt hast oder nicht. Ziehe diesmal eine Drachenkarte.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Deine Drachenkarten liegen auf einer eigenen Hand: die Lektionen zu den Drachenkarten zeigen, wie man sie spielt. Es gibt keine Grenze dafür, wie viele du halten darfst, und ebenso keine für deine Ehre-&amp;-Glück-Marker.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Spiele eine beliebige Befehlskarte und beende dann deinen Zug so, dass du mindestens <b>8 Ehre &amp; Glück</b>-Marker hast: wirf eine Drachenkarte ab und nimm 2 Marker.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Gut gemacht. Ehre &amp; Glück bezahlt Rückzüge, Inspirieren und Drachenkarten: lass es nie ausgehen.

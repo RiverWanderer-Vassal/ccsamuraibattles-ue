@@ -1,0 +1,37 @@
+# Lesson dragons-03 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Tactic cards
+647b300d: Karty taktyki
+
+# rules: Rule book: Command Cards: Tactic Cards
+5a107beb: Podręcznik zasad: Karty rozkazu: Karty taktyki
+
+# say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+7148cf30: Oprócz kart sekcji talia rozkazów zawiera <b>karty taktyki</b> (skrzyżowane miecze na czarnym sześciokącie). Wydają rozkazy jednostkom w dowolnym miejscu pola bitwy, często po to, by ruszały się lub walczyły w sposób, na który nie pozwalają zasady podstawowe. Zasady terenu nadal obowiązują.
+
+# done: Hover over a card in your hand to read it.
+2c012843: Najedź na kartę na ręce, aby ją przeczytać.
+
+# say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+fe943d6b: Zagraj <b>Stój i strzelaj</b>: do 4 jednostek z łukami lub arkebuzami, które nie stoją obok wroga, dostaje rozkaz. Nie mogą się ruszać, ale każda może strzelić <b>dwa razy</b>.
+
+# done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+8d2b7d83: Twoja Piechota samurajów, łucznicy i Piechota ashigaru, arkebuzerzy mają rozkaz.
+
+# say: Fire each of your two units twice, at any lit targets.
+3627a2d4: Każdą z dwóch jednostek strzel dwa razy, do dowolnych podświetlonych celów.
+
+# done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+4cc1db52: Cztery salwy z dwóch jednostek. Inne karty taktyki wydają rozkazy jednostkom według ich symbolu, dają kawalerii szarżę albo kopiują kartę, którą właśnie zagrał przeciwnik.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+a2220892: Zagraj <b>Szarżę kawalerii</b>. Twoja <b>Kawaleria samurajów, włócznicy</b> może ruszyć się o 3 heksy i mimo to walczyć, a przez całą turę rzuca w walce wręcz 1 kością więcej. Zaszarżuj na czerwoną <b>Piechotę ashigaru, włóczników</b> i zadaj trafienie.
+
+# success: Well done. The right card at the right moment is worth a whole section of orders.
+ec93873b: Dobra robota. Właściwa karta we właściwej chwili jest warta całej sekcji rozkazów.

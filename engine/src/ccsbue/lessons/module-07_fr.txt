@@ -16,7 +16,7 @@ e563a237: Une ligne qui commence par <b>#</b> est un commentaire sur la partie :
 257afa67: <b>Rejoindre</b> se connecte au serveur de Vassal. Dans la salle principale, rejoignez ou créez une salle de jeu ; prenez-y une place, et le module met la bataille en place pour les deux joueurs.
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: Vous pouvez aussi jouer une partie <b>au tour par tour</b>, un tour à la fois : ouvrez le fichier que votre adversaire a envoyé (Ouvrir), jouez votre tour et renvoyez le fichier sauvegardé. Le module peut faire certains choix à la place du joueur absent, comme une retraite qui n'a qu'un seul chemin possible.
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: Appuyez sur <b>Terminer</b>. La dernière leçon de ce cours montre où trouver de l'aide, et comment nous dire ce que vous remarquez.
