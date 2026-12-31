@@ -80,6 +80,13 @@ public final class HiddenOnlineCheck {
   static Room room(GameModule gm) { return gm.getServer() instanceof ChatServerConnection ? ((ChatServerConnection) gm.getServer()).getRoom() : null; }
   static int seatedOthers(CCSBUEModule m) { try { return ((Set<?>) call(m, CCSBUEModule.class, "takenChoices", new Class<?>[0])).size(); } catch (Exception e) { return 0; } }
 
+  /** Signed in with Discord, the service's stand-in for it (-Ddiscord=its code), as if in the browser (as Napoleonics). */
+  static void signIn() throws Exception {
+    String url = ccue.vassal.DiceService.url, state = ccue.vassal.RoomLink.Notes.linkUrl(url, ServerPlay.playerSecret()).replaceAll(".*[?&]state=([0-9a-f]+).*", "$1");
+    int sc = java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(url + "/discord/callback?code=" + System.getProperty("discord") + "&state=" + state)).build(), java.net.http.HttpResponse.BodyHandlers.ofString()).statusCode();
+    ccue.vassal.AccountIdentity.get().refresh(url);
+    check(sc == 200 && ccue.vassal.AccountIdentity.get().signedIn(), "signed in with Discord");
+  }
   static void run(String vmod, int port, String code, Set<String> opts, int stop, boolean resume, boolean host, boolean mail) throws Exception {
     dialogs();
     new Thread(() -> { try { VASSAL.launch.Player.main(new String[] { "--load", vmod }); } catch (Throwable t) { t.printStackTrace(log); } }).start();
@@ -93,6 +100,7 @@ public final class HiddenOnlineCheck {
       p.setProperty(NodeClientFactory.NODE_HOST, "localhost"); p.setProperty(NodeClientFactory.NODE_PORT, String.valueOf(port));
       VASSAL.chat.ServerAddressBook.getInstance().setCurrentServer(p); });
     Thread.sleep(2500); idle();
+    if (System.getProperty("discord") != null && !ccue.vassal.AccountIdentity.get().signedIn()) signIn();   // two-player games need Discord (0.0.95)
     File save = new File(out, role + ".vsav");
     if (mail) { mail(gm, m, code, opts, host); return; }
     String hostSide = ccsbue.ui.ScenarioBrowser.BOTTOM, joinSide = ccsbue.ui.ScenarioBrowser.TOP;
