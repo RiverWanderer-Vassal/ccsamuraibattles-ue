@@ -26,7 +26,11 @@ public final class LessonGame extends LessonRun<Game, Action> {
   @Override protected Game fresh(LessonDice dice) {
     Game g = new Game(Scenario.parse(lesson.scenario), dice);
     g.noRestore = true;
-    g.start(new TreeSet<>(lesson.options));
+    Action st = Game.startAction(new TreeSet<>(lesson.options));
+    // written before these: the steps press Finish combat ("if it is shown") and then End turn, and a unit that stays
+    // battles back by itself; a lesson that names the option in its options gets it
+    for (String o : new String[] { Game.COMBAT_ENDS, Game.BB_ASK }) if (!lesson.options.contains(o)) st.args.remove(o);
+    g.apply(st);
     for (Map.Entry<String, List<String>> e : lesson.hands.entrySet()) {
       Side s = Side.valueOf(e.getKey()); List<Card> h = g.hands.get(s);
       g.deck.addAll(h); h.clear();
@@ -99,7 +103,7 @@ public final class LessonGame extends LessonRun<Game, Action> {
       case MOVE: return new Action(Action.Type.MOVES_DONE);
       case COMBAT: return new Action(Action.Type.COMBAT_DONE);
       case RESPOND: return new Action(Action.Type.RESPOND, d.options.contains("STAND") ? "STAND" : d.options.get(0));
-      case CHOOSE: return new Action(Action.Type.RESPOND, d.options.get(0));
+      case CHOOSE: return new Action(Action.Type.RESPOND, d.options.contains("BATTLE_BACK") ? "BATTLE_BACK" : d.options.get(0));   // the lesson's other side battles back, no token spent
       case PREROLL: return new Action(Action.Type.RESPOND, "ROLL");
       case END_CHOICE: return new Action(Action.Type.RESPOND, d.options.contains("HONOR") ? "HONOR" : d.options.get(0));
       case DRAGON: case DRAGON_DISCARD: return new Action(Action.Type.DECLINE);

@@ -26,8 +26,10 @@ final class Combat {
   static void decision(Game g) {
     g.decision = g.dec(Decision.Kind.COMBAT, g.active, "prompt.combat", g.active);
     for (Piece p : g.units(g.active)) if (!targets(g, p).isEmpty()) g.decision.pieces.add(p.id);
-    // no (more) battles: the turn ends at once only if there was no battle; after one the player ends the turn (Done)
-    if (g.decision.pieces.isEmpty() && !anyBattled(g)) finish(g);
+    // no (more) battles: the turn ends at once only if there was no battle; after one the player ends the turn (Done).
+    // With COMBAT_ENDS (games from 0.0.94) the phase ends at once after a battle too, but only where the turn then waits
+    // at End turn (END_CONFIRM): arriving there never draws or ends the turn by itself (core combat.endsItself)
+    if (g.decision.pieces.isEmpty() && (!anyBattled(g) || g.option(Game.COMBAT_ENDS) && g.option(Game.END_CONFIRM))) finish(g);
   }
   static boolean anyBattled(Game g) { for (Piece p : g.units(g.active)) if (p.battled) return true; return false; }
 
@@ -243,7 +245,7 @@ final class Combat {
     /** Levy Infantry Swarm: the other Levy units combining with this attack, with the hexes they attack from; the lead
      *  (the unit striking, gaining ground and taking a bonus combat) is the announced unit while it stands, else the next. */
     final List<Integer> swarm = new ArrayList<>(); final Map<Integer, Hex> swarmHex = new HashMap<>();
-    int lead; String pendingFirst;
+    int lead, backTo; String pendingFirst;
 
     Battle(Piece a, Hex t, int bonus) { att = a.id; lead = a.id; target = t; this.bonus = bonus; }
 
@@ -297,6 +299,7 @@ final class Combat {
           return respondStage(g, a, d);
         }
         case 12: return respondStage(g, a, g.piece(defId));
+        case 15: return askBack(g, g.piece(defId), g.piece(backTo));
         case 13: return pickFirstTarget(g, g.piece(defId));   // the defender picks the swarm unit its First Strike or Ambush strikes
         case 2: {   // the attack
           Piece d = g.piece(defId);
@@ -328,9 +331,10 @@ final class Combat {
             stage = 14;
             Decision dd = g.dec(Decision.Kind.SELECT_PIECE, d.side, "prompt.swarmBack", Msg.p(d));
             for (Piece m : at) dd.pieces.add(m.id);
-            dd.subject = d.id; return dd;
+            dd.subject = d.id; dd.canDecline = g.option(Game.BB_ASK); return dd;
           }
           if (!at.isEmpty()) a = at.get(0);
+          if (g.option(Game.BB_ASK)) { backTo = a.id; return askBack(g, d, a); }
           stage = 8;
           back = new Strike(seq, d, a, Strike.Type.BATTLE_BACK);
           g.log("log.battleBack", Msg.p(d), Msg.p(a));
@@ -358,7 +362,7 @@ final class Combat {
           dd.hexes.addAll(hs); dd.canDecline = true; dd.subject = a.id;
           return dd;
         }
-        default: return null;   // 1, 4, 7, 11, 14: waiting for input; 8, 9: done
+        default: return null;   // 1, 4, 7, 11, 14: waiting for input; 8, 9: done (15: asked above)
       }
     }
 
@@ -381,13 +385,21 @@ final class Combat {
           return strikeFirst(g, g.piece(defId), m, pendingFirst);
         }
         case 14: {
+          Piece d = g.piece(defId);
+          if (a.type == Action.Type.DECLINE && g.option(Game.BB_ASK)) { g.log("log.noBattleBack", Msg.p(d)); stage = 8; return true; }
           if (a.type != Action.Type.SELECT_PIECE) return false;
-          Piece m = g.piece(a.intArg(0)), d = g.piece(defId);
+          Piece m = g.piece(a.intArg(0));
           if (!attackers(g).contains(m)) return false;
-          stage = 8;
-          back = new Strike(seq, d, m, Strike.Type.BATTLE_BACK);
-          g.log("log.battleBack", Msg.p(d), Msg.p(m));
-          g.push(back); return true;
+          if (g.option(Game.BB_ASK)) { backTo = m.id; stage = 15; return true; }   // then asked how (or whether) to battle back
+          return battleBack(g, d, m);
+        }
+        case 15: {
+          if (a.type != Action.Type.RESPOND) return false;
+          Piece d = g.piece(defId), to = g.piece(backTo); String o = a.arg(0);
+          if ("NO_BATTLE_BACK".equals(o)) { g.log("log.noBattleBack", Msg.p(d)); stage = 8; return true; }
+          if ("BB_INSPIRE".equals(o)) { if (!canInspire(g, seq, d)) return false; Strike.inspire(g, seq, d); return battleBack(g, d, to); }
+          if ("BATTLE_BACK".equals(o)) return battleBack(g, d, to);
+          return false;
         }
         case 1: {
           if (a.type != Action.Type.RESPOND) return false;
@@ -438,6 +450,20 @@ final class Combat {
       }
     }
 
+    /** Battle Back asked (BB_ASK): Battle Back (+1 die) when a Leader could inspire the defender, Battle Back, Decline. */
+    private Decision askBack(Game g, Piece d, Piece to) {
+      stage = 15;
+      Decision dd = g.dec(Decision.Kind.CHOOSE, d.side, "prompt.battleBackAsk", Msg.p(d), Msg.p(to));
+      if (canInspire(g, seq, d)) dd.options.add("BB_INSPIRE");
+      dd.options.add("BATTLE_BACK"); dd.options.add("NO_BATTLE_BACK");
+      dd.subject = d.id; dd.pieces.add(to.id); return dd;
+    }
+    private boolean battleBack(Game g, Piece d, Piece to) {
+      stage = 8;
+      back = new Strike(seq, d, to, Strike.Type.BATTLE_BACK);
+      g.log("log.battleBack", Msg.p(d), Msg.p(to));
+      g.push(back); return true;
+    }
     private Decision respondStage(Game g, Piece a, Piece d) {
       stage = 1;
       List<String> opts = responses(g, a, d);
@@ -668,10 +694,7 @@ final class Combat {
         if (pre == null || !pre.options.contains(o)) return false;
         if ("INSPIRE".equals(o)) {
           Piece swarmLead = at; at = toInspire(g, at, d); if (at == null) at = swarmLead;
-          g.spendHonor(at.side, 1); if (!seq.inspired.add(at.id)) seq.inspireN.merge(at.id, 1, Integer::sum); else seq.inspireN.put(at.id, 1);
-          boolean plus = false; for (Piece l : inspirers(g, at)) if (g.scenario.leaderRule(l, "inspireplus")) plus = true;
-          seq.inspireDice.merge(at.id, plus ? 2 : 1, Integer::sum);
-          g.log("log.inspires", Msg.p(at));
+          inspire(g, seq, at);
         } else Dragons.playBeforeRoll(g, at.side, Dragon.valueOf(o), seq, at, d);
         stage = 0; g.decision = null;   // offer again (another card, inspiration) until ROLL
         return true;
@@ -693,6 +716,13 @@ final class Combat {
         ignored = n; stage = 7; return true;
       }
       return false;
+    }
+    /** A unit inspired for this combat: 1 token spent, its dice added (2 with an "inspireplus" Leader). */
+    static void inspire(Game g, Seq seq, Piece at) {
+      g.spendHonor(at.side, 1); if (!seq.inspired.add(at.id)) seq.inspireN.merge(at.id, 1, Integer::sum); else seq.inspireN.put(at.id, 1);
+      boolean plus = false; for (Piece l : inspirers(g, at)) if (g.scenario.leaderRule(l, "inspireplus")) plus = true;
+      seq.inspireDice.merge(at.id, plus ? 2 : 1, Integer::sum);
+      g.log("log.inspires", Msg.p(at));
     }
     /** The roller's pre-roll choices (close combat: inspire; Dragon cards before the roll); null if there is no choice. */
     Decision preRoll(Game g, Piece a, Piece d) {

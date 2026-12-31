@@ -37,7 +37,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
     p.automation = "NONE".equals(dc) ? Profile.Automation.HANDS_ON
         : "ALWAYS".equals(dc) ? Profile.Automation.FULL   // core v0.101.0: Assisted is gone, double-click always reads as Full auto
         : Profile.Automation.STANDARD;
-    p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
+    p.help = !on(Opt.ORDER_HINTS) && !ccue.ui.UnitDetails.any() ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
     // the battle close-up plays no part: switched on by hand only (Mark, 16 Dec 2026)
     p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
         : Profile.Show.BRISK;   // core v0.101.0: None is gone, Brisk is the light one
@@ -75,7 +75,8 @@ final class CcsbQuickSetup implements QuickSetupGame {
     set(Opt.CLICK_TO_ROLL, hands && !table);   // Click to Roll at Hands on (core v0.82.0); at the board game's pace the player does the sums
     set(Opt.ARROWS, full);
     set(Opt.MOVE_SIGNS, full);
-    set(Opt.TOOLTIPS, !clean);
+    if (clean) ViewOptions.setUnitDetails(ccue.ui.UnitDetails.Mode.OFF);   // Unit details (core v0.208.0) in place of the hover tick
+    else if (!ccue.ui.UnitDetails.any()) ViewOptions.setUnitDetails(ccue.ui.UnitDetails.Mode.SHIFT);
     // Show
     Profile.Show s = p.show;
     // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")

@@ -26,6 +26,8 @@ public final class ScriptedRules {
     gainGroundAndBonus();
     battleBack();
     levySwarm();
+    battleBackAsked();
+    combatEndsItself();
     terrain();
     bodyguard();
     tentCapture();
@@ -333,6 +335,50 @@ public final class ScriptedRules {
     attack(g, asp, "6,5", "QCC" + "TTCC");
     eq("defender hit", 3, ssp.blocks);
     eq("battle back hits the triangle unit", 2, asp.blocks);
+  }
+
+  /** Battle Back asked (BB_ASK, core row "Battle back or decline"): Battle Back, or Decline; older games battle back. */
+  static void battleBackAsked() {
+    Game g = gameO("|BB_ASK", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece asp = at(g, "6,6"), ssp = at(g, "6,5");
+    play(g, Card.ORDER_2_CENTER); order(g, asp); movesDone(g);
+    attack(g, asp, "6,5", "QCC");
+    eq("battle back asked", Decision.Kind.CHOOSE, dk(g));
+    yes("Battle Back and Decline offered", g.decision().options.containsAll(Arrays.asList("BATTLE_BACK", "NO_BATTLE_BACK")));
+    yes("no +1 die without a Leader", !g.decision().options.contains("BB_INSPIRE"));
+    act(g, "RESPOND|NO_BATTLE_BACK");
+    eq("declined: the attacker keeps its blocks", 4, asp.blocks);
+    yes("declined: logged", g.log().toString().contains("does not battle back"));
+    Game h = gameO("|BB_ASK", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece hasp = at(h, "6,6");
+    play(h, Card.ORDER_2_CENTER); order(h, hasp); movesDone(h);
+    attack(h, hasp, "6,5", "QCC");
+    act(h, "RESPOND|BATTLE_BACK", "TTCC");
+    eq("battled back: 2 hits on the triangle unit", 2, hasp.blocks);
+  }
+
+  /** Combat ends by itself (core combat.endsItself; Mark, 31 Dec 2026): with nothing left to battle the phase ends as part
+   *  of the last attack's step and the turn waits at End turn; games without COMBAT_ENDS keep the Finish combat press. */
+  static void combatEndsItself() {
+    Game g = gameO("|BB_ASK|COMBAT_ENDS|END_CONFIRM", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece asp = at(g, "6,6");
+    play(g, Card.ORDER_2_CENTER); order(g, asp); movesDone(g);
+    attack(g, asp, "6,5", "QCC");
+    act(g, "RESPOND|NO_BATTLE_BACK");
+    eq("combat over: straight to End turn", Decision.Kind.CHOOSE, dk(g));
+    yes("End turn offered, nothing drawn yet", g.decision().options.contains("END_TURN"));
+    Game h = gameO("|BB_ASK|END_CONFIRM", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece hasp = at(h, "6,6");
+    play(h, Card.ORDER_2_CENTER); order(h, hasp); movesDone(h);
+    attack(h, hasp, "6,5", "QCC");
+    act(h, "RESPOND|NO_BATTLE_BACK");
+    eq("older games: the Finish combat press", Decision.Kind.COMBAT, dk(h));
+    Game k = gameO("|BB_ASK|COMBAT_ENDS", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece kasp = at(k, "6,6");
+    play(k, Card.ORDER_2_CENTER); order(k, kasp); movesDone(k);
+    attack(k, kasp, "6,5", "QCC");
+    act(k, "RESPOND|NO_BATTLE_BACK");
+    eq("without End turn before the draw: never ends the turn by itself", Decision.Kind.COMBAT, dk(k));
   }
 
   /** Levy Infantry Swarm (rule book p. 17; Richard Borg's rulings on the LI unit page): two ordered Levy units next to

@@ -899,10 +899,13 @@ public class CCSBHarness {
     ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_STANDARD, false); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.LEADER_NAME_PLATES, false);
     ccsbue.ui.ViewOptions.setPieceKey("ONE_BLOCK"); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9o_one_block.png"); snapBoard(gm, out + "/9o_one_block_x3.png", 3);
     log.println("ONE BLOCK pieces " + ccsbue.ui.ViewOptions.pieces() + " oneBlock " + ccsbue.ui.ViewOptions.oneBlock());
-    ccsbue.ui.ViewOptions.setPieceKey("LABELS");
-    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH_ICONS, true); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9b_labels_icons.png");
+    ccsbue.ui.ViewOptions.setPieceKey("BLOCK_ICONS"); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9b_block_icons.png"); snapBoard(gm, out + "/9b_block_icons_x3.png", 3);
+    log.println("BLOCK ICONS key " + ccsbue.ui.ViewOptions.pieceKeyRaw() + " icons " + ccsbue.ui.ViewOptions.blockIcons());
+    ccsbue.ui.ViewOptions.setPieceKey("LABELS"); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH, false); idle(); Thread.sleep(800); idle();
+    snapBoard(gm, out + "/9y_labels_tick_off_x3.png", 3); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH, true);
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());
+    log.println("UNIT DETAILS " + ccue.ui.UnitDetails.mode() + " full " + ccue.ui.UnitDetails.full() + " card hint " + ccue.ui.CardLanding.hint + " seen " + ccue.ui.CardLanding.hintSeen.getAsInt());
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.BLOCKS);
     // choices beside the unit and the answers on the left (core v0.140.0); the Window menu
     { boolean[] menu = new boolean[1]; SwingUtilities.invokeAndWait(() -> { JMenuBar mb = gm.getPlayerWindow().getJMenuBar(); for (int i = 0; i < mb.getMenuCount(); i++) if (mb.getMenu(i) != null && "Window".equals(mb.getMenu(i).getText())) menu[0] = true; });

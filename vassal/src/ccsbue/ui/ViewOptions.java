@@ -17,9 +17,12 @@ public final class ViewOptions {
      *  with no outline, Medieval's numeral, the Leader's block behind at the upper right. A fourth Pieces answer, kept as
      *  its own tick (off with FIGURES and LABELS). */
     ONE_BLOCK(false),
-    /** Labels: the strength as block icons up the counter's side rather than a number (core standard "Strength on a single
-     *  block", v0.137.0). */
+    /** Labels: the strength as block icons up the counter's side (v0.137.0). No longer shown or used: Labels always show
+     *  the number (core v0.210.0 "Pieces choices"); kept so the stored setting reads. */
     STRENGTH_ICONS(false),
+    /** With ONE_BLOCK: the strength as small blocks up the block's side, not a number: the Pieces answer "One block, with
+     *  strength icons" (core v0.210.0 "Pieces choices"; Mark, 31 Dec 2026). */
+    BLOCK_ICONS(false),
     /** Figures: the army-coloured base under each unit's figures. */
     FIGURE_BASES(true),
     /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). Off by default
@@ -139,9 +142,9 @@ public final class ViewOptions {
   public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
   static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); PARENT.put(Opt.EDGE_BANNER_STRENGTH, Opt.EDGE_BANNERS); }
   /** The ticks shown only as part of a three-way choice (Pieces, Hover over pieces) or under one of its answers. */
-  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.ONE_BLOCK, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.FIGURE_BASES);
+  public static final Set<Opt> CHOICE_PARTS = EnumSet.of(Opt.LABELS, Opt.ONE_BLOCK, Opt.HOVER_SUMMARY, Opt.STRENGTH_ICONS, Opt.BLOCK_ICONS, Opt.FIGURE_BASES);
   /** Sub-options of one answer of a three-way choice: shown under it, greyed unless that answer is chosen. */
-  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS ? pieces() == ccue.ui.PieceLook.Style.LABELS && !oneBlock() : o == Opt.FIGURE_BASES ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
+  public static boolean subOn(Opt o) { return o == Opt.STRENGTH_ICONS || o == Opt.BLOCK_ICONS ? false : o == Opt.FIGURE_BASES ? pieces() == ccue.ui.PieceLook.Style.FIGURES : parentOn(o); }
 
   // ---- Pieces and Hover over pieces (core PieceLook, v0.130.0): one choice each, kept as the ticks they replace
 
@@ -151,15 +154,25 @@ public final class ViewOptions {
   public static ccue.ui.PieceLook.Style pieces() { return on(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : (raw(Opt.LABELS) || raw(Opt.ONE_BLOCK)) && !raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
   /** One block: the Labels places and sizes, each piece drawn as its block (pieces() answers LABELS for it). */
   public static boolean oneBlock() { return raw(Opt.ONE_BLOCK) && !raw(Opt.LABELS) && !on(Opt.FIGURES); }
-  /** The Pieces answers by key: Blocks, Figures, Labels, One block. */
-  public static final String[] PIECE_KEYS = { "BLOCKS", "FIGURES", "LABELS", "ONE_BLOCK" };
-  public static String pieceKeyRaw() { return raw(Opt.FIGURES) ? "FIGURES" : raw(Opt.LABELS) ? "LABELS" : raw(Opt.ONE_BLOCK) ? "ONE_BLOCK" : "BLOCKS"; }
-  public static void setPieceKey(String k) { set(Opt.FIGURES, k.equals("FIGURES")); set(Opt.LABELS, k.equals("LABELS")); set(Opt.ONE_BLOCK, k.equals("ONE_BLOCK")); }
+  /** The Pieces answers by key, in the core order (v0.210.0 "Pieces choices"): Blocks, Figures, One block with a number,
+   *  One block with strength icons, Labels. */
+  public static final String[] PIECE_KEYS = { "BLOCKS", "FIGURES", "ONE_BLOCK", "BLOCK_ICONS", "LABELS" };
+  public static String keyOf(boolean figures, boolean labels, boolean one, boolean icons) { return figures ? "FIGURES" : labels ? "LABELS" : one ? (icons ? "BLOCK_ICONS" : "ONE_BLOCK") : "BLOCKS"; }
+  public static String pieceKeyRaw() { return keyOf(raw(Opt.FIGURES), raw(Opt.LABELS), raw(Opt.ONE_BLOCK), raw(Opt.BLOCK_ICONS)); }
+  public static void setPieceKey(String k) { set(Opt.FIGURES, k.equals("FIGURES")); set(Opt.LABELS, k.equals("LABELS")); set(Opt.ONE_BLOCK, k.equals("ONE_BLOCK") || k.equals("BLOCK_ICONS")); set(Opt.BLOCK_ICONS, k.equals("BLOCK_ICONS")); }
+  /** One block with its strength as small blocks up its side. */
+  public static boolean blockIcons() { return oneBlock() && raw(Opt.BLOCK_ICONS); }
   /** The player's own Pieces choice. */
   public static ccue.ui.PieceLook.Style piecesRaw() { return raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
   public static void setPieces(ccue.ui.PieceLook.Style st) { set(Opt.FIGURES, st == ccue.ui.PieceLook.Style.FIGURES); set(Opt.LABELS, st == ccue.ui.PieceLook.Style.LABELS); set(Opt.ONE_BLOCK, false); }
-  public static ccue.ui.HoverLevel hover() { return ccue.ui.HoverLevel.of(raw(Opt.TOOLTIPS), raw(Opt.TOOLTIPS) && raw(Opt.HOVER_SUMMARY)); }   // core HoverLevel, v0.139.0
-  public static void setHover(ccue.ui.HoverLevel h) { set(Opt.TOOLTIPS, h != ccue.ui.HoverLevel.NONE); set(Opt.HOVER_SUMMARY, h == ccue.ui.HoverLevel.SUMMARY); }
+  /** The hover now, by Unit details (core v0.208.0): None when Off, Full when the full details show, else Summary. */
+  public static ccue.ui.HoverLevel hover() { return !ccue.ui.UnitDetails.any() ? ccue.ui.HoverLevel.NONE : ccue.ui.UnitDetails.full() ? ccue.ui.HoverLevel.FULL : ccue.ui.HoverLevel.SUMMARY; }
+  /** The old hover ticks (TOOLTIPS, HOVER_SUMMARY) as a Full / Summary / None word, for the one-time move to Unit details. */
+  public static String oldHover() { return !raw(Opt.TOOLTIPS) ? "NONE" : raw(Opt.HOVER_SUMMARY) ? "SUMMARY" : "FULL"; }
+  /** Unit details (core UnitDetails, v0.208.0) set from Quick setup or the menu, kept in the module's settings. */
+  static java.util.function.Consumer<ccue.ui.UnitDetails.Mode> unitDetailsSaver;
+  public static void setUnitDetailsSaver(java.util.function.Consumer<ccue.ui.UnitDetails.Mode> s) { unitDetailsSaver = s; }
+  public static void setUnitDetails(ccue.ui.UnitDetails.Mode m) { ccue.ui.UnitDetails.set(m); if (unitDetailsSaver != null) unitDetailsSaver.accept(ccue.ui.UnitDetails.mode()); }
   /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
   public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }

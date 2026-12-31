@@ -112,7 +112,15 @@ public final class Game {
    *  the defender battles back against one of them, of its choice, and picks which one a First Strike or Ambush strikes
    *  (Richard Borg's rulings on commandsandcolors.net, LI unit page). Older games replay as played. */
   public static final String SWARM = "SWARM";
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM };
+  /** Games from 0.0.94: every Battle Back is asked (rule book p.18: the defender "may battle back"; Mark, 31 Dec 2026:
+   *  "Ability to decline battle back is an important tactical decision"): Battle Back (+1 die) when a Leader could
+   *  inspire, Battle Back, or a red Decline (core row "Battle back or decline", v0.209.3). Older games replay as played. */
+  public static final String BB_ASK = "BB_ASK";
+  /** Games from 0.0.94: a combat phase with nothing left to battle ends by itself, as part of the last attack's own step
+   *  (no Finish combat press, so Back never lands on an empty combat step); the turn still waits at End turn (END_CONFIRM).
+   *  Mark, 31 Dec 2026; core standard "Combat ends by itself when it is over" (v0.210.2/3, v0.211.2). */
+  public static final String COMBAT_ENDS = "COMBAT_ENDS";
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;

@@ -71,6 +71,13 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       case LEADER_CHECK: reason = "rolls the leader check"; return new Action(Action.Type.ROLL);
       case CHOOSE_CARD: return keepCard(g, d);
       case CHOOSE:
+        if (d.options.contains("BATTLE_BACK")) {   // battle back: with a token when 3 or more are left; declined only with no dice to roll
+          Piece me = g.piece(d.subject), to = d.pieces.isEmpty() ? null : g.piece(d.pieces.get(0));
+          int n = me == null || to == null ? 1 : dice(g, me, me.hex, to, Combat.Strike.Type.BATTLE_BACK);
+          if (n <= 0 && d.options.contains("NO_BATTLE_BACK")) { reason = "declines the battle back: no dice to roll"; return new Action(Action.Type.RESPOND, "NO_BATTLE_BACK"); }
+          if (d.options.contains("BB_INSPIRE") && g.honor(d.side) >= 3) { reason = "battles back inspired (+1 die)"; return new Action(Action.Type.RESPOND, "BB_INSPIRE"); }
+          reason = "battles back"; return new Action(Action.Type.RESPOND, "BATTLE_BACK");
+        }
         if (d.options.contains("SWARM")) { reason = "swarms: all the Levy units roll together, one battle back"; return new Action(Action.Type.RESPOND, "SWARM"); }
         return null;
       case SELECT_PIECE:
