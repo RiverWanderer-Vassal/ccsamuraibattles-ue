@@ -1456,6 +1456,10 @@ public final class GamePanel extends JPanel {
           String label = o.equals("ROLL") ? (d.dice <= 0 ? I18n.t("ui.panel.rollDice") : d.bonusDice > 0 ? I18n.t("ui.panel.rollNInspired", d.dice, d.bonusDice) : I18n.t("ui.panel.rollN", d.dice))
               : o.equals("INSPIRE") ? I18n.t(d.bonusDice > 0 ? "ui.panel.inspireMore" : "ui.panel.inspirePlus", Math.max(1, d.inspireGain)) : I18n.text().option(o);
           JButton b = button(label, o.equals("ROLL") ? Role.GO : o.equals("INSPIRE") ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(o.equals("INSPIRE") ? new Action(Action.Type.INSPIRE) : new Action(Action.Type.RESPOND, o)));
+          // each place sized for every wording it takes in this run: Roll's words grow once Inspire adds dice, Inspire's
+          // change after the first (core FixedButtons; the fixed-buttons check caught Roll widening by 154 px)
+          if (o.equals("ROLL")) at(b, "ROLL", I18n.t("ui.panel.rollN", 88), I18n.t("ui.panel.rollNInspired", 88, 88), I18n.t("ui.panel.rollDice"));
+          else if (o.equals("INSPIRE")) at(b, "INSPIRE", I18n.t("ui.panel.inspirePlus", 8), I18n.t("ui.panel.inspireMore", 8));
           wholeCardOnHover(b, o);
         }
         break;
