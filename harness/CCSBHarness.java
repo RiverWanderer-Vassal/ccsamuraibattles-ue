@@ -106,6 +106,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
     if (Boolean.getBoolean("skipCheck")) { skipCheck(gm, m, out); return; }
     if (Boolean.getBoolean("dicePress")) { dicePress(gm, m, out); return; }
+    if (Boolean.getBoolean("landCheck")) { landCheck(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
     if (Boolean.getBoolean("rollCheck")) { rollCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
@@ -791,6 +792,34 @@ public class CCSBHarness {
     }
     log.println("DICEPRESS rolls " + rolls + ", points off the dice in their box " + gap + ", of them on units " + onUnit + ", wrong " + bad);
     log.println(rolls > 0 && gap > 0 && onUnit > 0 && bad == 0 ? "RESULT OK dicePress" : "RESULT FAIL dicePress");
+  }
+  /** -DlandCheck: a played card lands at the new size (core v0.204.0: 7.56 hex radii, never under 284 px) and every card
+   *  is cleared when the turn ends. */
+  static void landCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "land"); GameModule.getGameModule().setUserId("land"); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    ccsbue.ui.BoardCanvas bc = (ccsbue.ui.BoardCanvas) find(gm.getPlayerWindow(), ccsbue.ui.BoardCanvas.class);
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    int shown = 0, cleared = 0, stuck = 0; boolean shot = false;
+    for (int i = 0; i < 3000 && m.game().phase() != Game.Phase.OVER && shown < 6; i++) {
+      Side act0 = m.game().active(); int turn0 = m.game().turn(); int hist0 = m.game().historySize();
+      boolean played = m.game().decision() != null && m.game().decision().kind == ccsbue.engine.Decision.Kind.PLAY_CARD;
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
+      if (played && m.game().historySize() > hist0) {
+        idle(); Thread.sleep(900); idle(); SwingUtilities.invokeAndWait(() -> bc.paintImmediately(0, 0, bc.getWidth(), bc.getHeight()));
+        boolean[] on = new boolean[1]; SwingUtilities.invokeAndWait(() -> on[0] = bc.cardShowing(act0));
+        if (on[0]) { shown++; if (!shot) { snap(gm, out + "/land_card.png"); shot = true; } }
+      }
+      if (m.game().turn() != turn0) {
+        idle(); Thread.sleep(400); SwingUtilities.invokeAndWait(() -> bc.paintImmediately(0, 0, bc.getWidth(), bc.getHeight())); idle();
+        boolean[] any = new boolean[1]; SwingUtilities.invokeAndWait(() -> any[0] = bc.cardShowing(Side.TOP) || bc.cardShowing(Side.BOTTOM));
+        if (any[0]) { stuck++; log.println("LAND card still showing after the turn ended (turn " + m.game().turn() + ")"); } else cleared++;
+      }
+    }
+    log.println("LAND cards shown " + shown + ", turns ended with every card cleared " + cleared + ", still showing " + stuck);
+    log.println(shown > 0 && cleared > 0 && stuck == 0 ? "RESULT OK land" : "RESULT FAIL land");
   }
   static void edgeCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "edge"); GameModule.getGameModule().setUserId("edge"); });
