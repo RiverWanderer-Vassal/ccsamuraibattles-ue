@@ -107,6 +107,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("skipCheck")) { skipCheck(gm, m, out); return; }
     if (Boolean.getBoolean("dicePress")) { dicePress(gm, m, out); return; }
     if (Boolean.getBoolean("landCheck")) { landCheck(gm, m, out); return; }
+    if (Boolean.getBoolean("classicShot")) { classicShot(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
     if (Boolean.getBoolean("rollCheck")) { rollCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
@@ -795,6 +796,39 @@ public class CCSBHarness {
   }
   /** -DlandCheck: a played card lands at the new size (core v0.204.0: 7.56 hex radii, never under 284 px) and every card
    *  is cleared when the turn ends. */
+  /** The Classic Vassal look (ccsbue.vassal.ClassicToolbar): the look switched on as the Quick setup's classic answer does,
+   *  a battle started; its toolbar, the card manifest, Card counts and a roll under the rules. RESULT CLASSIC OK|FAIL. */
+  static void classicShot(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method lf = CCSBUEModule.class.getDeclaredMethod("lookFromQuickSetup", boolean.class); lf.setAccessible(true); lf.invoke(m, true); } catch (Exception e) { e.printStackTrace(log); } });
+    idle(); Thread.sleep(500); idle();
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle(); Thread.sleep(800); idle();
+    int[] n = new int[3]; List<String> tips = new ArrayList<>();
+    SwingUtilities.invokeAndWait(() -> { try {
+      Class<?> ct = Class.forName("ccsbue.vassal.ClassicToolbar"); java.lang.reflect.Field mf = ct.getDeclaredField("made"); mf.setAccessible(true);
+      List<?> made = (List<?>) mf.get(null); n[0] = made.size();
+      for (Object o : made) if (o instanceof JButton) { JButton b = (JButton) o; if (b.isShowing()) n[1]++; if (b.getIcon() != null) n[2]++; tips.add(b.getToolTipText()); }
+    } catch (Exception e) { e.printStackTrace(log); } });
+    log.println("CLASSIC toolbar parts " + n[0] + " buttons showing " + n[1] + " with their icons " + n[2] + ": " + tips);
+    boolean aidsHidden = true; for (Component c : gm.getToolBar().getComponents()) if (c instanceof JButton && c.isShowing() && ccsbue.ui.I18n.t("ui.panel.playerAids").equals(((JButton) c).getText())) aidsHidden = false;
+    log.println("CLASSIC Player Aids button hidden: " + aidsHidden);
+    snap(gm, out + "/classic_battlefield.png");
+    ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) find(gm.getPlayerWindow(), ccsbue.ui.GamePanel.class);
+    int[] steps = new int[2];
+    SwingUtilities.invokeAndWait(() -> { gp.classicManifest(); steps[0] = m.game().historySize(); gp.classicRoll(3); steps[1] = m.game().historySize(); gp.classicCounts(); });
+    log.println("CLASSIC roll under the rules: steps " + steps[0] + "->" + steps[1] + " canRoll " + gp.classicCanRoll() + " | counts " + ccsbue.ui.CardManifest.counts(m.game()));
+    Thread.sleep(1500); idle();
+    int[] rows = new int[1];
+    SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && "ccsbue.cardManifest".equals(tw.getName())) {
+      JTable t = (JTable) findIn(((JDialog) tw).getContentPane(), JTable.class); rows[0] = t == null ? 0 : t.getRowCount();
+      try { BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getRootPane().paint(g2); g2.dispose(); ImageIO.write(im, "png", new File(out + "/classic_manifest.png")); } catch (Exception e) { e.printStackTrace(log); }
+    } });
+    log.println("CLASSIC manifest rows " + rows[0]);
+    boolean ok = n[0] > 15 && n[1] == n[2] && n[1] >= 18 && aidsHidden && rows[0] > 10 && steps[0] == steps[1];
+    log.println("RESULT CLASSIC " + (ok ? "OK" : "FAIL"));
+  }
+
   static void landCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "land"); GameModule.getGameModule().setUserId("land"); });
     SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();

@@ -778,6 +778,55 @@ public final class GamePanel extends JPanel {
 
   ccue.ui.KeyRouter fnKeys;
   static boolean gameWindow(Window active, Window main) { return ccue.ui.BattlefieldWindow.isActive() || ccue.ui.KeyRouter.ownedBy(active, main); }
+  // ---- the Classic Vassal toolbar's buttons (ccsbue.vassal.ClassicToolbar; Mark, 31 Dec 2026: "implement classic vassal look")
+  /** The classic Red / Blue Player buttons: show (or stop showing) that army's hand, as a click on its army bar. */
+  public void classicHand(Side s) {
+    Game g = c.game(); if (g == null) return;
+    if (pinnedHand == s) pinnedHand = null; else { pinnedHand = s; pinnedTurn = g.turn(); }
+    hand.repaint();
+  }
+  /** The classic Decks window: the hand in a window of its own. */
+  public void classicDecks() { if (c.game() != null) detachHand(); }
+  /** The classic Card Counts: what is left in each deck and discard pile. */
+  public void classicCounts() { Game g = c.game(); if (g != null) flash(CardManifest.counts(g)); }
+  /** Whether this player may roll dice by hand now: an army of theirs in Manual. */
+  public boolean classicCanRoll() {
+    Game g = c.game(); if (g == null || g.historySize() == 0 || g.phase() == Game.Phase.OVER) return false;
+    for (Side s : Side.values()) if (g.manual(s) && c.canAct(s) && c.canSeeHand(s)) return true;
+    return false;
+  }
+  /** The classic dice buttons (1 to 7 dice): a roll by hand in Manual; under the rules the module rolls each battle's
+   *  dice when its target is picked, so the button says so. */
+  public void classicRoll(int n) {
+    if (classicCanRoll()) act(manualAction("ROLL", String.valueOf(n)));
+    else flash(I18n.t("ui.classic.diceRules"));
+  }
+  /** The classic Terrain and Units windows: the pieces off the battlefield (core OffBoardPalette), in Manual. */
+  public void classicPalette() {
+    Game g = c.game();
+    if (g == null || !g.anyManual()) { flash(I18n.t("ui.classic.paletteManual")); return; }
+    board.offBoard.toggle(this);
+  }
+  /** The classic Unit sound on / off buttons: the module's sounds. */
+  public void classicSound(boolean on) { ViewOptions.set(ViewOptions.Opt.SOUND, on); flash(I18n.t(on ? "ui.classic.soundOnDone" : "ui.classic.soundOffDone")); }
+  /** The classic Show/Hide unit letter: the Labels view, or back to blocks. */
+  public void classicLetters() { ViewOptions.setPieces(ViewOptions.pieces() == ccue.ui.PieceLook.Style.LABELS ? ccue.ui.PieceLook.Style.BLOCKS : ccue.ui.PieceLook.Style.LABELS); refresh(); }
+  /** The classic Show/Hide block numbers: the strength numbers. */
+  public void classicNumbers() { ViewOptions.set(ViewOptions.Opt.STRENGTH, !ViewOptions.on(ViewOptions.Opt.STRENGTH)); refresh(); }
+  /** The classic Show/Hide block icons: the strength icons (in the Labels view). */
+  public void classicIcons() {
+    if (ViewOptions.pieces() != ccue.ui.PieceLook.Style.LABELS) ViewOptions.setPieces(ccue.ui.PieceLook.Style.LABELS);
+    ViewOptions.set(ViewOptions.Opt.STRENGTH_ICONS, !ViewOptions.on(ViewOptions.Opt.STRENGTH_ICONS)); refresh();
+  }
+  /** The classic Notes: the battle's notes. */
+  public void classicNotes() { BattleNotes.show(this, c.game()); }
+  /** The classic Charts: the player aids (F1). */
+  public void classicCharts() { PlayerAids.toggle(this); }
+  /** The classic card manifest: the Command and Dragon cards, where each copy is. */
+  public void classicManifest() { CardManifest.toggle(this, c::game, c::canSeeHand); }
+  /** The classic End Turn / Clear Board: the phase's finish button, as F12. */
+  public void classicFinish() { finishKey(); }
+
   /** F12: the phase's finish button, when one shows. */
   void finishKey() {
     String done = I18n.t("ui.panel.doneOrdering");
