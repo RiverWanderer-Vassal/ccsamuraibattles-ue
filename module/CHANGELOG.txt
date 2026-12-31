@@ -1,6 +1,6 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
-Next build
+0.0.93 (31 Dec 2026) - A stronger Varrobot, reactions as in Memoir '44, no flank letters
 - The hand's own window fits its cards the same way as in the other games (core); nothing looks different.
 - At the end of a game, the closing words now say which unit fell last before saying who took it (core).
 - Reactions as in Memoir '44: the skip buttons and More… › Pause for reactions are gone. New setting "Only ask when I hold a reaction card" (off by default; in Settings and as a tick on the prompt): when on, you are asked only when you hold First Strike or a Dragon card that could answer, otherwise play goes straight on. Answers to the defender's roll count too, and in new games a pause is never left out because the cards are in your opponent's hand.
