@@ -235,7 +235,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     List<String> h = g.encodedHistory();
     for (int k = 0; k <= max; k++) {
       try {
-        Game c = Game.replay(g.scenario, h);
+        Game c = g.again(h);
         int before = c.piece(unit).blocks;
         c.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
         loss[k] = bestRetreatLoss(c, unit, before, 0, new int[] { 400 });   // the retreat that loses least (its hexes stay the player's)
@@ -266,7 +266,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     int best = Integer.MAX_VALUE;
     List<String> h = c.encodedHistory();
     for (int i = 0; i < x.hexes.size(); i++) {
-      Game n = i == x.hexes.size() - 1 || budget[0] <= 0 ? c : Game.replay(c.scenario, h);
+      Game n = i == x.hexes.size() - 1 || budget[0] <= 0 ? c : c.again(h);
       if (n != c) budget[0]--;
       n.apply(new Action(Action.Type.RETREAT, x.hexes.get(i).toString()));
       best = Math.min(best, bestRetreatLoss(n, unit, before, depth + 1, budget));
@@ -301,7 +301,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   boolean securePlay() { return game != null && game.options().contains("SEEDED") && opponentPresent(); }
   /** Would this action roll dice or draw cards? (tried on a copy of the game) */
   boolean needsRandom(Action a) {
-    try { Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core())); return copy.lastStepRevealed(); }
+    try { Game copy = game.trial(Action.decode(a.core())); return copy.lastStepRevealed(); }
     catch (RuntimeException ex) { return false; }
   }
   void requestRoll(Action a) {
@@ -2846,12 +2846,12 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     }
     // a game with secure dice from the UE dice service (email and offline play): the service makes the seed
     if (game.diceGame() != null && needsRandom(a)) {
-      Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
+      Game copy = game.again(); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
       serviceRoll(Action.decode(a.core()), null); return;
     }
     // online against a connected opponent: an action that rolls or draws is agreed with the opponent's client
     if (securePlay() && needsRandom(a)) {
-      Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));
+      Game copy = game.again(); copy.applyRecorded(Action.decode(a.core()));
       requestRoll(Action.decode(a.core())); return;
     }
     actLocal(a);
@@ -2931,7 +2931,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     String key = game.historySize() + "|" + PlayerRoster.getMySide() + "|" + seats(mySide());
     if (key.equals(undoSeenAt)) return undoSeen;
     List<String> h = game.encodedHistory();
-    Decision bd = Game.replay(game.scenario, new ArrayList<>(h.subList(0, h.size() - 1))).decision();
+    Decision bd = game.again(new ArrayList<>(h.subList(0, h.size() - 1))).decision();
     undoSeen = bd == null || bd.side == null || canActOn(bd) ? null : I18n.t("ui.panel.undoTheirs", ScenarioBrowser.army(game.scenario, bd.side));
     undoSeenAt = key;
     return undoSeen;
@@ -2943,7 +2943,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (game.lastStepRevealed()) { panelFlash(I18n.t("ui.module.undoRevealed")); return; }
     List<String> h = game.encodedHistory();
     List<String> back = new ArrayList<>(h.subList(0, h.size() - 1));
-    Decision bd = Game.replay(game.scenario, back).decision();
+    Decision bd = game.again(back).decision();
     if (bd == null || bd.side == null || !canActOn(bd)) { panelFlash(I18n.t("ui.module.undoOwnOnly")); return; }
     redo.undone(h.get(h.size() - 1), h.size());   // Redo can put it back (core Undo.Redo)
     loadState(scenarioName, back);
@@ -2969,7 +2969,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   @Override public void requestOverride(Action a) {
     if (!opponentPresent()) { act(a); return; }
-    Game copy = Game.replay(game.scenario, game.encodedHistory());   // legal? (throws if not)
+    Game copy = game.again();   // legal? (throws if not)
     copy.apply(Action.decode(a.encode()));
     String id = REQ + "-" + (++requestSeq);
     pendingOverrides.put(id, a);
@@ -3085,7 +3085,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       }
       public boolean endsTurn(Game g, Action a) {
         if (!cardShown(g)) return false;   // (the copy only while a card shows)
-        try { Game cp = Game.replay(g.scenario, g.encodedHistory()); int t = cp.turn(); Side s = cp.active(); cp.apply(a); return cp.turn() != t || cp.active() != s; }
+        try { Game cp = g.again(); int t = cp.turn(); Side s = cp.active(); cp.apply(a); return cp.turn() != t || cp.active() != s; }
         catch (RuntimeException e) { return false; }
       }
     }, "ccsbue-ai");
@@ -3124,7 +3124,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   volatile String lastSide = "";
   void computerAct(Action a) {
     if (game.diceGame() != null && needsRandom(a)) {
-      Game copy = Game.replay(game.scenario, game.encodedHistory()); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
+      Game copy = game.again(); copy.applyRecorded(Action.decode(a.core()));   // legal? (throws if not)
       serviceRoll(Action.decode(a.core()), null); return;
     }
     actLocal(a);
