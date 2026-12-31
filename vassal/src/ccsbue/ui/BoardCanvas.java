@@ -1840,11 +1840,16 @@ public final class BoardCanvas extends JComponent {
       double oy0 = 1e9; for (double[] o : f) oy0 = Math.min(oy0, o[1]);
       double dd0 = ccue.ui.PieceSizes.STRENGTH_MM * labelUpm(), fl = dd0 * 2.0, fhh = dd0 * 1.25, gx0 = p.getX() + minX - fw * 0.42;
       double sx = Math.max(gx0 + fw * 0.12, p.getX() - R * 0.78), top = p.getY() + oy0 - fh * 0.55, bot = p.getY() + oy0 + fh * 0.47;
-      Piece ld = g().leaderAt(u.hex); if (ld != null) fl = Math.max(dd0 * 1.5, Math.min(fl, p.getX() - R * 0.22 - sx));
+      Piece ld = g().leaderAt(u.hex); boolean out = Boolean.getBoolean("ccsbue.penOut"), outline = Boolean.getBoolean("ccsbue.penOutline");
+      if (ld != null && !out) fl = Math.max(dd0 * 1.5, Math.min(fl, p.getX() - R * 0.22 - sx));
+      double dir = out ? -1 : 1; if (out) sx = Math.max(sx, p.getX() - R * 0.80) + fl;   // flying outwards: the pole in from the hex's side, the flag away from the Leader
       g.setStroke(new BasicStroke((float) Math.max(1.5, dd0 * 0.10))); g.setColor(new Color(0x5a3a1a)); g.draw(new java.awt.geom.Line2D.Double(sx, top - dd0 * 0.15, sx, bot));
-      Path2D fl2 = new Path2D.Double(); fl2.moveTo(sx, top); fl2.lineTo(sx + fl, top); fl2.lineTo(sx + fl * 0.78, top + fhh / 2); fl2.lineTo(sx + fl, top + fhh); fl2.lineTo(sx, top + fhh); fl2.closePath();
-      g.setColor(sideColor(u.side)); g.fill(fl2); g.setColor(new Color(0, 0, 0, 120)); g.setStroke(new BasicStroke(1f)); g.draw(fl2);
-      typeSymbol(g, u.kind.symbol, sx + fl * 0.38, top + fhh / 2, fhh * 0.70);
+      Path2D fl2 = new Path2D.Double(); fl2.moveTo(sx, top); fl2.lineTo(sx + dir * fl, top); fl2.lineTo(sx + dir * fl * 0.78, top + fhh / 2); fl2.lineTo(sx + dir * fl, top + fhh); fl2.lineTo(sx, top + fhh); fl2.closePath();
+      if (outline) {   // the pennant pale, edged in the army's block colour
+        g.setColor(new Color(0xf4ead2)); g.fill(fl2); g.setColor(sideColor(u.side)); g.setStroke(new BasicStroke((float) Math.max(2.0, dd0 * 0.16), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(fl2);
+      } else { g.setColor(sideColor(u.side)); g.fill(fl2); g.setColor(new Color(0, 0, 0, 120)); g.setStroke(new BasicStroke(1f)); g.draw(fl2); }
+      double symX = sx + dir * fl * 0.38;
+      typeSymbol(g, u.kind.symbol, symX, top + fhh / 2, fhh * 0.70);
     }
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
