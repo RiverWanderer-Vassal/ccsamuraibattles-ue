@@ -836,13 +836,22 @@ public class CCSBHarness {
     log.println("CLASSIC roll under the rules: steps " + steps[0] + "->" + steps[1] + " canRoll " + gp.classicCanRoll() + " | counts " + ccsbue.ui.CardManifest.counts(m.game()));
     Thread.sleep(1500); idle();
     int[] rows = new int[1];
-    SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && "ccue.cardManifest".equals(tw.getName())) {
-      JTree t = (JTree) findIn(((JDialog) tw).getContentPane(), JTree.class);
+    SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof RootPaneContainer && tw.isVisible() && "ccue.cardManifest".equals(tw.getName())) {   // a window of its own since core v0.214.0
+      JTree t = (JTree) findIn(((RootPaneContainer) tw).getContentPane(), JTree.class);
       if (t != null) { for (int i = 0; i < t.getRowCount() && i < 12; i++) t.expandRow(i); rows[0] = t.getRowCount(); List<String> rs = new ArrayList<>(); for (int i = 0; i < Math.min(14, t.getRowCount()); i++) rs.add(String.valueOf(t.getPathForRow(i).getLastPathComponent())); log.println("CLASSIC manifest first rows " + rs); }
-      try { BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getRootPane().paint(g2); g2.dispose(); ImageIO.write(im, "png", new File(out + "/classic_manifest.png")); } catch (Exception e) { e.printStackTrace(log); }
+      try { BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((RootPaneContainer) tw).getRootPane().paint(g2); g2.dispose(); ImageIO.write(im, "png", new File(out + "/classic_manifest.png")); } catch (Exception e) { e.printStackTrace(log); }
     } });
     log.println("CLASSIC manifest rows " + rows[0]);
-    boolean ok = n[0] > 15 && n[1] == n[2] && n[1] >= 18 && aidsHidden && rows[0] > 10 && steps[0] == steps[1];
+    // the card table's own manifest button (core v0.214.0): showing, and it closes and opens the same window
+    boolean[] btn = new boolean[3];
+    SwingUtilities.invokeAndWait(() -> {
+      JComponent b = gp.manifestButton(); btn[0] = b.isShowing();
+      ((AbstractButton) b).doClick(); btn[1] = !ccue.ui.CardManifest.isOpen("ccsbue/cardManifest");
+      ((AbstractButton) b).doClick(); btn[2] = ccue.ui.CardManifest.isOpen("ccsbue/cardManifest");
+      try { java.awt.Component tb = gp.cardTable(); BufferedImage im = new BufferedImage(tb.getWidth() * 2, tb.getHeight() * 2, BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); g2.scale(2, 2); tb.paint(g2); g2.dispose(); ImageIO.write(im, "png", new File(out + "/card_table_button.png")); } catch (Exception e) { e.printStackTrace(log); }
+    });
+    log.println("CLASSIC manifest button showing " + btn[0] + ", closes " + btn[1] + ", opens " + btn[2]);
+    boolean ok = n[0] > 15 && n[1] == n[2] && n[1] >= 18 && aidsHidden && rows[0] > 10 && steps[0] == steps[1] && btn[0] && btn[1] && btn[2];
     if (!Boolean.getBoolean("classicKeep")) SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method lf = CCSBUEModule.class.getDeclaredMethod("lookFromQuickSetup", boolean.class); lf.setAccessible(true); lf.invoke(m, false); } catch (Exception e) { e.printStackTrace(log); } });   // the test home back to the Ultimate Edition look (-DclassicKeep keeps it, to check the next opening's settings)
     SwingUtilities.invokeAndWait(() -> { try { GameModule.getGameModule().getPrefs().save(); } catch (Exception e) { e.printStackTrace(log); } });
     log.println("RESULT CLASSIC " + (ok ? "OK" : "FAIL"));

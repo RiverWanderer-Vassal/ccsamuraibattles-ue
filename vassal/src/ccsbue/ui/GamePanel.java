@@ -74,6 +74,9 @@ public final class GamePanel extends JPanel {
   /** A side whose hand was asked for by clicking its army in the strip (until the turn changes), or null. */
   Side pinnedHand; int pinnedTurn;
   final CardTable table = new CardTable();
+  /** The card table and its manifest button (tests). */
+  public JComponent cardTable() { return table; }
+  public JComponent manifestButton() { return table.manifestButton; }
   final JTextPane log = new JTextPane() {   // wraps to the column: never wider than its viewport (no sideways scroll bar)
     @Override public boolean getScrollableTracksViewportWidth() { return true; }
   };
