@@ -88,10 +88,12 @@ final class HiddenPlay {
       return HiddenHands.supported(probe);
     } catch (RuntimeException e) { return false; }
   }
-  /** Whether hidden hands are offered (the browser's tick box) and used. Off by default until a game has been played
-   *  between two real computers, as CCN UE keeps them (hidden-hands review, 27-28 Dec 2026); a tester turns them on with
-   *  {@code -Dccsbue.hiddenHands=true}. */
-  static final boolean OFFERED = "true".equals(System.getProperty("ccsbue.hiddenHands"));
+  /** Whether hidden hands are offered (the browser's tick box, ticked) and used: on for new games between two players
+   *  from 0.0.94, as Napoleonics from 31 Dec 2026, once two real copies of the module had played them through in one
+   *  room and by email (harness/HiddenOnlineCheck against a local copy of the dice service: whole games, quit and
+   *  reopened, no card found in the other computer's memory or save). Never in the Guest build, which starts no games;
+   *  {@code -Dccsbue.hiddenHands=false} turns them off for a test. */
+  static final boolean OFFERED = !"false".equals(System.getProperty("ccsbue.hiddenHands")) && !ccsbue.ui.Edition.GUEST;
   /** The start option a player ticks off for a casual game (Mark, 22 Nov 2026: on by default with the service's dice). */
   static final String NO_OPTION = "NO_HIDDEN_HANDS";
 

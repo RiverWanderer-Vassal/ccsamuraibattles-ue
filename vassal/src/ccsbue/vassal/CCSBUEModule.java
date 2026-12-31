@@ -1497,13 +1497,18 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     for (String a : history) {
       if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) {
         if (o.startsWith("DICE:")) v = max(v, "0.0.7");
-        if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.43");   // hidden hands
+        if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.94");   // hidden hands (0.0.43; on, with the two-copy faults fixed, from 0.0.94)
         else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
+        else if (o.equals(Game.HELD_START)) v = max(v, "0.0.15");
+        else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.0.58");
+        else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.0.74");
+        else if (o.equals(Game.REACT_SEEN)) v = max(v, "0.0.93");
+        else if (o.equals(Game.SWARM) || o.equals(Game.BB_ASK) || o.equals(Game.COMBAT_ENDS)) v = max(v, "0.0.94");   // a module before these would play the game differently
         else if (o.startsWith("AI:") || o.startsWith(Starter.BY)) v = max(v, "0.0.10");
       }
       else if (a.startsWith("NOTE")) v = max(v, "0.0.10");
     }
-    return v;
+    return newer(v, VERSION) ? VERSION : v;   // a build before its release number is set never refuses its own games
   }
   static String max(String a, String b) { return newer(b, a) ? b : a; }
   /** Opening a game: refused if it needs a newer module than this one. */
