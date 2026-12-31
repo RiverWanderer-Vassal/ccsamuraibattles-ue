@@ -739,11 +739,11 @@ public class CCSBHarness {
     ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pf.get(m);
     java.lang.reflect.Method rp0 = ccsbue.ui.GamePanel.class.getDeclaredMethod("reactionPause", Game.class, ccsbue.engine.Decision.class); rp0.setAccessible(true);
     String tickLbl = ccsbue.ui.I18n.t("ui.opt.REACT_ONLY_HOLDING");
-    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, true);
+    SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, true));
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
     int asked = 0, passed = 0, askedOff = 0, bad = 0, activeSide = 0; boolean shot = false, on = true;
     for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER; i++) {
-      if (on && passed >= 40 && asked >= 3) { on = false; ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, false); }
+      if (on && passed >= 40 && asked >= 3) { on = false; SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, false)); idle(); Thread.sleep(300); idle(); continue; }   // (let a pass already under way finish)
       Game g = m.game(); ccsbue.engine.Decision d = g.decision();
       if (d != null && (Boolean) rp0.invoke(null, g, d)) {
         boolean holds = false; for (String o : d.options) if (!"STAND".equals(o)) holds = true;
@@ -763,6 +763,7 @@ public class CCSBHarness {
       }
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
     }
+    SwingUtilities.invokeAndWait(() -> ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, false));   // (the saved default again)
     log.println("REACT on: asked with a card " + asked + ", passed without " + passed + "; off: asked " + askedOff + "; attacker's own answers " + activeSide + "; wrong " + bad + ", phase " + m.game().phase());
     log.println(bad == 0 && asked > 0 && passed > 0 && askedOff > 0 ? "RESULT OK skip" : "RESULT FAIL skip");
   }
@@ -974,7 +975,8 @@ public class CCSBHarness {
       while (true) {
         try {
           Thread.sleep(300);
-          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))) {
+          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))
+              && !(Boolean.getBoolean("overCheck") && "Game over".equals(((JDialog) w).getTitle()))) {   // overCheck reads the game-over window itself
             JDialog d = (JDialog) w;
             List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs);
             StringBuilder sb = new StringBuilder(); for (JButton b : bs) sb.append("[").append(b.getText()).append("] ");
