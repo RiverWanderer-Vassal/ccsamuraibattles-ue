@@ -87,6 +87,7 @@ public final class HiddenCardsCheck {
       p.setProperty(NodeClientFactory.NODE_HOST, "localhost"); p.setProperty(NodeClientFactory.NODE_PORT, String.valueOf(port));
       VASSAL.chat.ServerAddressBook.getInstance().setCurrentServer(p); });
     Thread.sleep(2500); idle();
+    if (System.getProperty("discord") != null && !ccue.vassal.AccountIdentity.get().signedIn()) HiddenOnlineCheck.signIn();   // two-player games need Discord (0.0.95)
     if (mail) { if (watch) watchSave(gm, m, load); else mailVisit(gm, m, code, opts, host); return; }
     if (host) {
       SwingUtilities.invokeAndWait(() -> { try { HiddenOnlineCheck.call(m, CCSBUEModule.class, "newGame", new Class<?>[0]); } catch (Exception e) { e.printStackTrace(log); } });
@@ -97,7 +98,7 @@ public final class HiddenCardsCheck {
       log.println("hosted in room " + (HiddenOnlineCheck.room(gm) == null ? null : HiddenOnlineCheck.room(gm).getName()));
       for (int i = 0; i < 360 && !(on("seated") && on("watching")); i++) Thread.sleep(500);
       Thread.sleep(2500);
-      for (int i = 0; i < 20 && !m.mayStart(); i++) Thread.sleep(500); log.println("host may start " + m.mayStart()); if (m.mayStart()) SwingUtilities.invokeAndWait(m::startGame);
+      for (int i = 0; i < 20 && !m.mayStart(); i++) Thread.sleep(500); log.println("host may start " + m.mayStart() + (m.mayStart() ? "" : ": " + m.startHint())); if (m.mayStart()) SwingUtilities.invokeAndWait(m::startGame);
     } else {
       List<Room> rooms = null; long tw = System.currentTimeMillis(); Class<?> lobby = Class.forName("ccsbue.vassal.Lobby");
       if (watch) for (int i = 0; i < 240 && !on("seated"); i++) Thread.sleep(500);   // the observer comes in after the second player has sat down
@@ -112,7 +113,9 @@ public final class HiddenCardsCheck {
       SwingUtilities.invokeAndWait(() -> { m.skipVassalSidePrompt(); if (watch) m.watchNext = true; else m.seatOffer = true; ((ChatServerConnection) gm.getServer()).setRoom(r0); });
       for (int i = 0; i < 120 && m.game == null; i++) Thread.sleep(250);
       Thread.sleep(3000);
-      if (!watch) { SwingUtilities.invokeAndWait(() -> { if (m.mySide() == null) m.claimSide(ccsbue.ui.ScenarioBrowser.TOP); }); Thread.sleep(1500); mark("seated"); }
+      if (!watch) { SwingUtilities.invokeAndWait(() -> { if (m.mySide() == null) m.claimSide(ccsbue.ui.ScenarioBrowser.TOP); }); Thread.sleep(1500); mark("seated");
+        for (int i = 0; i < 240 && !on("watching"); i++) Thread.sleep(500);
+        Thread.sleep(6000); log.println("joiner may start " + m.mayStart()); if (m.mayStart() && m.game.historySize() == 0) SwingUtilities.invokeAndWait(m::startGame); }   // the joiner's side moves first: it presses Start
       else { Thread.sleep(1500); mark("watching"); check(m.mySide() == null, "the observer holds no side"); }
     }
     for (int i = 0; i < 400 && (m.game == null || m.game.historySize() == 0); i++) Thread.sleep(250);
@@ -152,9 +155,12 @@ public final class HiddenCardsCheck {
   static void snap(GameModule gm, CCSBUEModule m, String tag, boolean heap) throws Exception {
     File d = new File(out, "snap-" + role + "-" + tag); d.mkdirs();
     StringBuilder un = new StringBuilder(), own = new StringBuilder(), names = new StringBuilder(), pub = new StringBuilder(), screen = new StringBuilder();
+    String[] hist = { null }; boolean[] steady = { false };
+    for (int tries = 0; tries < 20 && !steady[0]; tries++) {   // the game can take a step from the network meanwhile: snapshots only from a game that stood still
+    un.setLength(0); own.setLength(0); names.setLength(0); pub.setLength(0); screen.setLength(0); if (tries > 0) Thread.sleep(150);
     SwingUtilities.invokeAndWait(() -> {
-      Game g = m.game; Side me = m.mySide();
-      for (char p : g.hiddenPiles()) for (Side s : Side.values()) for (Hands.Slot x : g.hiddenHeld(p, s)) (s == me ? own : un).append(p).append(':').append(x.k).append('\n');
+      Game g = m.game; Side me = m.mySide(); int h0 = g.historySize();
+      for (char p : g.hiddenPiles()) for (Side s : Side.values()) for (Hands.Slot x : g.hiddenHeld(p, s)) if (s == me || !g.hiddenWasShown(p, x.k)) (s == me ? own : un).append(p).append(':').append(x.k).append('\n');
       if (me != null) { for (Card c : g.hand(me)) names.append(ccsbue.ui.I18n.card(c)).append('\n'); for (Dragon c : g.dragonHand(me)) names.append(ccsbue.ui.I18n.dragon(c)).append('\n'); }
       for (Side s : Side.values()) { for (Card c : g.hand(s)) if (!c.isHidden() && (s != me || true)) pub.append(s == me ? "" : ccsbue.ui.I18n.card(c) + "\n"); for (Dragon c : g.dragonHand(s)) if (!c.isHidden() && s != me) pub.append(ccsbue.ui.I18n.dragon(c)).append('\n'); }
       for (Card c : g.discardPile()) pub.append(ccsbue.ui.I18n.card(c)).append('\n');
@@ -165,9 +171,12 @@ public final class HiddenCardsCheck {
       for (Map.Entry<Integer, String[]> e : g.hiddenShown('D').entrySet()) pub.append(ccsbue.ui.I18n.dragon(Dragon.valueOf(e.getValue()[0]))).append('\n');
       for (Window w : Window.getWindows()) if (w.isShowing()) texts(w, screen);
       try { gm.getGameState().saveGame(new File(d, "game.vsav")); } catch (Exception e) { e.printStackTrace(log); }
+      hist[0] = String.join("\n", g.encodedHistory()); steady[0] = m.game == g && g.historySize() == h0;
     });
+    }
+    if (!steady[0]) log.println("snapshot " + tag + ": the game never stood still");
     write(d.getName() + "/unseen", un); write(d.getName() + "/own", own); write(d.getName() + "/names", names); write(d.getName() + "/public", pub); write(d.getName() + "/screen", screen);
-    write(d.getName() + "/history", new StringBuilder(String.join("\n", m.game.encodedHistory())));
+    write(d.getName() + "/history", new StringBuilder(hist[0]));
     File lg = AutoLog.current; if (lg != null && lg.exists()) Files.copy(lg.toPath(), new File(d, "game.vlog").toPath(), StandardCopyOption.REPLACE_EXISTING);
     if (heap) java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(new File(d, "memory.hprof").getPath(), false);
     log.println("snapshot " + d.getName() + (heap ? " with memory" : "") + (lg == null ? ", no log file" : ""));
@@ -271,7 +280,7 @@ public final class HiddenCardsCheck {
       Set<String> allowed = new HashSet<>(lines(s + "/public")); allowed.addAll(lines(s + "/names"));
       Set<String> base = baseline();
       String screen = read(s + "/screen"); int named = 0;
-      for (String k : unseen) { String[] c = card.get(k); if (c == null || allowed.contains(c[0]) || base.contains(c[0])) continue; if (Arrays.asList(screen.split("\n")).stream().anyMatch(l -> l.contains(c[0]))) { named++; log.println("NAMED " + s + ": " + k + " " + c[0]); } }
+      for (String k : unseen) { String[] c = card.get(k); if (c == null || allowed.contains(c[0]) || base.contains(c[0])) continue; if (Arrays.asList(screen.split("\n")).stream().anyMatch(l -> unfixed(l).contains(c[0]))) { named++; log.println("NAMED " + s + ": " + k + " " + c[0]); } }
       check(named == 0, s + ": the screen names no card it can't see");
       File hp = new File(d, "memory.hprof");
       if (hp.exists()) {
@@ -291,6 +300,18 @@ public final class HiddenCardsCheck {
   /** Card names the screen shows whatever the cards (help texts, settings): the observer's first snapshot's names that
    *  no card of the game explains are not counted. Kept empty: any name needs a reason. */
   static Set<String> baseline() { return Collections.emptySet(); }
+  static List<String> fixed;
+  static String plain(String t) { return t.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim(); }
+  /** A screen line less the module's fixed texts (those with no blanks to fill: they name a card's kind, never one held). */
+  static String unfixed(String line) {
+    if (fixed == null) {
+      fixed = new ArrayList<>(); Properties p = new Properties();
+      try (InputStream in = HiddenCardsCheck.class.getResourceAsStream("/ccsbue/i18n/ccsbue_en.properties")) { p.load(new InputStreamReader(in, StandardCharsets.UTF_8)); } catch (Exception e) { e.printStackTrace(log); }
+      for (String v : p.stringPropertyNames()) { String t = plain(p.getProperty(v)); if (!t.contains("{") && t.length() > 25) fixed.add(t); }
+      fixed.sort((a, b) -> b.length() - a.length());
+    }
+    String l = plain(line); for (String t : fixed) l = l.replace(t, " "); return l;
+  }
   /** Every entry of a Vassal file (a save or log: a zip, its game obfuscated), as text. */
   static String unzipped(File f) throws IOException {
     StringBuilder b = new StringBuilder();

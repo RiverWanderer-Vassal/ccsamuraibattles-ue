@@ -161,13 +161,13 @@ public final class HiddenServiceCheck {
   static void left(Scenario sc, String gid, Client A, Client B) throws Exception {
     if (!HiddenPlay.tied(gid) || A.game.phase() == Game.Phase.OVER) return;
     Client c = new Client(Side.TOP); c.other = B;
-    c.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), c.hidden::opener, Side.TOP, false);
+    c.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), c.hidden::opener, k -> c.hidden.opener('D', k), Side.TOP, false);
     for (int i = 0; i < 30; i++) { edt(c::refresh); Thread.sleep(20); }
     boolean[] sees = new boolean[1]; edt(() -> sees[0] = c.game.hand(Side.TOP).stream().anyMatch(x -> !x.isHidden() && !B.game.hand(Side.TOP).contains(x)));   // (a card every player has seen aside)
     check(!sees[0], sc.code + ": a seat whose player is there can't be taken");
     leave(A); leave(B);   // both leave, and TOP's old player takes the other side
-    Client d = new Client(Side.TOP); d.other = B; d.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), d.hidden::opener, Side.TOP, false);
-    Client a2 = new Client(Side.BOTTOM, A.id); a2.other = d; a2.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), a2.hidden::opener, Side.BOTTOM, false);
+    Client d = new Client(Side.TOP); d.other = B; d.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), d.hidden::opener, k -> d.hidden.opener('D', k), Side.TOP, false);
+    Client a2 = new Client(Side.BOTTOM, A.id); a2.other = d; a2.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), a2.hidden::opener, k -> a2.hidden.opener('D', k), Side.BOTTOM, false);
     for (int i = 0; i < 60; i++) { edt(a2::refresh); if (i > 20) edt(d::refresh); Thread.sleep(20); }
     edt(() -> { for (Card x : d.game.hand(Side.TOP)) check(!x.isHidden(), sc.code + ": the next player has the seat's cards"); for (Card x : a2.game.hand(Side.BOTTOM)) check(!x.isHidden(), sc.code + ": and so has the other seat's"); });
     check(d.warned.size() == 1 && a2.warned.isEmpty(), sc.code + ": and is told that the other side held it before " + d.warned + a2.warned);

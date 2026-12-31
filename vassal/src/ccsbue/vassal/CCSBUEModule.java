@@ -2887,7 +2887,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
     if (game.hiddenHands()) {   // hidden hands: checked as this computer sees it (own cards named shown); a roll, a draw or a reshuffle goes to the service
       hidden.attach(game, mySide());
-      Game r = Game.replayHidden(game.scenario, game.encodedHistory(), hidden::opener, mySide(), false); Action t = Action.decode(a.core()); HiddenHands.prepare(r, t);
+      Game r = Game.replayHidden(game.scenario, game.encodedHistory(), hidden::opener, k -> hidden.opener('D', k), mySide(), false); Action t = Action.decode(a.core()); HiddenHands.prepare(r, t);
       boolean rolls;
       try { r.applyRecorded(t); rolls = t.random(); }   // (throws if not legal)
       catch (HiddenHands.NeedDeal | HiddenHands.NeedBack n) { rolls = true; }
