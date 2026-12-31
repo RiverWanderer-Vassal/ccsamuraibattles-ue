@@ -53,9 +53,36 @@ public final class BoardCanvas extends JComponent {
   public static BufferedImage sideEmblem(Game gm, Side s) { return bannerImage(gm, s); }
   /** The board art, cropped to the playing area (the module's image carries a margin on the right). */
   static BufferedImage boardArt() {
-    BufferedImage im = Art.get(BOARD_ART);
-    if (im == null) return null;
-    return im.getWidth() > ART_W ? im.getSubimage(0, 0, (int) ART_W, Math.min(im.getHeight(), (int) ART_H)) : im;
+    BufferedImage src = Art.get(BOARD_ART);
+    if (src == null) return null;
+    if (cleanFor == src) return clean;
+    double k = src.getHeight() / ART_H;   // art pixels per board-art unit
+    int w = (int) Math.min(src.getWidth(), Math.round(ART_W * k)), h = (int) Math.min(src.getHeight(), Math.round(ART_H * k));
+    BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = im.createGraphics(); g.drawImage(src, 0, 0, null);
+    // without the printed flank letters (the big red and blue L and R in the side borders, two each side; Mark, 31 Dec 2026,
+    // as Medieval 0.0.141): each letter's patch of border is covered by the same border two hex rows away (the border repeats
+    // every two rows, 2 x YSTEP), so no seam shows
+    int p = (int) Math.round(2 * YSTEP * k);
+    int[][] boxes = { { 24, 448, 102, 541, p }, { 1762, 447, 1828, 541, p }, { 24, 959, 90, 1053, -p }, { 1749, 955, 1826, 1048, -p } };   // art units: x0, y0, x1, y1, source shift
+    for (int[] b : boxes) {
+      int x0 = (int) Math.round(b[0] * k), y0 = (int) Math.round(b[1] * k), x1 = (int) Math.round(b[2] * k), y1 = (int) Math.round(b[3] * k);
+      g.drawImage(feathered(src.getSubimage(x0, y0 + b[4], x1 - x0, y1 - y0), (int) Math.round(10 * k)), x0, y0, null);
+    }
+    g.dispose();
+    clean = im; cleanFor = src;
+    return im;
+  }
+  private static BufferedImage clean, cleanFor;
+  /** The patch with its edges fading out over f pixels, so the parchment's grain shows no edge. */
+  static BufferedImage feathered(BufferedImage p, int f) {
+    int w = p.getWidth(), h = p.getHeight(); BufferedImage o = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+      int d = Math.min(Math.min(x, w - 1 - x), Math.min(y, h - 1 - y));
+      int a = f <= 0 || d >= f ? 255 : 255 * d / f;
+      o.setRGB(x, y, (a << 24) | (p.getRGB(x, y) & 0xFFFFFF));
+    }
+    return o;
   }
 
   final GamePanel panel;
