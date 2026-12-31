@@ -11,8 +11,8 @@ say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>.
 say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
 
 step:
-point: key:ui.front.newGame
-say: <b>New game</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it.
+point: key:start.browse
+say: <b>Browse scenarios</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it. Until you have fought your first battle, <b>Start here</b> beside it leads you step by step: these lessons, then a first battle.
 
 step:
 point: key:ui.front.join
@@ -23,12 +23,16 @@ point: key:ui.front.open
 say: <b>Open</b> opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
 
 step:
+point: key:ui.server.menu
+say: <b>Turn-based games…</b> plays a game a turn at a time, at your own pace: each move is kept online, so there are no files to swap.
+
+step:
 point: key:start.report
-say: <b>Report…</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
+say: <b>Report a game</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
 
 step:
 point: key:ui.front.learn
-say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the two courses on the rules and the reference sections.
+say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the lessons on the rules, and the Dragon cards and special rules.
 
 step:
 point: key:setup.aboutButton key:start.about

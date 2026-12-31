@@ -37,7 +37,7 @@ say: The line above the battlefield always says what to do next.
 
 step:
 point: region:map.board
-say: Your <b>Command cards</b> are in your hand at the foot of the window; your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
+say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
 wait: hover
 todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
@@ -71,7 +71,7 @@ todo: Click <b>More…</b>, under the battle log on the right.
 done: A display choice made there is for this game; the defaults for new games are this module's own settings, in {settings}.
 
 step:
-say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
+say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
 say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 
 try:

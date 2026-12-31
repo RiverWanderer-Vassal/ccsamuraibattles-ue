@@ -582,6 +582,7 @@ public final class ScenarioBrowser extends JPanel {
     JLabel howTo = new JLabel(I18n.t("ui.browser.mode.ask")); howTo.setFont(howTo.getFont().deriveFont(Font.BOLD));
     JPanel modeHead = row(howTo);
     JPanel playersGroup = opponent.getItemCount() > 0 ? group(I18n.t("ui.browser.grp.players"), modeHead, modes, sides, soloRow, botRow, whereRow) : group(I18n.t("ui.browser.grp.players"), modeHead, modes, sides, soloRow, whereRow);
+    playersGroup.setName("coach.browser.players");   // the module tutorial's anchor
     syncMode();
     JPanel optsGroup = group(I18n.t("ui.browser.grp.options"), opts);
     JPanel mid = new ScrollableColumn(); mid.setOpaque(false); mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
