@@ -1055,7 +1055,7 @@ public class CCSBHarness {
       while (true) {
         try {
           Thread.sleep(300);
-          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))
+          for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !"ccsbue.cardManifest".equals(w.getName()) && !"Report an issue".equals(((JDialog) w).getTitle()) && !((JDialog) w).getTitle().equals(System.getProperty("keepDialog", "\u0000"))
               && !(Boolean.getBoolean("overCheck") && "Game over".equals(((JDialog) w).getTitle()))) {   // overCheck reads the game-over window itself
             JDialog d = (JDialog) w;
             List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs);
