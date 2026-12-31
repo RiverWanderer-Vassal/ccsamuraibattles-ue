@@ -22,8 +22,8 @@ public class ModuleCourseCheck {
     SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) if (ww instanceof Dialog && ww.isShowing() && ((Dialog) ww).isModal()) ww.dispose(); });
     java.lang.reflect.Method open = CCSBUEModule.class.getDeclaredMethod("coachOpen", String.class); open.setAccessible(true);
     ccsbue.ui.LessonWindow.opener = w -> { try { open.invoke(m, w); } catch (Exception e) { e.printStackTrace(log); } };
-    Map<String, ccsbue.lessons.Lesson> by = new HashMap<>();
-    for (ccsbue.lessons.Lesson l : ccsbue.engine.LessonGame.library()) by.put(l.id, l);
+    Map<String, ccue.lesson.Lesson> by = new HashMap<>();
+    for (ccue.lesson.Lesson l : ccsbue.engine.LessonGame.library()) by.put(l.id, l);
     java.lang.reflect.Field lgf = ccsbue.ui.LessonWindow.class.getDeclaredField("lg"); lgf.setAccessible(true);
     java.lang.reflect.Field wf = ccsbue.ui.LessonWindow.class.getDeclaredField("win"); wf.setAccessible(true);
     final ccsbue.ui.LessonWindow[] lw = new ccsbue.ui.LessonWindow[1];

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.engine;
 
-import ccsbue.lessons.Lesson;
+import ccue.lesson.Lesson;
 import java.util.*;
 
 /**
