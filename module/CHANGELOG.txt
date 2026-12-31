@@ -4,6 +4,7 @@ Next build
 - The hand's own window fits its cards the same way as in the other games (core); nothing looks different.
 - At the end of a game, the closing words now say which unit fell last before saying who took it (core).
 - "Skip reactions" no longer passes on a pause while you hold a card that could answer it (First Strike or a Dragon card): you are asked, and the skip buttons are hidden.
+- Dice on the battlefield take a click only on the dice or their caption: a unit beside or between them gets its own click (core).
 
 0.0.92 (30 Dec 2026) - One block view, Japanese film music
 - New Pieces choice "One block, its strength as a number", as in the other games: each unit one block at GMT's size with its
