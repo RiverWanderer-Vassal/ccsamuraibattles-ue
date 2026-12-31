@@ -7,25 +7,25 @@ e5c370d4: Gem, logs og rapporter
 f7505ee2: Brug af modulet
 
 # say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
-771081a1:
+771081a1: Du behøver aldrig gemme i hånden. Hvert spil <b>logges undervejs</b> i din mappe Dokumenter under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, én mappe for hvert slag og spil: loggen, chatten, slagrapporten og billeder.
 
 # say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
 167d12e3: Når et slag er slut, gemmer <b>Gem og afslut…</b> spillet, et billede af slagmarken og en slagrapport ved siden af loggen og lukker det.
 
 # say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
-2426c63b:
+2426c63b: <b>Åbn</b> åbner ethvert gemt spil eller enhver log. En log kan afspilles trin for trin for at se, hvordan et slag gik. Spil fra det klassiske Samurai Battles-modul hentes ind med <b>Værktøjer › Importér et spil fra det klassiske modul…</b>.
 
 # say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
-71bf984a:
+71bf984a: <b>Spilrapport</b> gør et færdigt spil til en slagrapport: resultatet, slagets historie og billeder, eller en video. Åbn den nu.
 
 # todo: Click <b>Report a game</b>, lit in the window.
-d6b0c4d8:
+d6b0c4d8: Klik på <b>Spilrapport</b>, fremhævet i vinduet.
 
 # done: Choose a finished game to report, or close it for now.
 1fb654f8: Vælg et færdigt spil til rapporten, eller luk den indtil videre.
 
 # say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
-20625e0f:
+20625e0f: Åbn <b>Spilrapport</b> en gang til, og tryk så på <b>Afslut</b>.
 
 # success: Your games are kept, and easy to share.
 46f2b2f8: Dine spil bliver gemt og er nemme at dele.

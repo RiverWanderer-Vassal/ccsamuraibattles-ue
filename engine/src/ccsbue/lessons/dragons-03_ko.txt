@@ -1,0 +1,37 @@
+# Lesson dragons-03 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Tactic cards
+647b300d: 전술 카드
+
+# rules: Rule book: Command Cards: Tactic Cards
+5a107beb: 규칙서: 명령 카드: 전술 카드
+
+# say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+7148cf30: 명령 카드 더미에는 구역 카드 말고도 <b>전술 카드</b>(검은 육각형 위의 교차한 검)가 있습니다. 전장 어디에 있는 부대에든 명령하며, 기본 규칙이 허락하지 않는 방식으로 이동하거나 전투하게 하는 경우가 많습니다. 지형 규칙은 그대로 적용됩니다.
+
+# done: Hover over a card in your hand to read it.
+2c012843: 손패의 카드 위에 포인터를 올리면 읽을 수 있습니다.
+
+# say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+fe943d6b: <b>버티며 사격</b>을 내십시오. 적과 인접하지 않은, 활이나 조총을 가진 부대 4개까지 명령받습니다. 이동할 수는 없지만 각각 <b>두 번</b> 쏠 수 있습니다.
+
+# done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+8d2b7d83: 당신의 사무라이 궁병과 아시가루 조총병이 명령받았습니다.
+
+# say: Fire each of your two units twice, at any lit targets.
+3627a2d4: 두 부대로 각각 두 번씩, 강조 표시된 아무 목표나 쏘십시오.
+
+# done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+4cc1db52: 두 부대로 네 번의 일제 사격입니다. 다른 전술 카드는 기호에 따라 부대에 명령하거나, 기병에게 돌격을 주거나, 상대가 방금 낸 카드를 그대로 따라 합니다.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
+
+# say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+a2220892: <b>기병 돌격</b>을 내십시오. 당신의 <b>사무라이 기마 창병</b>은 3헥스를 이동하고도 전투할 수 있으며, 이번 턴 내내 근접전에서 주사위를 1개 더 굴립니다. 홍군의 <b>아시가루 창병</b>에 돌격하여 명중시키십시오.
+
+# success: Well done. The right card at the right moment is worth a whole section of orders.
+ec93873b: 잘했습니다. 알맞은 때의 알맞은 카드 한 장은 구역 하나 분량의 명령만큼 값집니다.

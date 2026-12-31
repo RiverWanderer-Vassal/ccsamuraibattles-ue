@@ -1,0 +1,37 @@
+# Lesson dragons-01 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: 龍カードを出す
+
+# rules: Rule book: Dragon Cards
+e573ecfc: ルールブック：龍カード
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: 龍カードは Samurai Battles の伝説的な側面です。命令カードの横の、もう一つの手札として持ちます。どのカードにも、名誉と運のコスト、出せるタイミング、効果が書かれています。カードにポインターを重ねると読めます。
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: カードを出すときは、自分のトークンからコストを払わなければなりません。コストのないカードもいくつかあります。
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: <b>中央の2ユニット</b>を出してください。続いて、一緒に龍カードを出すかどうか聞かれます。<b>足軽の攻撃</b>を出してください。
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: 支払いました。このターン、あなたの足軽槍隊は白兵戦でダイスを1個多く振ります。
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: <b>移動終了</b>を押し、2つの<b>足軽槍隊</b>で攻撃してください。どちらもダイスが3個ではなく4個になります。前進できるときは<b>とどまる</b>を押してください。
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: 各プレイヤーが1ターンに出せる龍カードは1枚だけなので、1ターンに場に出るのは最大2枚、各側1枚ずつです。2枚が食い違うときは、後から出した方が優先されます。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押してください。龍カードを出したので、このターンは龍カードを捨ててトークンを得ることはできません。新しい龍カードを取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: <b>左翼の2ユニット</b>を<b>火矢</b>と一緒に出し、2つの弓ユニットでそれぞれダイスを1個増やして赤軍の<b>足軽弓隊</b>を撃ってください。
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: よくできました。龍カードは、戦いの流れを変える瞬間のために取っておきましょう。

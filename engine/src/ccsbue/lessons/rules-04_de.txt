@@ -4,58 +4,58 @@
 027de9d1: Anführer
 
 # rules: Rule book: Leaders; Leader Movement
-d3f02b9a:
+d3f02b9a: Regelbuch: Anführer; Bewegung der Anführer
 
 # say: A Leader is not a unit. A foot Leader (white circle) may lead only infantry; a mounted Leader (white star) may lead infantry or cavalry. A Leader in the same hex as a friendly unit is <b>attached</b> to it and goes where it goes.
-9f06e345:
+9f06e345: Ein Anführer ist keine Einheit. Ein Anführer zu Fuß (weißer Kreis) darf nur Infanterie führen; ein berittener Anführer (weißer Stern) Infanterie oder Kavallerie. Ein Anführer im selben Feld wie eine befreundete Einheit ist ihr <b>zugeordnet</b> und geht, wohin sie geht.
 
 # done: Your foot Leader is attached to your Samurai Infantry Spearmen. Your mounted Leader stands alone on the right.
-e5be32c8:
+e5be32c8: Dein Anführer zu Fuß ist deiner Samurai-Infanterie, Speerträger zugeordnet. Dein berittener Anführer steht allein rechts.
 
 # say: Play <b>Order Two Units Center</b>. Section cards carry a helmet: with them a Leader may be ordered on his own and leave his unit.
-5c884d39:
+5c884d39: Spiele <b>Zwei Einheiten im Zentrum</b>. Abschnittskarten tragen einen Helm: mit ihnen kann ein Anführer allein befehligt werden und seine Einheit verlassen.
 
 # done: Ordering the unit orders its Leader too, for one order. Here you will split them instead.
-f7b19eae:
+f7b19eae: Die Einheit zu befehligen befehligt auch ihren Anführer, für einen Befehl. Hier trennst du sie stattdessen.
 
 # say: Click the <b>Leader's own block</b> in the lit hex. That gives him an order of his own: he splits from the unit, which is not ordered.
-2009a152:
+2009a152: Klicke auf den <b>eigenen Block des Anführers</b> im hervorgehobenen Feld. Das gibt ihm einen eigenen Befehl: er trennt sich von der Einheit, die keinen Befehl erhält.
 
 # done: One order spent on the Leader alone.
-e931d0f3:
+e931d0f3: Ein Befehl für den Anführer allein verbraucht.
 
 # say: Now click the <b>Samurai Infantry Spearmen</b> in the same hex. For a second order the unit may move too, without its Leader.
-5193b43c:
+5193b43c: Klicke jetzt auf die <b>Samurai-Infanterie, Speerträger</b> im selben Feld. Mit einem zweiten Befehl darf auch die Einheit ziehen, ohne ihren Anführer.
 
 # done: Two orders: the Leader and the unit each move on their own.
-4dc7688e:
+4dc7688e: Zwei Befehle: der Anführer und die Einheit ziehen jeweils für sich.
 
 # say: Press <b>Done ordering</b> if it is shown.
-9d1118de:
+9d1118de: Drücke <b>Befehlsvergabe beenden</b>, falls es angezeigt wird.
 
 # done: Now move them.
-7b846b45:
+7b846b45: Jetzt ziehe sie.
 
 # say: A foot Leader on his own moves up to 2 hexes, a mounted Leader up to 3. Move your <b>Leader</b> onto the <b>Ashigaru Infantry Spearmen</b> (lit) to join them.
-70848f9a:
+70848f9a: Ein Anführer zu Fuß allein zieht bis zu 2 Felder, ein berittener Anführer bis zu 3. Ziehe deinen <b>Anführer</b> auf die <b>Ashigaru-Infanterie, Speerträger</b> (hervorgehoben), um sich ihnen anzuschließen.
 
 # done: Joined. The unit he joins is not ordered by this, and he may not move on with it this turn.
-aa9cc6c3:
+aa9cc6c3: Angeschlossen. Die Einheit, der er sich anschließt, erhält dadurch keinen Befehl, und er darf in diesem Zug nicht mit ihr weiterziehen.
 
 # say: Move the <b>Samurai Infantry Spearmen</b> 1 hex forward, now without a Leader.
-16c3a8db:
+16c3a8db: Ziehe die <b>Samurai-Infanterie, Speerträger</b> 1 Feld vorwärts, jetzt ohne Anführer.
 
 # done: A unit with a Leader is steadier in battle, as later lessons show.
-e579017e:
+e579017e: Eine Einheit mit Anführer ist im Kampf standfester, wie spätere Lektionen zeigen.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-342dedcd:
+342dedcd: Drücke <b>Bewegung beenden</b> und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
 
 # say: Play <b>Order Two Units Right</b> and move your lone <b>mounted Leader</b> onto your <b>Samurai Spearmen Cavalry</b>. A Leader may move through a friendly unit that already has a Leader, but never through an enemy.
-aa1d8864:
+aa1d8864: Spiele <b>Zwei Einheiten rechts</b> und ziehe deinen allein stehenden <b>berittenen Anführer</b> auf deine <b>Samurai-Speerreiter</b>. Ein Anführer darf durch eine befreundete Einheit ziehen, die schon einen Anführer hat, aber nie durch einen Feind.
 
 # success: Well done. Keep your Leaders with the units that will fight hardest.
-62b2c310:
+62b2c310: Gut gemacht. Halte deine Anführer bei den Einheiten, die am härtesten kämpfen werden.

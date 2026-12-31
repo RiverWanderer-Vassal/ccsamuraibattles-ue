@@ -1,0 +1,37 @@
+# Lesson dragons-01 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Playing a Dragon card
+b1832a88: 打出龙卡
+
+# rules: Rule book: Dragon Cards
+e573ecfc: 规则书：龙卡
+
+# say: Dragon cards are the legendary side of Samurai Battles. You hold them in a second hand, beside your Command cards. Each shows its cost in Honor &amp; Fortune, when it may be played, and its effect. Hover over a card to read it.
+ee8b8339: 龙卡是 Samurai Battles 中传奇的一面。你把它们作为第二手牌，放在命令卡旁边。每张卡都标明荣誉与运势的费用、何时可以打出以及效果。把指针停在卡上即可阅读。
+
+# done: You must pay the cost from your own tokens when you play the card. A few cards cost nothing.
+9052c2d2: 打出卡时必须用你自己的标记支付费用。有几张卡不需要费用。
+
+# say: Play <b>Order Two Units Center</b>. You are then asked whether to play a Dragon card alongside it: play <b>Ashigaru Attack</b>.
+09d2bc40: 打出<b>中央两支部队</b>。接着会问你是否同时打出一张龙卡：打出<b>足轻进攻</b>。
+
+# done: Paid. This turn your Ashigaru Infantry Spearmen roll 1 extra die in close combat.
+a9e9c874: 已支付。本回合你的足轻枪队在近战中多掷1颗骰子。
+
+# say: Press <b>Finish movement</b>, then attack with both of your <b>Ashigaru Infantry Spearmen</b>: each rolls 4 dice instead of 3. If you may gain ground, press <b>Stay</b>.
+e489e9a9: 按<b>结束移动</b>，然后用你的两支<b>足轻枪队</b>进攻：每支掷4颗骰子而不是3颗。如果可以推进，按<b>原地不动</b>。
+
+# done: Each player may play only 1 Dragon card in a turn, so at most 2 come into play in any turn, one from each side. If two clash, the second one played wins.
+a40c71e7: 每位玩家每回合只能打出1张龙卡，所以一个回合中最多有2张生效，双方各1张。如果两张冲突，后打出的那张优先。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>. Having played a Dragon card, you may not discard one for a token this turn. Take a new Dragon card.
+5d5a629d: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>。因为你打出了龙卡，本回合不能弃龙卡换标记。拿一张新的龙卡。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Order Two Units Left</b> together with <b>Fire Arrows</b>, and fire both bow units at the Red <b>Ashigaru Infantry Bowmen</b> with 1 extra die each.
+78ab332f: 打出<b>左翼两支部队</b>并同时打出<b>火箭</b>，用两支弓兵部队各多掷1颗骰子射击红军的<b>足轻弓队</b>。
+
+# success: Well done. Save your Dragon cards for the moment they turn a battle.
+cf6ba299: 做得好。把龙卡留到能扭转战局的时刻。

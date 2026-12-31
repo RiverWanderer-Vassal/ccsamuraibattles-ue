@@ -1,0 +1,28 @@
+# Lesson dragons-02 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Reactions and First Strike
+4b2c54c2: Reazioni e Colpire per primi
+
+# rules: Rule book: Dragon Cards; First Strike
+9d4fc713: Regolamento: Carte Drago; Colpire per primi
+
+# say: The Red army moves first this time: it played <b>Order Two Units Center</b>, and its Samurai Infantry Spearmen attack yours. Some cards answer the enemy in their turn: these are <b>reactions</b>, and you are asked before the dice roll.
+fb2d539b: Questa volta l'esercito rosso muove per primo: ha giocato <b>Due unità al centro</b>, e la sua Fanteria samurai, lancieri attacca la tua. Alcune carte rispondono al nemico nel suo turno: sono le <b>reazioni</b>, e ti viene chiesto prima del tiro di dadi.
+
+# say: Play the Dragon card <b>Bravery</b> (1 Honor &amp; Fortune): your unit may ignore every flag rolled against it in this combat. If flags are rolled, ignore them all.
+53f3a7b3: Gioca la carta Drago <b>Coraggio</b> (1 Onore e Fortuna): la tua unità può ignorare ogni bandiera tirata contro di lei in questo combattimento. Se escono bandiere, ignorale tutte.
+
+# done: Your Samurai held their ground, and since they stayed in their hex they battled back.
+f4a7bda9: I tuoi samurai hanno resistito e, siccome sono rimasti nel loro esagono, hanno risposto al combattimento.
+
+# say: Now their other Samurai Infantry Spearmen attack your <b>Ashigaru Infantry Spearmen</b>. Answer with the Command card <b>First Strike</b>: your unit battles first, and if the attacker is eliminated or driven back, its attack never comes.
+958ebc70: Ora l'altra loro Fanteria samurai, lancieri attacca la tua <b>Fanteria ashigaru, lancieri</b>. Rispondi con la carta Comando <b>Colpire per primi</b>: la tua unità combatte per prima, e se l'attaccante è eliminato o respinto, il suo attacco non arriva mai.
+
+# done: First Strike is a Command card played in the enemy's turn: you draw a new Command card for it at the end of their turn. A unit that strikes first never gains ground.
+879bda23: Colpire per primi è una carta Comando giocata nel turno del nemico: ne peschi una nuova al termine del suo turno. Un'unità che colpisce per prima non guadagna mai terreno.
+
+# say: Meet the first attack again, your own way: keep your <b>Samurai Infantry Spearmen</b> in their hex until the Red turn ends.
+520c73de: Affronta di nuovo il primo attacco, a modo tuo: tieni la tua <b>Fanteria samurai, lancieri</b> nel suo esagono finché non finisce il turno rosso.
+
+# success: Well done. A reaction kept in hand can spoil the enemy's best attack.
+20ae051b: Ben fatto. Una reazione tenuta in mano può rovinare il miglior attacco del nemico.

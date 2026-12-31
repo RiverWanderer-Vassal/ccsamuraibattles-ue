@@ -7,19 +7,19 @@
 f7505ee2: モジュールの使い方
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: これはゲームウィンドウで、小さな練習用の戦場があります。あなたは下の<b>青</b>軍を指揮し、赤軍は上にいます。戦場は中央の大きな部分です。
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: 戦場の上の行には、次にすべきことが常に表示されます。
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: <b>命令カード</b>は手札として、ウィンドウの横（表示オプションで選べば下）にあります。名誉と運のトークンと龍カードの数はその横に表示されます。戦場のユニットにポインターを重ねると、ポップアップで移動と戦い方がわかります。
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: 戦場のどれかのブロックにポインターを置き、少しそのまま動かさないでください。
 
 # done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
-b4341796: ポインターを重ねる操作は、部隊、指揮官、地形、カード、目標で使えます。どこまで表示するかは表示オプションです。
+b4341796: ポインターを重ねる操作は、ユニット、指揮官、地形、カード、目標で使えます。どこまで表示するかは表示オプションです。
 
 # say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
 2c9cde36: 戦場の右端に並ぶボタンが<b>マップボタン</b>です。<b>+</b> で拡大します（Ctrl/Cmd + マウスホイールでも可。戦場をドラッグすると移動します）。
@@ -49,7 +49,7 @@ e510b351: 目のボタンは<b>視線</b>ツールです。クリックしてか
 f6c3a933: もう一度目のボタンをクリックすると片付きます。
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>その他…</b>には残りがすべてあります。表示オプション（ブロックかラベル、3Dの戦場、ポップアップ、アニメーション、音）、ゲームのオプション、別ウィンドウの戦場などです。開いて見てみてください。
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: 右側の戦闘ログの下にある<b>その他…</b>をクリックしてください。
@@ -58,13 +58,13 @@ bb9b8cb2:
 4f508efe: そこで選んだ表示はこのゲームに適用されます。新しいゲームの既定値は、このモジュール自身の設定（{settings}）にあります。
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: 戦闘ログの下にある曲がった矢印のうち、左は最後の行動を取り消し（Ctrl/Cmd + Z や右上の<b>◀ 戻る</b>でも同じです）、右はそれをやり直します。ダイスの結果や引いたカードなど、新しいことを見せた行動は取り消せません。
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: <b>戦闘ノート</b>と<b>プレイヤーエイド</b>も戦闘ログの下にあり、ゲーム中は<b>シナリオツアー</b>もあります。
 
 # say: Look round as long as you like: hover over the units and terrain, zoom, open the menus. Then press <b>Finish</b>.
-85ec9850: 好きなだけ見て回ってください。部隊や地形にポインターを重ね、拡大し、メニューを開いてみましょう。そのあと<b>終了</b>を押してください。
+85ec9850: 好きなだけ見て回ってください。ユニットや地形にポインターを重ね、拡大し、メニューを開いてみましょう。そのあと<b>終了</b>を押してください。
 
 # success: Next: the rules and player aids, always at hand.
 9c81d948: 次は、いつでも手元にあるルールとプレイヤーエイドです。

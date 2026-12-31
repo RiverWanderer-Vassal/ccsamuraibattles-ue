@@ -1,0 +1,28 @@
+# Lesson dragons-02 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Reactions and First Strike
+4b2c54c2: 대응과 선제공격
+
+# rules: Rule book: Dragon Cards; First Strike
+9d4fc713: 규칙서: 용 카드, 선제공격
+
+# say: The Red army moves first this time: it played <b>Order Two Units Center</b>, and its Samurai Infantry Spearmen attack yours. Some cards answer the enemy in their turn: these are <b>reactions</b>, and you are asked before the dice roll.
+fb2d539b: 이번에는 홍군이 먼저 움직입니다. 홍군은 <b>중앙 2개 부대</b>를 냈고, 그 사무라이 창병이 당신의 사무라이 창병을 공격합니다. 어떤 카드는 적의 턴에 적에게 맞섭니다. 이것이 <b>대응</b>이며, 주사위를 굴리기 전에 묻습니다.
+
+# say: Play the Dragon card <b>Bravery</b> (1 Honor &amp; Fortune): your unit may ignore every flag rolled against it in this combat. If flags are rolled, ignore them all.
+53f3a7b3: 용 카드 <b>용맹</b>(명예와 운 1)을 내십시오. 이 전투에서 당신의 부대에 나온 깃발을 모두 무시할 수 있습니다. 깃발이 나오면 모두 무시하십시오.
+
+# done: Your Samurai held their ground, and since they stayed in their hex they battled back.
+f4a7bda9: 사무라이는 버텼고, 자기 헥스에 머물렀으므로 응전했습니다.
+
+# say: Now their other Samurai Infantry Spearmen attack your <b>Ashigaru Infantry Spearmen</b>. Answer with the Command card <b>First Strike</b>: your unit battles first, and if the attacker is eliminated or driven back, its attack never comes.
+958ebc70: 이제 그들의 다른 사무라이 창병이 당신의 <b>아시가루 창병</b>을 공격합니다. 명령 카드 <b>선제공격</b>으로 맞서십시오. 당신의 부대가 먼저 전투하며, 공격하는 부대가 제거되거나 밀려나면 그 공격은 일어나지 않습니다.
+
+# done: First Strike is a Command card played in the enemy's turn: you draw a new Command card for it at the end of their turn. A unit that strikes first never gains ground.
+879bda23: 선제공격은 적의 턴에 내는 명령 카드입니다. 그 대신 적의 턴이 끝날 때 새 명령 카드를 뽑습니다. 먼저 친 부대는 결코 진격하지 않습니다.
+
+# say: Meet the first attack again, your own way: keep your <b>Samurai Infantry Spearmen</b> in their hex until the Red turn ends.
+520c73de: 첫 공격에 다시 한 번, 이번에는 당신의 방식으로 맞서십시오. 홍군의 턴이 끝날 때까지 <b>사무라이 창병</b>을 자기 헥스에 지키십시오.
+
+# success: Well done. A reaction kept in hand can spoil the enemy's best attack.
+20ae051b: 잘했습니다. 손에 남겨 둔 대응 카드가 적의 가장 좋은 공격을 망칠 수 있습니다.

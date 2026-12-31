@@ -16,13 +16,13 @@ b6d0fd8b: グループ名の横の小さな三角でグループを開き、戦�
 a372297f: 左のリストで、グループの横の小さな三角をクリックし、どれか戦闘をクリックしてください。
 
 # done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
-38fc8e45: プレビューには戦場、両軍、必要な勝利旗、その戦闘の特別ルールが表示されます。
+38fc8e45: プレビューには戦場、両軍、必要な勝利バナー、その戦闘の特別ルールが表示されます。
 
 # say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
-22e275db:
+22e275db: 戦いをすばやく探すには、<b>検索</b>欄に名前の一部、コード、年、氏族を入力します。<i>Arita</i> と入れてみてください。
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
-b280de80:
+b280de80: リストの上の<b>検索</b>欄をクリックし、<i>Arita</i> と入力してください。
 
 # done: The list now shows only the battles that match.
 011746aa: リストには一致する戦闘だけが表示されています。
@@ -55,7 +55,7 @@ b6c56717: フィルターと検索は組み合わせて使えます。
 2385abf1: すべての戦闘が再び表示されました。リストが短く見えたら、検索欄とフィルターを確かめてください。
 
 # say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
-a30c0cff: プレビューの下のツアーボタンは、目標、部隊、指揮官、地形と、戦闘を一つずつ見せてくれます。<b>目標</b>を押してください。
+a30c0cff: プレビューの下のツアーボタンは、目標、ユニット、指揮官、地形と、戦闘を一つずつ見せてくれます。<b>目標</b>を押してください。
 
 # todo: Under the preview, click <b>Objectives</b>.
 460399e3: プレビューの下の<b>目標</b>をクリックしてください。
@@ -64,7 +64,7 @@ a30c0cff: プレビューの下のツアーボタンは、目標、部隊、指�
 6866a214: 同じツアーはゲームの開始時にも表示されます。
 
 # say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
-f0a459d2:
+f0a459d2: <b>プレイヤー</b>で遊び方を選びます。コンピューターの相手<b>Varrobot</b>と、このコンピューターかオンラインでほかのプレイヤーと、両軍を自分で動かす<b>ソロ</b>、または観戦です。次に自分の軍を選びます。その下に戦いの<b>オプション</b>があります。
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
 2f36eebd: <b>手動で遊ぶ</b>を選ぶと、最初の一手からルールのチェックが切れます。テーブルと同じように、駒を動かしダイスを振るのは自分です。チェックを外したままにすれば、モジュールがすべてのルールを確かめます。
@@ -73,7 +73,7 @@ f0a459d2:
 2ab1a865: いちばん下の<b>戦闘開始</b>で戦闘が配置されます。今は始めなくてかまいません。
 
 # say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-9b898738:
+9b898738: <b>検索</b>欄に <i>Kori</i> と入力し、一致する戦いをクリックして<b>目標</b>のツアーを見てから、<b>終了</b>を押してください。
 
 # success: You can find any battle and see what makes it special before you play it.
 ffd52987: これでどの戦闘でも見つけられ、遊ぶ前にその特徴を確かめられます。

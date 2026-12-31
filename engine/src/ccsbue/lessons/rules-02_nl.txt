@@ -4,49 +4,49 @@
 ed5cebd3: Bevelkaarten en bevelen
 
 # rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
-2a09cc55:
+2a09cc55: Regelboek: Speelbeurt, Fase 1 Een bevelkaart spelen, Fase 2 Eenheden en aanvoerders bevelen
 
 # say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
-06e7eca0:
+06e7eca0: Elke beurt verloopt hetzelfde: je speelt een <b>bevelkaart</b>, geeft de eenheden die ze toestaat een bevel, beweegt ze, vecht met ze en beëindigt de beurt door een nieuwe kaart te trekken.
 
 # say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
-d87402d3:
+d87402d3: Je hand ligt naast het slagveld. De grootte ervan is je <b>bevelvoering</b>: hier 5 kaarten.
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
-fc4cd3c0:
+fc4cd3c0: Speel <b>Twee eenheden centrum</b>: klik erop in je hand. Ze kan 2 eenheden of aanvoerders in je middelste sectie een bevel geven (opgelicht).
 
 # done: The card is played.
 5978decc: De kaart is gespeeld.
 
 # say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
-fb5fa3df:
+fb5fa3df: Klik op je <b>Samoerai-infanterie, speerdragers</b> en dan op de <b>Ashigaru-infanterie, speerdragers</b> ernaast om ze een bevel te geven. De aanvoerder is bij de samoerai ingedeeld, dus hij gaat met hen mee en heeft geen eigen bevel nodig.
 
 # done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
-882c12af:
+882c12af: Twee eenheden bevolen. Alleen eenheden met een bevel mogen deze beurt bewegen en vechten, en elke eenheid krijgt hoogstens één bevel.
 
 # say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
-f3e10c6c:
+f3e10c6c: Een hex waar de stippellijn doorheen loopt, hoort bij beide secties: je <b>Ashigaru-infanterie, boogschutters</b> had een bevel kunnen krijgen van een kaart voor het centrum of voor de linkerflank.
 
 # say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
-53bbe8d0:
+53bbe8d0: De helm op een sectiekaart betekent dat een aanvoerder bij een eenheid een eigen bevel kan krijgen om de eenheid te verlaten; een kaart zonder helm kan ze niet scheiden.
 
 # say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
-51281142:
+51281142: Deze les gaat alleen over bevelen: druk op <b>Beweging beëindigen</b> om je beweging te beëindigen zonder te bewegen. Zonder vijand binnen bereik is er geen gevecht.
 
 # done: Movement is over.
 50e5aa13: De beweging is voorbij.
 
 # say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
-8290296b:
+8290296b: Je beurt eindigt met <b>Beurt beëindigen (trekken)</b>: tot je erop drukt, kan Terug een vergissing nog terugnemen. Druk er nu op om een nieuwe bevelkaart te trekken.
 
 # done: You drew a new card.
-0bd29015:
+0bd29015: Je hebt een nieuwe kaart getrokken.
 
 # say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
-edd7f7e1:
+edd7f7e1: Kies dan: <b>Een drakenkaart trekken</b> of <b>2 Eer &amp; Fortuin</b>-fiches nemen. Neem deze keer de fiches.
 
 # done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
-7318383e:
+7318383e: Je kreeg 2 fiches, en het rode leger heeft zijn beurt gehad. Je bent weer aan de beurt.
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
 6c181efe: Speel <b>Drie eenheden links</b> en geef bevel aan 3 eenheden in je linkersectie.

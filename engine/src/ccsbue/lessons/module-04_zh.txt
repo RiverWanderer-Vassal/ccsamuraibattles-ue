@@ -7,13 +7,13 @@
 f7505ee2: 使用本模块
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: 这是一个游戏窗口，里面有一个小小的练习战场。你指挥下方的<b>蓝</b>军；红军在上方。战场是中间的那一大片区域。
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: 战场上方的那一行总是告诉你下一步做什么。
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: 你的<b>命令卡</b>在手牌中，位于窗口一侧（或底部，可在显示选项中选择）；你的荣誉与运势标记和龙卡数量显示在旁边。把指针停在战场上任意部队上：弹出框会显示它如何移动和战斗。
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
 25f2870a: 把指针放在战场上的任意方块上，静止片刻。
@@ -40,16 +40,16 @@ b4341796: 悬停适用于部队、将领、地形、卡牌和目标。显示多�
 6a2a776f: 对局中，它下面的按钮可把战场放进单独的窗口，用于第二块屏幕。
 
 # say: The eye is the <b>line of sight</b> tool: click it, then drag from one hex to another. The line is clear where the view is open and red where it is blocked. Try it.
-e510b351: 眼睛是<b>视线</b>工具：点击它，然后从一个六角格拖到另一个。视线通畅处线条明亮，被遮挡处为红色。试试看。
+e510b351: 眼睛是<b>视线</b>工具：点击它，然后从一个格拖到另一个。视线通畅处线条明亮，被遮挡处为红色。试试看。
 
 # todo: Click the eye button down the right edge of the battlefield, then drag from one hex to another.
-6b8c570e: 点击战场右边缘的眼睛按钮，然后从一个六角格拖到另一个。
+6b8c570e: 点击战场右边缘的眼睛按钮，然后从一个格拖到另一个。
 
 # done: Click the eye again to put it away.
 f6c3a933: 再点一次眼睛即可收起。
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>更多…</b>里是其余的一切：显示选项（方块或标签、3D战场、弹出框、动画和声音）、对局选项、单独窗口中的战场等等。打开看看吧。
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: 点击右侧战斗记录下方的<b>更多…</b>。
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: 在那里做的显示选择只适用于本局；新对局的默认值在本模块自己的设置里（{settings}）。
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: 战斗记录下方的弧形箭头：左边的撤销你的上一个行动（Ctrl/Cmd + Z 也一样，右上角的<b>◀ 返回</b>也是）；右边的重做。显示了新内容的行动，例如掷骰或抽牌，无法撤销。
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: <b>战役笔记</b>和<b>玩家辅助卡</b>也在战斗记录下方；对局中还有<b>剧本导览</b>。

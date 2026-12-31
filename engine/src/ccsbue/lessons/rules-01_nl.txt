@@ -4,10 +4,10 @@
 a77d52dd: Het slagveld
 
 # rules: Rule book: Introduction, Battlefield Game Board, Units, Leaders & Blocks
-45de08a5:
+45de08a5: Regelboek: Inleiding, Speelbord van het slagveld, Eenheden, Aanvoerders & blokken
 
 # say: Welcome. You command the <b>Blue</b> army, at the bottom of the battlefield; the Red army is at the top.
-73abaedb:
+73abaedb: Welkom. Jij voert het <b>blauwe</b> leger aan, onder aan het slagveld; het rode leger staat bovenaan.
 
 # say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
 285846d8: Deze eerste les is een rondleiding over het slagveld: druk op <b>Volgende</b> (of de pijl naar rechts) om verder te gaan.
@@ -16,34 +16,34 @@ a77d52dd: Het slagveld
 f9e1254c: De stippellijnen verdelen het slagveld in drie <b>secties</b>: de linkerflank (opgelicht), het centrum en de rechterflank, zoals je ze vanaf jouw kant ziet.
 
 # say: Most Command cards order units in one section, so the section a unit stands in decides which cards may order it. A hex the dotted line runs through belongs to both sections.
-d7dc7b2c:
+d7dc7b2c: De meeste bevelkaarten geven eenheden in één sectie een bevel, dus de sectie waarin een eenheid staat, bepaalt welke kaarten haar een bevel kunnen geven. Een hex waar de stippellijn doorheen loopt, hoort bij beide secties.
 
 # say: These are your <b>units</b>. Each is four blocks: it loses one for each hit, and is eliminated when its last block goes.
-3f8cf5cb:
+3f8cf5cb: Dit zijn je <b>eenheden</b>. Elk bestaat uit vier blokken: ze verliest er een per treffer en is uitgeschakeld als haar laatste blok verdwijnt.
 
 # say: Hover over a unit to see how far it moves, the dice it rolls in Close Combat and at range, and how it retreats.
-b435beeb:
+b435beeb: Beweeg over een eenheid om te zien hoe ver ze beweegt, hoeveel dobbelstenen ze in handgemeen en op afstand gooit, en hoe ze zich terugtrekt.
 
 # say: The symbol on a block shows a unit's rank. A <b>red square</b> marks the Samurai: here your Samurai Infantry Spearmen, Samurai Infantry Bowmen, Samurai Spearmen Cavalry and Samurai Bowmen Cavalry. They are the best armoured and the proudest.
-3b0dabbe:
+3b0dabbe: Het symbool op een blok toont de rang van een eenheid. Een <b>rood vierkant</b> markeert de samoerai: hier je Samoerai-infanterie, speerdragers, Samoerai-infanterie, boogschutters, Samoerai-ruiterspeerdragers en Samoerai-ruiterboogschutters. Zij zijn het best gepantserd en het trotst.
 
 # say: A <b>blue triangle</b> marks the Ashigaru Infantry Spearmen, and a <b>green circle</b> the Ashigaru Infantry Bowmen and Ashigaru Infantry Arquebusiers (and the Levy Irregular Infantry, met later). A battle die showing a unit's symbol scores a hit on it.
-b26a42bf:
+b26a42bf: Een <b>blauwe driehoek</b> markeert de Ashigaru-infanterie, speerdragers, en een <b>groene cirkel</b> de Ashigaru-infanterie, boogschutters en de Ashigaru-infanterie, haakbusschutters (en de Ongeregelde lichtingsinfanterie, die later komt). Een gevechtsdobbelsteen die het symbool van een eenheid toont, scoort een treffer op haar.
 
 # say: These are the Red units you face.
-9fb30fb6:
+9fb30fb6: Dit zijn de rode eenheden tegenover je.
 
 # say: These are the <b>Leaders</b>. A Leader is not a unit: a foot Leader has a white circle, a mounted Leader a white star. A Leader in a friendly unit's hex is attached to it, moves with it, lets it ignore a flag and may inspire it in Close Combat.
-26d486ed:
+26d486ed: Dit zijn de <b>aanvoerders</b>. Een aanvoerder is geen eenheid: een aanvoerder te voet heeft een witte cirkel, een bereden aanvoerder een witte ster. Een aanvoerder in de hex van een eigen eenheid is bij haar ingedeeld, beweegt met haar mee, laat haar een vlag negeren en kan haar in handgemeen inspireren.
 
 # say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
 1ebf46b4: <b>Terrein</b> verandert beweging, gevecht en zichtlijn: hier een heuvel en een bos. Beweeg de muis over een hex om de effecten te zien.
 
 # say: <b>Honor &amp; Fortune</b> tokens measure your army's discipline and pay for Dragon cards and for inspiring a unit; a unit that retreats costs you tokens. Your tokens and Dragon cards are shown beside your hand.
-0931cdd9:
+0931cdd9: <b>Eer &amp; Fortuin</b>-fiches meten de discipline van je leger en betalen drakenkaarten en het inspireren van een eenheid; een eenheid die zich terugtrekt, kost je fiches. Je fiches en drakenkaarten staan naast je hand.
 
 # say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the battle sets (4 here) wins.
-b9a0962c:
+b9a0962c: <b>Overwinning:</b> elke vijandelijke eenheid of aanvoerder die je uitschakelt, levert je een overwinningsbanier op. De kant die als eerste het aantal haalt dat de veldslag vastlegt (hier 4), wint.
 
 # say: Hover over the units, the Leaders and the terrain to see what they do. Press <b>Finish</b> when you are ready.
-8922771b:
+8922771b: Beweeg over de eenheden, de aanvoerders en het terrein om te zien wat ze doen. Druk op <b>Afronden</b> als je klaar bent.

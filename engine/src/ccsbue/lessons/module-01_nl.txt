@@ -7,13 +7,13 @@ d745a16c: Het startscherm
 f7505ee2: De module gebruiken
 
 # say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
-18f1cfde:
+18f1cfde: Welkom bij <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. Deze korte cursus laat je de module zelf zien: hoe je een veldslag begint, je weg vindt op het slagveld en je partijen bewaart, er verslag van doet en ze deelt.
 
 # say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
 7e9ff64b: Deze gids blijft rechts op het scherm. Een stap die je iets laat doen, gaat vanzelf verder zodra het gedaan is; anders druk je op <b>Volgende</b>. Het deel van de module waar een stap over gaat, is blauw omcirkeld.
 
 # say: <b>Browse scenarios</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it. Until you have fought your first battle, <b>Start here</b> beside it leads you step by step: these lessons, then a first battle.
-6ad961dc:
+6ad961dc: <b>Scenario's bekijken</b> opent de scenariobrowser: elke veldslag in de module, met een voorbeeld van het slagveld, de speciale regels en de manieren om hem te spelen. De volgende les loopt hem met je door. Tot je je eerste veldslag hebt geleverd, leidt <b>Begin hier</b> ernaast je stap voor stap: deze lessen, en dan een eerste veldslag.
 
 # say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
 34b93f05: <b>Meedoen</b> brengt je naar de server van Vassal om online tegen iemand te spelen: zoek een spelruimte, neem een plaats in, en de veldslag wordt voor jullie beiden klaargezet.
@@ -22,13 +22,13 @@ f7505ee2: De module gebruiken
 1632399a: <b>Openen</b> opent een opgeslagen spel of logboek: een spel dat je eerder opsloeg, een beurt die je per e-mail kreeg, of een afgelopen spel om stap voor stap terug te kijken.
 
 # say: <b>Turn-based games…</b> plays a game a turn at a time, at your own pace: each move is kept online, so there are no files to swap.
-04216772:
+04216772: <b>Beurtelingse partijen…</b> speelt een partij beurt voor beurt, in je eigen tempo: elke zet wordt online bewaard, dus er zijn geen bestanden uit te wisselen.
 
 # say: <b>Report a game</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
-1e4a6079:
+1e4a6079: <b>Spelverslag</b> maakt een slagverslag van een afgelopen partij: de uitslag, afbeeldingen van het slagveld en het verhaal van de veldslag, klaar om te delen.
 
 # say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the lessons on the rules, and the Dragon cards and special rules.
-2063f618:
+2063f618: Onder <b>Leren</b> vond je deze tutorial. Daar staan ook de video Hoe je speelt, de regel-FAQ en de spelershulpen. De tutorial bevat deze cursus, de lessen over de regels, en de drakenkaarten en speciale regels.
 
 # say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
 cfc2e916: <b>Snel instellen…</b> stelt een paar vragen over hoe je graag speelt en stelt de module daarop in; je kunt het altijd opnieuw doen. <b>Over…</b> toont de versie, de makers en waar je het spel koopt.

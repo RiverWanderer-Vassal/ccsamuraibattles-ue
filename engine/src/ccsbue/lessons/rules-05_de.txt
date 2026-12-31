@@ -4,40 +4,40 @@
 7c95a4ec: Fernkampf
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: Regelbuch: Kampf; Fernkampf (Beschuss)
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: Einheiten mit Bögen oder Arkebusen dürfen eine feindliche Einheit in 2 oder mehr Feldern Entfernung angreifen: das ist der <b>Fernkampf</b>. Spiele <b>Zwei Einheiten im Zentrum</b>.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: Deine beiden Einheiten im Zentrum haben einen Befehl.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: Ashigaru-Infanterie, Arkebusiere, die ziehen, dürfen nicht kämpfen, und Bogenschützen werfen nach dem Ziehen weniger Würfel. Bleib stehen: drücke <b>Bewegung beenden</b>, ohne zu ziehen.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: Jetzt die Kämpfe. Jede Einheit mit Befehl kämpft einmal, eine nach der anderen, in beliebiger Reihenfolge.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: Klicke auf deine <b>Samurai-Infanterie, Bogenschützen</b> und dann auf die hervorgehobene <b>Ashigaru-Infanterie, Speerträger</b>. Das Ziel muss in Reichweite sein (zähle sein Feld mit, nicht dein eigenes) und in Sichtlinie: Einheiten, Anführer und manches Gelände dazwischen versperren sie. Fahre über deine Einheit, um ihre Reichweite und ihre Würfel zu sehen.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: Ein Würfel erzielt einen Treffer für jedes Symbol, das dem des Ziels entspricht: ein blaues Dreieck trifft diese Ashigaru-Infanterie, Speerträger. Für Bogenschützen ist ein Schwert kein Treffer, aber jedes gewürfelte Ehre &amp; Glück bringt dir einen Marker. Eine Flagge kann das Ziel zum Rückzug zwingen. Eine beschossene Einheit darf nicht zurückschlagen.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: Jetzt lass deine <b>Ashigaru-Infanterie, Arkebusiere</b> auf ein beliebiges hervorgehobenes Ziel schießen. Arkebusiere treffen auch mit jedem gewürfelten Schwert, erhalten aber kein Ehre &amp; Glück.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: Jeder Treffer entfernt einen Block. Wenn der letzte Block fällt, ist die feindliche Einheit ausgeschaltet, und du erhältst ein Siegesbanner.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: Eine Einheit neben einem Feind darf überhaupt nicht schießen: wenn sie kämpft, muss sie diesen Feind im Nahkampf bekämpfen. Drücke <b>Kampf beenden</b> und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: Spiele <b>Zwei Einheiten links</b> und lass beide Einheiten auf die rote <b>Ashigaru-Infanterie, Bogenschützen</b> schießen. Ein grüner Kreis trifft sie. Erziele mindestens 1 Treffer.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: Gut gemacht. Fernkampf zermürbt den Feind, bevor deine Schwerter ihn erreichen.

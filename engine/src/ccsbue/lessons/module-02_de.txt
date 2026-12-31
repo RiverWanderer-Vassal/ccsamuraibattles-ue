@@ -19,10 +19,10 @@ a372297f: Klicke in der Liste links auf das kleine Dreieck neben einer Gruppe, d
 38fc8e45: Die Vorschau zeigt das Schlachtfeld der Schlacht, die Armeen, die nötigen Siegesbanner und ihre Sonderregeln.
 
 # say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
-22e275db:
+22e275db: Um eine Schlacht schnell zu finden, tippe einen Teil ihres Namens, ihren Code, ein Jahr oder einen Clan in das Feld <b>Suche</b>: versuche <i>Arita</i>.
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
-b280de80:
+b280de80: Klicke in das Feld <b>Suche</b> über der Liste und tippe <i>Arita</i>.
 
 # done: The list now shows only the battles that match.
 011746aa: Die Liste zeigt jetzt nur die passenden Schlachten.
@@ -64,7 +64,7 @@ a30c0cff: Die Rundgang-Knöpfe unter der Vorschau zeigen die Schlacht Stück fü
 6866a214: Dieselben Rundgänge werden beim Beginn einer Partie angeboten.
 
 # say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
-f0a459d2:
+f0a459d2: Unter <b>Spieler</b> wählst du, wie du spielen willst: gegen <b>Varrobot</b>, den Computergegner; gegen einen anderen Spieler, an diesem Computer oder online; <b>solo</b>, mit beiden Armeen; oder als Zuschauer. Dann wählst du deine Armee. Darunter stehen die <b>Optionen</b> der Schlacht.
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
 2f36eebd: <b>Manuell spielen</b> schaltet die Regelprüfung vom ersten Zug an ab: Du ziehst die Figuren und würfelst selbst, wie am Tisch. Lass es aus, damit das Modul jede Regel für dich prüft.
@@ -73,7 +73,7 @@ f0a459d2:
 2ab1a865: <b>Die Schlacht beginnen</b>, ganz unten, baut die Schlacht auf. Du musst jetzt keine beginnen.
 
 # say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-9b898738:
+9b898738: Tippe <i>Kori</i> in das Feld <b>Suche</b>, klicke auf eine passende Schlacht, mache ihren Rundgang <b>Ziele</b> und drücke dann <b>Abschließen</b>.
 
 # success: You can find any battle and see what makes it special before you play it.
 ffd52987: Du kannst jede Schlacht finden und sehen, was sie besonders macht, bevor du sie spielst.

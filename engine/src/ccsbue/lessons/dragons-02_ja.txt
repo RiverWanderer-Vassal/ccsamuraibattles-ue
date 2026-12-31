@@ -1,0 +1,28 @@
+# Lesson dragons-02 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Reactions and First Strike
+4b2c54c2: リアクションと先制攻撃
+
+# rules: Rule book: Dragon Cards; First Strike
+9d4fc713: ルールブック：龍カード、先制攻撃
+
+# say: The Red army moves first this time: it played <b>Order Two Units Center</b>, and its Samurai Infantry Spearmen attack yours. Some cards answer the enemy in their turn: these are <b>reactions</b>, and you are asked before the dice roll.
+fb2d539b: 今回は赤軍が先に動きます。赤軍は<b>中央の2ユニット</b>を出し、その侍槍隊があなたの侍槍隊を攻撃してきます。敵のターン中に敵に応じるカードがあります。これが<b>リアクション</b>で、ダイスを振る前に聞かれます。
+
+# say: Play the Dragon card <b>Bravery</b> (1 Honor &amp; Fortune): your unit may ignore every flag rolled against it in this combat. If flags are rolled, ignore them all.
+53f3a7b3: 龍カード<b>武勇</b>（名誉と運1）を出してください。この戦闘であなたのユニットに対して出た旗をすべて無視できます。旗が出たら、すべて無視してください。
+
+# done: Your Samurai held their ground, and since they stayed in their hex they battled back.
+f4a7bda9: 侍は踏みとどまり、自分のヘクスにとどまったので反撃しました。
+
+# say: Now their other Samurai Infantry Spearmen attack your <b>Ashigaru Infantry Spearmen</b>. Answer with the Command card <b>First Strike</b>: your unit battles first, and if the attacker is eliminated or driven back, its attack never comes.
+958ebc70: 次は、もう一つの侍槍隊があなたの<b>足軽槍隊</b>を攻撃してきます。命令カード<b>先制攻撃</b>で応じてください。あなたのユニットが先に戦い、攻撃側が除去されるか退却すれば、その攻撃は行われません。
+
+# done: First Strike is a Command card played in the enemy's turn: you draw a new Command card for it at the end of their turn. A unit that strikes first never gains ground.
+879bda23: 先制攻撃は敵のターンに出す命令カードです。その代わりの命令カードは、敵のターンの終わりに引きます。先制攻撃したユニットは前進できません。
+
+# say: Meet the first attack again, your own way: keep your <b>Samurai Infantry Spearmen</b> in their hex until the Red turn ends.
+520c73de: 最初の攻撃にもう一度、今度は自分のやり方で立ち向かってください。赤軍のターンが終わるまで、<b>侍槍隊</b>を自分のヘクスにとどめておきます。
+
+# success: Well done. A reaction kept in hand can spoil the enemy's best attack.
+20ae051b: よくできました。手札に残したリアクションが、敵の最高の攻撃を台無しにすることがあります。

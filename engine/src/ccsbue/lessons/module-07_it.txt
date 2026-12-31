@@ -16,7 +16,7 @@ e563a237: Una riga che inizia con <b>#</b> è un commento sulla partita: viene c
 257afa67: <b>Partecipa</b> si collega al server di Vassal. Nella stanza principale, entra in una stanza di gioco o creane una; prendi lì un posto e il modulo prepara la battaglia per entrambi i giocatori.
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: Puoi anche giocare una partita <b>a turni</b>, un turno alla volta: apri il file che ti ha mandato l'avversario (Apri), gioca il tuo turno e rimanda il file salvato. Il modulo può rispondere al posto del giocatore assente ad alcune scelte, come una ritirata con una sola via possibile.
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: Premi <b>Fine</b>. L'ultima lezione di questo corso mostra dove trovare aiuto e come dirci cosa noti.

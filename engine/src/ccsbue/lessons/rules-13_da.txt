@@ -4,28 +4,28 @@
 e71f1539: Sejr
 
 # rules: Rule book: End Game & Victory; Enemy Command Tent
-84ccd628:
+84ccd628: Regelbog: Spillets afslutning & sejr; Fjendens kommandotelt
 
 # say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
-3ee5f670:
+3ee5f670: Du vinder ved at nå det antal sejrsbannere, scenariet kræver, her 4. At eliminere en fjendtlig enhed eller leder giver 1. Det røde <b>kommandotelt</b> (fremhævet) er værd 3, og det er ubevogtet.
 
 # done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
-2684241d:
+2684241d: Spillet slutter i det øjeblik, en side når sine bannere, selv midt i en tur, selv når der slås tilbage.
 
 # say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
-6780eb0e:
+6780eb0e: Spil <b>To enheder centrum</b>, og flyt dine <b>Samurai-rytterspydbærere</b> ind i kommandoteltet. En enhed, der går ind i det, skal stoppe.
 
 # done: A unit that holds the enemy command tent at the start of its own turn takes it.
-121be08b:
+121be08b: En enhed, der holder fjendens kommandotelt ved starten af sin egen tur, indtager det.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
-7e6ed520:
+7e6ed520: Tryk på <b>Afslut bevægelse</b>, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker. Dit kavaleri skal holde teltet gennem den røde tur.
 
 # done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
-e23141bd:
+e23141bd: Teltet er indtaget: 3 sejrsbannere, og den røde hær mistede et tilfældigt kommandokort. Ét banner mangler.
 
 # say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
-221a7d3d:
+221a7d3d: Én ting mere: en spiller, der begynder en tur med kun 1 kommandokort på hånden, skal overgive sig. Afslut nu slaget: spil <b>To enheder venstre fløj</b>, og eliminér det røde <b>Ashigaru-infanteri, spydbærere</b>, der kun har sin sidste klods tilbage.
 
 # success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.
-5e902c5d:
+5e902c5d: Sejr! Du kender reglerne for Samurai Battles. Lektionerne om dragekort viser den sidste, mest legendariske del.

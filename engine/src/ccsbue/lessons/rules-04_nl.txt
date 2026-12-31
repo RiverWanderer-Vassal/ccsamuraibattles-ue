@@ -4,58 +4,58 @@
 027de9d1: Aanvoerders
 
 # rules: Rule book: Leaders; Leader Movement
-d3f02b9a:
+d3f02b9a: Regelboek: Aanvoerders; Beweging van aanvoerders
 
 # say: A Leader is not a unit. A foot Leader (white circle) may lead only infantry; a mounted Leader (white star) may lead infantry or cavalry. A Leader in the same hex as a friendly unit is <b>attached</b> to it and goes where it goes.
-9f06e345:
+9f06e345: Een aanvoerder is geen eenheid. Een aanvoerder te voet (witte cirkel) mag alleen infanterie leiden; een bereden aanvoerder (witte ster) infanterie of cavalerie. Een aanvoerder in dezelfde hex als een eigen eenheid is bij haar <b>ingedeeld</b> en gaat waar zij gaat.
 
 # done: Your foot Leader is attached to your Samurai Infantry Spearmen. Your mounted Leader stands alone on the right.
-e5be32c8:
+e5be32c8: Je aanvoerder te voet is ingedeeld bij je Samoerai-infanterie, speerdragers. Je bereden aanvoerder staat alleen rechts.
 
 # say: Play <b>Order Two Units Center</b>. Section cards carry a helmet: with them a Leader may be ordered on his own and leave his unit.
-5c884d39:
+5c884d39: Speel <b>Twee eenheden centrum</b>. Sectiekaarten dragen een helm: daarmee kan een aanvoerder alleen een bevel krijgen en zijn eenheid verlaten.
 
 # done: Ordering the unit orders its Leader too, for one order. Here you will split them instead.
-f7b19eae:
+f7b19eae: De eenheid een bevel geven, geeft ook haar aanvoerder een bevel, voor één bevel. Hier ga je ze in plaats daarvan scheiden.
 
 # say: Click the <b>Leader's own block</b> in the lit hex. That gives him an order of his own: he splits from the unit, which is not ordered.
-2009a152:
+2009a152: Klik op het <b>eigen blok van de aanvoerder</b> in de opgelichte hex. Dat geeft hem een eigen bevel: hij gaat los van de eenheid, die geen bevel krijgt.
 
 # done: One order spent on the Leader alone.
-e931d0f3:
+e931d0f3: Eén bevel besteed aan de aanvoerder alleen.
 
 # say: Now click the <b>Samurai Infantry Spearmen</b> in the same hex. For a second order the unit may move too, without its Leader.
-5193b43c:
+5193b43c: Klik nu op de <b>Samoerai-infanterie, speerdragers</b> in dezelfde hex. Met een tweede bevel mag ook de eenheid bewegen, zonder haar aanvoerder.
 
 # done: Two orders: the Leader and the unit each move on their own.
-4dc7688e:
+4dc7688e: Twee bevelen: de aanvoerder en de eenheid bewegen elk op zichzelf.
 
 # say: Press <b>Done ordering</b> if it is shown.
-9d1118de:
+9d1118de: Druk op <b>Klaar met bevelen</b> als het wordt getoond.
 
 # done: Now move them.
-7b846b45:
+7b846b45: Beweeg ze nu.
 
 # say: A foot Leader on his own moves up to 2 hexes, a mounted Leader up to 3. Move your <b>Leader</b> onto the <b>Ashigaru Infantry Spearmen</b> (lit) to join them.
-70848f9a:
+70848f9a: Een aanvoerder te voet alleen beweegt tot 2 hexen, een bereden aanvoerder tot 3. Beweeg je <b>aanvoerder</b> naar de <b>Ashigaru-infanterie, speerdragers</b> (opgelicht) om zich bij hen te voegen.
 
 # done: Joined. The unit he joins is not ordered by this, and he may not move on with it this turn.
-aa9cc6c3:
+aa9cc6c3: Aangesloten. De eenheid waarbij hij zich voegt, krijgt daardoor geen bevel, en hij mag deze beurt niet met haar verder bewegen.
 
 # say: Move the <b>Samurai Infantry Spearmen</b> 1 hex forward, now without a Leader.
-16c3a8db:
+16c3a8db: Beweeg de <b>Samoerai-infanterie, speerdragers</b> 1 hex naar voren, nu zonder aanvoerder.
 
 # done: A unit with a Leader is steadier in battle, as later lessons show.
-e579017e:
+e579017e: Een eenheid met een aanvoerder is standvastiger in de strijd, zoals latere lessen laten zien.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-342dedcd:
+342dedcd: Druk op <b>Beweging beëindigen</b> en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
 
 # say: Play <b>Order Two Units Right</b> and move your lone <b>mounted Leader</b> onto your <b>Samurai Spearmen Cavalry</b>. A Leader may move through a friendly unit that already has a Leader, but never through an enemy.
-aa1d8864:
+aa1d8864: Speel <b>Twee eenheden rechts</b> en beweeg je eenzame <b>bereden aanvoerder</b> naar je <b>Samoerai-ruiterspeerdragers</b>. Een aanvoerder mag door een eigen eenheid bewegen die al een aanvoerder heeft, maar nooit door een vijand.
 
 # success: Well done. Keep your Leaders with the units that will fight hardest.
-62b2c310:
+62b2c310: Goed gedaan. Houd je aanvoerders bij de eenheden die het hardst zullen vechten.

@@ -4,49 +4,49 @@
 ed5cebd3: Karty rozkazu i rozkazy
 
 # rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
-2a09cc55:
+2a09cc55: Podręcznik zasad: Tura gry, Faza 1 Zagranie karty rozkazu, Faza 2 Wydanie rozkazów jednostkom i dowódcom
 
 # say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
-06e7eca0:
+06e7eca0: Każda tura przebiega tak samo: zagrywasz <b>kartę rozkazu</b>, wydajesz rozkazy jednostkom, na które pozwala, ruszasz nimi, walczysz nimi i kończysz turę, dobierając nową kartę.
 
 # say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
-d87402d3:
+d87402d3: Twoja ręka leży obok pola bitwy. Jej wielkość to twoje <b>dowodzenie</b>: tutaj 5 kart.
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
-fc4cd3c0:
+fc4cd3c0: Zagraj <b>Dwie jednostki w centrum</b>: kliknij ją na ręce. Może wydać rozkaz 2 jednostkom lub dowódcom w twojej środkowej sekcji (podświetlonej).
 
 # done: The card is played.
 5978decc: Karta została zagrana.
 
 # say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
-fb5fa3df:
+fb5fa3df: Kliknij swoją <b>Piechotę samurajów, włóczników</b>, a potem stojącą obok <b>Piechotę ashigaru, włóczników</b>, aby wydać im rozkazy. Dowódca jest przyłączony do samurajów, więc idzie z nimi i nie potrzebuje własnego rozkazu.
 
 # done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
-882c12af:
+882c12af: Dwie jednostki z rozkazem. Tylko jednostki z rozkazem mogą w tej turze ruszać się i walczyć, a każda jednostka dostaje najwyżej jeden rozkaz.
 
 # say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
-f3e10c6c:
+f3e10c6c: Heks, przez który biegnie kropkowana linia, należy do obu sekcji: twoja <b>Piechota ashigaru, łucznicy</b> mogła dostać rozkaz z karty centrum albo lewego skrzydła.
 
 # say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
-53bbe8d0:
+53bbe8d0: Hełm na karcie sekcji oznacza, że dowódca przy jednostce może dostać własny rozkaz, by ją opuścić; karta bez hełmu nie może ich rozdzielić.
 
 # say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
-51281142:
+51281142: Ta lekcja dotyczy tylko rozkazów: naciśnij <b>Zakończ ruch</b>, aby zakończyć ruch bez ruszania się. Bez wroga w zasięgu nie ma walki.
 
 # done: Movement is over.
 50e5aa13: Ruch zakończony.
 
 # say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
-8290296b:
+8290296b: Twoja tura kończy się przyciskiem <b>Zakończ turę (dobierz)</b>: dopóki go nie naciśniesz, Wstecz może jeszcze cofnąć pomyłkę. Naciśnij go teraz, aby dobrać nową kartę rozkazu.
 
 # done: You drew a new card.
-0bd29015:
+0bd29015: Dobrałeś nową kartę.
 
 # say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
-edd7f7e1:
+edd7f7e1: Potem wybierz: <b>Dobierz kartę Smoka</b> albo <b>weź 2 żetony Honor i Fortuna</b>. Tym razem weź żetony.
 
 # done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
-7318383e:
+7318383e: Zdobyłeś 2 żetony, a armia czerwona rozegrała swoją turę. Znów twoja kolej.
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
 6c181efe: Zagraj <b>Trzy jednostki na lewym skrzydle</b> i wydaj rozkaz 3 jednostkom w swojej lewej sekcji.

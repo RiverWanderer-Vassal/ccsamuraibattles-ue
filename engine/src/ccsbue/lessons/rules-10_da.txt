@@ -1,0 +1,37 @@
+# Lesson rules-10 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: Tab af ledere
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: Regelbog: Lederens tabsprøve; Kamp mod en leder alene i et felt; Lederes tilbagetog; Lederens seppuku
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Spil <b>To enheder centrum</b>, og tryk på <b>Afslut bevægelse</b>.
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: Foran dig: en samuraienhed med sin leder og en beredent leder alene.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: Angrib det røde <b>Samurai-infanteri, spydbærere</b>. Hvis deres enhed mister en klods og overlever, skal deres leder klare en <b>tabsprøve for lederen</b>: 1 terning i nærkamp, og et sværd dræber ham. Efter fjernkamp skal der 2 terninger og 2 sværd til.
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: En elimineret leder giver den anden side et sejrsbanner, ligesom en enhed. Hvis enheden elimineres, slår den leder, der er tilbage alene, 1 terning mod et sværd og skal så trække sig tilbage.
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: En leder alene må ikke kæmpe. Angrib den enlige <b>beredne leder</b> med dit <b>Ashigaru-infanteri, spydbærere</b>: ethvert slået sværd eliminerer ham. Flag tæller ikke; en enlig leder, der overlever, skal alligevel trække sig 1, 2 eller 3 felter tilbage, og hans side mister 3 Ære &amp; Lykke.
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: En leder, der ikke kan trække sig tilbage eller står på sin egen baglinje, skal begå <b>seppuku</b>; en spiller kan også vælge det i stedet for tilbagetog. Det giver intet sejrsbanner, men hans side får 5 Ære &amp; Lykke og mister et tilfældigt kommandokort, og den anden side trækker et dragekort.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: Spil <b>To enheder venstre fløj</b>, og skyd på den enlige røde <b>leder til fods</b>. Bueskytter rammer en enlig leder med et sværd, skønt de aldrig rammer en enhed med et. Eliminér ham, eller driv ham væk.
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: Godt gået. Jagten på ledere vandt mange slag i Japan.

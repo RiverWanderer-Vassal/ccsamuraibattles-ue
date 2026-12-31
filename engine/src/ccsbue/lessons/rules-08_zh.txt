@@ -1,0 +1,43 @@
+# Lesson rules-08 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: 撤退与荣誉
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: 规则书：撤退；鼓舞士气；撤退与荣誉损失；失荣
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: 打出<b>中央两支部队</b>，按<b>结束移动</b>。
+
+# done: Now watch the flags.
+3533ce6e: 现在注意旗。
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: 用你的<b>武士枪队</b>攻击<b>足轻枪队</b>。每面无法无视的旗都会让部队向己方一侧撤退1格（杂兵撤退2格），绝不横向，也绝不进入或穿过其他部队。
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: 他们撤退了。每次撤退都要失去荣誉与运势：绿圆或蓝三角部队每格1个，红方每格2个，有将领时每格再多1个；杂兵总共失去2个。无法撤退的部队则改为每有一格无法移动就失去一个方块。
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: 你的部队可以<b>推进</b>到空出的格中；下一课会说明原因。现在先按<b>原地不动</b>。
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: 撤退也让敌人无法反击。
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: 用你的<b>足轻枪队</b>攻击红军的<b>武士枪队</b>。他们很难被击退：红方部队可以无视1面旗，而相邻有2支友军部队（高亮）的部队得到支援，可以再无视1面旗。
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: 部队格中有将领可无视1面旗，得到支援可无视1面，红方可无视1面，龙卡还能无视一些，但一次掷骰中绝不能超过2面。让你的部队并肩而立。
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: 如果一方要失去的荣誉与运势多于它拥有的，它就失去全部，并进行<b>失荣</b>掷骰：4颗骰子，每有1个付不出的标记再加1颗。每掷出一个符号，离得最近的带该符号的部队就失去一个方块。如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: 打出<b>左翼两支部队</b>，把红军的<b>足轻弓队</b>打退：它孤立无援。
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: 做得好。孤立的部队很容易被打退，而每退一格都让它的军队失去荣誉。

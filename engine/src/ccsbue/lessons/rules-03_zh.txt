@@ -4,46 +4,46 @@
 dc812752: 移动
 
 # rules: Rule book: Phase 3 Movement
-dcc2f3d2:
+dcc2f3d2: 规则书：阶段3 移动
 
 # say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
-15062dd2:
+15062dd2: 打出<b>中央三支部队</b>：它可命令你中央区域（高亮）最多3支部队或将领。
 
 # done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
-2c960b81:
+2c960b81: 你中央恰好有3支部队，所以三支都自动受命。将领随他所隶属的武士行动。
 
 # say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
-5299f8e1:
+5299f8e1: 区域里有将领时，命令会等你确认（有头盔的卡也可以改为单独命令他）。按<b>完成命令</b>。
 
 # done: Now each ordered unit may move, one at a time, in any order you like.
-fc8eecd4:
+fc8eecd4: 现在每支受命部队都可以移动，一次一支，顺序随你。
 
 # say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
-55da268d:
+55da268d: 点击你的<b>足轻枪队</b>：它能到达的格会高亮。移动1格仍可战斗，移动2格则本回合不能战斗。点击一个格把它移过去。
 
 # done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
-3dfb4682:
+3dfb4682: 它已移动。随时把指针停在部队上，就能看到它能移动多远、何时可以战斗。
 
 # say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
-e0b47c68:
+e0b47c68: <b>足轻铁炮队</b>最多移动2格，但移动过的铁炮队本回合不能战斗：他们站定时射得最好。把它移动1或2格。
 
 # done: Moved: this unit will not battle this turn.
-d40c9b23:
+d40c9b23: 已移动：这支部队本回合不会战斗。
 
 # say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
-9945c281:
+9945c281: <b>武士枪队</b>只能移动1格，移动后仍可战斗。把他们向前移动：将领随之移动。
 
 # done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
-33224232:
+33224232: 任何部队都不能进入或穿过另一支部队所在的格，无论敌友：穿过部队的路径永远不会高亮。
 
 # say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-7fd1f564:
+7fd1f564: 按<b>结束移动</b>。战斗在后面的课程中讲，所以接着结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
 
 # say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
-3c76e69f:
+3c76e69f: 打出<b>左翼三支部队</b>，移动你的<b>武士骑枪队</b>和<b>足轻弓队</b>。骑兵移动2格后仍可战斗；足轻弓队和杂兵也是移动2格后仍可战斗。进入森林（高亮）的部队必须停在那里。
 
 # success: Well done. Fast units decide many battles by being in the right place.
-4e010ba8:
+4e010ba8: 做得好。快速部队靠出现在正确的位置决定了许多战斗。

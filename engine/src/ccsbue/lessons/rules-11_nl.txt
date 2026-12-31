@@ -1,0 +1,37 @@
+# Lesson rules-11 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: Einde van de beurt
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: Regelboek: Fase 5 Einde van de beurt; Eer & Fortuin
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: Speel <b>Twee eenheden centrum</b>. Deze les gaat over het einde van de beurt, dus beweeg niets: druk op <b>Beweging beëindigen</b>, en op <b>Gevecht beëindigen</b> als het wordt getoond. Word je naar een drakenkaart gevraagd, druk dan op <b>Geen drakenkaart</b>.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: Je eenheden zijn klaar. Nu eindigt de beurt.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: Druk op <b>Beurt beëindigen (trekken)</b>. De gespeelde bevelkaart wordt afgelegd en je trekt een nieuwe, dus je hand blijft even groot.
+
+# done: You drew a Command card.
+d2fd4afd: Je hebt een bevelkaart getrokken.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: Je hebt deze beurt geen drakenkaart gespeeld, dus je mag 1 drakenkaart afleggen voor 1 Eer &amp; Fortuin-fiche. Leg <b>Paniek</b> af.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: Eén fiche verdiend. Een drakenkaart die je deze beurt trekt, kan nooit in dezelfde beurt worden afgelegd.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: Kies ten slotte: een <b>drakenkaart</b> trekken, of <b>2 Eer &amp; Fortuin</b>-fiches nemen. Je mag er een trekken, of je er nu een gespeeld hebt of niet. Trek deze keer een drakenkaart.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: Je drakenkaarten zitten in een eigen hand: de lessen over drakenkaarten laten zien hoe je ze speelt. Er is geen grens aan hoeveel je er mag hebben, en ook niet aan je Eer &amp; Fortuin-fiches.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: Speel een bevelkaart naar keuze en beëindig dan je beurt zo dat je minstens <b>8 Eer &amp; Fortuin</b>-fiches hebt: leg een drakenkaart af en neem 2 fiches.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: Goed gedaan. Eer &amp; Fortuin betaalt terugtochten, inspireren en drakenkaarten: laat het nooit opraken.

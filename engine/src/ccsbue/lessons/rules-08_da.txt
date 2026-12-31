@@ -1,0 +1,43 @@
+# Lesson rules-08 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: Tilbagetog og ære
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: Regelbog: Tilbagetog; Styrk moralen; Tilbagetog & tab af ære; Mangel på ære
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Spil <b>To enheder centrum</b>, og tryk på <b>Afslut bevægelse</b>.
+
+# done: Now watch the flags.
+3533ce6e: Hold nu øje med flagene.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: Angrib <b>Ashigaru-infanteri, spydbærere</b> med dit <b>Samurai-infanteri, spydbærere</b>. Hvert flag, der ikke kan ignoreres, skubber en enhed 1 felt tilbage mod dens egen side (Irregulært udskrevet infanteri 2 felter), aldrig til siden og aldrig ind på eller gennem en anden enhed.
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: De trak sig tilbage. Hvert tilbagetog koster Ære &amp; Lykke: 1 mærke pr. felt for en enhed med grøn cirkel eller blå trekant, 2 for en rød firkant, 1 mere pr. felt med en leder; Irregulært udskrevet infanteri mister 2 i alt. En enhed, der ikke kan trække sig tilbage, mister i stedet en klods for hvert felt, den ikke kan flytte.
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: Din enhed må <b>vinde terræn</b> ind i det tomme felt; den næste lektion viser hvorfor. Tryk indtil videre på <b>Bliv</b>.
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: Et tilbagetog forhindrer også fjenden i at slå tilbage.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: Angrib det røde <b>Samurai-infanteri, spydbærere</b> med dit <b>Ashigaru-infanteri, spydbærere</b>. De bliver svære at flytte: en enhed med rød firkant må ignorere 1 flag, og en enhed med 2 venlige enheder ved siden af sig (fremhævet) er støttet og må ignorere 1 flag mere.
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: En enhed må ignorere 1 flag med en leder i sit felt, 1 for at være støttet, 1 for en rød firkant og nogle for dragekort, men aldrig mere end 2 i ét slag. Hold dine enheder side om side.
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: Hvis en side skal miste mere Ære &amp; Lykke, end den har, mister den alt, hvad den har, og slår for <b>mangel på ære</b>: 4 terninger plus 1 for hvert mærke, den ikke kunne betale. Hvert slået symbol koster en klods i den nærmeste enhed med det symbol. Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: Spil <b>To enheder venstre fløj</b>, og driv det røde <b>Ashigaru-infanteri, bueskytter</b> tilbage: de står alene, uden støtte.
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: Godt gået. En enlig enhed er let at skubbe tilbage, og hvert felt koster dens hær ære.

@@ -4,40 +4,40 @@
 7c95a4ec: 远程战斗
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: 规则书：战斗；远程攻击（射击）
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: 装备弓或铁炮的部队可以与2格或更远的敌方部队战斗：这就是<b>远程攻击</b>。打出<b>中央两支部队</b>。
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: 你中央的两支部队已受命。
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: 移动过的足轻铁炮队不能战斗，弓兵移动后掷骰也会减少。原地不动：不移动直接按<b>结束移动</b>。
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: 现在是战斗。每支受命部队战斗一次，一次一支，顺序随你。
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: 点击你的<b>武士弓队</b>，再点击高亮的<b>足轻枪队</b>。目标必须在射程内（数目标的格，不数自己的）并在视线内：中间的部队、将领和某些地形会阻挡视线。把指针停在你的部队上可以看到它的射程和骰数。
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: 骰子每掷出一个与目标相同的符号就命中一次：蓝三角命中这支足轻枪队。对弓兵来说剑不算命中，但每掷出一个荣誉与运势，你就获得一个标记。旗可能迫使目标撤退。遭到射击的部队不能反击。
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: 现在用你的<b>足轻铁炮队</b>向任意高亮目标射击。铁炮队掷出剑也算命中，但得不到荣誉与运势。
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: 每次命中移除一个方块。最后一个方块失去时，敌方部队被消灭，你获得一面胜利旗。
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: 与敌人相邻的部队完全不能射击：如果它战斗，就必须与那个敌人近战。按<b>结束战斗</b>，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: 打出<b>左翼两支部队</b>，用两支部队射击红军的<b>足轻弓队</b>。绿圆对它命中。至少命中1次。
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: 做得好。远程射击在你的刀剑够到敌人之前就削弱了他们。

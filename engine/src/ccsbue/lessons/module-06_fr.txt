@@ -7,25 +7,25 @@ e5c370d4: Enregistrement, journaux et comptes rendus
 f7505ee2: Utiliser le module
 
 # say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
-771081a1:
+771081a1: Vous n'avez jamais à sauvegarder à la main. Chaque partie est <b>enregistrée au fil du jeu</b>, dans votre dossier Documents sous <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, un dossier par bataille et par partie : le journal, la discussion, le rapport de bataille et des images.
 
 # say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
 167d12e3: Quand une bataille se termine, <b>Enregistrer et quitter…</b> enregistre la partie, une image du champ de bataille et un compte rendu à côté du journal, puis la ferme.
 
 # say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
-2426c63b:
+2426c63b: <b>Ouvrir</b> ouvre toute partie sauvegardée ou tout journal. Un journal peut être rejoué pas à pas, pour voir comment s'est déroulée une bataille. Les parties jouées avec le module classique Samurai Battles s'importent avec <b>Outils › Importer une partie du module classique…</b>.
 
 # say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
-71bf984a:
+71bf984a: <b>Rapport de partie</b> transforme une partie terminée en rapport de bataille : le résultat, le récit de la bataille et des images, ou une vidéo. Ouvrez-le maintenant.
 
 # todo: Click <b>Report a game</b>, lit in the window.
-d6b0c4d8:
+d6b0c4d8: Cliquez sur <b>Rapport de partie</b>, mis en évidence dans la fenêtre.
 
 # done: Choose a finished game to report, or close it for now.
 1fb654f8: Choisissez une partie terminée pour le compte rendu, ou fermez-le pour l'instant.
 
 # say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
-20625e0f:
+20625e0f: Ouvrez <b>Rapport de partie</b> une fois de plus, puis appuyez sur <b>Terminer</b>.
 
 # success: Your games are kept, and easy to share.
 46f2b2f8: Vos parties sont conservées et faciles à partager.

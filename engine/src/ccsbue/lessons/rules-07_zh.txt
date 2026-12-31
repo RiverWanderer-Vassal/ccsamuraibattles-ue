@@ -1,0 +1,43 @@
+# Lesson rules-07 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: 激励的将领
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: 规则书：将领激励的近战
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: 打出<b>中央两支部队</b>，然后命令你的<b>武士枪队</b>（连同其将领）和<b>足轻枪队</b>。
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: 他们身后那名单独的骑马将领没有受命，接下来的事也不需要命令。
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: 按<b>结束移动</b>：两支部队都已与敌人相邻。
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: 将领从不亲自战斗，但他可以在近战中<b>激励</b>一支部队：花1个荣誉与运势标记，该部队多掷1颗骰子。
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: 用你的<b>武士枪队</b>攻击<b>足轻枪队</b>。掷骰前按<b>激励</b>：他们的步行将领就在他们的格中。
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: 多了一颗骰子。代价是你获得的荣誉与运势标记比掷出的少1个。部队每次战斗可以被激励一次，反击时也可以。
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: 现在用你的<b>足轻枪队</b>攻击红军的<b>武士枪队</b>，再按一次<b>激励</b>。骑马将领可以激励他所在格和相邻格中的部队，每支部队1个标记；步行将领只能激励自己所在的部队。
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: 用于激励的荣誉与运势回到公共储备。留够用于撤退和龙卡的数量。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: 打出<b>左翼两支部队</b>，用受到激励的<b>武士枪队</b>攻击红军的<b>足轻弓队</b>。
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: 做得好。在恰当时机发动的激励攻击，值得花掉每一个标记。

@@ -1,0 +1,37 @@
+# Lesson rules-14 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: 雑兵の群攻
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: ルールブック：雑兵、雑兵の群攻
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>雑兵</b>は駆り出された農民です。緑の円で、白兵戦のダイスは2個、飛び道具はありません。そのうち3ユニットが、赤軍の同じ<b>足軽槍隊</b>に隣接しています。<b>中央の3ユニット</b>を出し、<b>移動終了</b>を押してください。
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: 単独では、これらのユニットはそれぞれダイスを2個しか振れず、足軽槍隊はそのひとつひとつに順番に反撃してきます。
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: 強調表示された<b>雑兵</b>ユニットをクリックし、次に強調表示された<b>足軽槍隊</b>をクリックしてください。
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: 命令を受けた雑兵が2ユニット以上、同じ敵ユニットに隣接して白兵戦で攻撃するとき、<b>群がって攻撃</b>できます。一つの攻撃にまとめるのです。
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: <b>群がって攻撃</b>を押してください。雑兵3ユニットがダイスをまとめて振り、1回の白兵戦で6個になります。
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: 敵ユニットが生き残ってとどまった場合、群がったユニットのうち<b>一つ</b>だけに、自分で選んで反撃します。雑兵3ユニットはこれでこのターンの戦闘を終えました。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: 雑兵についてあと二つ。雑兵を攻撃する敵はダイスで名誉と運を得られません。また雑兵に対して出た旗1つごとに、1ヘクスではなく2ヘクス退却します。
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: <b>左翼の2ユニット</b>を出し、左の雑兵2ユニットで赤軍の<b>足軽弓隊</b>に群がって攻撃してください。少なくとも1つ命中させてください。
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: よくできました。雑兵は単独では弱いですが、群がった攻撃は強く打ち、反撃は一度しか受けません。

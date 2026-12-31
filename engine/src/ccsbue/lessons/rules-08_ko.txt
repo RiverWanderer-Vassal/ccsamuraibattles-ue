@@ -1,0 +1,43 @@
+# Lesson rules-08 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: 후퇴와 명예
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: 규칙서: 후퇴, 사기 북돋우기, 후퇴와 명예 손실, 명예 부족
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: <b>중앙 2개 부대</b>를 내고 <b>이동 종료</b>를 누르십시오.
+
+# done: Now watch the flags.
+3533ce6e: 이제 깃발을 지켜보십시오.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: <b>사무라이 창병</b>으로 <b>아시가루 창병</b>을 공격하십시오. 무시할 수 없는 깃발마다 부대는 자기 쪽으로 1헥스 후퇴합니다(징집 비정규 보병은 2헥스). 옆으로는 후퇴하지 않으며, 다른 부대가 있는 곳으로 들어가거나 통과하지 않습니다.
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: 후퇴했습니다. 후퇴할 때마다 명예와 운을 잃습니다. 초록 원이나 파란 삼각형 부대는 헥스당 1개, 빨간 사각형은 2개, 지휘관이 있으면 헥스당 1개 더입니다. 징집 비정규 보병은 모두 2개를 잃습니다. 후퇴할 수 없는 부대는 대신 이동하지 못한 헥스마다 블록 하나를 잃습니다.
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: 당신의 부대는 빈 헥스로 <b>진격</b>할 수 있습니다. 그 이유는 다음 레슨에서 나옵니다. 지금은 <b>머무르기</b>를 누르십시오.
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: 후퇴시키면 적의 응전도 막습니다.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: 당신의 <b>아시가루 창병</b>으로 홍군의 <b>사무라이 창병</b>을 공격하십시오. 밀어내기 어려울 것입니다. 빨간 사각형 부대는 깃발 1개를 무시할 수 있고, 옆에 아군 부대가 2개(강조 표시) 있는 부대는 지원을 받아 깃발을 1개 더 무시할 수 있습니다.
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: 부대는 헥스에 지휘관이 있으면 1개, 지원을 받으면 1개, 빨간 사각형이면 1개, 용 카드로 몇 개의 깃발을 무시할 수 있지만, 한 번의 굴림에서 2개를 넘을 수는 없습니다. 부대를 나란히 두십시오.
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: 가진 것보다 많은 명예와 운을 잃어야 하는 쪽은 가진 것을 모두 잃고 <b>명예 부족</b> 굴림을 합니다. 주사위 4개에, 내지 못한 토큰마다 1개를 더해 굴립니다. 나온 기호마다 그 기호를 가진 가장 가까운 부대가 블록 하나를 잃습니다. <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: <b>좌익 2개 부대</b>를 내고 홍군의 <b>아시가루 궁병</b>을 밀어내십시오. 지원 없이 홀로 있습니다.
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: 잘했습니다. 홀로 있는 부대는 밀어내기 쉽고, 헥스 하나하나가 그 군대의 명예를 깎습니다.

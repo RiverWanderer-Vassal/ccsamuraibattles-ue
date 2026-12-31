@@ -1,0 +1,37 @@
+# Lesson rules-06 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: Walka wręcz
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: Podręcznik zasad: Walka wręcz; Kontruderzenie
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: Jednostka obok wrogiej jednostki walczy z nią <b>wręcz</b>. Zagraj <b>Dwie jednostki w centrum</b> i naciśnij <b>Zakończ ruch</b>: obie jednostki już stoją obok wroga.
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: Najedź na jednostkę, aby zobaczyć jej kości w walce wręcz: Piechota samurajów, włócznicy rzuca 4, Piechota ashigaru, włócznicy 3.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: Kliknij swoją <b>Piechotę samurajów, włóczników</b>, a potem podświetloną <b>Piechotę ashigaru, włóczników</b> przed nią.
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: W walce wręcz kość trafia symbolem celu, a każdy miecz też trafia, z wyjątkami zależnymi od rangi. Każdy wyrzucony Honor i Fortuna daje ci żeton. Jeśli wroga jednostka przetrwa i zostanie w swoim heksie, od razu wyprowadza w ten sam sposób <b>kontruderzenie</b>.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: Teraz zaatakuj czerwoną <b>Piechotę samurajów, włóczników</b> swoją <b>Piechotą ashigaru, włócznikami</b>. Jednostka z czerwonym kwadratem ignoruje 1 miecz od jednostki z niebieskim trójkątem i 2 miecze od jednostki z zielonym kołem: to jej wyższa ranga.
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: Podobnie kawaleria ignoruje 1 miecz od piechoty: to jej postura. Ranga i postura sumują się i liczą tylko w walce wręcz.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: Zagraj <b>Dwie jednostki na lewym skrzydle</b> i zaatakuj czerwoną <b>Piechotę ashigaru, łuczników</b> swoją <b>Kawalerią samurajów, włócznikami</b>. Kawaleria samurajów nie zdobywa Honoru i Fortuny przeciw jednostkom niższej rangi. Zadaj co najmniej 1 trafienie.
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: Dobra robota. Wybieraj walki, w których twój symbol i ranga liczą się najbardziej.

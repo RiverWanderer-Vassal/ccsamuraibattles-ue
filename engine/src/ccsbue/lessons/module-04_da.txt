@@ -7,19 +7,19 @@
 f7505ee2: Brug af modulet
 
 # say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
-1f15fd1a:
+1f15fd1a: Dette er et spilvindue med en lille øvelsesslagmark. Du fører den <b>blå</b> hær nederst; den røde hær står øverst. Slagmarken er det store område i midten.
 
 # say: The line above the battlefield always says what to do next.
 602c0e0f: Linjen over slagmarken fortæller altid, hvad du skal gøre nu.
 
 # say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
-a1d8ce68:
+a1d8ce68: Dine <b>kommandokort</b> er på din hånd, i siden af vinduet (eller forneden, som du vælger i visningsindstillingerne); dine Ære &amp; Lykke-mærker og dragekort tælles ved siden af. Hold markøren over en enhed på slagmarken: dens pop-up viser, hvordan den bevæger sig og kæmper.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
-25f2870a: Sæt markøren på en blok på slagmarken, og hold den stille et øjeblik.
+25f2870a: Sæt markøren på en klods på slagmarken, og hold den stille et øjeblik.
 
 # done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
-b4341796: Markøren virker på enheder, førere, terræn, kort og mål. Hvor meget der vises, er et visningsvalg.
+b4341796: Markøren virker på enheder, ledere, terræn, kort og mål. Hvor meget der vises, er et visningsvalg.
 
 # say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
 2c9cde36: Knapperne langs slagmarkens højre kant er <b>kortknapperne</b>. Zoom ind med <b>+</b> (eller Ctrl/Cmd + musehjul; træk i slagmarken for at flytte den).
@@ -49,7 +49,7 @@ e510b351: Øjet er værktøjet til <b>sigtelinje</b>: klik på det, og træk så
 f6c3a933: Klik på øjet igen for at lægge det væk.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-bb9b8cb2:
+bb9b8cb2: <b>Mere…</b> rummer resten: visningsindstillingerne (klodser eller etiketter, 3D-slagmarken, pop-ups, animationer og lyde), spillets indstillinger, slagmarken i sit eget vindue og mere. Åbn det, og se dig om.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: Klik på <b>Mere…</b> under slagloggen til højre.
@@ -58,7 +58,7 @@ bb9b8cb2:
 4f508efe: Et visningsvalg dér gælder for dette spil; standardværdierne for nye spil er modulets egne indstillinger, i {settings}.
 
 # say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
-35d9d791:
+35d9d791: De buede pile under slagloggen: den venstre fortryder din seneste handling (Ctrl/Cmd + Z gør det samme, og det gør <b>◀ Tilbage</b> øverst til højre også); den højre gentager den. En handling, der viste noget nyt, som et terningslag eller et trukket kort, kan ikke fortrydes.
 
 # say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
 62f74d41: <b>Slagnoter</b> og <b>Spillerhjælp</b> findes også under slagloggen; i et spil også <b>Scenarieguide</b>.

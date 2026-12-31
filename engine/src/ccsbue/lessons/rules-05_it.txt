@@ -4,40 +4,40 @@
 7c95a4ec: Combattimento a distanza
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: Regolamento: Battaglia; Tiro a distanza (fuoco)
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: Le unità con archi o archibugi possono combattere un'unità nemica a 2 o più esagoni di distanza: è il <b>tiro a distanza</b>. Gioca <b>Due unità al centro</b>.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: Le tue due unità al centro sono attivate.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: La Fanteria ashigaru, archibugieri che muove non può combattere, e gli arcieri tirano meno dadi dopo aver mosso. Resta fermo: premi <b>Termina il movimento</b> senza muovere.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: Ora i combattimenti. Ogni unità attivata combatte una volta, una alla volta, nell'ordine che preferisci.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: Fai clic sulla tua <b>Fanteria samurai, arcieri</b>, poi sulla <b>Fanteria ashigaru, lancieri</b> evidenziata. Il bersaglio deve essere a portata (conta il suo esagono, non il tuo) e in linea di vista: unità, Generali e alcuni terreni in mezzo la bloccano. Passa il puntatore sulla tua unità per vederne la portata e i dadi.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: Un dado colpisce per ogni simbolo uguale a quello del bersaglio: un triangolo blu colpisce questa Fanteria ashigaru, lancieri. Per gli arcieri una spada non colpisce, ma ogni Onore e Fortuna tirato ti fa guadagnare un segnalino. Una bandiera può far ritirare il bersaglio. Un'unità bersagliata dal tiro non può rispondere al combattimento.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: Ora fai sparare la tua <b>Fanteria ashigaru, archibugieri</b> a un qualsiasi bersaglio evidenziato. Gli archibugieri colpiscono anche con ogni spada tirata, ma non guadagnano Onore e Fortuna.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: Ogni colpo toglie un blocco. Quando se ne va l'ultimo blocco, l'unità nemica è eliminata e guadagni uno Stendardo della Vittoria.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: Un'unità adiacente a un nemico non può sparare affatto: se combatte, deve affrontare quel nemico in corpo a corpo. Premi <b>Termina il combattimento</b>, poi chiudi il turno: <b>Fine turno (pesca)</b>, e prendi 2 segnalini Onore e Fortuna.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Il tuo turno è finito e l'esercito rosso ha giocato il suo turno.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: Gioca <b>Due unità a sinistra</b> e fai sparare entrambe le unità sulla <b>Fanteria ashigaru, arcieri</b> rossa. Un cerchio verde la colpisce. Ottieni almeno 1 colpo.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: Ben fatto. Il tiro a distanza logora il nemico prima che le tue spade lo raggiungano.

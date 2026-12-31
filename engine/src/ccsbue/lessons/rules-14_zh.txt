@@ -1,0 +1,37 @@
+# Lesson rules-14 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Levy Infantry Swarm
+ffa0d680: 杂兵群攻
+
+# rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+401700ca: 规则书：杂兵；杂兵群攻
+
+# say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+670456ad: <b>杂兵</b>是被强征入伍的农民：绿圆，近战掷2颗骰子，没有远程武器。三支杂兵与红军的同一支<b>足轻枪队</b>相邻。打出<b>中央三支部队</b>，按<b>结束移动</b>。
+
+# done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+9b10e300: 单独行动时，这些部队每支只能掷2颗骰子，而足轻枪队会依次对每一支进行反击。
+
+# say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+04435cf7: 点击高亮的<b>杂兵</b>部队，再点击高亮的<b>足轻枪队</b>。
+
+# done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+679774ae: 当两支或更多受命的杂兵与同一支敌方部队相邻并对其发动近战时，它们可以<b>群攻</b>：合为一次攻击。
+
+# say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+5e4ef01d: 按<b>群攻</b>：三支杂兵一起掷骰，一次近战掷6颗骰子。
+
+# done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+b0d5e922: 如果敌方部队幸存并留在原地，它只对群攻部队中自己选择的<b>一支</b>进行反击。三支杂兵本回合都已战斗过。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+287b4ac2: 关于杂兵还有两点：攻击它们的敌人不能从骰子中获得荣誉与运势；对它们掷出的每面旗都让它们撤退2格，而不是1格。
+
+# say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+a4ad38cb: 打出<b>左翼两支部队</b>，用左侧的两支杂兵群攻红军的<b>足轻弓队</b>。至少命中1次。
+
+# success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
+3a9514b0: 做得好。杂兵单独时很弱，但群攻打击沉重，而且只承受一次反击。

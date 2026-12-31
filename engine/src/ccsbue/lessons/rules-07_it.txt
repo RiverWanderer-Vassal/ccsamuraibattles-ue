@@ -1,0 +1,43 @@
+# Lesson rules-07 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: Generali ispirati
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: Regolamento: Corpo a corpo ispirato dal Generale
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: Gioca <b>Due unità al centro</b>, poi attiva la tua <b>Fanteria samurai, lancieri</b> (con il suo Generale) e la tua <b>Fanteria ashigaru, lancieri</b>.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: Il Generale a cavallo isolato dietro di loro non è attivato, e non ne ha bisogno per quello che segue.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: Premi <b>Termina il movimento</b>: entrambe le unità sono già adiacenti al nemico.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: Un Generale non combatte mai di persona, ma può <b>ispirare</b> un'unità in corpo a corpo: spendi 1 segnalino Onore e Fortuna e l'unità tira 1 dado in più.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: Attacca la <b>Fanteria ashigaru, lancieri</b> con la tua <b>Fanteria samurai, lancieri</b>. Prima del tiro di dadi, premi <b>Ispira</b>: il suo Generale a piedi è nel suo esagono.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: Un dado in più. Con esso guadagni 1 segnalino Onore e Fortuna in meno di quelli tirati. Un'unità può essere ispirata una volta per combattimento, anche quando risponde al combattimento.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: Ora attacca la <b>Fanteria samurai, lancieri</b> rossa con la tua <b>Fanteria ashigaru, lancieri</b> e premi di nuovo <b>Ispira</b>. Un Generale a cavallo ispira le unità nel suo esagono e in quelli adiacenti, 1 segnalino per unità; un Generale a piedi solo la propria unità.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: L'Onore e Fortuna spesi per ispirare tornano nella riserva comune. Tienine abbastanza per le ritirate e le carte Drago.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Premi <b>Termina il combattimento</b> se compare, poi chiudi il turno: <b>Fine turno (pesca)</b>, e prendi 2 segnalini Onore e Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Il tuo turno è finito e l'esercito rosso ha giocato il suo turno.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: Gioca <b>Due unità a sinistra</b> e attacca la <b>Fanteria ashigaru, arcieri</b> rossa con la tua <b>Fanteria samurai, lancieri</b> ispirata.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: Ben fatto. Un attacco ispirato al momento giusto vale ogni segnalino.

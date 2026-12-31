@@ -4,46 +4,46 @@
 dc812752: 이동
 
 # rules: Rule book: Phase 3 Movement
-dcc2f3d2:
+dcc2f3d2: 규칙서: 3단계 이동
 
 # say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
-15062dd2:
+15062dd2: <b>중앙 3개 부대</b>를 내십시오. 중앙 구역(강조 표시)의 부대나 지휘관에 3개까지 명령합니다.
 
 # done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
-2c960b81:
+2c960b81: 중앙에 부대가 정확히 3개 있으므로 셋 모두 자동으로 명령받습니다. 지휘관은 배속된 사무라이와 함께 움직입니다.
 
 # say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
-5299f8e1:
+5299f8e1: 구역에 지휘관이 있으면 명령은 당신이 확인할 때까지 기다립니다(투구 카드라면 대신 지휘관에게 따로 명령할 수도 있습니다). <b>명령 완료</b>를 누르십시오.
 
 # done: Now each ordered unit may move, one at a time, in any order you like.
-fc8eecd4:
+fc8eecd4: 이제 명령받은 각 부대는 원하는 순서대로 하나씩 이동할 수 있습니다.
 
 # say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
-55da268d:
+55da268d: 당신의 <b>아시가루 창병</b>을 클릭하면 갈 수 있는 헥스가 강조 표시됩니다. 1헥스 이동하면 아직 전투할 수 있고, 2헥스 이동하면 이번 턴에는 전투하지 않습니다. 헥스를 클릭하여 그곳으로 옮기십시오.
 
 # done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
-3dfb4682:
+3dfb4682: 이동했습니다. 언제든 부대 위에 포인터를 올리면 얼마나 이동하는지, 언제 전투할 수 있는지 볼 수 있습니다.
 
 # say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
-e0b47c68:
+e0b47c68: <b>아시가루 조총병</b>은 2헥스까지 이동하지만, 이동한 조총병 부대는 이번 턴에 전투할 수 없습니다. 멈춰 서 있을 때 가장 잘 쏩니다. 1헥스나 2헥스 옮기십시오.
 
 # done: Moved: this unit will not battle this turn.
-d40c9b23:
+d40c9b23: 이동했습니다. 이 부대는 이번 턴에 전투하지 않습니다.
 
 # say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
-9945c281:
+9945c281: <b>사무라이 창병</b>은 1헥스만 이동하며, 그래도 전투할 수 있습니다. 앞으로 옮기십시오. 지휘관도 함께 이동합니다.
 
 # done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
-33224232:
+33224232: 어떤 부대도 아군이든 적군이든 다른 부대가 있는 곳으로 들어가거나 통과할 수 없습니다. 부대를 지나는 경로는 강조 표시되지 않습니다.
 
 # say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-7fd1f564:
+7fd1f564: <b>이동 종료</b>를 누르십시오. 전투는 다음 레슨에서 다루므로 이어서 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
 
 # say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
-3c76e69f:
+3c76e69f: <b>좌익 3개 부대</b>를 내고 <b>사무라이 기마 창병</b>과 <b>아시가루 궁병</b>을 이동하십시오. 기병은 2헥스 이동하고 전투합니다. 아시가루 궁병과 징집 비정규 보병도 2헥스 이동하고 전투합니다. 숲(강조 표시)에 들어간 부대는 그곳에서 멈춰야 합니다.
 
 # success: Well done. Fast units decide many battles by being in the right place.
-4e010ba8:
+4e010ba8: 잘했습니다. 빠른 부대는 알맞은 곳에 있음으로써 많은 전투를 결정짓습니다.

@@ -4,58 +4,58 @@
 027de9d1: Generali
 
 # rules: Rule book: Leaders; Leader Movement
-d3f02b9a:
+d3f02b9a: Regolamento: Generali; Movimento dei Generali
 
 # say: A Leader is not a unit. A foot Leader (white circle) may lead only infantry; a mounted Leader (white star) may lead infantry or cavalry. A Leader in the same hex as a friendly unit is <b>attached</b> to it and goes where it goes.
-9f06e345:
+9f06e345: Un Generale non è un'unità. Un Generale a piedi (cerchio bianco) può guidare solo fanteria; un Generale a cavallo (stella bianca) fanteria o cavalleria. Un Generale nello stesso esagono di un'unità amica è <b>aggregato</b> a essa e va dove va lei.
 
 # done: Your foot Leader is attached to your Samurai Infantry Spearmen. Your mounted Leader stands alone on the right.
-e5be32c8:
+e5be32c8: Il tuo Generale a piedi è aggregato alla tua Fanteria samurai, lancieri. Il tuo Generale a cavallo è da solo sulla destra.
 
 # say: Play <b>Order Two Units Center</b>. Section cards carry a helmet: with them a Leader may be ordered on his own and leave his unit.
-5c884d39:
+5c884d39: Gioca <b>Due unità al centro</b>. Le carte di settore hanno un elmo: con esse un Generale può essere attivato da solo e lasciare la sua unità.
 
 # done: Ordering the unit orders its Leader too, for one order. Here you will split them instead.
-f7b19eae:
+f7b19eae: Attivare l'unità attiva anche il suo Generale, con un solo ordine. Qui invece li separerai.
 
 # say: Click the <b>Leader's own block</b> in the lit hex. That gives him an order of his own: he splits from the unit, which is not ordered.
-2009a152:
+2009a152: Fai clic sul <b>blocco del Generale stesso</b> nell'esagono evidenziato. Così riceve un ordine suo: si separa dall'unità, che non viene attivata.
 
 # done: One order spent on the Leader alone.
-e931d0f3:
+e931d0f3: Un ordine speso per il solo Generale.
 
 # say: Now click the <b>Samurai Infantry Spearmen</b> in the same hex. For a second order the unit may move too, without its Leader.
-5193b43c:
+5193b43c: Ora fai clic sulla <b>Fanteria samurai, lancieri</b> nello stesso esagono. Con un secondo ordine anche l'unità può muovere, senza il suo Generale.
 
 # done: Two orders: the Leader and the unit each move on their own.
-4dc7688e:
+4dc7688e: Due ordini: il Generale e l'unità muovono ciascuno per conto proprio.
 
 # say: Press <b>Done ordering</b> if it is shown.
-9d1118de:
+9d1118de: Premi <b>Attivazioni terminate</b> se compare.
 
 # done: Now move them.
-7b846b45:
+7b846b45: Ora muovili.
 
 # say: A foot Leader on his own moves up to 2 hexes, a mounted Leader up to 3. Move your <b>Leader</b> onto the <b>Ashigaru Infantry Spearmen</b> (lit) to join them.
-70848f9a:
+70848f9a: Un Generale a piedi da solo muove fino a 2 esagoni, un Generale a cavallo fino a 3. Muovi il tuo <b>Generale</b> sulla <b>Fanteria ashigaru, lancieri</b> (evidenziata) per unirti a lei.
 
 # done: Joined. The unit he joins is not ordered by this, and he may not move on with it this turn.
-aa9cc6c3:
+aa9cc6c3: Unito. L'unità a cui si unisce non viene attivata per questo, e lui non può proseguire con lei in questo turno.
 
 # say: Move the <b>Samurai Infantry Spearmen</b> 1 hex forward, now without a Leader.
-16c3a8db:
+16c3a8db: Muovi la <b>Fanteria samurai, lancieri</b> di 1 esagono in avanti, ora senza Generale.
 
 # done: A unit with a Leader is steadier in battle, as later lessons show.
-e579017e:
+e579017e: Un'unità con un Generale è più salda in combattimento, come mostrano le lezioni seguenti.
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-342dedcd:
+342dedcd: Premi <b>Termina il movimento</b>, poi chiudi il turno: <b>Fine turno (pesca)</b>, e prendi 2 segnalini Onore e Fortuna.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Il tuo turno è finito e l'esercito rosso ha giocato il suo turno.
 
 # say: Play <b>Order Two Units Right</b> and move your lone <b>mounted Leader</b> onto your <b>Samurai Spearmen Cavalry</b>. A Leader may move through a friendly unit that already has a Leader, but never through an enemy.
-aa1d8864:
+aa1d8864: Gioca <b>Due unità a destra</b> e muovi il tuo <b>Generale a cavallo</b> isolato sulla tua <b>Cavalleria samurai, lancieri</b>. Un Generale può attraversare un'unità amica che ha già un Generale, ma mai un nemico.
 
 # success: Well done. Keep your Leaders with the units that will fight hardest.
-62b2c310:
+62b2c310: Ben fatto. Tieni i tuoi Generali con le unità che combatteranno più duramente.

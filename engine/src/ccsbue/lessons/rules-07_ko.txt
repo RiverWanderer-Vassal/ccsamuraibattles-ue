@@ -1,0 +1,43 @@
+# Lesson rules-07 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: 고무하는 지휘관
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: 규칙서: 지휘관이 고무한 근접전
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: <b>중앙 2개 부대</b>를 내고 <b>사무라이 창병</b>(지휘관 포함)과 <b>아시가루 창병</b>에 명령하십시오.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: 뒤에 홀로 있는 기마 지휘관은 명령받지 않았지만, 다음에 할 일에는 명령이 필요 없습니다.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: <b>이동 종료</b>를 누르십시오. 두 부대는 이미 적과 인접해 있습니다.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: 지휘관은 직접 전투하지 않지만 근접전에서 부대를 <b>고무</b>할 수 있습니다. 명예와 운 토큰 1개를 쓰면 그 부대는 주사위를 1개 더 굴립니다.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: <b>사무라이 창병</b>으로 <b>아시가루 창병</b>을 공격하십시오. 주사위를 굴리기 전에 <b>고무</b>를 누르십시오. 그 헥스에 도보 지휘관이 있습니다.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: 주사위가 1개 늘었습니다. 대신 얻는 명예와 운 토큰은 나온 수보다 1개 적습니다. 부대는 전투마다 한 번 고무받을 수 있으며, 응전할 때도 마찬가지입니다.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: 이제 당신의 <b>아시가루 창병</b>으로 홍군의 <b>사무라이 창병</b>을 공격하고 다시 <b>고무</b>를 누르십시오. 기마 지휘관은 자기 헥스와 인접한 헥스의 부대를 부대 하나당 토큰 1개로 고무합니다. 도보 지휘관은 자기 부대만 고무합니다.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: 고무에 쓴 명예와 운은 공동 더미로 돌아갑니다. 후퇴와 용 카드를 위해 충분히 남겨 두십시오.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>전투 종료</b>가 보이면 누른 다음 턴을 마치십시오. <b>턴 종료 (뽑기)</b>를 누르고 명예와 운 토큰 2개를 받으십시오.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 당신의 턴이 끝났고 홍군이 턴을 진행했습니다.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: <b>좌익 2개 부대</b>를 내고 고무한 <b>사무라이 창병</b>으로 홍군의 <b>아시가루 궁병</b>을 공격하십시오.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: 잘했습니다. 알맞은 때에 고무한 공격은 토큰 하나하나의 값어치를 합니다.

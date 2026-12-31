@@ -13,7 +13,7 @@ f7505ee2: モジュールの使い方
 b7d10458: <b>ヘルプ › AIに質問</b>を開き、どちらかのノートブックを選んでください（Google アカウントがなければヘルプ › ルール）。
 
 # say: Something looks wrong in a game? Press the speech bubble among the map buttons (or F8) and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
-0009fa19:
+0009fa19: ゲームで何かおかしいと思ったら、マップボタンの中の吹き出し（または F8）を押し、いま行われた行動の何がおかしいかを書いてください。すぐに報告され、その番号がチャットに返ってきます。
 
 # say: <b>Help › Report an issue…</b> works at any time: say what happened, and tick what goes with it.
 c01f8dd9: <b>ヘルプ › 問題を報告…</b>はいつでも使えます。何が起きたかを書き、一緒に送るものにチェックを入れてください。
@@ -22,7 +22,7 @@ c01f8dd9: <b>ヘルプ › 問題を報告…</b>はいつでも使えます。�
 32489349: このウィンドウとシナリオブラウザにある<b>フィードバック…</b>ボタンで、見ているものの分かりにくい点、誤り、足りない点を伝えられます。ゲームを閉じるときは<b>送信</b>を押して、テストレポートを送ってください。
 
 # say: One last thing. Players of the classic <b>Samurai Battles module</b> can keep the look they know: the <b>Quick setup</b> offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
-679cb201:
+679cb201: 最後に一つ。クラシックの <b>Samurai Battles モジュール</b>のプレイヤーは、慣れた見た目のままにできます。<b>クイック設定</b>でツールバーとウィンドウのあるクラシックな Vassal の見た目を選べ、ルールはそのまま確認されます。ただ、まずは新しい画面で何ゲームか遊んでみてください。いちばん聞きたいのはその感想です。
 
 # say: Press <b>Finish</b>. The rules courses come next if you are new to the game; otherwise, start a battle.
 38578f3e: <b>終了</b>を押してください。ゲームが初めてなら次はルールのコースへ。そうでなければ戦闘を始めましょう。

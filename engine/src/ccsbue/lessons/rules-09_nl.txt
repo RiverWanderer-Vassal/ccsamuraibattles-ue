@@ -1,0 +1,43 @@
+# Lesson rules-09 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Gaining ground
+e86995fa: Terrein winnen
+
+# rules: Rule book: Special Actions: Gaining Ground; Bonus Close Combat
+f424bf68: Regelboek: Speciale acties: Terrein winnen; Extra handgemeen
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Speel <b>Twee eenheden centrum</b> en druk op <b>Beweging beëindigen</b>.
+
+# done: Your Samurai Spearmen Cavalry face a lone Ashigaru Infantry Spearmen unit.
+5811ab07: Je Samoerai-ruiterspeerdragers staan tegenover een eenzame eenheid Ashigaru-infanterie, speerdragers.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Spearmen Cavalry</b>.
+e8c4bea1: Val de <b>Ashigaru-infanterie, speerdragers</b> aan met je <b>Samoerai-ruiterspeerdragers</b>.
+
+# done: A close combat that eliminates the enemy unit or drives it out of its hex is a success.
+e275c4f5: Een handgemeen dat de vijandelijke eenheid uitschakelt of uit haar hex verdrijft, is een succes.
+
+# say: Your unit may now <b>gain ground</b>: move into the hex the enemy left. Click the lit hex (or press <b>Advance</b>).
+049d268c: Je eenheid mag nu <b>terrein winnen</b>: de hex binnengaan die de vijand verliet. Klik op de opgelichte hex (of druk op <b>Oprukken</b>).
+
+# done: Gaining ground is never forced, but a unit that stays gives up its bonus close combat. A unit battling back never gains ground.
+b599e3f3: Terrein winnen is nooit verplicht, maar een eenheid die blijft staan, ziet af van haar extra handgemeen. Een eenheid die terugvecht, wint nooit terrein.
+
+# say: Cavalry, and infantry with a Leader, that gain ground may battle again at once: a <b>bonus close combat</b> against any enemy unit next to them. Attack the lit <b>Ashigaru Infantry Bowmen</b>.
+f628839f: Cavalerie, en infanterie met een aanvoerder, die terrein wint, mag meteen opnieuw vechten: een <b>extra handgemeen</b> tegen een vijandelijke eenheid naar keuze ernaast. Val de opgelichte <b>Ashigaru-infanterie, boogschutters</b> aan.
+
+# done: Should the bonus close combat succeed too, the unit may gain ground again, but it may not battle a third time this turn.
+c1de63f7: Slaagt ook het extra handgemeen, dan mag de eenheid opnieuw terrein winnen, maar ze mag deze beurt niet een derde keer vechten.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Order Two Units Left</b>. Attack the Red <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b> and their Leader, and gain ground into their hex.
+cc8d74ca: Speel <b>Twee eenheden links</b>. Val de rode <b>Ashigaru-infanterie, speerdragers</b> aan met je <b>Samoerai-infanterie, speerdragers</b> en hun aanvoerder, en win terrein in hun hex.
+
+# success: Well done. A Leader turns a won fight into a chance to strike again.
+70bb554e: Goed gedaan. Een aanvoerder maakt van een gewonnen gevecht een kans om opnieuw toe te slaan.

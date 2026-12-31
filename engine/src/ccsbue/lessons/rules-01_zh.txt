@@ -4,10 +4,10 @@
 a77d52dd: 战场
 
 # rules: Rule book: Introduction, Battlefield Game Board, Units, Leaders & Blocks
-45de08a5:
+45de08a5: 规则书：简介、战场版图、部队、将领与方块
 
 # say: Welcome. You command the <b>Blue</b> army, at the bottom of the battlefield; the Red army is at the top.
-73abaedb:
+73abaedb: 欢迎。你指挥战场下方的<b>蓝</b>军；红军在上方。
 
 # say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
 285846d8: 第一课带你看看战场：按<b>下一步</b>（或右方向键）继续。
@@ -16,34 +16,34 @@ a77d52dd: 战场
 f9e1254c: 虚线把战场分成三个<b>区域</b>：从你这一侧看，左翼（高亮）、中央和右翼。
 
 # say: Most Command cards order units in one section, so the section a unit stands in decides which cards may order it. A hex the dotted line runs through belongs to both sections.
-d7dc7b2c:
+d7dc7b2c: 大多数命令卡只命令一个区域中的部队，所以部队所在的区域决定了哪些卡能命令它。点线穿过的格同时属于两个区域。
 
 # say: These are your <b>units</b>. Each is four blocks: it loses one for each hit, and is eliminated when its last block goes.
-3f8cf5cb:
+3f8cf5cb: 这些是你的<b>部队</b>。每支由四个方块组成：每受一次命中失去一个，最后一个方块失去时即被消灭。
 
 # say: Hover over a unit to see how far it moves, the dice it rolls in Close Combat and at range, and how it retreats.
-b435beeb:
+b435beeb: 把指针停在部队上，可以看到它能移动多远、近战和远程攻击各掷几颗骰子，以及如何撤退。
 
 # say: The symbol on a block shows a unit's rank. A <b>red square</b> marks the Samurai: here your Samurai Infantry Spearmen, Samurai Infantry Bowmen, Samurai Spearmen Cavalry and Samurai Bowmen Cavalry. They are the best armoured and the proudest.
-3b0dabbe:
+3b0dabbe: 方块上的符号表示部队的阶级。<b>红方</b>标示武士：这里是你的武士枪队、武士弓队、武士骑枪队和武士骑弓队。他们铠甲最好，也最骄傲。
 
 # say: A <b>blue triangle</b> marks the Ashigaru Infantry Spearmen, and a <b>green circle</b> the Ashigaru Infantry Bowmen and Ashigaru Infantry Arquebusiers (and the Levy Irregular Infantry, met later). A battle die showing a unit's symbol scores a hit on it.
-b26a42bf:
+b26a42bf: <b>蓝三角</b>标示足轻枪队，<b>绿圆</b>标示足轻弓队和足轻铁炮队（以及后面会遇到的杂兵）。掷出某部队符号的战斗骰对它命中。
 
 # say: These are the Red units you face.
-9fb30fb6:
+9fb30fb6: 这些是你面对的红军部队。
 
 # say: These are the <b>Leaders</b>. A Leader is not a unit: a foot Leader has a white circle, a mounted Leader a white star. A Leader in a friendly unit's hex is attached to it, moves with it, lets it ignore a flag and may inspire it in Close Combat.
-26d486ed:
+26d486ed: 这些是<b>将领</b>。将领不是部队：步行将领有白圆，骑马将领有白星。位于友军部队格中的将领隶属于该部队，随它移动，让它可以无视一面旗，并可在近战中激励它。
 
 # say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
 1ebf46b4: <b>地形</b>会改变移动、战斗和视线：这里有一座山丘和一片森林。将鼠标悬停在格上可查看其效果。
 
 # say: <b>Honor &amp; Fortune</b> tokens measure your army's discipline and pay for Dragon cards and for inspiring a unit; a unit that retreats costs you tokens. Your tokens and Dragon cards are shown beside your hand.
-0931cdd9:
+0931cdd9: <b>荣誉与运势</b>标记衡量你军队的纪律，用来支付龙卡和激励部队；撤退的部队会让你失去标记。你的标记和龙卡显示在手牌旁边。
 
 # say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the battle sets (4 here) wins.
-b9a0962c:
+b9a0962c: <b>胜利：</b>你每消灭一支敌方部队或一名敌方将领，就获得一面胜利旗。先达到本场战斗规定数量（这里是4）的一方获胜。
 
 # say: Hover over the units, the Leaders and the terrain to see what they do. Press <b>Finish</b> when you are ready.
-8922771b:
+8922771b: 把指针停在部队、将领和地形上，看看它们各有什么作用。准备好后按<b>完成</b>。

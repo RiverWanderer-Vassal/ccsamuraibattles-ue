@@ -1,0 +1,37 @@
+# Lesson rules-10 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: Verluste unter Anführern
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: Regelbuch: Verlustprüfung für Anführer; Kampf gegen einen Anführer allein in einem Feld; Rückzug von Anführern; Seppuku des Anführers
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Spiele <b>Zwei Einheiten im Zentrum</b> und drücke <b>Bewegung beenden</b>.
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: Vor dir: eine Samurai-Einheit mit ihrem Anführer und ein berittener Anführer allein.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: Greife die rote <b>Samurai-Infanterie, Speerträger</b> an. Verliert ihre Einheit einen Block und überlebt, muss ihr Anführer eine <b>Verlustprüfung für Anführer</b> bestehen: 1 Würfel im Nahkampf, und ein Schwert tötet ihn. Nach Fernkampf sind es 2 Würfel und 2 Schwerter.
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: Ein ausgeschalteter Anführer bringt der anderen Seite ein Siegesbanner, genau wie eine Einheit. Wird die Einheit ausgeschaltet, würfelt der allein zurückgebliebene Anführer 1 Würfel gegen ein Schwert und muss sich dann zurückziehen.
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: Ein Anführer allein darf nicht kämpfen. Greife den allein stehenden <b>berittenen Anführer</b> mit deiner <b>Ashigaru-Infanterie, Speerträger</b> an: jedes gewürfelte Schwert schaltet ihn aus. Flaggen zählen nicht; ein allein stehender Anführer, der überlebt, muss sich trotzdem 1, 2 oder 3 Felder zurückziehen, und seine Seite verliert 3 Ehre &amp; Glück.
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: Ein Anführer, der sich nicht zurückziehen kann oder auf seiner eigenen Grundlinie steht, muss <b>Seppuku</b> begehen; ein Spieler kann es auch statt eines Rückzugs wählen. Es bringt kein Siegesbanner, aber seine Seite erhält 5 Ehre &amp; Glück und verliert eine zufällige Befehlskarte, und die andere Seite zieht eine Drachenkarte.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Drücke <b>Kampf beenden</b>, falls es angezeigt wird, und beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: Spiele <b>Zwei Einheiten links</b> und schieße auf den allein stehenden roten <b>Anführer zu Fuß</b>. Bogenschützen treffen einen allein stehenden Anführer mit einem Schwert, obwohl sie eine Einheit nie damit treffen. Schalte ihn aus oder vertreibe ihn.
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: Gut gemacht. Die Jagd auf Anführer hat in Japan viele Schlachten entschieden.

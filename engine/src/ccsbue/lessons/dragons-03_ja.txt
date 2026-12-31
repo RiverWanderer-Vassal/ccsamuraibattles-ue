@@ -1,0 +1,37 @@
+# Lesson dragons-03 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Tactic cards
+647b300d: 戦術カード
+
+# rules: Rule book: Command Cards: Tactic Cards
+5a107beb: ルールブック：命令カード：戦術カード
+
+# say: Besides section cards, the Command deck holds <b>tactic cards</b> (crossed swords on a black hexagon). They order units anywhere on the battlefield, often to move or battle in ways the basic rules do not allow. Terrain rules still apply.
+7148cf30: 命令カードの山には、セクションカードのほかに<b>戦術カード</b>（黒い六角形に交差した刀）があります。戦場のどこにいるユニットにも命令でき、基本ルールでは許されない移動や戦い方をさせることがよくあります。地形のルールはそのまま適用されます。
+
+# done: Hover over a card in your hand to read it.
+2c012843: 手札のカードにポインターを重ねると読めます。
+
+# say: Play <b>Hold and Shoot</b>: up to 4 units with bows or arquebuses, not next to an enemy, are ordered. They may not move, but each may fire <b>twice</b>.
+fe943d6b: <b>陣を守って射撃</b>を出してください。敵に隣接していない、弓か鉄砲を持つユニット最大4つが命令を受けます。移動はできませんが、それぞれ<b>2回</b>撃てます。
+
+# done: Your Samurai Infantry Bowmen and Ashigaru Infantry Arquebusiers are ordered.
+8d2b7d83: あなたの侍弓隊と足軽鉄砲隊が命令を受けました。
+
+# say: Fire each of your two units twice, at any lit targets.
+3627a2d4: 2つのユニットでそれぞれ2回ずつ、強調表示されたどれかの目標を撃ってください。
+
+# done: Four volleys from two units. Other tactic cards order units by their symbol, give cavalry a charge, or copy the card your opponent just played.
+4cc1db52: 2つのユニットで4回の一斉射撃です。ほかの戦術カードには、記号でユニットに命令するもの、騎兵に突撃させるもの、相手が直前に出したカードをまねるものがあります。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: <b>戦闘終了</b>が表示されていれば押し、ターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: あなたのターンは終わり、赤軍がターンを行いました。
+
+# say: Play <b>Cavalry Charge</b>. Your <b>Samurai Spearmen Cavalry</b> may move 3 hexes and still battle, and roll 1 extra die in close combat all turn. Charge the Red <b>Ashigaru Infantry Spearmen</b> and score a hit.
+a2220892: <b>騎兵突撃</b>を出してください。あなたの<b>騎馬槍侍</b>は3ヘクス動いてもなお戦え、このターン中ずっと白兵戦のダイスが1個増えます。赤軍の<b>足軽槍隊</b>に突撃して命中させてください。
+
+# success: Well done. The right card at the right moment is worth a whole section of orders.
+ec93873b: よくできました。ここぞという時の正しい一枚は、セクション一つ分の命令に匹敵します。

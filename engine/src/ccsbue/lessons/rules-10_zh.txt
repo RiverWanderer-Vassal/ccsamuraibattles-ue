@@ -1,0 +1,37 @@
+# Lesson rules-10 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leader casualties
+481e6da6: 将领伤亡
+
+# rules: Rule book: Leader Casualty Check; Combat Against a Leader Alone in a Hex; Leader Retreat; Leader Seppuku
+b64932ed: 规则书：将领伤亡检定；对格中单独将领的战斗；将领撤退；将领切腹
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: 打出<b>中央两支部队</b>，按<b>结束移动</b>。
+
+# done: Ahead of you: a Samurai unit with its Leader, and a mounted Leader alone.
+3d150c92: 你前方：一支带将领的武士部队，和一名单独的骑马将领。
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b>. If their unit loses a block and survives, their Leader must pass a <b>Leader casualty check</b>: 1 die in close combat, and a sword kills him. After ranged fire it takes 2 dice and 2 swords.
+39c692a7: 攻击红军的<b>武士枪队</b>。如果该部队失去一个方块并幸存，其将领必须通过<b>将领伤亡检定</b>：近战中掷1颗骰子，掷出剑则将领阵亡。远程攻击之后则掷2颗骰子，需要2把剑。
+
+# done: An eliminated Leader gives the other side a Victory Banner, just as a unit does. If the unit is eliminated, the Leader left alone rolls 1 die against a sword, then must retreat.
+ef6391d4: 被消灭的将领与部队一样，让对方获得一面胜利旗。如果部队被消灭，剩下的单独将领掷1颗骰子检定剑，然后必须撤退。
+
+# say: A Leader alone may not battle. Attack the lone <b>mounted Leader</b> with your <b>Ashigaru Infantry Spearmen</b>: any sword rolled eliminates him. Flags do not count; a lone Leader who survives must retreat 1, 2 or 3 hexes anyway, and his side loses 3 Honor &amp; Fortune.
+fa64e2e2: 单独的将领不能战斗。用你的<b>足轻枪队</b>攻击单独的<b>骑马将领</b>：掷出任何一把剑就消灭他。旗不计；幸存的单独将领无论如何都必须撤退1、2或3格，他的一方失去3点荣誉与运势。
+
+# done: A Leader who cannot retreat, or is on his own baseline, must commit <b>seppuku</b>; a player may also choose it instead of retreating. It gives no Victory Banner, but his side gains 5 Honor &amp; Fortune and loses a random Command card, and the other side draws a Dragon card.
+b89e8545: 无法撤退或位于己方底线上的将领必须<b>切腹</b>；玩家也可以选择切腹而不撤退。切腹不给胜利旗，但其一方获得5点荣誉与运势并随机失去一张命令卡，对方抽一张龙卡。
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: 如果显示了<b>结束战斗</b>就按下它，然后结束回合：按<b>结束回合（抽牌）</b>，并拿2点荣誉与运势标记。
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: 你的回合结束了，红军也走完了它的回合。
+
+# say: Play <b>Order Two Units Left</b> and fire at the lone Red <b>foot Leader</b>. Bowmen hit a lone Leader on a sword, though they never hit a unit with one. Eliminate him or drive him off.
+1b8b569e: 打出<b>左翼两支部队</b>，射击红军单独的<b>步行将领</b>。弓兵用剑永远命中不了部队，却能用剑命中单独的将领。消灭他或把他赶走。
+
+# success: Well done. Hunting Leaders is how many battles in Japan were won.
+b469c64a: 做得好。在日本，许多战斗正是靠猎杀将领赢下来的。

@@ -1,0 +1,43 @@
+# Lesson rules-08 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: Terugtochten en eer
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: Regelboek: Terugtochten; Moreel versterken; Terugtocht & eerverlies; Gebrek aan eer
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Speel <b>Twee eenheden centrum</b> en druk op <b>Beweging beëindigen</b>.
+
+# done: Now watch the flags.
+3533ce6e: Let nu op de vlaggen.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: Val de <b>Ashigaru-infanterie, speerdragers</b> aan met je <b>Samoerai-infanterie, speerdragers</b>. Elke vlag die niet genegeerd kan worden, duwt een eenheid 1 hex terug naar haar eigen kant (Ongeregelde lichtingsinfanterie 2 hexen), nooit opzij, en nooit op of door een andere eenheid.
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: Ze trokken terug. Elke terugtocht kost Eer &amp; Fortuin: 1 fiche per hex voor een eenheid met een groene cirkel of blauwe driehoek, 2 voor een rood vierkant, 1 meer per hex met een aanvoerder; Ongeregelde lichtingsinfanterie verliest er in totaal 2. Een eenheid die zich niet kan terugtrekken, verliest in plaats daarvan een blok voor elke hex die ze niet kan afleggen.
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: Je eenheid mag de lege hex in <b>terrein winnen</b>; de volgende les laat zien waarom. Druk voorlopig op <b>Blijven staan</b>.
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: Een terugtocht voorkomt ook dat de vijand terugvecht.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: Val de rode <b>Samoerai-infanterie, speerdragers</b> aan met je <b>Ashigaru-infanterie, speerdragers</b>. Die zijn moeilijk te verdrijven: een eenheid met een rood vierkant mag 1 vlag negeren, en een eenheid met 2 eigen eenheden ernaast (opgelicht) wordt gesteund en mag 1 vlag meer negeren.
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: Een eenheid mag 1 vlag negeren met een aanvoerder in haar hex, 1 als ze gesteund wordt, 1 voor een rood vierkant en sommige door drakenkaarten, maar nooit meer dan 2 bij één worp. Houd je eenheden zij aan zij.
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: Moet een kant meer Eer &amp; Fortuin verliezen dan ze heeft, dan verliest ze alles wat ze heeft en doet ze een worp voor <b>gebrek aan eer</b>: 4 dobbelstenen, plus 1 voor elk fiche dat ze niet kon betalen. Elk gegooid symbool kost een blok bij de dichtstbijzijnde eenheid met dat symbool. Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: Speel <b>Twee eenheden links</b> en drijf de rode <b>Ashigaru-infanterie, boogschutters</b> terug: ze staan alleen, zonder steun.
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: Goed gedaan. Een eenzame eenheid is makkelijk terug te drijven, en elke hex kost haar leger eer.

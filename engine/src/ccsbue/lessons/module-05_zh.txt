@@ -7,7 +7,7 @@
 f7505ee2: 使用本模块
 
 # say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
-406d68f3:
+406d68f3: 在桌边可能要查的东西，模块里都有。屏幕顶部（Mac 上在菜单栏）的<b>帮助</b>菜单里有<b>规则</b>：GMT 的规则书和单人游戏规则。
 
 # say: Open <b>Help › Rules</b> and choose any rule book.
 336298ee: 打开<b>帮助 › 规则</b>，选择任意一本规则书。
@@ -19,13 +19,13 @@ f7505ee2: 使用本模块
 e4430590: 规则书会在游戏旁边的网页浏览器中打开，你可以边读边继续玩。
 
 # say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
-20e8cc1f:
+20e8cc1f: <b>玩家辅助卡</b>（也在帮助菜单中）是参考表：GMT 的参考卡和地形表。每张都以整页打开：滚轮缩放，拖动移动。打开它们吧。
 
 # todo: In the menu bar, choose <b>Help › Player Aids</b>.
 717023af: 在菜单栏中选择<b>帮助 › 玩家辅助卡</b>。
 
 # done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
-bbfb8b45: 对局中，战场上的小窗口会显示指针下部队或六角格的同样信息。
+bbfb8b45: 对局中，战场上的小窗口会显示指针下部队或格的同样信息。
 
 # say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
 fa3efe0c: 对局中，<b>剧本导览</b>按钮会重播战斗导览（目标、特殊规则、战场上的部队和地形），旁边的<b>玩家辅助卡</b>也能打开辅助卡。

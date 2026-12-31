@@ -16,7 +16,7 @@ e563a237: 以 <b>#</b> 开头的一行是对本局的评论：它会和对局记
 257afa67: <b>加入</b>会连接 Vassal 的服务器。在主房间中加入或创建一个游戏房间；在那里坐上座位，模块就会为两位玩家布置好战斗。
 
 # say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
-c47a309f:
+c47a309f: 你也可以进行<b>回合制</b>对局，一次一回合：打开对手发来的文件（打开），走完你的回合，再把保存的文件发回去。对于不在场的玩家的某些选择，模块可以代为作答，例如只有一条路可退的撤退。
 
 # say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
 f9f5a8e0: 按<b>完成</b>。本课程的最后一课会告诉你去哪里获得帮助，以及如何把你发现的问题告诉我们。

@@ -1,0 +1,43 @@
+# Lesson rules-07 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: Natchnieni dowódcy
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: Podręcznik zasad: Walka wręcz natchniona przez dowódcę
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: Zagraj <b>Dwie jednostki w centrum</b>, a potem wydaj rozkaz swojej <b>Piechocie samurajów, włócznikom</b> (z ich dowódcą) i <b>Piechocie ashigaru, włócznikom</b>.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: Samotny dowódca konny za nimi nie ma rozkazu i nie potrzebuje go do tego, co nastąpi.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: Naciśnij <b>Zakończ ruch</b>: obie jednostki już stoją obok wroga.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: Dowódca nigdy nie walczy sam, ale może <b>natchnąć</b> jednostkę w walce wręcz: wydaj 1 żeton Honor i Fortuna, a jednostka rzuci 1 kością więcej.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: Zaatakuj <b>Piechotę ashigaru, włóczników</b> swoją <b>Piechotą samurajów, włócznikami</b>. Przed rzutem kośćmi naciśnij <b>Natchnij</b>: ich dowódca pieszy jest w ich heksie.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: Jedna kość więcej. Za to zdobywasz o 1 żeton Honor i Fortuna mniej, niż wyrzucono. Jednostkę można natchnąć raz w każdej walce, także gdy wyprowadza kontruderzenie.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: Teraz zaatakuj czerwoną <b>Piechotę samurajów, włóczników</b> swoją <b>Piechotą ashigaru, włócznikami</b> i znów naciśnij <b>Natchnij</b>. Dowódca konny natchnąć może jednostki w swoim heksie i w heksach obok, 1 żeton za jednostkę; dowódca pieszy tylko swoją jednostkę.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: Honor i Fortuna wydane na natchnienie wracają do wspólnej puli. Zachowaj dość na odwroty i karty Smoka.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Naciśnij <b>Zakończ walkę</b>, jeśli jest widoczny, a potem zakończ turę: <b>Zakończ turę (dobierz)</b>, i weź 2 żetony Honor i Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Twoja tura się skończyła, a armia czerwona rozegrała swoją.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: Zagraj <b>Dwie jednostki na lewym skrzydle</b> i zaatakuj czerwoną <b>Piechotę ashigaru, łuczników</b> swoją natchnioną <b>Piechotą samurajów, włócznikami</b>.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: Dobra robota. Natchniony atak we właściwej chwili jest wart każdego żetonu.

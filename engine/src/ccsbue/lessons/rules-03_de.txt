@@ -4,46 +4,46 @@
 dc812752: Bewegung
 
 # rules: Rule book: Phase 3 Movement
-dcc2f3d2:
+dcc2f3d2: Regelbuch: Phase 3 Bewegung
 
 # say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
-15062dd2:
+15062dd2: Spiele <b>Drei Einheiten im Zentrum</b>: sie befehligt bis zu 3 Einheiten oder Anführer in deinem mittleren Abschnitt (hervorgehoben).
 
 # done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
-2c960b81:
+2c960b81: Du hast genau 3 Einheiten im Zentrum, also werden alle drei für dich befehligt. Der Anführer geht mit den Samurai, denen er zugeordnet ist.
 
 # say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
-5299f8e1:
+5299f8e1: Mit einem Anführer im Abschnitt warten die Befehle darauf, dass du sie prüfst (eine Karte mit Helm könnte ihm stattdessen einen eigenen Befehl geben). Drücke <b>Befehlsvergabe beenden</b>.
 
 # done: Now each ordered unit may move, one at a time, in any order you like.
-fc8eecd4:
+fc8eecd4: Jetzt darf jede Einheit mit Befehl ziehen, eine nach der anderen, in beliebiger Reihenfolge.
 
 # say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
-55da268d:
+55da268d: Klicke auf deine <b>Ashigaru-Infanterie, Speerträger</b>: die Felder, die sie erreichen kann, sind hervorgehoben. Sie ziehen 1 Feld und dürfen noch kämpfen, oder 2 Felder und kämpfen in diesem Zug nicht. Klicke auf ein Feld, um sie dorthin zu ziehen.
 
 # done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
-3dfb4682:
+3dfb4682: Sie ist gezogen. Fahre jederzeit über eine Einheit, um zu sehen, wie weit sie zieht und wann sie kämpfen darf.
 
 # say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
-e0b47c68:
+e0b47c68: <b>Ashigaru-Infanterie, Arkebusiere</b> ziehen bis zu 2 Felder, aber eine solche Einheit, die zieht, darf in diesem Zug nicht kämpfen: sie schießen am besten im Stehen. Ziehe sie 1 oder 2 Felder.
 
 # done: Moved: this unit will not battle this turn.
-d40c9b23:
+d40c9b23: Gezogen: diese Einheit kämpft in diesem Zug nicht.
 
 # say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
-9945c281:
+9945c281: <b>Samurai-Infanterie, Speerträger</b> ziehen nur 1 Feld und dürfen trotzdem kämpfen. Ziehe sie vorwärts: der Anführer zieht mit ihnen.
 
 # done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
-33224232:
+33224232: Keine Einheit darf auf oder durch eine andere Einheit ziehen, ob Freund oder Feind: ein Weg durch eine Einheit wird nie hervorgehoben.
 
 # say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-7fd1f564:
+7fd1f564: Drücke <b>Bewegung beenden</b>. Kämpfe kommen in den nächsten Lektionen, also beende dann den Zug: <b>Zug beenden (ziehen)</b>, und nimm 2 Ehre-&amp;-Glück-Marker.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Dein Zug ist vorbei, und die rote Armee war am Zug.
 
 # say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
-3c76e69f:
+3c76e69f: Spiele <b>Drei Einheiten links</b> und ziehe deine <b>Samurai-Speerreiter</b> und deine <b>Ashigaru-Infanterie, Bogenschützen</b>. Kavallerie zieht 2 Felder und kämpft; Ashigaru-Infanterie, Bogenschützen und Irreguläre Aufgebotsinfanterie ziehen ebenfalls 2 Felder und kämpfen. Eine Einheit, die einen Wald betritt (hervorgehoben), muss dort anhalten.
 
 # success: Well done. Fast units decide many battles by being in the right place.
-4e010ba8:
+4e010ba8: Gut gemacht. Schnelle Einheiten entscheiden viele Schlachten, indem sie am richtigen Ort sind.

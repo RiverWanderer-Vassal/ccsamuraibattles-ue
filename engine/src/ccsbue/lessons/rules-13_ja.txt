@@ -4,28 +4,28 @@
 e71f1539: 勝利
 
 # rules: Rule book: End Game & Victory; Enemy Command Tent
-84ccd628:
+84ccd628: ルールブック：ゲームの終了と勝利、敵の本陣
 
 # say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
-3ee5f670:
+3ee5f670: シナリオが求める数の勝利バナー（ここでは4）を得れば勝ちです。敵のユニットか指揮官を除去すると1つ得ます。赤軍の<b>本陣</b>（強調表示）は3つ分の価値があり、守りがいません。
 
 # done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
-2684241d:
+2684241d: ゲームは、どちらかの側が必要なバナーに達した瞬間に終わります。ターンの途中でも、反撃の最中でもです。
 
 # say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
-6780eb0e:
+6780eb0e: <b>中央の2ユニット</b>を出し、<b>騎馬槍侍</b>を本陣へ動かしてください。本陣に入ったユニットは止まらなければなりません。
 
 # done: A unit that holds the enemy command tent at the start of its own turn takes it.
-121be08b:
+121be08b: 自軍のターンの初めに敵の本陣を押さえているユニットは、本陣を奪います。
 
 # say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
-7e6ed520:
+7e6ed520: <b>移動終了</b>を押してからターンを終えます。<b>ターン終了（引く）</b>を押し、名誉と運のトークンを2つ取ってください。騎兵は赤軍のターンの間、本陣を守り抜かなければなりません。
 
 # done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
-e23141bd:
+e23141bd: 本陣を奪いました。勝利バナー3つで、赤軍は命令カードを1枚無作為に失いました。あとバナー1つです。
 
 # say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
-221a7d3d:
+221a7d3d: もう一つ。手札に命令カードが1枚しかない状態でターンを始めるプレイヤーは降伏しなければなりません。では戦いを終わらせましょう。<b>左翼の2ユニット</b>を出し、最後のブロックだけになった赤軍の<b>足軽槍隊</b>を除去してください。
 
 # success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.
-5e902c5d:
+5e902c5d: 勝利です！これで Samurai Battles のルールがわかりました。最後の、最も伝説的な部分は龍カードのレッスンで扱います。

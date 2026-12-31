@@ -7,7 +7,7 @@
 f7505ee2: モジュールの使い方
 
 # say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
-406d68f3:
+406d68f3: 卓上で調べたくなるものは、すべてモジュールの中にあります。画面上部（Macではメニューバー）の<b>ヘルプ</b>メニューに<b>ルール</b>があります。GMTのルールブックとソロプレイのルールです。
 
 # say: Open <b>Help › Rules</b> and choose any rule book.
 336298ee: <b>ヘルプ › ルール</b>を開き、どれかルールブックを選んでください。
@@ -19,16 +19,16 @@ f7505ee2: モジュールの使い方
 e4430590: ルールブックはゲームの横にウェブブラウザで開くので、読みながら遊び続けられます。
 
 # say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
-20e8cc1f:
+20e8cc1f: <b>プレイヤーエイド</b>（これもヘルプメニューにあります）は早見表です。GMTのリファレンスカードと地形表です。どれもシート全体で開き、ホイールで拡大、ドラッグで移動します。開いてみてください。
 
 # todo: In the menu bar, choose <b>Help › Player Aids</b>.
 717023af: メニューバーで<b>ヘルプ › プレイヤーエイド</b>を選んでください。
 
 # done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
-bbfb8b45: ゲーム中は、戦場の小さなウィンドウにポインター下の部隊やヘクスについて同じ情報が表示されます。
+bbfb8b45: ゲーム中は、戦場の小さなウィンドウにポインター下のユニットやヘクスについて同じ情報が表示されます。
 
 # say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
-fa3efe0c: ゲーム中は、<b>シナリオツアー</b>ボタンで戦闘のツアー（目標、特別ルール、戦場の部隊と地形）をもう一度見られ、隣の<b>プレイヤーエイド</b>でもエイドが開きます。
+fa3efe0c: ゲーム中は、<b>シナリオツアー</b>ボタンで戦闘のツアー（目標、特別ルール、戦場のユニットと地形）をもう一度見られ、隣の<b>プレイヤーエイド</b>でもエイドが開きます。
 
 # say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
 d581fd61: 戦闘ごとの特別ルールは、各目標の小さなウィンドウと<b>戦闘ノート</b>にも載っています。

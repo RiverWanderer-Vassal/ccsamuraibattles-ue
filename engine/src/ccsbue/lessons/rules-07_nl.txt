@@ -1,0 +1,43 @@
+# Lesson rules-07 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: Inspirerende aanvoerders
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: Regelboek: Door een aanvoerder geïnspireerd handgemeen
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: Speel <b>Twee eenheden centrum</b> en geef dan je <b>Samoerai-infanterie, speerdragers</b> (met hun aanvoerder) en je <b>Ashigaru-infanterie, speerdragers</b> een bevel.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: De eenzame bereden aanvoerder achter hen heeft geen bevel, en heeft er voor wat volgt ook geen nodig.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: Druk op <b>Beweging beëindigen</b>: beide eenheden staan al naast de vijand.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: Een aanvoerder vecht nooit zelf, maar hij kan een eenheid in handgemeen <b>inspireren</b>: geef 1 Eer &amp; Fortuin-fiche uit en de eenheid gooit 1 dobbelsteen extra.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: Val de <b>Ashigaru-infanterie, speerdragers</b> aan met je <b>Samoerai-infanterie, speerdragers</b>. Druk vóór de worp op <b>Inspireren</b>: hun aanvoerder te voet staat in hun hex.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: Eén dobbelsteen meer. Daarmee krijg je 1 Eer &amp; Fortuin-fiche minder dan er gegooid zijn. Een eenheid kan in elk gevecht één keer geïnspireerd worden, ook als ze terugvecht.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: Val nu de rode <b>Samoerai-infanterie, speerdragers</b> aan met je <b>Ashigaru-infanterie, speerdragers</b>, en druk weer op <b>Inspireren</b>. Een bereden aanvoerder inspireert eenheden in zijn eigen hex en in de hexen ernaast, 1 fiche per eenheid; een aanvoerder te voet alleen zijn eigen eenheid.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: Eer &amp; Fortuin die je aan inspireren uitgeeft, gaat terug naar de gemeenschappelijke voorraad. Houd genoeg over voor terugtochten en drakenkaarten.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Druk op <b>Gevecht beëindigen</b> als het wordt getoond, en beëindig dan de beurt: <b>Beurt beëindigen (trekken)</b>, en neem 2 Eer &amp; Fortuin-fiches.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Je beurt is voorbij, en het rode leger heeft zijn beurt gehad.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: Speel <b>Twee eenheden links</b> en val de rode <b>Ashigaru-infanterie, boogschutters</b> aan met je geïnspireerde <b>Samoerai-infanterie, speerdragers</b>.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: Goed gedaan. Een geïnspireerde aanval op het juiste moment is elk fiche waard.

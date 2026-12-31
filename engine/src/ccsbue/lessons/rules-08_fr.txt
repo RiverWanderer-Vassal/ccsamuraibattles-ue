@@ -1,0 +1,43 @@
+# Lesson rules-08 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Retreats and honor
+cd78d28b: Retraites et honneur
+
+# rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+8e7daa84: Livret de règles : Retraites ; Raffermir le moral ; Retraite & perte d'honneur ; Manque d'honneur
+
+# say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+54c581bc: Jouez <b>Deux unités au centre</b> et appuyez sur <b>Terminer le mouvement</b>.
+
+# done: Now watch the flags.
+3533ce6e: Maintenant, surveillez les drapeaux.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+5843c129: Attaquez l'<b>Infanterie ashigaru, lanciers</b> avec votre <b>Infanterie samouraï, lanciers</b>. Chaque drapeau qui ne peut pas être ignoré fait reculer une unité de 1 hex vers son propre camp (l'Infanterie irrégulière de levée de 2 hex), jamais de côté, et jamais dans ni à travers une autre unité.
+
+# done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+80ae66e3: Elle a reculé. Chaque retraite coûte de l'Honneur &amp; Fortune : 1 jeton par hex pour une unité au cercle vert ou au triangle bleu, 2 pour un carré rouge, 1 de plus par hex avec un chef ; l'Infanterie irrégulière de levée en perd 2 en tout. Une unité qui ne peut pas battre en retraite perd à la place un bloc pour chaque hex qu'elle ne peut pas parcourir.
+
+# say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+e0b70345: Votre unité peut <b>gagner du terrain</b> dans l'hex vide ; la leçon suivante montre pourquoi. Pour l'instant, appuyez sur <b>Rester</b>.
+
+# done: A retreat also stops the enemy from battling back.
+7e1e600d: Une retraite empêche aussi l'ennemi de riposter.
+
+# say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+3db959fb: Attaquez l'<b>Infanterie samouraï, lanciers</b> rouge avec votre <b>Infanterie ashigaru, lanciers</b>. Elle sera difficile à déloger : une unité au carré rouge peut ignorer 1 drapeau, et une unité ayant 2 unités amies adjacentes (en évidence) est soutenue et peut ignorer 1 drapeau de plus.
+
+# done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+bacc4d7c: Une unité peut ignorer 1 drapeau avec un chef dans son hex, 1 si elle est soutenue, 1 pour un carré rouge, et certains grâce aux cartes Dragon, mais jamais plus de 2 sur un même jet. Gardez vos unités côte à côte.
+
+# say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+f0829bf4: Si un camp doit perdre plus d'Honneur &amp; Fortune qu'il n'en a, il perd tout ce qu'il a et fait un jet de <b>manque d'honneur</b> : 4 dés, plus 1 pour chaque jeton qu'il n'a pas pu payer. Chaque symbole obtenu coûte un bloc à l'unité la plus proche portant ce symbole. Appuyez sur <b>Terminer le combat</b> s'il est affiché, puis terminez le tour : <b>Fin du tour (piocher)</b>, et prenez 2 jetons Honneur &amp; Fortune.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Votre tour est terminé, et l'armée rouge a joué son tour.
+
+# say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+7bf0474a: Jouez <b>Deux unités à gauche</b> et repoussez l'<b>Infanterie ashigaru, archers</b> rouge : elle est seule, sans soutien.
+
+# success: Well done. A lone unit is easy to push back, and every hex costs its army honor.
+cc41c421: Bien joué. Une unité isolée se repousse facilement, et chaque hex coûte de l'honneur à son armée.

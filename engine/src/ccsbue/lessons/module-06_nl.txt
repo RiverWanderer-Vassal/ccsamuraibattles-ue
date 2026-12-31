@@ -7,25 +7,25 @@ e5c370d4: Opslaan, logboeken en verslagen
 f7505ee2: De module gebruiken
 
 # say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
-771081a1:
+771081a1: Je hoeft nooit met de hand op te slaan. Elke partij wordt <b>gaandeweg vastgelegd</b>, in je map Documenten onder <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, één map per veldslag en partij: het logboek, de chat, het slagverslag en afbeeldingen.
 
 # say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
 167d12e3: Als een veldslag afgelopen is, slaat <b>Opslaan en afsluiten…</b> het spel, een beeld van het slagveld en een slagverslag naast het logboek op, en sluit het af.
 
 # say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
-2426c63b:
+2426c63b: <b>Openen</b> opent elke opgeslagen partij of elk logboek. Een logboek kun je stap voor stap afspelen om te zien hoe een veldslag verliep. Partijen gespeeld met de klassieke Samurai Battles-module haal je binnen met <b>Hulpmiddelen › Partij uit de klassieke module importeren…</b>.
 
 # say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
-71bf984a:
+71bf984a: <b>Spelverslag</b> maakt van een afgelopen partij een slagverslag: de uitslag, het verhaal van de veldslag en afbeeldingen, of een video. Open het nu.
 
 # todo: Click <b>Report a game</b>, lit in the window.
-d6b0c4d8:
+d6b0c4d8: Klik op <b>Spelverslag</b>, opgelicht in het venster.
 
 # done: Choose a finished game to report, or close it for now.
 1fb654f8: Kies een afgelopen spel voor het verslag, of sluit het voorlopig.
 
 # say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
-20625e0f:
+20625e0f: Open <b>Spelverslag</b> nog een keer en druk dan op <b>Afronden</b>.
 
 # success: Your games are kept, and easy to share.
 46f2b2f8: Je spellen worden bewaard en zijn makkelijk te delen.

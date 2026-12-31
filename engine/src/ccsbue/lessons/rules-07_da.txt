@@ -1,0 +1,43 @@
+# Lesson rules-07 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Inspired Leaders
+06d8bdf7: Inspirerende ledere
+
+# rules: Rule book: Leader Inspired Close Combat
+0a902ba5: Regelbog: Nærkamp inspireret af en leder
+
+# say: Play <b>Order Two Units Center</b>, then order your <b>Samurai Infantry Spearmen</b> (with their Leader) and your <b>Ashigaru Infantry Spearmen</b>.
+d1adb080: Spil <b>To enheder centrum</b>, og giv så dit <b>Samurai-infanteri, spydbærere</b> (med deres leder) og dit <b>Ashigaru-infanteri, spydbærere</b> ordre.
+
+# done: The lone mounted Leader behind them has no order, and needs none for what comes next.
+a8f183b3: Den enlige beredne leder bag dem har ingen ordre og behøver heller ingen til det, der kommer nu.
+
+# say: Press <b>Finish movement</b>: both units are already next to the enemy.
+c7837a39: Tryk på <b>Afslut bevægelse</b>: begge enheder står allerede ved siden af fjenden.
+
+# done: A Leader never battles himself, but he can <b>inspire</b> a unit in close combat: spend 1 Honor &amp; Fortune token and the unit rolls 1 extra die.
+844ebcf0: En leder kæmper aldrig selv, men han kan <b>inspirere</b> en enhed i nærkamp: brug 1 Ære &amp; Lykke-mærke, og enheden slår 1 terning ekstra.
+
+# say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Before the dice roll, press <b>Inspire</b>: their foot Leader is in their hex.
+82a2ee46: Angrib <b>Ashigaru-infanteri, spydbærere</b> med dit <b>Samurai-infanteri, spydbærere</b>. Tryk på <b>Inspirér</b>, før terningerne slås: deres leder til fods står i deres felt.
+
+# done: One die more. With it you gain 1 Honor &amp; Fortune token fewer than the tokens rolled. A unit may be inspired once in each combat, also when it battles back.
+f8bb3e2e: Én terning mere. Med den får du 1 Ære &amp; Lykke-mærke færre, end der blev slået. En enhed kan inspireres én gang i hver kamp, også når den slår tilbage.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>, and press <b>Inspire</b> again. A mounted Leader inspires units in his own hex and in the hexes next to him, 1 token for each unit; a foot Leader only his own unit.
+8e085323: Angrib nu det røde <b>Samurai-infanteri, spydbærere</b> med dit <b>Ashigaru-infanteri, spydbærere</b>, og tryk på <b>Inspirér</b> igen. En beredent leder inspirerer enheder i sit eget felt og i felterne ved siden af, 1 mærke pr. enhed; en leder til fods kun sin egen enhed.
+
+# done: Honor &amp; Fortune spent on inspiring goes back to the common pool. Keep enough for retreats and Dragon cards.
+37d9912e: Ære &amp; Lykke brugt på at inspirere går tilbage til den fælles pulje. Behold nok til tilbagetog og dragekort.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Tryk på <b>Afslut kamp</b>, hvis den vises, og afslut så turen: <b>Afslut tur (træk)</b>, og tag 2 Ære &amp; Lykke-mærker.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Din tur er forbi, og den røde hær har haft sin tur.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your inspired <b>Samurai Infantry Spearmen</b>.
+00e3a219: Spil <b>To enheder venstre fløj</b>, og angrib det røde <b>Ashigaru-infanteri, bueskytter</b> med dit inspirerede <b>Samurai-infanteri, spydbærere</b>.
+
+# success: Well done. An inspired attack at the right moment is worth every token.
+a08695c5: Godt gået. Et inspireret angreb i rette øjeblik er hvert mærke værd.

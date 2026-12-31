@@ -13,7 +13,7 @@ f7505ee2: 모듈 사용법
 b7d10458: <b>도움말 › AI에게 질문</b>을 열고 노트북 하나를 고르십시오(Google 계정이 없으면 도움말 › 규칙).
 
 # say: Something looks wrong in a game? Press the speech bubble among the map buttons (or F8) and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
-0009fa19:
+0009fa19: 게임에서 뭔가 잘못된 것 같습니까? 지도 버튼 가운데 말풍선(또는 F8)을 누르고 방금 한 행동의 무엇이 잘못되었는지 적으십시오. 즉시 보고되고 그 번호가 채팅에 표시됩니다.
 
 # say: <b>Help › Report an issue…</b> works at any time: say what happened, and tick what goes with it.
 c01f8dd9: <b>도움말 › 문제 보고…</b>는 언제든 쓸 수 있습니다. 무슨 일이 있었는지 적고, 함께 보낼 것에 체크하십시오.
@@ -22,7 +22,7 @@ c01f8dd9: <b>도움말 › 문제 보고…</b>는 언제든 쓸 수 있습니�
 32489349: 이 창과 시나리오 브라우저의 <b>피드백…</b> 버튼으로, 보고 있는 것에서 불분명하거나 틀리거나 빠진 점을 알려 주십시오. 게임을 닫을 때는 <b>보내기</b>를 눌러 테스트 보고서를 보내 주십시오.
 
 # say: One last thing. Players of the classic <b>Samurai Battles module</b> can keep the look they know: the <b>Quick setup</b> offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
-679cb201:
+679cb201: 마지막으로 하나 더. 클래식 <b>Samurai Battles 모듈</b> 플레이어는 익숙한 모습을 그대로 쓸 수 있습니다. <b>빠른 설정</b>에서 도구 모음과 창이 있는 클래식 Vassal 모습을 고를 수 있으며, 규칙은 여전히 확인됩니다. 하지만 먼저 새 화면으로 몇 게임 해 보십시오. 가장 듣고 싶은 것이 그 의견입니다.
 
 # say: Press <b>Finish</b>. The rules courses come next if you are new to the game; otherwise, start a battle.
 38578f3e: <b>완료</b>를 누르십시오. 게임이 처음이라면 다음은 규칙 과정입니다. 아니라면 전투를 시작하십시오.

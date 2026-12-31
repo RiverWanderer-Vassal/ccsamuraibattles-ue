@@ -13,7 +13,7 @@ f7505ee2: De module gebruiken
 b7d10458: Open <b>Help › AI vragen</b> en kies een van de notitieboeken (of Help › Regels als je geen Google-account hebt).
 
 # say: Something looks wrong in a game? Press the speech bubble among the map buttons (or F8) and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
-0009fa19:
+0009fa19: Lijkt er iets mis in een partij? Druk op het tekstballonnetje bij de kaartknoppen (of F8) en zeg wat er mis is met de actie die net gedaan is. Het wordt meteen gemeld en het nummer verschijnt in de chat.
 
 # say: <b>Help › Report an issue…</b> works at any time: say what happened, and tick what goes with it.
 c01f8dd9: <b>Help › Probleem melden…</b> werkt altijd: zeg wat er gebeurde en vink aan wat mee moet.
@@ -22,7 +22,7 @@ c01f8dd9: <b>Help › Probleem melden…</b> werkt altijd: zeg wat er gebeurde e
 32489349: De knop <b>Feedback…</b>, in dit venster en in de scenariobrowser, vertelt ons wat onduidelijk, fout of ontbrekend is aan wat je bekijkt. Als je een spel sluit, druk dan op <b>Versturen</b> om ons het testverslag te geven.
 
 # say: One last thing. Players of the classic <b>Samurai Battles module</b> can keep the look they know: the <b>Quick setup</b> offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
-679cb201:
+679cb201: Nog één ding. Spelers van de klassieke <b>Samurai Battles-module</b> kunnen het uiterlijk houden dat ze kennen: de <b>Snelle instelling</b> biedt het klassieke Vassal-uiterlijk, met werkbalk en vensters, en de regels worden nog steeds gecontroleerd. Geef de nieuwe schermen wel eerst een paar partijen: daarover horen we het liefst.
 
 # say: Press <b>Finish</b>. The rules courses come next if you are new to the game; otherwise, start a battle.
 38578f3e: Druk op <b>Klaar</b>. Daarna komen de regelcursussen als het spel nieuw voor je is; anders begin je een veldslag.

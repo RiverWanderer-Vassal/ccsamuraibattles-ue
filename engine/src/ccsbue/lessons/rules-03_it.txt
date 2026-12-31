@@ -4,46 +4,46 @@
 dc812752: Movimento
 
 # rules: Rule book: Phase 3 Movement
-dcc2f3d2:
+dcc2f3d2: Regolamento: Fase 3 Movimento
 
 # say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
-15062dd2:
+15062dd2: Gioca <b>Tre unità al centro</b>: attiva fino a 3 unità o Generali nel tuo settore centrale (evidenziato).
 
 # done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
-2c960b81:
+2c960b81: Hai esattamente 3 unità al centro, quindi tutte e tre vengono attivate per te. Il Generale va con i samurai a cui è aggregato.
 
 # say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
-5299f8e1:
+5299f8e1: Con un Generale nel settore, gli ordini aspettano che tu li controlli (una carta con l'elmo potrebbe invece dargli un ordine suo). Premi <b>Attivazioni terminate</b>.
 
 # done: Now each ordered unit may move, one at a time, in any order you like.
-fc8eecd4:
+fc8eecd4: Ora ogni unità attivata può muovere, una alla volta, nell'ordine che preferisci.
 
 # say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
-55da268d:
+55da268d: Fai clic sulla tua <b>Fanteria ashigaru, lancieri</b>: gli esagoni che può raggiungere sono evidenziati. Muove di 1 esagono e può ancora combattere, oppure di 2 esagoni e non combatte in questo turno. Fai clic su un esagono per spostarla lì.
 
 # done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
-3dfb4682:
+3dfb4682: Si è mossa. Passa il puntatore su un'unità in qualsiasi momento per vedere fin dove si muove e quando può combattere.
 
 # say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
-e0b47c68:
+e0b47c68: La <b>Fanteria ashigaru, archibugieri</b> muove fino a 2 esagoni, ma un'unità che muove non può combattere in questo turno: sparano meglio da fermi. Muovila di 1 o 2 esagoni.
 
 # done: Moved: this unit will not battle this turn.
-d40c9b23:
+d40c9b23: Mossa: questa unità non combatterà in questo turno.
 
 # say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
-9945c281:
+9945c281: La <b>Fanteria samurai, lancieri</b> muove di 1 solo esagono e può ancora combattere. Muovila in avanti: il Generale si muove con lei.
 
 # done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
-33224232:
+33224232: Nessuna unità può entrare in un'altra unità o attraversarla, amica o nemica: un percorso attraverso un'unità non è mai evidenziato.
 
 # say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-7fd1f564:
+7fd1f564: Premi <b>Termina il movimento</b>. I combattimenti arrivano nelle prossime lezioni, quindi poi chiudi il turno: <b>Fine turno (pesca)</b>, e prendi 2 segnalini Onore e Fortuna.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Il tuo turno è finito e l'esercito rosso ha giocato il suo turno.
 
 # say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
-3c76e69f:
+3c76e69f: Gioca <b>Tre unità a sinistra</b> e muovi la tua <b>Cavalleria samurai, lancieri</b> e la tua <b>Fanteria ashigaru, arcieri</b>. La cavalleria muove di 2 esagoni e combatte; anche la Fanteria ashigaru, arcieri e la Fanteria irregolare di leva muovono di 2 esagoni e combattono. Un'unità che entra in un bosco (evidenziato) deve fermarsi lì.
 
 # success: Well done. Fast units decide many battles by being in the right place.
-4e010ba8:
+4e010ba8: Ben fatto. Le unità veloci decidono molte battaglie trovandosi al posto giusto.

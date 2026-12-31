@@ -1,0 +1,37 @@
+# Lesson rules-06 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close combat
+18b97028: Cuerpo a cuerpo
+
+# rules: Rule book: Close Combat; Battle Back
+579a9c31: Reglamento: Cuerpo a cuerpo; Réplica
+
+# say: A unit next to an enemy unit battles it in <b>close combat</b>. Play <b>Order Two Units Center</b>, and press <b>Finish movement</b>: both units are already next to the enemy.
+dabed9d5: Una unidad junto a una unidad enemiga combate con ella <b>cuerpo a cuerpo</b>. Juega <b>Dos unidades en el centro</b> y pulsa <b>Terminar movimiento</b>: las dos unidades ya están junto al enemigo.
+
+# done: Hover over a unit to see its close combat dice: Samurai Infantry Spearmen roll 4, Ashigaru Infantry Spearmen 3.
+71ba95d0: Pasa el puntero sobre una unidad para ver sus dados de cuerpo a cuerpo: la Infantería samurái, lanceros tira 4; la Infantería ashigaru, lanceros, 3.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b> ahead of them.
+16c32c33: Haz clic en tu <b>Infantería samurái, lanceros</b> y luego en la <b>Infantería ashigaru, lanceros</b> resaltada que tiene delante.
+
+# done: In close combat a die hits on the target's own symbol, and every sword hits too, with exceptions for rank. Each Honor &amp; Fortune rolled gains you a token. If the enemy unit survives and stays in its hex, it <b>battles back</b> at once, in the same way.
+ad28cbbd: En cuerpo a cuerpo un dado impacta con el símbolo propio del objetivo, y cada espada también impacta, con excepciones según el rango. Cada Honor y Fortuna que sale te da una ficha. Si la unidad enemiga sobrevive y se queda en su hexágono, <b>replica</b> enseguida, de la misma manera.
+
+# say: Now attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. A unit with a red square ignores 1 sword from a blue-triangle unit, and 2 swords from a green-circle unit: their higher rank.
+518d02c2: Ataca ahora a la <b>Infantería samurái, lanceros</b> roja con tu <b>Infantería ashigaru, lanceros</b>. Una unidad con cuadrado rojo ignora 1 espada de una unidad con triángulo azul, y 2 espadas de una con círculo verde: su rango superior.
+
+# done: Cavalry likewise ignore 1 sword from infantry: their stature. Rank and stature add together, and count only in close combat.
+7e33c2d6: Del mismo modo, la caballería ignora 1 espada de la infantería: su estatura. Rango y estatura se suman, y solo cuentan en cuerpo a cuerpo.
+
+# say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+02a3855f: Pulsa <b>Terminar combate</b> si aparece y luego termina el turno: <b>Terminar turno (robar)</b>, y toma 2 fichas de Honor y Fortuna.
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb: Tu turno ha terminado y el ejército rojo ha jugado su turno.
+
+# say: Play <b>Order Two Units Left</b> and attack the Red <b>Ashigaru Infantry Bowmen</b> with your <b>Samurai Spearmen Cavalry</b>. Samurai cavalry gain no Honor &amp; Fortune against lower-ranked units. Score at least 1 hit.
+bbaec7da: Juega <b>Dos unidades en el flanco izquierdo</b> y ataca a la <b>Infantería ashigaru, arqueros</b> roja con tu <b>Caballería samurái, lanceros</b>. La caballería samurái no gana Honor y Fortuna contra unidades de rango inferior. Consigue al menos 1 impacto.
+
+# success: Well done. Pick fights where your symbol and rank count most.
+def1512f: Bien hecho. Elige los combates donde tu símbolo y tu rango cuenten más.

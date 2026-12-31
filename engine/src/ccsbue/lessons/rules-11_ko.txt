@@ -1,0 +1,37 @@
+# Lesson rules-11 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: End of turn
+e476c7a7: 턴의 끝
+
+# rules: Rule book: Phase 5 End of Turn; Honor & Fortune
+89c24c29: 규칙서: 5단계 턴의 끝, 명예와 운
+
+# say: Play <b>Order Two Units Center</b>. This lesson is about the end of the turn, so move nothing: press <b>Finish movement</b>, and <b>Finish combat</b> if it is shown. If you are asked about a Dragon card, press <b>No Dragon card</b>.
+317553ec: <b>중앙 2개 부대</b>를 내십시오. 이 레슨은 턴의 끝을 다루므로 아무것도 움직이지 마십시오. <b>이동 종료</b>를 누르고, <b>전투 종료</b>가 보이면 그것도 누르십시오. 용 카드에 대해 물으면 <b>용 카드 없음</b>을 누르십시오.
+
+# done: Your units are done. Now the turn ends.
+e5fba4b9: 부대의 행동이 끝났습니다. 이제 턴이 끝납니다.
+
+# say: Press <b>End turn (draw)</b>. The Command card you played is discarded and you draw a new one, so your hand stays the same size.
+a5cdb424: <b>턴 종료 (뽑기)</b>를 누르십시오. 낸 명령 카드는 버려지고 새 카드를 뽑으므로 손패 장수는 그대로입니다.
+
+# done: You drew a Command card.
+d2fd4afd: 명령 카드를 뽑았습니다.
+
+# say: You played no Dragon card this turn, so you may discard 1 Dragon card for 1 Honor &amp; Fortune token. Discard <b>Panic</b>.
+95b154c1: 이번 턴에 용 카드를 내지 않았으므로 용 카드 한 장을 버리고 명예와 운 토큰 1개를 얻을 수 있습니다. <b>공황</b>을 버리십시오.
+
+# done: One token gained. A Dragon card drawn this turn can never be discarded in the same turn.
+0c495560: 토큰 1개를 얻었습니다. 이번 턴에 뽑은 용 카드는 같은 턴에 결코 버릴 수 없습니다.
+
+# say: Last, choose: draw a <b>Dragon card</b>, or take <b>2 Honor &amp; Fortune</b> tokens. You may draw one whether or not you played one. Draw a Dragon card this time.
+64cb108a: 마지막으로 고르십시오. <b>용 카드</b>를 뽑거나 <b>명예와 운 2</b> 토큰을 받습니다. 용 카드를 냈든 안 냈든 뽑을 수 있습니다. 이번에는 용 카드를 뽑으십시오.
+
+# done: Your Dragon cards sit in their own hand: the Dragon cards lessons show how to play them. There is no limit to how many you may hold, nor to your Honor &amp; Fortune tokens.
+59300740: 용 카드는 따로 손패를 이룹니다. 용 카드를 내는 법은 용 카드 레슨에서 다룹니다. 가질 수 있는 용 카드 장수에도, 명예와 운 토큰 수에도 제한이 없습니다.
+
+# say: Play any Command card, then end your turn so that you hold at least <b>8 Honor &amp; Fortune</b> tokens: discard a Dragon card, and take 2 tokens.
+40516664: 아무 명령 카드나 낸 다음, <b>명예와 운 8</b>개 이상을 가진 채로 턴을 마치십시오. 용 카드 한 장을 버리고 토큰 2개를 받습니다.
+
+# success: Well done. Honor &amp; Fortune pays for retreats, Inspire and Dragon cards: never run dry.
+73d15356: 잘했습니다. 명예와 운은 후퇴, 고무, 용 카드의 비용을 냅니다. 절대 바닥나지 않게 하십시오.

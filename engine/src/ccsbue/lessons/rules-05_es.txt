@@ -4,40 +4,40 @@
 7c95a4ec: Combate a distancia
 
 # rules: Rule book: Battle; Ranged Combat (Fire)
-e3952934:
+e3952934: Reglamento: Batalla; Combate a distancia (fuego)
 
 # say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
-769df3b6:
+769df3b6: Las unidades con arcos o arcabuces pueden combatir a una unidad enemiga a 2 o más hexágonos: es el <b>combate a distancia</b>. Juega <b>Dos unidades en el centro</b>.
 
 # done: Your two centre units are ordered.
-c6d80dd3:
+c6d80dd3: Tus dos unidades del centro tienen orden.
 
 # say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
-5b6966ec:
+5b6966ec: La Infantería ashigaru, arcabuceros que se mueve no puede combatir, y los arqueros tiran menos dados después de moverse. Quédate quieto: pulsa <b>Terminar movimiento</b> sin mover.
 
 # done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
-0ca36ed9:
+0ca36ed9: Ahora los combates. Cada unidad con orden combate una vez, una a una, en el orden que quieras.
 
 # say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
-59958e2c:
+59958e2c: Haz clic en tu <b>Infantería samurái, arqueros</b> y luego en la <b>Infantería ashigaru, lanceros</b> resaltada. El objetivo debe estar al alcance (cuenta su hexágono, no el tuyo) y en línea de visión: las unidades, los Líderes y algunos terrenos en medio la bloquean. Pasa el puntero sobre tu unidad para ver su alcance y sus dados.
 
 # done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
-7b153c81:
+7b153c81: Un dado impacta por cada símbolo igual al del objetivo: un triángulo azul impacta a esta Infantería ashigaru, lanceros. Para los arqueros una espada no impacta, pero cada Honor y Fortuna que sale te da una ficha. Una bandera puede obligar al objetivo a retirarse. Una unidad que recibe fuego no puede replicar.
 
 # say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
-d7fb4d40:
+d7fb4d40: Ahora dispara con tu <b>Infantería ashigaru, arcabuceros</b> a cualquier objetivo resaltado. Los arcabuceros también impactan con cada espada que sale, pero no ganan Honor y Fortuna.
 
 # done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
-3c456cf8:
+3c456cf8: Cada impacto quita un bloque. Cuando cae el último bloque, la unidad enemiga queda eliminada y ganas un estandarte de victoria.
 
 # say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
-b928f17d:
+b928f17d: Una unidad junto a un enemigo no puede disparar en absoluto: si combate, debe luchar contra ese enemigo cuerpo a cuerpo. Pulsa <b>Terminar combate</b> y luego termina el turno: <b>Terminar turno (robar)</b>, y toma 2 fichas de Honor y Fortuna.
 
 # done: Your turn is over, and the Red army has had its turn.
-4b4655cb:
+4b4655cb: Tu turno ha terminado y el ejército rojo ha jugado su turno.
 
 # say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
-aed09866:
+aed09866: Juega <b>Dos unidades en el flanco izquierdo</b> y dispara con las dos unidades a la <b>Infantería ashigaru, arqueros</b> roja. Un círculo verde la impacta. Consigue al menos 1 impacto.
 
 # success: Well done. Ranged fire wears the enemy down before your swords reach them.
-ba7897fe:
+ba7897fe: Bien hecho. El fuego a distancia desgasta al enemigo antes de que tus espadas lo alcancen.

@@ -7,25 +7,25 @@ e5c370d4: 저장, 기록, 보고서
 f7505ee2: 모듈 사용법
 
 # say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
-771081a1:
+771081a1: 손으로 저장할 필요가 없습니다. 모든 게임은 <b>진행하는 대로 기록</b>되어 문서(Documents) 폴더의 <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i> 아래에, 전투와 게임마다 폴더 하나씩 남습니다. 기록, 채팅, 전투 보고서와 그림입니다.
 
 # say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
 167d12e3: 전투가 끝나면 <b>저장 후 종료…</b>가 게임, 전장 그림, 전투 보고서를 기록 옆에 저장하고 게임을 닫습니다.
 
 # say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
-2426c63b:
+2426c63b: <b>열기</b>는 저장된 게임이나 기록을 엽니다. 기록은 한 단계씩 재생하여 전투가 어떻게 흘러갔는지 볼 수 있습니다. 클래식 Samurai Battles 모듈로 한 게임은 <b>도구 › 클래식 모듈의 게임 가져오기…</b>로 가져올 수 있습니다.
 
 # say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
-71bf984a:
+71bf984a: <b>게임 보고서</b>는 끝난 게임을 전투 보고서로 만듭니다. 결과, 전투 이야기와 그림, 또는 동영상입니다. 지금 열어 보십시오.
 
 # todo: Click <b>Report a game</b>, lit in the window.
-d6b0c4d8:
+d6b0c4d8: 창에서 강조 표시된 <b>게임 보고서</b>를 클릭하십시오.
 
 # done: Choose a finished game to report, or close it for now.
 1fb654f8: 보고서로 만들 끝난 게임을 고르거나, 지금은 닫으십시오.
 
 # say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
-20625e0f:
+20625e0f: <b>게임 보고서</b>를 한 번 더 연 다음 <b>완료</b>를 누르십시오.
 
 # success: Your games are kept, and easy to share.
 46f2b2f8: 게임은 보관되고 쉽게 공유할 수 있습니다.
