@@ -104,6 +104,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("scrubCheck")) { scrubCheck(gm, m); return; }
     if (Boolean.getBoolean("botCheck")) { botCheck(gm, m, code); return; }
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
+    if (Boolean.getBoolean("skipCheck")) { skipCheck(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
     if (Boolean.getBoolean("rollCheck")) { rollCheck(gm, m, out); return; }
     if (System.getProperty("closeup") != null) SwingUtilities.invokeAndWait(() -> {   // -Dcloseup=PAIR|DUEL|VIGNETTE|ZOOM: the battle close-up on, in that style
@@ -724,6 +725,40 @@ public class CCSBHarness {
     idle(); Thread.sleep(200); snap(gm, out + "/t2_crossings.png");
     log.println("TOUR river step " + (ri + 1) + " phase " + ph1[0] + " hexes " + n1[0] + " -> phase " + ph2[0] + " hexes " + n2[0] + " pulse " + String.format("%.2f", pu[0]));
     log.println(ph1[0] == 1 && ph2[0] == 2 && n2[0] > n1[0] && pu[0] > 0 ? "RESULT OK tour" : "RESULT FAIL tour");
+  }
+  /** -DskipCheck: "Skip reactions" until further notice for both sides (core standard reactions.skipKeepsCard, v0.201.1):
+   *  a reaction pause with a card in hand that could answer it is asked, without skip buttons; one without is passed. */
+  static void skipCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "skip"); GameModule.getGameModule().setUserId("skip"); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
+    ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pf.get(m);
+    java.lang.reflect.Field sf = ccsbue.ui.GamePanel.class.getDeclaredField("skipReactions"); sf.setAccessible(true);
+    @SuppressWarnings("unchecked") java.util.Map<Side, String> skip = (java.util.Map<Side, String>) sf.get(gp);
+    skip.put(Side.TOP, "ALWAYS"); skip.put(Side.BOTTOM, "ALWAYS");
+    String turnLbl = ccsbue.ui.I18n.t("ui.panel.skipReactionsTurn"), alwaysLbl = ccsbue.ui.I18n.t("ui.panel.skipReactionsAlways");
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    int asked = 0, passed = 0, bad = 0; boolean shot = false;
+    for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER; i++) {
+      Game g = m.game(); ccsbue.engine.Decision d = g.decision();
+      if (d != null && d.side != null && d.side != g.active() && (d.kind == ccsbue.engine.Decision.Kind.DRAGON || d.kind == ccsbue.engine.Decision.Kind.RESPOND)) {
+        boolean holds = false; for (String o : d.options) if (!"STAND".equals(o)) holds = true;
+        int before = g.historySize();
+        SwingUtilities.invokeAndWait(gp::refresh); idle(); Thread.sleep(150); idle();
+        boolean moved = m.game().historySize() != before;
+        boolean[] skipBtn = new boolean[1];
+        SwingUtilities.invokeAndWait(() -> { for (Component c : findAll(gm.getPlayerWindow().getContentPane(), JButton.class)) { String t = ((JButton) c).getText(); if (c.isShowing() && t != null && (t.contains(turnLbl) || t.contains(alwaysLbl))) skipBtn[0] = true; } });
+        if (holds) { asked++; if (moved || skipBtn[0]) { bad++; log.println("SKIP BAD held " + d.kind + " " + d.options + " moved " + moved + " skipButtons " + skipBtn[0]); }
+          if (!shot && !moved) { snap(gm, out + "/skip_held.png"); shot = true; } }
+        else { passed++; if (!moved) { bad++; log.println("SKIP BAD not passed " + d.kind + " " + d.options); } }
+        if (moved) continue;
+      }
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
+    }
+    log.println("SKIP asked with a card " + asked + ", passed without " + passed + ", wrong " + bad + ", phase " + m.game().phase());
+    log.println(bad == 0 && asked > 0 && passed > 0 ? "RESULT OK skip" : "RESULT FAIL skip");
   }
   static void edgeCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "edge"); GameModule.getGameModule().setUserId("edge"); });
