@@ -254,7 +254,7 @@ final class GameFlow {
     Set<String> o = new TreeSet<>();
     for (String x : g.options()) {
       if (x.startsWith("DICE:")) { o.add("SECURE_DICE"); continue; }   // secure dice again, from a new service game
-      if (x.equals(ccsbue.engine.HiddenHands.OPTION) || x.equals(ccsbue.engine.HiddenHands.PROOF)) continue;   // hidden hands: the new game asks again
+      if (x.equals(ccsbue.engine.HiddenHands.OPTION) || x.equals(ccsbue.engine.HiddenHands.PROOF) || x.equals(ccsbue.engine.HiddenHands.ROLLS)) continue;   // hidden hands: the new game asks again
       if (x.startsWith("BY:") || x.startsWith(MatchScore.OPTION)) continue;
       if (x.startsWith("AI:") && swap) {   // the computer takes the side the player leaves
         String[] f = x.split(":", 3);
