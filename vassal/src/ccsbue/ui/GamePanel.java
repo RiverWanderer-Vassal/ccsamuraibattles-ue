@@ -2491,9 +2491,11 @@ public final class GamePanel extends JPanel {
 
   // ------------------------------------------------------------------ card table
 
-  /** The card table: the card in play, large, with the I Am Spartacus / Rally dice; the deck and the discards with counts. */
+  /** The card table: the card in play, large, with the I Am Spartacus / Rally dice over its foot; beside it the Command
+   *  and Dragon decks and discards as piles with counts, and the Honor & Fortune pool as its token and a number (Mark,
+   *  31 Dec 2026: "do we need all that space?"). As tall as the card in play and its line beneath, no more. */
   final class CardTable extends JComponent {
-    static final int H = 290;
+    static final int H = 24 + ccue.ui.CardSizes.IN_PLAY_W * HandBar.CH / HandBar.CW + 24;
     /** Drawn smaller in the hand band (its layout is in these units; the mouse is scaled back). */
     double k = 1;
     int lw() { return (int) Math.round(getWidth() / k); }
@@ -2503,6 +2505,10 @@ public final class GamePanel extends JPanel {
     final int px = 140, mw = 36, mh = 53;
     Rectangle deckR() { return new Rectangle(px, 26, mw, mh); }
     Rectangle discR() { return new Rectangle(px + mw + 8, 26, mw, mh); }
+    static final int DY = 110;   // the Dragon piles' top
+    Rectangle dDeckR() { return new Rectangle(px, DY, mw, mh); }
+    Rectangle dDiscR() { return new Rectangle(px + mw + 8, DY, mw, mh); }
+    Rectangle poolR() { return new Rectangle(px, DY + mh + 16, 52, 20); }
     CardTable() {
       setPreferredSize(new Dimension(EAST_W, H));
       setToolTipText("");
@@ -2522,19 +2528,21 @@ public final class GamePanel extends JPanel {
       addMouseMotionListener(zoom); addMouseListener(zoom);
       setLayout(null); add(manifestButton);   // the card manifest's small button, at a fixed place over the table (core v0.214.0)
     }
-    /** The card manifest button (Mark, 31 Dec 2026: "a small button within the played cards/decks area"): under the discard
-     *  pile's column at the right, clear of the piles, the card dice and the lines at the foot. */
+    /** The card manifest button (Mark, 31 Dec 2026: "a small button within the played cards/decks area"): under the Dragon
+     *  discards, beside the Honor & Fortune pool. */
     final JComponent manifestButton = CardManifest.button(MB, () -> classicManifest());
     static final int MB = 24;
-    @Override public void doLayout() { manifestButton.setBounds((int) Math.round((lw() - 10 - MB) * k), (int) Math.round(188 * k), (int) Math.round(MB * k), (int) Math.round(MB * k)); }
+    @Override public void doLayout() { manifestButton.setBounds((int) Math.round((lw() - 10 - MB) * k), (int) Math.round((DY + mh + 14) * k), (int) Math.round(MB * k), (int) Math.round(MB * k)); }
     @Override public String getToolTipText(MouseEvent e) {
       Game g = c.game(); if (g == null) return null;
       if (deckR().contains(e.getPoint())) return I18n.t("ui.panel.deck", g.deckSize());
       if (discR().contains(e.getPoint())) return I18n.t("ui.panel.discards", g.discardSize());
+      if (dDeckR().contains(e.getPoint()) || dDiscR().contains(e.getPoint())) return I18n.t("ui.panel.dragonDeck", g.dragonDeckSize(), g.dragonDiscardPile().size());
+      if (poolR().contains(e.getPoint())) return I18n.t("ui.panel.pool", g.pool());
       if (diceArea().contains(e.getPoint()) && !g.cardDice().isEmpty()) return I18n.t("ui.panel.cardDiceTip");
       return I18n.t("ui.panel.tableTip", g.pool(), g.dragonDeckSize(), g.dragonDiscardPile().size());
     }
-    Rectangle diceArea() { return new Rectangle(px - 2, 86, getWidth() - px - 6, 96); }
+    Rectangle diceArea() { return new Rectangle(play.x, play.y + play.height - 76, play.width, 76); }   // over the card in play's foot
     @Override protected void paintComponent(Graphics g0) {
       Graphics2D gr = (Graphics2D) g0.create();
       if (k != 1) { gr.setColor(DARK); gr.fillRect(0, 0, getWidth(), getHeight()); gr.scale(k, k); }
@@ -2559,37 +2567,45 @@ public final class GamePanel extends JPanel {
       List<Card> disc = g.discardPile();
       pile(gr, deckR(), CardFaces.back(), g.deckSize(), true);
       pile(gr, discR(), disc.isEmpty() ? null : CardFaces.image(disc.get(disc.size() - 1)), g.discardSize(), false);
-      // Dragon cards in play this turn, and the common Honor & Fortune pool
-      int dx = 12, dy = H - mh - 30;
+      // the Dragon cards: deck and discards as piles; a Dragon card played this turn lies on the discards, edged in its side's colour
       gr.setColor(Color.WHITE);
-      if (g.dragonPlayed(Side.TOP) != null || g.dragonPlayed(Side.BOTTOM) != null) label(gr, I18n.t("ui.panel.dragonsInPlay"), dx, dy - 4, 120);
+      label(gr, I18n.t("ui.classic.mfDragon"), px, DY - 6, lw() - px - 8);
+      List<Dragon> ddisc = g.dragonDiscardPile();
+      pile(gr, dDeckR(), CardFaces.dragonBack(), g.dragonDeckSize(), true);
+      pile(gr, dDiscR(), ddisc.isEmpty() ? null : CardFaces.image(ddisc.get(ddisc.size() - 1)), ddisc.size(), false);
+      int off = 0;
       for (Side sd : Side.values()) {
         Dragon dp = g.dragonPlayed(sd);
         if (dp == null) continue;
+        Rectangle r = dDiscR(); r.translate(-off, -off); off += 6;
         BufferedImage im = CardFaces.image(dp);
-        if (im != null) gr.drawImage(im, dx, dy, mw, mh, null);
-        gr.setColor(board.sideColor(sd)); gr.fillRect(dx, dy + mh, mw, 4);
-        dx += mw + 8;
+        if (im != null) gr.drawImage(im, r.x, r.y, r.width, r.height, null);
+        gr.setColor(board.sideColor(sd)); gr.setStroke(new BasicStroke(3f)); gr.drawRect(r.x, r.y, r.width, r.height);
       }
-      gr.setColor(Color.WHITE);
-      label(gr, I18n.t("ui.panel.pool", g.pool()), px, H - 26, getWidth() - px - 8);
-      label(gr, I18n.t("ui.panel.dragonDeck", g.dragonDeckSize(), g.dragonDiscardPile().size()), px, H - 12, getWidth() - px - 8);
+      if (off > 0) badge(gr, dDiscR(), ddisc.size());   // the discards' count stays readable over a card in play
+      // the common Honor & Fortune pool: its token and the number
+      Rectangle pr = poolR();
+      BufferedImage hf = Art.get("hf3d.png");
+      if (hf != null) gr.drawImage(hf, pr.x, pr.y + 1, 18, 18, null);
+      gr.setFont(new Font("SansSerif", Font.BOLD, 14)); gr.setColor(Color.WHITE);
+      gr.drawString(String.valueOf(g.pool()), pr.x + 23, pr.y + 16);
       // I Am Spartacus and Rally: the dice rolled, those used dimmed
       List<Face> cd = g.cardDice();
       if (!cd.isEmpty()) {
         Rectangle a = diceArea();
-        gr.setColor(Color.WHITE); label(gr, I18n.t("ui.panel.cardDice"), a.x, a.y + 10, a.width);
+        gr.setColor(new Color(0, 0, 0, 170)); gr.fillRoundRect(a.x, a.y, a.width, a.height, 8, 8);
+        gr.setColor(Color.WHITE); label(gr, I18n.t("ui.panel.cardDice"), a.x + 4, a.y + 12, a.width - 8);
         int[] left = g.symbolsLeft(); int[] seen = new int[4];
-        int dz = Math.min(26, (a.width - 4) / 3), col = 0, row = 0;
+        int dz = Math.min(26, (a.width - 8) / 4 - 3), col = 0, row = 0;
         for (Face f : cd) {
-          int x = a.x + col * (dz + 3), y = a.y + 16 + row * (dz + 3);
+          int x = a.x + 4 + col * (dz + 3), y = a.y + 17 + row * (dz + 3);
           BufferedImage im = BoardCanvas.face(f);
           if (im != null) gr.drawImage(im, x, y, dz, dz, null);
           int k = f.symbol() != null ? f.symbol().ordinal() : f == Face.FLAG ? 3 : -1;
           boolean used = k < 0 || left == null || seen[k] >= left[k];
           if (k >= 0) seen[k]++;
           if (used) { gr.setColor(new Color(0, 0, 0, 140)); gr.fillRoundRect(x, y, dz, dz, 5, 5); }
-          if (++col == 3) { col = 0; row++; }
+          if (++col == 4) { col = 0; row++; }
         }
       }
       gr.dispose();
@@ -2600,6 +2616,10 @@ public final class GamePanel extends JPanel {
         if (stack) for (int i = Math.min(3, n / 15); i > 0; i--) gr.drawImage(im, r.x + i * 2, r.y - i * 2, r.width, r.height, null);
         gr.drawImage(im, r.x, r.y, r.width, r.height, null);
       } else { gr.setColor(new Color(255, 255, 255, 60)); gr.setStroke(new BasicStroke(1f)); gr.drawRoundRect(r.x, r.y, r.width, r.height, 6, 6); }
+      badge(gr, r, n);
+    }
+    /** A pile's count in its badge at the foot. */
+    void badge(Graphics2D gr, Rectangle r, int n) {
       String t = String.valueOf(n);
       gr.setFont(new Font("SansSerif", Font.BOLD, 11));
       int tw = gr.getFontMetrics().stringWidth(t) + 8;
