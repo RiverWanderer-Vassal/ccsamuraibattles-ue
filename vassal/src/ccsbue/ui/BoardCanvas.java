@@ -1836,9 +1836,9 @@ public final class BoardCanvas extends JComponent {
       g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
     }
     base(g, u, new Point2D.Double(p.getX(), baseE.getCenterY()), bw + 8, bh + 8, d);
-    if (Boolean.getBoolean("ccsbue.figMarks")) {   // PICTURE (Medieval 0.0.160): the army's pennant at the group's back left, flying right, the GMT type symbol on it
+    if (Boolean.getBoolean("ccsbue.figMarks") && !System.getProperty("ccsbue.combo", "").equals("C")) {   // PICTURE (Medieval 0.0.160): the army's pennant at the group's back left, flying right, the GMT type symbol on it
       double oy0 = 1e9; for (double[] o : f) oy0 = Math.min(oy0, o[1]);
-      double dd0 = ccue.ui.PieceSizes.STRENGTH_MM * labelUpm(), fl = dd0 * 2.0, fhh = dd0 * 1.25, gx0 = p.getX() + minX - fw * 0.42;
+      double dd0 = ccue.ui.PieceSizes.STRENGTH_MM * labelUpm(), fl = dd0 * (System.getProperty("ccsbue.combo", "").equals("A") ? 2.7 : 2.0), fhh = dd0 * 1.25, gx0 = p.getX() + minX - fw * 0.42;
       double sx = Math.max(gx0 + fw * 0.12, p.getX() - R * 0.78), top = p.getY() + oy0 - fh * 0.55, bot = p.getY() + oy0 + fh * 0.47;
       Piece ld = g().leaderAt(u.hex); boolean out = Boolean.getBoolean("ccsbue.penOut"), outline = Boolean.getBoolean("ccsbue.penOutline");
       if (ld != null && !out) fl = Math.max(dd0 * 1.5, Math.min(fl, p.getX() - R * 0.22 - sx));
@@ -1849,7 +1849,13 @@ public final class BoardCanvas extends JComponent {
         g.setColor(u.kind.bodyguard() ? new Color(0x1c1c1c) : new Color(0xf4ead2)); g.fill(fl2); g.setColor(sideColor(u.side)); g.setStroke(new BasicStroke((float) Math.max(2.0, dd0 * 0.16), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(fl2);
       } else { g.setColor(sideColor(u.side)); g.fill(fl2); g.setColor(new Color(0, 0, 0, 120)); g.setStroke(new BasicStroke(1f)); g.draw(fl2); }
       double symX = sx + dir * fl * 0.38;
-      typeSymbol(g, u.kind.symbol, symX, top + fhh / 2, fhh * 0.70);
+      String combo = System.getProperty("ccsbue.combo", "");
+      if (combo.equals("A")) {   // PICTURE: symbol and strength side by side on a longer pennant
+        typeSymbol(g, u.kind.symbol, sx + dir * fl * 0.27, top + fhh / 2, fhh * 0.62);
+        comboNumber(g, u.blocks, sx + dir * fl * 0.66, top + fhh / 2, fhh * 0.82, u.kind.bodyguard() ? Color.WHITE : new Color(0x1c1c1c));
+      } else if (combo.equals("B")) {   // PICTURE: the strength inside the type symbol
+        comboSymbol(g, u.kind.symbol, u.blocks, symX, top + fhh / 2, fhh * 0.92, null);
+      } else typeSymbol(g, u.kind.symbol, symX, top + fhh / 2, fhh * 0.70);
     }
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
@@ -2006,7 +2012,15 @@ public final class BoardCanvas extends JComponent {
     if (u.special != null) { star(g, mx + 9, my + 9, 9); mx += 18; }
     if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, on the front (front-right) block
       BufferedImage im = figures() ? null : blockArt(u); double[] lr = im == null ? null : BlockFaces.label(im);
-      if (lr == null && Boolean.getBoolean("ccsbue.figMarks")) {   // PICTURE (Medieval 0.0.160): the large numeral in a cream circle below the front figures, inside the hex
+      String combo = System.getProperty("ccsbue.combo", "");
+      if (lr == null && (combo.equals("A") || combo.equals("B"))) { }   // PICTURE: the strength is on the pennant
+      else if (lr == null && combo.equals("C")) {   // PICTURE: no pennant; the strength inside the type symbol, edged in the army's colour, below the front figures
+        double upm = labelUpm(), cd = ccue.ui.PieceSizes.NUMERAL_MM * upm * 1.55, cx = frontX + iw * 0.30, cy = frontY + ih * 0.48 + cd * 0.30;
+        Point2D hc = centre(u.hex); double vx = cx - hc.getX(), vy = cy - hc.getY(), lim = R * 0.866 - cd / 2 - upm, len = Math.hypot(vx, vy);
+        if (len > lim) { cx = hc.getX() + vx * lim / len; cy = hc.getY() + vy * lim / len; }
+        comboSymbol(g, u.kind.symbol, n, cx, cy, cd, sideColor(u.side));
+      }
+      else if (lr == null && Boolean.getBoolean("ccsbue.figMarks")) {   // PICTURE (Medieval 0.0.160): the large numeral in a cream circle below the front figures, inside the hex
         double upm = labelUpm(), nh = ccue.ui.PieceSizes.NUMERAL_MM * upm, cd = nh * 1.45, cx = frontX + iw * 0.30, cy = frontY + ih * 0.48 + cd * 0.30;
         Point2D hc = centre(u.hex); double vx = cx - hc.getX(), vy = cy - hc.getY(), lim = R * 0.866 - cd / 2 - upm, len = Math.hypot(vx, vy);
         if (len > lim) { cx = hc.getX() + vx * lim / len; cy = hc.getY() + vy * lim / len; }
@@ -2023,6 +2037,30 @@ public final class BoardCanvas extends JComponent {
   }
   /** PICTURE: the GMT type symbol on the sticker: Ashigaru Bowmen, Arquebusiers and Levies a green circle, Ashigaru Spearmen a
    *  blue triangle, Samurai a red square (no white borders on Samurai Battles stickers), the Bodyguard crossed swords. */
+  /** PICTURE: a bold numeral centred at (cx, cy), h tall. */
+  static void comboNumber(Graphics2D g0, int n, double cx, double cy, double h, Color c) {
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    Font f = new Font("SansSerif", Font.BOLD, 100); java.awt.font.GlyphVector gv = f.createGlyphVector(g.getFontRenderContext(), String.valueOf(n));
+    Rectangle2D b = gv.getVisualBounds(); double k = h / b.getHeight();
+    java.awt.geom.AffineTransform at = new java.awt.geom.AffineTransform(); at.translate(cx - b.getCenterX() * k, cy - b.getCenterY() * k); at.scale(k, k);
+    Shape t = at.createTransformedShape(gv.getOutline()); g.setColor(c); g.fill(t); g.dispose();
+  }
+  /** PICTURE: the type symbol's shape in its colour with the strength in white inside (the Bodyguard: a black disc with the
+   *  swords behind the number); edged in the army's colour when {@code army} is given. */
+  static void comboSymbol(Graphics2D g0, Types.Symbol k, int n, double cx, double cy, double sz, Color army) {
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    Shape sh; Color c;
+    if (k == Types.Symbol.CIRCLE) { sh = new Ellipse2D.Double(cx - sz / 2, cy - sz / 2, sz, sz); c = new Color(0x2f9e3f); }
+    else if (k == Types.Symbol.TRIANGLE) { double h = sz * 1.12; Path2D t = new Path2D.Double(); t.moveTo(cx - h * 0.58, cy - h * 0.42); t.lineTo(cx + h * 0.58, cy - h * 0.42); t.lineTo(cx, cy + h * 0.58); t.closePath(); sh = t; c = new Color(0x2f86d0); }
+    else if (k == Types.Symbol.SQUARE) { sh = new Rectangle2D.Double(cx - sz * 0.45, cy - sz * 0.45, sz * 0.9, sz * 0.9); c = new Color(0xc62a2f); }
+    else { sh = new Ellipse2D.Double(cx - sz / 2, cy - sz / 2, sz, sz); c = new Color(0x1c1c1c); }
+    g.setColor(c); g.fill(sh);
+    if (k == Types.Symbol.SWORDS) { double a = sz * 0.30; g.setColor(new Color(255, 255, 255, 110)); g.setStroke(new BasicStroke((float) (sz * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy - a, cx + a, cy + a)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy + a, cx + a, cy - a)); }
+    g.setColor(army != null ? army : new Color(0, 0, 0, 150)); g.setStroke(new BasicStroke((float) Math.max(1.2, sz * (army != null ? 0.12 : 0.06)), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(sh);
+    double ny = k == Types.Symbol.TRIANGLE ? cy - sz * 0.10 : cy;
+    comboNumber(g, n, cx, ny, sz * (k == Types.Symbol.TRIANGLE ? 0.44 : 0.56), Color.WHITE);
+    g.dispose();
+  }
   static void typeSymbol(Graphics2D g0, Types.Symbol k, double cx, double cy, double sz) {
     Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     float hair = (float) Math.max(1.0, sz * 0.06);
