@@ -841,7 +841,8 @@ public class CCSBHarness {
     } });
     log.println("CLASSIC manifest rows " + rows[0]);
     boolean ok = n[0] > 15 && n[1] == n[2] && n[1] >= 18 && aidsHidden && rows[0] > 10 && steps[0] == steps[1];
-    SwingUtilities.invokeAndWait(() -> { try { GameModule.getGameModule().getPrefs().save(); } catch (Exception e) { e.printStackTrace(log); } });   // the look kept: the next opening shows the classic settings
+    if (!Boolean.getBoolean("classicKeep")) SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method lf = CCSBUEModule.class.getDeclaredMethod("lookFromQuickSetup", boolean.class); lf.setAccessible(true); lf.invoke(m, false); } catch (Exception e) { e.printStackTrace(log); } });   // the test home back to the Ultimate Edition look (-DclassicKeep keeps it, to check the next opening's settings)
+    SwingUtilities.invokeAndWait(() -> { try { GameModule.getGameModule().getPrefs().save(); } catch (Exception e) { e.printStackTrace(log); } });
     log.println("RESULT CLASSIC " + (ok ? "OK" : "FAIL"));
   }
 
