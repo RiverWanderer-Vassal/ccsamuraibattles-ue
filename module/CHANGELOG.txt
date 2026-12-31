@@ -18,6 +18,8 @@ Next build
 - Unit details, in place of "Hover over pieces": With Shift key (new default: a small label with the unit's name and strength, and its full details while you hold Shift, placed clear of the unit), On hover, or Off (core).
 - The note under a played card saying how to put it away now shows when you point at the card, and for your first few cards: On hover (default), Always or Off, in Preferences (core).
 - Special-rule terrain is named as the rule names it: Lake Yogo (plays as River), and impassable hills marked "In this battle" (core).
+- Hidden hands: in a new game against another person, online or by email, each player's Command cards now stay on that player's own computer: the other computer, the saved games and the logs never hold them until the game is over, when every card is shown so films, reports and replays work as before. On by default; untick "Hidden hands" when setting up for a casual game. Both players need this build. Against Varrobot, and for two players at one computer, nothing changes. The Dragon cards are not hidden this way.
+- A game started with this build's new rules (Battle back or decline, Combat ends by itself, Levy Infantry Swarm, hidden hands) tells a player with an older module to update, rather than going wrong part-way.
 - By email: while the moves made since your last visit are still being shown, the game asks you to wait a moment before acting, so nothing you do can be lost.
 - Pieces: Blocks, Figures, One block with a number, One block with strength icons (new), Labels, in that order. Labels and One block always show the strength; the Block counts tick is for Blocks and Figures.
 
