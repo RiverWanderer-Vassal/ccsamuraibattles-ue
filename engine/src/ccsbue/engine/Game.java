@@ -776,7 +776,7 @@ public final class Game {
     solo = Solo.of(this);
     if (options.contains(HiddenHands.OPTION) && hh == null && solo == null) {   // hidden hands: the service deals from here on
       need(diceGame() != null && HiddenHands.supported(this), "err.notLegalNow");
-      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); hh.keep(hhBefore); hh.begin(this, current);
+      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); if (options.contains(HiddenHands.ROLLS)) hh.rolls = 0; hh.keep(hhBefore); hh.begin(this, current);
     }
     for (Side s : Side.values()) {
       int n = scenario.cards.get(s);

@@ -1498,6 +1498,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) {
         if (o.startsWith("DICE:")) v = max(v, "0.0.7");
         if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.94");   // hidden hands (0.0.43; on, with the two-copy faults fixed, from 0.0.94)
+        if (o.equals(ccsbue.engine.HiddenHands.ROLLS)) v = max(v, "0.0.95");   // hidden hands: each card tied to the dice rolled so far
         else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
         else if (o.equals(Game.HELD_START)) v = max(v, "0.0.15");
         else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.0.58");
@@ -2508,7 +2509,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     String initial = labels.get(cur != null && opts.contains(cur) ? opts.indexOf(cur) : 0);
     Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.playAs"), I18n.t("ui.panel.changeSide"), JOptionPane.QUESTION_MESSAGE, null, labels.toArray(), initial);
     if (pick == null) return;
-    claimSide(opts.get(labels.indexOf(pick.toString())));
+    Runnable left = hidden.leaving(); claimSide(opts.get(labels.indexOf(pick.toString()))); left.run();   // hidden hands: the seat left is free for another player
     if (panel != null) { Side m = mySide(); panel.board().setFlipped(m == Side.TOP); panel.refresh(); }
   }
   @Override public boolean isHotSeat() { return mySide() == null && !observer(); }
