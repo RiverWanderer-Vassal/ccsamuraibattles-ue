@@ -394,6 +394,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} must retreat {1|one:# hex|other:# hexes}. [log.mustRetreat]
 - {0} cannot retreat and must commit seppuku. [log.mustSeppuku]
 - {0} takes {1} from the Dragon discards. [log.ninjaThief]
+- {0} does not battle back. [log.noBattleBack]
 - {0} has no battle dice here. [log.noDice]
 - {0}: no Dragon card left to draw. [log.noDragon]
 - {0} draws no Command card (scenario rule). [log.noDraw]
@@ -441,6 +442,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Special rule: {0} [log.specialRule]
 - Start pressed by {0} ({1}). [log.startedBy]
 - {0} holds a single Command card at the start of the turn and must surrender; {1} wins. [log.surrenders]
+- {0} and {1} more Levy Irregular Infantry swarm {2}, rolling all their dice at once. [log.swarm]
 - {0} changes the section: {1}. [log.tacticalWisdom]
 - {0} now holds {1} temporary Victory Banner(s): {2} of {3}. [log.tempBanners]
 - {0} occupies the {1} command tent: it is removed. [log.tentCaptured]
@@ -466,6 +468,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## option
 
+- Attack alone [option.ALONE]
+- Battle Back [option.BATTLE_BACK]
+- Battle Back (+1 die) [option.BB_INSPIRE]
 - Center [option.CENTER]
 - Draw a Dragon card [option.DRAGON]
 - End turn (draw) [option.END_TURN]
@@ -473,6 +478,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Take 2 Honor & Fortune [option.HONOR]
 - Inspire (1 Honor & Fortune: +1 die) [option.INSPIRE]
 - Left [option.LEFT]
+- Decline [option.NO_BATTLE_BACK]
 - Retreat 1 hex [option.NRET1]
 - Retreat 10 hexes [option.NRET10]
 - Retreat 11 hexes [option.NRET11]
@@ -506,6 +512,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - 5 swords to flags [option.SHOCK5]
 - 6 swords to flags [option.SHOCK6]
 - Stand [option.STAND]
+- Swarm [option.SWARM]
 
 ## orders
 
@@ -538,6 +545,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## prompt
 
 - {0} may gain ground into {1}. [prompt.advance]
+- {0} may battle back against {1}. [prompt.battleBackAsk]
 - {0} may make a bonus Close Combat. [prompt.bonus]
 - {0}: choose a unit to battle, then its target; Finish combat ends the turn. [prompt.combat]
 - {0}: discard a Dragon card for 1 Honor & Fortune? [prompt.dragonDiscard]
@@ -575,6 +583,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0}: turn up a face-down card ({1} to turn). [prompt.soloFlip]
 - {0}: play {1} (drawn for slot A). [prompt.soloForced]
 - {0}: play a card the Fate Die allows ({1}). [prompt.soloPlay]
+- Levy Infantry Swarm: {0} can combine with {2} more Levy Irregular Infantry next to {1} and roll all their dice at once. [prompt.swarm]
+- Levy Infantry Swarm: choose the Levy Irregular Infantry unit that {0} battles back against. [prompt.swarmBack]
+- Levy Infantry Swarm: choose the Levy Irregular Infantry unit that {0} strikes first. [prompt.swarmFirst]
 - Choose the section the Command card orders. [prompt.tacticalWisdom]
 - {0} wins the battle. [prompt.wins]
 - Choose the Command card to take from the discards. [prompt.wiseAdvisor]
@@ -994,6 +1005,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - River [terrain.RIVER]
 - Command Tent [terrain.TENT]
 
+## terrain.rule
+
+- Lake Yogo [terrain.rule.lakeYogo]
+
 ## tools
 
 - Make a Game Report… [tools.gameReport]
@@ -1362,6 +1377,22 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Report on GitHub… [ui.bug.report]
 - Something went wrong [ui.bug.title]
 
+## ui.cardHint
+
+- Always [ui.cardHint.ALWAYS]
+- On hover [ui.cardHint.HOVER]
+- Off [ui.cardHint.OFF]
+- Played card: how to put it away [ui.cardHint.label]
+- The note under a played card saying how to put it away. On hover shows it when you point at the card, and for your first few cards. [ui.cardHint.tip]
+
+## ui.cardZoom
+
+- Always [ui.cardZoom.ALWAYS]
+- Automatic [ui.cardZoom.AUTO]
+- Never [ui.cardZoom.NEVER]
+- Enlarge cards on hover [ui.cardZoom.label]
+- Automatic enlarges a card only when it is too small to read on your screen. [ui.cardZoom.tip]
+
 ## ui.changed
 
 - Close [ui.changed.close]
@@ -1410,18 +1441,52 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.classic
 
+- Charts (F1): the player aids [ui.classic.charts]
+- Card counts: what is left in each deck and discard pile [ui.classic.counts]
+- Command cards: {0} in the deck, {1} discarded. Dragon cards: {2} in the deck, {3} discarded. [ui.classic.countsText]
+- Decks: your hand in a window of its own [ui.classic.decks]
+- {0|one:# die|other:# dice} (rolled by hand in Manual) [ui.classic.dice]
+- The module rolls each battle's dice when you pick the target. These buttons roll by hand in Manual. [ui.classic.diceRules]
 - {0}: {1|one:# turn|other:# turns} imported.{2|one:# turn ends|other:# turns end} with corrections where the classic game broke a rule or went otherwise: the battle log gives the rule each time.Make a video of it from the battlefield's video button, or report it with Report a game. [ui.classic.done]
+- the classic Samurai Battles module [ui.classic.earlierModule]
+- End turn (F12): the phase's finish button [ui.classic.endTurn]
 - The rules ended the battle before the classic game did (a side reached its Victory Banners first), so its last turns are left out. [ui.classic.endedEarly]
 - The classic game could not be imported ({0}). [ui.classic.failed]
 - Classic module logs and saves [ui.classic.files]
+- Bottom army: show or hide its hand [ui.classic.handBottom]
+- Top army: show or hide its hand [ui.classic.handTop]
+- Show or hide the block icons [ui.classic.icons]
+- Show or hide the unit letters (the Labels view) [ui.classic.letters]
+- Player aid: card manifest [ui.classic.manifest]
 - Import a game from the classic module… [ui.classic.menu]
 - Opens a game log or save of the classic Samurai Battles module and plays it through this module's rules, so you can watch it, report it and make a video of it. Where the classic game broke a rule, the battle log says which. [ui.classic.menuTip]
+- Command cards [ui.classic.mfCommand]
+- Dragon cards [ui.classic.mfDragon]
+- In the {0} hand [ui.classic.mfHand]
 - No battle in this module is set out like this classic game, so it cannot be imported. [ui.classic.noScenario]
 - This file is not a game of the classic Samurai Battles module. [ui.classic.notClassic]
+- Notes: the battle's notes [ui.classic.notes]
+- Show or hide the block numbers [ui.classic.numbers]
+- The pieces off the battlefield are a palette in Manual (More… › Manual). [ui.classic.paletteManual]
+- Unit sound off [ui.classic.soundOff]
+- Sound off. [ui.classic.soundOffDone]
+- Unit sound on [ui.classic.soundOn]
+- Sound on. [ui.classic.soundOnDone]
+- Terrain: the pieces off the battlefield (Manual) [ui.classic.terrain]
 - Import a classic game [ui.classic.title]
+- Units: the pieces off the battlefield (Manual) [ui.classic.units]
+
+## ui.classicLook
+
+- Classic Vassal (as {0}) [ui.classicLook.classic]
+- Look [ui.classicLook.label]
+- The settings list follows the new look when the module next opens. [ui.classicLook.next]
+- Ultimate Edition [ui.classicLook.ue]
+- Ultimate Edition features (this module's own toolbar and settings) [ui.classicLook.ueFeatures]
 
 ## ui.clock
 
+- This game has no clocks (only online games have them). [ui.clock.none]
 - {0} (paused) [ui.clock.paused]
 - Clocks paused by {0}. [ui.clock.pausedBy]
 - Clocks started again by {0}. [ui.clock.resumedBy]
@@ -1447,6 +1512,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Two pictures, each beside its own unit, clear of the dice [ui.closeUpStyle.PAIR]
 - A circle beside the battle, the map left as it is [ui.closeUpStyle.VIGNETTE]
 - The map zooms in [ui.closeUpStyle.ZOOM]
+
+## ui.coach
+
+- Show a hint [ui.coach.hint]
+- Hint: {0} [ui.coach.hintText]
+- The next step needs something you have changed or hidden since: put it back to go on. [ui.coach.nextBlocked]
+- Score: {0} (tries: {1}, hints: {2}) [ui.coach.score]
+- Can't find it on the screen? Press Next to go on. [ui.coach.unreachable]
+- Do it in the module: this step goes on by itself once you have. [ui.coach.waiting]
 
 ## ui.colours
 
@@ -1738,7 +1812,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.first
 
 - Start here [ui.first.button]
-- New to Commands & Colors: Samurai Battles or to this module? A small battle against the computer, with a hint for each step of your turn. [ui.first.buttonTip]
+- Start here · step {0} of {1} [ui.first.buttonStep]
+- New to Commands & Colors: Samurai Battles or to this module? Three short steps to your first battle. [ui.first.buttonTip]
 - Close [ui.first.close]
 - done [ui.first.done]
 - To win, be first to gain {0} Victory Banners: one for each enemy unit or Leader eliminated, and in some battles for places held. [ui.first.goal]
@@ -1762,11 +1837,17 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Varrobot's turn. Watch its card, moves and battles; the log beside the battlefield says what happened. Your turn starts when it is done. [ui.first.hint.WAIT]
 - Hints in my first battle against Varrobot [ui.first.hints]
 - Hints [ui.first.hintsTitle]
-- Your first battle against Varrobot, the computer opponent: a small, even battle from the base game, with a hint for each step of your turn. [ui.first.intro]
+- Three steps to your first battle against Varrobot, the computer opponent. Take them in order, or go straight to step 3. [ui.first.intro]
 - Don't show Start here again [ui.first.never]
 - first to {0} banners [ui.first.scenario]
-- Fight your first battle [ui.first.step3]
-- Pick a battle. You get a side at random against Varrobot. [ui.first.step3Text]
+- Start the module course [ui.first.startModule]
+- Start the rules lessons [ui.first.startRules]
+- 1. Learn the rules [ui.first.step1]
+- The first six rules lessons: the battlefield, Command cards and orders, movement, Leaders, ranged combat and close combat. About 25 minutes. [ui.first.step1Text]
+- 2. Learn the module [ui.first.step2]
+- A short course on this module's windows and controls. [ui.first.step2Text]
+- 3. Fight your first battle [ui.first.step3]
+- Small, even battles from the base game. You get a side at random against Varrobot, with a hint for each step of your turn. [ui.first.step3Text]
 - No more hints [ui.first.stop]
 - suggested for you [ui.first.suggested]
 - Your first battle [ui.first.title]
@@ -1806,6 +1887,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Only a full module sets a battle out: ask the other player (with the full module) to restart it. [ui.flow.guestRestart]
 - about one chance in {0} [ui.flow.lead.aboutOneIn]
 - It fell to {0}. [ui.flow.lead.attack]
+- The last blow came from {0}. [ui.flow.lead.attackOnly]
 - {0} in Close Combat [ui.flow.lead.byClose]
 - Ranged Combat from {0} [ui.flow.lead.byRanged]
 - A clear win. [ui.flow.lead.clear.1]
@@ -1816,6 +1898,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - The {0} recovered from {3} banners behind. [ui.flow.lead.comeback.2]
 - As expected: the {0} have won {1}% of the {2} games logged on commandsandcolors.net. [ui.flow.lead.expected.1]
 - The favourites came through: the {0} have won {1}% of the {2} games logged on commandsandcolors.net. [ui.flow.lead.expected.2]
+- The last to fall was {1}. [ui.flow.lead.last.1]
+- The last loss was {1}. [ui.flow.lead.last.2]
 - {1} fell with the last hit, and with him the battle. [ui.flow.lead.leader.1]
 - The winning banner was {1}. [ui.flow.lead.leader.2]
 - The loss of {1} decided it. [ui.flow.lead.leader.3]
@@ -1933,9 +2017,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - A game someone is hosting online: join it or watch [ui.front.joinLine]
 - The open CCSB UE games online, yours first. One click goes in; then take a seat, or watch. [ui.front.joinTip]
 - Learn [ui.front.learn]
-- How to play, the rules FAQ and the player aids [ui.front.learnLine]
-- Learn to play Commands & Colors: Samurai Battles with the How to play video, the rules FAQ, or the reference sheets. [ui.front.learnText]
-- The How to play video, the rules FAQ on commandsandcolors.net, and the reference sheets. [ui.front.learnTip]
+- The Tutorial, How to play, the rules FAQ and the player aids [ui.front.learnLine]
+- Learn to play Commands & Colors: Samurai Battles with the Tutorial (a short course on the module, then lessons through the rule book on small battlefields), the How to play video, the rules FAQ, or the reference sheets. [ui.front.learnText]
+- The Tutorial (lessons on the module and the rules), the How to play video, the rules FAQ on commandsandcolors.net, and the reference sheets. [ui.front.learnTip]
 - New game [ui.front.newGame]
 - Choose a battle, then where: here, in real time or turn-based [ui.front.newGameLine]
 - The scenario chooser. Here: solo, hot-seat or against the computer. Real-time: hosted online in one step. Turn-based: each move kept online, at your own pace. [ui.front.newGameTip]
@@ -1945,6 +2029,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Quit [ui.front.quit]
 - Close the module [ui.front.quitTip]
 - A game is in progress: finish it or close it first. [ui.front.startBusy]
+- Tutorial [ui.front.tutorial]
+- A short course on the module, then lessons through the rule book on small battlefields. [ui.front.tutorialTip]
 - How to play (video) [ui.front.video]
 - What's new in v{0} [ui.front.whatsNew]
 
@@ -1996,7 +2082,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Start game [ui.guest.startGame]
 - Ultimate Edition - Guest for Vassal · v{0} [ui.guest.title]
 - Tutorial [ui.guest.tutorial]
-- The rules FAQ, the player aids and the How to play video. The scripted lessons come later. [ui.guest.tutorialTip]
+- The Tutorial (lessons on the module and the rules), the rules FAQ, the player aids and the How to play video. [ui.guest.tutorialTip]
 
 ## ui.hand
 
@@ -2046,6 +2132,28 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.landing
 
 - Click or drag to the In Play area, or drag it aside [ui.landing.hint]
+
+## ui.lessons
+
+- ◀ Back [ui.lessons.back]
+- Close [ui.lessons.close]
+- Dragon cards and special rules [ui.lessons.courseDragons]
+- Using the module [ui.lessons.courseModule]
+- The rules, lesson by lesson [ui.lessons.courseRules]
+- Finish [ui.lessons.finish]
+- First a short course on the module itself: the Start Screen, choosing a battle, the game window, saving and getting help. Then lessons through the rule book on small battlefields of their own, each ending with a "Try it yourself": orders, movement, combat, retreats and Honor & Fortune, then the Dragon cards and the other rules. Nothing is saved or logged. [ui.lessons.intro]
+- Next ▶ [ui.lessons.next]
+- In this lesson: {0} [ui.lessons.notNow]
+- Not this time: the turn is over. Try again, or finish the lesson. [ui.lessons.notThisTime]
+- Nothing to take back in this step. [ui.lessons.nothingBack]
+- Press Next to go on. [ui.lessons.pressNext]
+- Restart the lesson [ui.lessons.restartLesson]
+- Restart this step [ui.lessons.restartStep]
+- Start lesson [ui.lessons.start]
+- Step {0} of {1} [ui.lessons.step]
+- Tutorial [ui.lessons.title]
+- Try it yourself [ui.lessons.try]
+- Try again [ui.lessons.tryAgain]
 
 ## ui.light
 
@@ -2104,6 +2212,18 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Line of sight off [ui.los.off]
 - Line of sight: drag from hex to hex. Hold {0} to show it to your opponent. Esc to finish. [ui.los.on]
 - Shown to your opponent [ui.los.shared]
+
+## ui.manifest
+
+- Discarded [ui.manifest.DISCARDED]
+- Hidden [ui.manifest.HIDDEN]
+- In hand [ui.manifest.IN_HAND]
+- In play [ui.manifest.IN_PLAY]
+- Elsewhere [ui.manifest.OTHER]
+- Set aside [ui.manifest.SET_ASIDE]
+- {0} ({1}) [ui.manifest.count]
+- {0}: {1} [ui.manifest.line]
+- Card manifest [ui.manifest.title]
 
 ## ui.manual
 
@@ -2165,7 +2285,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.mapTip
 
-- Add a comment on the last action to your test report (F8) [ui.mapTip.comment]
+- Add a comment on the last action to your test report (Ctrl+J; Cmd+J on a Mac) [ui.mapTip.comment]
 - Show the whole battlefield [ui.mapTip.fit]
 - Line of sight: drag from one hex to another to see whether the line between them is clear [ui.mapTip.los]
 - Turn off the line of sight thread [ui.mapTip.losOff]
@@ -2341,7 +2461,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Flags: ignore by themselves those whose retreat would cost blocks [ui.opt.AUTO_FLAGS]
 - Log every game automatically (Documents/C&C Ultimate Edition for Vassal/Samurai Battles) [ui.opt.AUTO_LOG]
 - Battle close-up: each attack zoomed in on, with figures and animation [ui.opt.BATTLE_CLOSEUP]
-- Hover: enlarged cards [ui.opt.CARD_ZOOM]
 - Choices beside the unit (reactions, battle back, flags, take ground) [ui.opt.CHOICE_BUBBLE]
 - Clicks move on to the next step (an ordered unit starts movement, an enemy ends it and battles) [ui.opt.CLICK_THROUGH]
 - Click to Roll: see the dice and the symbols that hit before each of your attacks is rolled [ui.opt.CLICK_TO_ROLL]
@@ -2363,10 +2482,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Manual: show the hover card [ui.opt.MANUAL_HOVER]
 - Animate moves hex by hex [ui.opt.MOVE_ANIM]
 - Movement signs: Stop and No Battle on the hexes a unit may reach [ui.opt.MOVE_SIGNS]
+- Pieces: One block [ui.opt.ONE_BLOCK]
 - Rings on units that can act now [ui.opt.ORDER_HINTS]
 - Pass and play: hide the cards of each side until its player takes the computer (two people, both sides, one computer) [ui.opt.PASS_AND_PLAY]
 - Place names [ui.opt.PLACE_LABELS]
 - Start a new game when the module opens (straight to the scenario chooser, no welcome wizard) [ui.opt.QUICK_START]
+- Only ask when I hold a reaction card [ui.opt.REACT_ONLY_HOLDING]
 - Ring the dice that take effect [ui.opt.RING_DICE]
 - Solo: the side not on turn plays First Strike at random [ui.opt.SOLO_RANDOM_FIRST_STRIKE]
 - Solo: show both hands face up [ui.opt.SOLO_SHOW_HANDS]
@@ -2464,7 +2585,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Override banners… [ui.panel.overrideBanners]
 - Reason for this override (kept with the game): [ui.panel.overrideReason]
 - Umpire override [ui.panel.overrideTitle]
-- Pause for {0} reactions [ui.panel.pauseReactions]
 - Command card [ui.panel.phase.CARD]
 - battle [ui.panel.phase.COMBAT]
 - end of turn [ui.panel.phase.END]
@@ -2478,7 +2598,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Player Aids [ui.panel.playerAids]
 - Command {0} [ui.panel.po3Command]
 - H&F pool: {0} [ui.panel.pool]
-- Reaction skipped (standing choice). [ui.panel.reactionSkipped]
+- Off: you are asked at every chance to answer (First Strike or a Dragon card), whatever you hold. On: you are asked only when you hold a card that could answer; otherwise play goes straight on. Your opponent may guess what you hold from how quickly play goes on. [ui.panel.reactOnlyTip]
 - {0}. Ready to start: {1} [ui.panel.ready]
 - no special rules. [ui.panel.readyNoRules]
 - {0|one:# special rule|other:# special rules} (see Battle notes). [ui.panel.readyRules]
@@ -2503,8 +2623,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Tell your Overall Commander you have finished this step; he moves the game on. [ui.panel.seatReadyTip]
 - Show tour [ui.panel.showTour]
 - Stand; skip reactions until further notice [ui.panel.skipAlways]
-- Skip reactions until further notice [ui.panel.skipReactionsAlways]
-- Skip reactions this turn [ui.panel.skipReactionsTurn]
 - You are asked every time a First Strike could be in your hand, so that your opponent learns nothing from the pause. These choices answer Stand for you whatever you hold (an Evade still asks). [ui.panel.skipTip]
 - Stand; skip reactions this turn [ui.panel.skipTurn]
 - Solo: the defender plays First Strike! [ui.panel.soloFirstStrike]
@@ -2540,8 +2658,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.pieces
 
 - Blocks [ui.pieces.BLOCKS]
+- One block, its strength as small blocks up its side [ui.pieces.BLOCK_ICONS]
 - Figures [ui.pieces.FIGURES]
 - Labels (one counter for each unit) [ui.pieces.LABELS]
+- One block, its strength as a number [ui.pieces.ONE_BLOCK]
 - {0} × {1} [ui.pieces.count]
 - game pieces [ui.pieces.fileName]
 - Leaders ({0}) [ui.pieces.leaders]
@@ -2582,7 +2702,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.privacy
 
 - Back to the summary [ui.privacy.back]
-- When a game rolls its dice online, neither player can change them. Each game's rolls are kept for 12 months. Players can check them from the Dice record in their game. No names are shown. [ui.privacy.fair]
+- When a game uses online dice, the dice are rolled on our server so neither player can change them. The game data we keep, such as the rolls and any hidden cards, is deleted 12 months after the game ends. A game nobody finishes counts as ended at its last move. Players can check the rolls from the Dice record in their game. No names are shown. [ui.privacy.fair]
 - Dice rolled online [ui.privacy.fairHead]
 - This game uses online dice. [ui.privacy.fairNote]
 - Full details [ui.privacy.full]
@@ -2604,8 +2724,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - commandsandcolors.net [ui.privacy.siteHead]
 - Our server forgets your internet address within 3 days. [ui.privacy.sum.address]
 - Questions about your data? Ask through Help › Report an issue (choose "Request"). [ui.privacy.sum.ask]
-- Online dice: each game's rolls are kept for 12 months. Players can check them from the Dice record in their game. No names are shown. [ui.privacy.sum.dice]
-- Turn-based games: you sign in with Discord. Your Discord name and number are kept while you play, and forgotten after a year without use. A game is deleted 60 days after its last move. [ui.privacy.sum.discord]
+- Game data: what our server keeps of a game, such as its rolls, is deleted 12 months after the game ends. Players can check the rolls from the Dice record in their game. No names are shown. [ui.privacy.sum.dice]
+- Turn-based games: you sign in with Discord. Your Discord name and number are kept while you play, and forgotten after a year without use. A game is deleted 90 days after its last move. [ui.privacy.sum.discord]
 - Game files you send for support are kept privately, seen only by those fixing the modules. [ui.privacy.sum.files]
 - Your progress and the GMT boxes you say you own are kept with your Discord sign-in, and deleted once a year passes without use. [ui.privacy.sum.kept]
 - Game files sent for support may also teach the computer opponent how people play: only the moves are used, as counts with no names. [ui.privacy.sum.learn]
@@ -2620,7 +2740,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Last updated: 30 December 2026. [ui.privacy.updated]
 - Nothing is ever sold. What the modules send or keep is used only to run the features on this page, to improve the modules and to help you. What we learn may be shared with players, with no names. [ui.privacy.use]
 - How it is used [ui.privacy.useHead]
-- Turn-based games are kept on our server, with the players' names and moves, until 60 days after the last move. You sign in with Discord to play them, and the server keeps your Discord name and account number so it knows your seats and can send your game notes, and forgets them once you have not used turn-based games for a year. Notes come by Discord message, or in a game channel on our Discord server where its members can see the players' names, the battle and whose turn it is. The channel closes 48 hours after the game ends. Your Discord status can also show the game and battle you are playing. The module tells the Discord app on your own computer, not our server, and Discord shows it to others unless you hide it in Discord's settings. [ui.privacy.why]
+- Turn-based games are kept on our server, with the players' names and moves, until 90 days after the last move. You sign in with Discord to play them, and the server keeps your Discord name and account number so it knows your seats and can send your game notes, and forgets them once you have not used turn-based games for a year. Notes come by Discord message, or in a game channel on our Discord server where its members can see the players' names, the battle and whose turn it is. The channel closes 48 hours after the game ends. Your Discord status can also show the game and battle you are playing. The module tells the Discord app on your own computer, not our server, and Discord shows it to others unless you hide it in Discord's settings. [ui.privacy.why]
 - Turn-based games and Discord [ui.privacy.whyHead]
 
 ## ui.redo
@@ -2769,6 +2889,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Open which game? [ui.server.pick]
 - Playing back {0} moves made since you last had this game. [ui.server.playBack]
 - Playing back 1 move made since you last had this game. [ui.server.playBack1]
+- One moment: the moves made since you last had this game are still being shown. [ui.server.playBackWait]
 - A move was not accepted ({0}). This game is brought back in line with the game kept online. [ui.server.refused]
 - This game was removed after a long time with no move, so it has left your list. [ui.server.removed]
 - Removed after a long time with no move, and from your list: {0}. [ui.server.removedChat]
@@ -2823,6 +2944,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Waiting [ui.tag.waiting]
 - Your choice [ui.tag.yourChoice]
 - Your move [ui.tag.yourMove]
+
+## ui.terrainRule
+
+- Plays as {0} [ui.terrainRule.playsAs]
+- Plays as {0}, changed in this battle [ui.terrainRule.playsAsChanged]
+- In this battle [ui.terrainRule.thisBattle]
 
 ## ui.test
 
@@ -2964,6 +3091,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - You can undo your own steps one at a time, back to the last one that rolled dice or drew cards: those stay, so the game stays fair. Redo puts back what you undid. [ui.undo.rule]
 - Takes back your last step: {0} [ui.undo.takesBack]
 
+## ui.unitDetails
+
+- On hover [ui.unitDetails.HOVER]
+- Off [ui.unitDetails.OFF]
+- With Shift key [ui.unitDetails.SHIFT]
+- Unit details [ui.unitDetails.label]
+- Rest the pointer on a unit for its name and strength; hold Shift for its full details. On hover shows the full details at once. [ui.unitDetails.tip]
+
 ## ui.version
 
 - Get the new module [ui.version.download]
@@ -3018,14 +3153,18 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Cavalry may not attack a castle hex in close combat [why.cavAttackCastle]
 - Cavalry that enter a fence or palisade hex may not battle that turn [why.cavFenceNoBattle]
 - Cavalry on a castle hex may not battle [why.cavOnCastle]
+- Efficient Command: units ordered beyond the card's count may move but not battle this turn [why.efficient]
 - Movement: a leader may not enter an enemy unit's hex [why.enemyHex]
 - A unit that enters a building, ravine or castle hex may not battle that turn [why.enteredNoBattle]
 - Movement: this unit may move at most {0|one:# hex|other:# hexes} under this order [why.far]
 - Hold and Shoot: units battle by ranged combat only [why.holdAndShoot]
 - Line of sight: units, leaders and blocking terrain between the two hexes block the shot [why.los]
 - A unit that moves more than {0|one:# hex|other:# hexes} may not battle that turn [why.movedFar]
+- This unit's order lets it move but not battle this turn [why.noBattleOrder]
 - This card's units may not fire [why.noFireCard]
 - Only units with missile weapons battle at range: this unit must be next to its target [why.noMissile]
+- No enemy unit or lone leader is next to this unit: it battles only in close combat [why.noTargetClose]
+- No enemy is next to this unit or in sight within {0|one:# hex|other:# hexes} [why.noTargetRanged]
 - Only ordered units move and battle [why.notOrdered]
 - Movement: a unit may not end its move on another unit's hex [why.occupied]
 - Infantry Onslaught: ranged units ordered by it may not battle [why.onslaughtMissile]
