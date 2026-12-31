@@ -2042,7 +2042,7 @@ public final class GamePanel extends JPanel {
           int j = dhit(e.getPoint());
           if (j >= 0) {
             Dragon dc = dcards.get(j);
-            if (!c.canAct(handSide())) { Magnifier.hide(); return; }
+            if (!dragonUp(handSide())) { Magnifier.hide(); return; }   // only a face the screen shows
             BufferedImage im = CardFaces.image(dc); if (im == null) return;
             Rectangle r = drects.get(j); Point p = new Point(r.x, r.y); SwingUtilities.convertPointToScreen(p, HandBar.this);
             Magnifier.show(HandBar.this, "dragon" + j + dc, Magnifier.card(im, ZOOM_W), horizontal || handWin != null ? new Point(p.x, p.y + r.height + 8) : new Point(p.x + w(), Math.max(0, p.y - 120)));
