@@ -117,7 +117,7 @@ final class CcsbQuickSetup implements QuickSetupGame {
    *  answered here (as Ancients and Napoleonics; Mark, 19 Dec 2026: "keep the recommendation on UE"). */
   @Override public boolean prefersV4Look() {
     CCSBUEModule m = CCSBUEModule.getInstance();
-    return !guest && m != null && (m.quickSetup == null || !m.quickSetup.answered()) && EarlierModules.found(1500);
+    return !guest && m != null && (m.quickSetup == null || !m.quickSetup.answered()) && CCSBUEModule.EARLIER.found(1500);
   }
   /** No lessons in Samurai Battles: Quick setup speaks of Start here's first battle instead (core v0.167.0). */
   @Override public boolean hasLessons() { return false; }

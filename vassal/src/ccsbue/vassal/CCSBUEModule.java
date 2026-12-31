@@ -629,7 +629,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       addOpt(gm, SYSTEM_TAB, updateCheckPref);
     }
     quickSetup = ccue.vassal.QuickSetupLink.install("ccsbue", SYSTEM_TAB, I18n::t);   // core Quick setup: the answers, and the name shown in games
-    if (quickSetup != null && !quickSetup.answered() && !Edition.GUEST && !java.awt.GraphicsEnvironment.isHeadless()) EarlierModules.start();   // the classic module looked for while the module opens (Quick setup's classic look)
+    if (quickSetup != null && !quickSetup.answered() && !Edition.GUEST && !java.awt.GraphicsEnvironment.isHeadless()) EARLIER.start();   // the classic module looked for while the module opens (Quick setup's classic look)
     for (Runnable r : prefsApply) r.run();   // the session's starting values
     new javax.swing.Timer(1000, e -> startWatch()).start();   // seats change while a battle waits to start: Start follows (#30)
     new javax.swing.Timer(5000, e -> heartbeat()).start();
@@ -959,62 +959,46 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   // ---- the Classic Vassal look (as Ancients 0.1.340-0.1.342 and Napoleonics' v4 style; Mark, 31 Dec 2026: "implement
   // classic vassal look"): the classic Samurai Battles module's toolbar (1.41) for a player who came from it, and only a
   // short list of settings, unless "Ultimate Edition features" is on
-  /** The settings shown in the Classic Vassal look: the look itself and the few that stand for the classic module's own
-   *  buttons (sound, block letters/numbers/icons) and habits; every other setting keeps its value and works as before,
-   *  unseen. The classic module had no Game Options of its own. */
+  /** The settings shown in the Classic Vassal look besides the look's own: the few that stand for the classic module's
+   *  own buttons (sound, block letters/numbers/icons) and habits; every other setting keeps its value and works as
+   *  before, unseen. The classic module had no Game Options of its own. */
   static final java.util.Set<String> CLASSIC_PREFS = new java.util.HashSet<>(Arrays.asList(
-      "ccsbue.LOOK_SHOWN", "ccsbue.UE_FEATURES", "ccsbue.SOUND", "ccsbue.PIECES", "ccsbue.STRENGTH", "ccsbue.STRENGTH_ICONS",
+      "ccsbue.SOUND", "ccsbue.PIECES", "ccsbue.STRENGTH", "ccsbue.STRENGTH_ICONS",
       "ccsbue.HOVER_PIECES", "ccsbue." + ccue.ui.CardZoom.PREF, "ccsbue.MANUAL_CLICKOMATIC", "ccsbue.AUTO_LOG", "ccsbue.TOOLTIPS"));
-  /** Whether this opening shows only the classic settings (decided once, as the settings are made; from the next opening). */
-  Boolean classicPrefs;
-  boolean classicPrefs(GameModule gm) {
-    if (classicPrefs == null) {
-      boolean v = false;
-      try { v = !Edition.GUEST && "V4".equals(gm.getPrefs().getStoredValue("ccsbue.STYLE")) && !"true".equalsIgnoreCase(String.valueOf(gm.getPrefs().getStoredValue("ccsbue.UE_FEATURES"))); }
-      catch (RuntimeException e) { v = false; }
-      classicPrefs = v;
-    }
-    return classicPrefs;
+  /** The Classic Vassal look (core v0.209.0 ClassicLook): the look setting, the settings filter, the Quick setup bridge. */
+  ccue.vassal.ClassicLook look;
+  ccue.vassal.ClassicLook look(GameModule gm) {
+    if (look == null) look = new ccue.vassal.ClassicLook(gm, new ccue.vassal.ClassicLook.Host() {
+      public String prefix() { return "ccsbue."; }
+      public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+      public String classicModule() { return I18n.t("ui.classic.earlierModule"); }
+      public java.util.Set<String> classicKeys() { return CLASSIC_PREFS; }
+      public boolean guest() { return Edition.GUEST; }
+      public void applied(boolean classic) { applyLook(classic); }
+      public void subOf(VASSAL.configure.Configurer child, java.util.function.BooleanSupplier parentOn, VASSAL.configure.Configurer parent) { CCSBUEModule.subOf(child, parentOn, parent); }
+      public void restorable(VASSAL.configure.Configurer c, Object def, String name) { CCSBUEModule.this.restorable.add(new Object[] { c, def instanceof Boolean ? String.valueOf(def) : def }); }
+    });
+    return look;
   }
   /** A setting in its tab, or kept unseen in the Classic Vassal look when it is not one of the classic few. */
   void addOpt(GameModule gm, String tab, VASSAL.configure.Configurer c) {
-    boolean shown = tab != null && (c instanceof ccue.vassal.ChangedSettings.Row || !classicPrefs(gm) || c.getKey() != null && CLASSIC_PREFS.contains(c.getKey()));
-    gm.getPrefs().addOption(shown ? tab : null, c);
+    if (c instanceof ccue.vassal.ChangedSettings.Row) gm.getPrefs().addOption(tab, c); else look(gm).add(tab, c);
   }
   /** The Classic Vassal look this session: the classic toolbar, unless "Ultimate Edition features" is on. */
   static boolean CLASSIC;
-  VASSAL.configure.StringEnumConfigurer lookPref;
-  VASSAL.configure.BooleanConfigurer ueFeaturesPref;
   JButton aidsButton;
-  boolean shownPrefsNote;
-  /** Whether the Quick setup's answers are the classic look ("Like the v4 module", shown for Samurai Battles as the classic module). */
-  boolean cameFromClassic() {
-    try { ccue.setup.Profile p = quickSetup == null || !quickSetup.answered() ? null : quickSetup.stored(); return p != null && p.look == ccue.setup.Profile.Look.V4; }
-    catch (RuntimeException e) { return false; }
-  }
-  /** Settings: Look (Ultimate Edition, or Classic Vassal as the classic module) and, under Classic Vassal, the master option
-   *  "Ultimate Edition features". The look starts from the Quick setup's answer. */
+  /** The classic module looked for on this computer (core EarlierModules), for Quick setup's classic answer. */
+  static final ccue.vassal.EarlierModules EARLIER = new ccue.vassal.EarlierModules(
+      new String[] { "Commands & Colors Samurai Battles", "Commands & Colors: Samurai Battles", "Commands and Colors Samurai Battles", "C&C Samurai Battles" },
+      new String[] { "samurai", "ccsb" }, "ccsbue/vassal/CCSBUEModule.class");
+  /** Settings: the look (core ClassicLook), starting from the Quick setup's answer. */
   void lookSettings(GameModule gm) {
-    if (Edition.GUEST) return;
-    String[] looks = { I18n.t("ui.classic.lookUe"), I18n.t("ui.classic.lookClassic") };
-    // kept as a code (V4 or NEW), so it holds whatever the language; the shown choice follows it
-    VASSAL.configure.StringConfigurer code = new VASSAL.configure.StringConfigurer("ccsbue.STYLE", "", cameFromClassic() ? "V4" : "NEW");
-    gm.getPrefs().addOption(null, code);
-    lookPref = new VASSAL.configure.StringEnumConfigurer("ccsbue.LOOK_SHOWN", I18n.t("ui.classic.look"), looks);
-    addOpt(gm, UI_TAB, lookPref);
-    lookPref.setValue(looks["V4".equals(code.getValueString()) ? 1 : 0]);
-    lookPref.addPropertyChangeListener(e -> code.setValue(looks[1].equals(lookPref.getValueString()) ? "V4" : "NEW"));
-    ueFeaturesPref = new VASSAL.configure.BooleanConfigurer("ccsbue.UE_FEATURES", PREF_SUB_MARK + I18n.t("ui.classic.ueFeatures"), Boolean.FALSE);
-    addOpt(gm, UI_TAB, ueFeaturesPref);
-    restorable.add(new Object[] { ueFeaturesPref, "false" });
-    subOf(ueFeaturesPref, () -> looks[1].equals(lookPref.getValueString()), lookPref);
-    lookPref.addPropertyChangeListener(e -> SwingUtilities.invokeLater(this::applyLook)); ueFeaturesPref.addPropertyChangeListener(e -> SwingUtilities.invokeLater(this::applyLook));
-    applyLook();
+    ccue.setup.Profile p = null;
+    try { p = quickSetup == null || !quickSetup.answered() ? null : quickSetup.stored(); } catch (RuntimeException e) { p = null; }
+    look(gm).settings(UI_TAB, ccue.vassal.ClassicLook.cameFromClassic(p));
   }
-  /** Lays the toolbar out for the look chosen: the classic buttons (made once) or this module's Player Aids button. */
-  void applyLook() {
-    boolean want = lookPref != null && I18n.t("ui.classic.lookClassic").equals(lookPref.getValueString()) && !Boolean.TRUE.equals(ueFeaturesPref.getValue());
-    if (CLASSIC != want && classicPrefs != null && classicPrefs != want && GameModule.getGameModule() != null && !shownPrefsNote) { shownPrefsNote = true; GameModule.getGameModule().warn(I18n.t("ui.classic.prefsNext")); }
+  /** Lays the toolbar out for the look: the classic buttons (made once) or this module's Player Aids button. */
+  void applyLook(boolean want) {
     CLASSIC = want;
     GameModule gm = GameModule.getGameModule(); if (gm == null) return;
     ccue.vassal.VassalHooks.guard("Classic Vassal toolbar", () -> {
@@ -1025,11 +1009,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     });
   }
   /** The Quick setup's answer changed where the player came from: the look follows. */
-  void lookFromQuickSetup(boolean fromClassic) {
-    if (lookPref == null) return;
-    String want = fromClassic ? I18n.t("ui.classic.lookClassic") : I18n.t("ui.classic.lookUe");
-    if (!want.equals(lookPref.getValueString())) lookPref.setValue(want);
-  }
+  void lookFromQuickSetup(boolean fromClassic) { if (look != null) look.fromQuickSetup(fromClassic); }
+
   /** A sub-option's control greyed while its parent is off, also as the parent changes in the open dialog. */
   static void subOf(VASSAL.configure.Configurer child, java.util.function.BooleanSupplier parentOn, VASSAL.configure.Configurer parent) {
     Runnable ap = () -> SwingUtilities.invokeLater(() -> setControlsEnabled(child, parentOn.getAsBoolean() && !lightOff(child)));

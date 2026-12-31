@@ -96,3 +96,7 @@ reactions.oneClick	A reaction card plays with one click	screen	One click on Firs
 lessons.backNext	Lesson windows go back and forward, and close cleanly	screen	Next after Back goes forward over done steps; window close ends the lesson	v0.206.0
 community.notesTab	Community rules with the battle's own notes	screen	Community rules window has a Battle notes tab and the C&C.net page link	v0.206.0
 i18n.oneVoice	Translations: one voice, one word	screen	One form of address and one word per game term per language, with a glossary per language	v0.206.0
+terrain.byRule	Terrain a special rule changes is described by that rule	screen	Hover/tour on a hex a special rule changes names it and its effect as the rule does (e.g. town ditch, not Fordable River)	v0.206.2
+cards.hintOnHover	The put-away hint under a played card: On hover (default) / Always / Off, first cards shown, never over the card (core CardLanding.Hint)	code	CardLanding\.(hint|Hint|HINT)	v0.207.0
+pieces.unitDetails	Unit details: With Shift key (default) / On hover / Off; full details placed clear of the unit (core UnitDetails)	code	UnitDetails\.	v0.208.0
+banners.strengthAtStart	An eliminated unit's banner shows its strength at the start of its last combat	screen	Edge banner and Banner track badge = blocks when the fatal combat began (not full strength, not after its hits)	v0.206.3
