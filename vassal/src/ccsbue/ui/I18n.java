@@ -20,8 +20,8 @@ public final class I18n {
   private I18n() {}
   private static Text T = Text.of(System.getProperty("ccsbue.lang", Locale.getDefault().getLanguage()));
 
-  static { ccsbue.engine.LessonGame.language = T.lang; }   // the lessons follow the module's language
-  public static void setLanguage(String lang) { T = Text.of(lang); ccsbue.engine.LessonGame.language = T.lang; }
+  static { ccsbue.engine.LessonGame.TEXT.language = T.lang; }   // the lessons follow the module's language
+  public static void setLanguage(String lang) { T = Text.of(lang); ccsbue.engine.LessonGame.TEXT.language = T.lang; }
   public static String language() { return T.lang; }
   public static Text text() { return T; }
 

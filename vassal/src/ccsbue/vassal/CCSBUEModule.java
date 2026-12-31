@@ -2275,7 +2275,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The lessons Start here's first two steps name: the first rules lessons and the whole module course. */
   static List<String> courseLessons(String course, int max) {
     List<String> l = new ArrayList<>();
-    for (ccsbue.lessons.Lesson x : ccsbue.engine.LessonGame.library()) if (x.course.equals(course) && l.size() < max) l.add(x.id);
+    for (ccue.lesson.Lesson x : ccsbue.engine.LessonGame.library()) if (x.course.equals(course) && l.size() < max) l.add(x.id);
     return l;
   }
   static List<String> rulesLessons() { return courseLessons("rules", 6); }   // up to close combat (Leaders come before battle in the rule book)

@@ -3,9 +3,10 @@
 """Lesson translations (Mark, 22 Dec 2026: "given that we are headlining multi-language support, lessons in the selected
 language are pretty important").
 
-A lesson's translation is engine/src/ccsbue/lessons/<id>_<lang>.txt. It holds only what the player reads: one line
+A lesson's translation is engine/src/<pkg>/lessons/<id>_<lang>.txt (the game's lessons folder, found by its index.txt).
+Synced from cc-ue-core templates/repo by tools/align-repo.sh: edit it there, not here. It holds only what the player reads: one line
 "<key>: <text>" for each title/rules/say/done/todo/hint/success line of the English lesson, the key being the first 8 hex
-digits of the SHA-1 of the English text (LessonGame.lineKey). Steps, waits and the buttons a step lights always come from
+digits of the SHA-1 of the English text (core ccue.lesson.LessonText.lineKey). Steps, waits and the buttons a step lights always come from
 the English file, so a translation never changes what a lesson asks for. An English line changed later has a new key:
 it shows in English until it is translated again (`check` lists it as missing, and the old line as stale).
 
@@ -17,7 +18,14 @@ it shows in English until it is translated again (`check` lists it as missing, a
 import hashlib, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-LDIR = os.path.join(ROOT, "engine", "src", "ccsbue", "lessons")
+def _lessons_dir():
+    src = os.path.join(ROOT, "engine", "src")
+    for d in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        p = os.path.join(src, d, "lessons")
+        if os.path.isfile(os.path.join(p, "index.txt")):
+            return p
+    return os.path.join(src, "lessons")
+LDIR = _lessons_dir()
 I18N = os.path.join(ROOT, "tools", "i18n")
 LANGS = ["da", "de", "es", "fr", "it", "ja", "ko", "nl", "pl", "zh"]
 READ = re.compile(r"^\s*(title|rules|say|done|todo|hint|success):\s*(.*?)\s*$")

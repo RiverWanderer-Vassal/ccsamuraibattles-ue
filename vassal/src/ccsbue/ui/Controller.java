@@ -51,6 +51,12 @@ public interface Controller {
   default boolean isGuest() { return false; }
   /** Start game may be pressed here (#30: the side that moves first presses it). */
   default boolean mayStart() { return true; }
+  /** A played card lands enlarged on the battlefield until clicked away (core CardLanding). Not in a lesson: it would
+   *  cover what the step lights, and the lesson's coach shows the card itself. */
+  default boolean landCards() { return true; }
+  /** Whether Back may take an action back now, when the controller decides it (a lesson: only within the step or try,
+   *  never past a roll); null: as the game's history says. */
+  default Boolean canUndoNow() { return null; }
   /** Who presses Start, for the hover where it is greyed out; null when it may be pressed here. */
   default String startHint() { return null; }
   /** Whether the scenario tour should be shown before this game starts (the tour setting). */

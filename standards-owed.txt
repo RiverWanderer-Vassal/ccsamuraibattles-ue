@@ -1,3 +1,5 @@
 # owed after core v0.209.0 (31 Dec 2026): next PR on branch claude/ccsb-core-0208
 cards.hintOnHover
 pieces.unitDetails
+# owed after core v0.211.2 (31 Dec 2026, lessons PR): the build thread's next bump
+terrain.byRuleCore

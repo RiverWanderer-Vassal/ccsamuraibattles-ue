@@ -87,7 +87,7 @@ public final class GamePanel extends JPanel {
   /** Undo and Redo as core's pair of turning arrows, their hovers saying what each would do (core UndoRedo; standards
    *  "Undo and Redo"). */
   final ccue.ui.UndoRedo undoRedo = new ccue.ui.UndoRedo(new ccue.ui.UndoRedo.Host() {
-    public boolean canUndo() { Game g = c.game(); return g != null && g.historySize() > 1 && !g.lastStepRevealed() && c.undoHint() == null; }
+    public boolean canUndo() { Boolean o = c.canUndoNow(); if (o != null) return o; Game g = c.game(); return g != null && g.historySize() > 1 && !g.lastStepRevealed() && c.undoHint() == null; }
     public String undoWhyNot() { Game g = c.game(); return g == null ? null : g.lastStepRevealed() ? I18n.t("ui.panel.noUndo") : c.undoHint(); }
     public void requestUndo() { if (!FrontDoor.suppressed(undo)) c.requestUndo(); }
     public boolean canRedo() { return c.redoSteps() > 0; }
@@ -748,7 +748,7 @@ public final class GamePanel extends JPanel {
       @Override public Object stepKey(int i) { return GamePanel.stepKey(g, i); }
       @Override public Object nowKey() { return g.turn() + ":" + g.phase(); }
       @Override public boolean revealed(int i) { return g.stepRevealed(i); }
-      @Override public boolean canUndo() { Game n = c.game(); return n != null && n.historySize() > 1 && !n.lastStepRevealed() && c.undoHint() == null && n.phase() != Game.Phase.OVER; }
+      @Override public boolean canUndo() { Boolean o = c.canUndoNow(); if (o != null) return o; Game n = c.game(); return n != null && n.historySize() > 1 && !n.lastStepRevealed() && c.undoHint() == null && n.phase() != Game.Phase.OVER; }
       @Override public void undo() { c.requestUndo(); }
       @Override public String undoWhyNot() { return notMine; }
     };
