@@ -472,34 +472,38 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         ViewOptions.Opt o2 = pieces ? ViewOptions.Opt.LABELS : ViewOptions.Opt.HOVER_SUMMARY;
         VASSAL.configure.BooleanConfigurer a = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), null, o.def), b = new VASSAL.configure.BooleanConfigurer("ccsbue." + o2.name(), null, o2.def);
         VASSAL.configure.BooleanConfigurer c1 = pieces ? new VASSAL.configure.BooleanConfigurer("ccsbue." + ViewOptions.Opt.ONE_BLOCK.name(), null, false) : null;
-        addOpt(gm, null, a); addOpt(gm, null, b); if (c1 != null) addOpt(gm, null, c1);   // kept, not shown
+        VASSAL.configure.BooleanConfigurer c2 = pieces ? new VASSAL.configure.BooleanConfigurer("ccsbue." + ViewOptions.Opt.BLOCK_ICONS.name(), null, false) : null;
+        addOpt(gm, null, a); addOpt(gm, null, b); if (c1 != null) { addOpt(gm, null, c1); addOpt(gm, null, c2); }   // kept, not shown
         String[] keys = pieces ? ViewOptions.PIECE_KEYS : new String[] { "FULL", "SUMMARY", "NONE" };
         String[] names = new String[keys.length]; for (int i = 0; i < keys.length; i++) names[i] = I18n.t((pieces ? "ui.pieces." : "ui.prefs.hover.") + keys[i]);
         VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccsbue." + (pieces ? "PIECES" : "HOVER_PIECES"), I18n.t(pieces ? "ui.pieces" : "ui.prefs.hoverPieces"), names);
         addOpt(gm, UI_TAB, pick);
         java.util.function.IntSupplier fromTicks = () -> { boolean x = Boolean.TRUE.equals(a.booleanValue()), y = Boolean.TRUE.equals(b.booleanValue());
-          boolean z = c1 != null && Boolean.TRUE.equals(c1.booleanValue());
-          return pieces ? (x ? 1 : y ? 2 : z ? 3 : 0) : (!x ? 2 : y ? 1 : 0); };
-        Runnable toTicks = () -> { int i = Math.max(0, Arrays.asList(names).indexOf(pick.getValueString()));
-          boolean x = pieces ? i == 1 : i != 2, y = pieces ? i == 2 : i == 1;
+          boolean z = c1 != null && Boolean.TRUE.equals(c1.booleanValue()), w = c2 != null && Boolean.TRUE.equals(c2.booleanValue());
+          return pieces ? Math.max(0, Arrays.asList(keys).indexOf(ViewOptions.keyOf(x, y, z, w))) : (!x ? 2 : y ? 1 : 0); };
+        Runnable toTicks = () -> { int i = Math.max(0, Arrays.asList(names).indexOf(pick.getValueString())); String k = keys[i];
+          boolean x = pieces ? k.equals("FIGURES") : i != 2, y = pieces ? k.equals("LABELS") : i == 1;
           if (!Boolean.valueOf(x).equals(a.booleanValue())) a.setValue(x); if (!Boolean.valueOf(y).equals(b.booleanValue())) b.setValue(y);
           ViewOptions.setQuiet(o, x); ViewOptions.setQuiet(o2, y);
-          if (c1 != null) { boolean z = i == 3; if (!Boolean.valueOf(z).equals(c1.booleanValue())) c1.setValue(z); ViewOptions.setQuiet(ViewOptions.Opt.ONE_BLOCK, z); } };
+          if (c1 != null) { boolean z = k.equals("ONE_BLOCK") || k.equals("BLOCK_ICONS"), w = k.equals("BLOCK_ICONS");
+            if (!Boolean.valueOf(z).equals(c1.booleanValue())) c1.setValue(z); ViewOptions.setQuiet(ViewOptions.Opt.ONE_BLOCK, z);
+            if (!Boolean.valueOf(w).equals(c2.booleanValue())) c2.setValue(w); ViewOptions.setQuiet(ViewOptions.Opt.BLOCK_ICONS, w); } };
         pick.setValue(names[fromTicks.getAsInt()]); toTicks.run();
         pick.addPropertyChangeListener(e -> toTicks.run());
         java.beans.PropertyChangeListener back = e -> { String t = names[fromTicks.getAsInt()]; if (!t.equals(pick.getValueString())) pick.setValue(t); };
-        a.addPropertyChangeListener(back); b.addPropertyChangeListener(back); if (c1 != null) c1.addPropertyChangeListener(back);   // the Quick setup sets the ticks
+        a.addPropertyChangeListener(back); b.addPropertyChangeListener(back); if (c1 != null) { c1.addPropertyChangeListener(back); c2.addPropertyChangeListener(back); }   // the Quick setup sets the ticks
         prefsApply.add(toTicks);
         optCfgs.put(o, pick); restorable.add(new Object[] { pick, names[0] });
         if (pieces) { piecesPick[0] = pick; System.arraycopy(names, 0, pieceNames, 0, names.length); }
         continue;
       }
-      if (o == ViewOptions.Opt.STRENGTH_ICONS || o == ViewOptions.Opt.FIGURE_BASES) {   // under one answer of Pieces
+      if (o == ViewOptions.Opt.STRENGTH_ICONS || o == ViewOptions.Opt.BLOCK_ICONS) continue;   // Pieces answers now (core v0.210.0 "Pieces choices"), kept with ONE_BLOCK above
+      if (o == ViewOptions.Opt.FIGURE_BASES) {   // under one answer of Pieces
         VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), PREF_SUB_MARK + o.text(), o.def);
         addOpt(gm, UI_TAB, cfg);
         prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
         optCfgs.put(o, cfg); restorable.add(new Object[] { cfg, o.def });
-        final String want = pieceNames[o == ViewOptions.Opt.STRENGTH_ICONS ? 2 : 1]; final VASSAL.configure.StringEnumConfigurer pp = piecesPick[0];
+        final String want = pieceNames[1]; final VASSAL.configure.StringEnumConfigurer pp = piecesPick[0];
         if (pp != null) subOf(cfg, () -> want.equals(pp.getValueString()), pp);
         continue;
       }
@@ -969,7 +973,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
    *  own buttons (sound, block letters/numbers/icons) and habits; every other setting keeps its value and works as
    *  before, unseen. The classic module had no Game Options of its own. */
   static final java.util.Set<String> CLASSIC_PREFS = new java.util.HashSet<>(Arrays.asList(
-      "ccsbue.SOUND", "ccsbue.PIECES", "ccsbue.STRENGTH", "ccsbue.STRENGTH_ICONS",
+      "ccsbue.SOUND", "ccsbue.PIECES", "ccsbue.STRENGTH",
       "ccsbue.HOVER_PIECES", "ccsbue." + ccue.ui.CardZoom.PREF, "ccsbue.MANUAL_CLICKOMATIC", "ccsbue.AUTO_LOG", "ccsbue.TOOLTIPS"));
   /** The Classic Vassal look (core v0.209.0 ClassicLook): the look setting, the settings filter, the Quick setup bridge. */
   ccue.vassal.ClassicLook look;

@@ -1877,10 +1877,8 @@ public final class BoardCanvas extends JComponent {
     Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     ccue.ui.PieceLook.labelTag(g, u.kind.name(), p.getX(), y + side, tagH);
-    if (ViewOptions.on(Opt.STRENGTH)) {
-      if (ViewOptions.on(Opt.STRENGTH_ICONS)) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w - w * 0.13, y + band, h - band, h * 0.8, w * 0.13);
-      else ccue.ui.PieceSizes.numeralMm(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, upm);   // Medieval's numeral at its one size (core v0.199.0; Mark 30 Dec 2026)
-    }
+    // Labels always show the number (core v0.210.0 "Pieces choices"; the strength tick is for Blocks and Figures)
+    ccue.ui.PieceSizes.numeralMm(g, u.blocks, x + side, y + band, w - 2 * side, h - band - side, upm);   // Medieval's numeral at its one size (core v0.199.0; Mark 30 Dec 2026)
     if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
     if (u.special != null) star(g, x + side + 9, y + side + tagH + 9, 9);
     return true;
@@ -1895,7 +1893,10 @@ public final class BoardCanvas extends JComponent {
     base(g, u, new Point2D.Double(p.getX(), p.getY() + R * 0.02), R * 1.55, R * 1.2, d);
     drawSmooth(g, im, x0, y0, im.getWidth() * k, im.getHeight() * k);
     double lx = x0 + lr[0] * k, ly = y0 + lr[1] * k, lw = lr[2] * k, lh = lr[3] * k;
-    if (ViewOptions.on(Opt.STRENGTH)) {
+    if (ViewOptions.blockIcons()) {   // One block, with strength icons: a small block up the block's right side for each block of strength (core PieceLook.strengthIcons)
+      double rx = lx + lw + lr[4] * k, dep = Math.max(lw * 0.1, x0 + im.getWidth() * k - rx);   // the block's side, right of its label's margin
+      ccue.ui.PieceLook.strengthIcons(g, u.blocks, rx, ly - lr[4] * k, lh + 2 * lr[4] * k, lh + 2 * lr[4] * k, dep);
+    } else {   // One block always shows its number (core v0.210.0 "Pieces choices")
       Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
       g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
       ccue.ui.PieceSizes.numeralMm(g, u.blocks, lx, ly, lw, lh, lr[4] * k);

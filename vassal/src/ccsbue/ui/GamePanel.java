@@ -209,7 +209,7 @@ public final class GamePanel extends JPanel {
           if (st.equals("FIGURES") && ViewOptions.heavyOff(o)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
           it.addActionListener(ev -> { ViewOptions.setPieceKey(st); refresh(); }); pg.add(it); pm.add(it);
         }
-        m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true)); m.add(optionItem(ViewOptions.Opt.STRENGTH_ICONS, true));
+        m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true));
         continue;
       }
       if (o == ViewOptions.Opt.TOOLTIPS) {   // Hover over pieces: Full, Summary or None (core PieceLook.Hover)
@@ -813,11 +813,9 @@ public final class GamePanel extends JPanel {
   public void classicLetters() { ViewOptions.setPieces(ViewOptions.pieces() == ccue.ui.PieceLook.Style.LABELS ? ccue.ui.PieceLook.Style.BLOCKS : ccue.ui.PieceLook.Style.LABELS); refresh(); }
   /** The classic Show/Hide block numbers: the strength numbers. */
   public void classicNumbers() { ViewOptions.set(ViewOptions.Opt.STRENGTH, !ViewOptions.on(ViewOptions.Opt.STRENGTH)); refresh(); }
-  /** The classic Show/Hide block icons: the strength icons (in the Labels view). */
-  public void classicIcons() {
-    if (ViewOptions.pieces() != ccue.ui.PieceLook.Style.LABELS) ViewOptions.setPieces(ccue.ui.PieceLook.Style.LABELS);
-    ViewOptions.set(ViewOptions.Opt.STRENGTH_ICONS, !ViewOptions.on(ViewOptions.Opt.STRENGTH_ICONS)); refresh();
-  }
+  /** The classic Show/Hide block icons: One block with strength icons, or back to Labels (core v0.210.0: Labels always
+   *  show the number). */
+  public void classicIcons() { ViewOptions.setPieceKey(ViewOptions.blockIcons() ? "LABELS" : "BLOCK_ICONS"); refresh(); }
   /** The classic Notes: the battle's notes. */
   public void classicNotes() { BattleNotes.show(this, c.game()); }
   /** The classic Charts: the player aids (F1). */
@@ -1513,7 +1511,8 @@ public final class GamePanel extends JPanel {
         if (d.options.contains("SEPPUKU")) button(I18n.text().option("SEPPUKU"), Role.COSTLY, () -> act(new Action(Action.Type.LEADER_RETREAT, "SEPPUKU")));
         break;
       case CHOOSE: case END_CHOICE:
-        for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) || "SEEN".equals(o) ? Role.GO : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
+        // Battle Back asked (BB_ASK): [Battle Back (+1 die)] [Battle Back] [red Decline] (core row "Battle back or decline")
+        for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) || "SEEN".equals(o) || "BATTLE_BACK".equals(o) ? Role.GO : "NO_BATTLE_BACK".equals(o) ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
         break;
       case PREROLL:
         // the dice to roll on the button itself, Inspire's extra dice named (Mark 29 Dec 2026: the +1 die "should explicitly
@@ -1557,7 +1556,8 @@ public final class GamePanel extends JPanel {
         button(I18n.t("ui.panel.noBonusAttack"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
         break;
       case SELECT_PIECE:
-        if (d.canDecline) button(I18n.t("ui.panel.done"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
+        if (d.canDecline && d.msg != null && "prompt.swarmBack".equals(d.msg.key)) button(I18n.text().option("NO_BATTLE_BACK"), Role.COSTLY, () -> act(new Action(Action.Type.DECLINE)));   // a swarm: no battle back at all
+        else if (d.canDecline) button(I18n.t("ui.panel.done"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
         break;
       case LEADER_CHECK:   // waits so both players see it; rolled by the other side (or the solo player), also by a click on the leader
         button(I18n.t("ui.panel.rollLeaderCheck"), Role.GO, () -> act(new Action(Action.Type.ROLL)));

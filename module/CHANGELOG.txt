@@ -11,6 +11,9 @@ Next build
 - Hover cards are drawn inside the module's window (core).
 - On the pre-roll prompt, the Roll and Inspire buttons keep their places after an Inspire.
 - Translations: one form of address and one word for each game term in every language.
+- Battle back or decline: every time a unit may battle back you are asked: Battle Back (+1 die) when a Leader can inspire it, Battle Back, or a red Decline (the rule book's "may battle back"). Varrobot chooses too. New games only.
+- Combat ends by itself: when no ordered unit has anything left to battle, the game goes straight to End turn, without a Finish combat press, and Back never stops at an empty combat step. The turn still waits for you. New games only.
+- Pieces: Blocks, Figures, One block with a number, One block with strength icons (new), Labels, in that order. Labels and One block always show the strength; the Block counts tick is for Blocks and Figures.
 
 0.0.93 (31 Dec 2026) - A stronger Varrobot, reactions as in Memoir '44, no flank letters
 - The hand's own window fits its cards the same way as in the other games (core); nothing looks different.
