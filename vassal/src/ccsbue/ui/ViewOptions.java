@@ -72,7 +72,6 @@ public final class ViewOptions {
     /** Hover over pieces: Summary (name and strength only) rather than Full; with TOOLTIPS, the one Hover choice (Full,
      *  Summary, None; core PieceLook.Hover). */
     HOVER_SUMMARY(false),
-    CARD_ZOOM(true),
     SOUND(true),
     ANIMATION(true),
     WHEEL_ZOOM(true),

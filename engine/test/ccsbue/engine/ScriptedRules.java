@@ -25,6 +25,7 @@ public final class ScriptedRules {
     loneLeaderAndSeppuku();
     gainGroundAndBonus();
     battleBack();
+    levySwarm();
     terrain();
     bodyguard();
     tentCapture();
@@ -332,6 +333,53 @@ public final class ScriptedRules {
     attack(g, asp, "6,5", "QCC" + "TTCC");
     eq("defender hit", 3, ssp.blocks);
     eq("battle back hits the triangle unit", 2, asp.blocks);
+  }
+
+  /** Levy Infantry Swarm (rule book p. 17; Richard Borg's rulings on the LI unit page): two ordered Levy units next to
+   *  one enemy roll all their dice at once; the defender battles back against one of them, of its choice; older games
+   *  (no SWARM option) attack one by one. */
+  static void levySwarm() {
+    Game probe = game("unit: TOP ASP 6,5");
+    List<String> near = new ArrayList<>();
+    for (Board.Hex h : probe.board.neighbours(Board.parse("6,5"))) if (h.toString().endsWith(",6")) near.add(h.toString());
+    yes("two hexes below the target", near.size() == 2);
+    Game g = gameO("|SWARM", 0, 0, "unit: TOP ASP 6,5", "unit: BOTTOM LI " + near.get(0), "unit: BOTTOM LI " + near.get(1));
+    Piece l1 = at(g, near.get(0)), l2 = at(g, near.get(1)), d = at(g, "6,5");
+    play(g, Card.ORDER_2_CENTER); order(g, l1, l2); movesDone(g);
+    g.applyRecorded(Action.decode("ATTACK|" + l1.id + "|6,5"));
+    eq("swarm offered", Decision.Kind.CHOOSE, dk(g));
+    yes("swarm or alone", g.decision().options.contains("SWARM") && g.decision().options.contains("ALONE"));
+    yes("the other Levy unit shown", g.decision().pieces.contains(l2.id));
+    Combat.Strike st = new Combat.Strike(new Combat.Seq(), l1, d, Combat.Strike.Type.CLOSE); st.with.add(l2.id);
+    eq("4 dice together", 4, st.dice(g, l1, d));
+    g.applyRecorded(Action.decode("RESPOND|SWARM" + rolls("TTCC")));
+    if (dk(g) == Decision.Kind.RESPOND) g.applyRecorded(Action.decode("RESPOND|STAND" + rolls("TTCC")));
+    pass(g);
+    eq("2 hits from the swarm's one roll", 2, d.blocks);
+    yes("the other Levy unit has battled", l2.battled);
+    eq("defender picks whom to battle back against", Decision.Kind.SELECT_PIECE, dk(g));
+    yes("both Levy units offered", g.decision() != null && g.decision().pieces.containsAll(Arrays.asList(l1.id, l2.id)));
+    act(g, "SELECT_PIECE|" + l2.id, "CCC");
+    eq("battle back hit the chosen Levy unit", 1, l2.blocks);
+    eq("the lead Levy unit untouched", 4, l1.blocks);
+    // First Strike against a swarm: the defender picks the Levy unit it strikes; the others still combine (Richard Borg)
+    Game f = gameO("|SWARM", 0, 0, "unit: TOP ASP 6,5", "unit: BOTTOM LI " + near.get(0), "unit: BOTTOM LI " + near.get(1));
+    Piece f1 = at(f, near.get(0)), f2 = at(f, near.get(1)), fd = at(f, "6,5");
+    f.hands.get(Side.TOP).set(0, Card.FIRST_STRIKE);
+    play(f, Card.ORDER_2_CENTER); order(f, f1, f2); movesDone(f);
+    act(f, "ATTACK|" + f1.id + "|6,5"); act(f, "RESPOND|SWARM");
+    eq("First Strike offered", true, f.decision() != null && f.decision().options.contains("FIRST_STRIKE"));
+    act(f, "RESPOND|FIRST_STRIKE");
+    eq("defender picks whom to strike first", Decision.Kind.SELECT_PIECE, dk(f));
+    act(f, "SELECT_PIECE|" + f1.id, "CCC" + "TTCC");   // First Strike 3 dice: 3 hits, the announced Levy keeps 1 block; then the swarm's 4 dice
+    eq("First Strike hit the chosen Levy unit", 1, f1.blocks);
+    eq("the swarm still attacked with all its dice", 2, fd.blocks);
+    // an older game (no SWARM option): no swarm offered
+    Game o = game("unit: TOP ASP 6,5", "unit: BOTTOM LI " + near.get(0), "unit: BOTTOM LI " + near.get(1));
+    Piece o1 = at(o, near.get(0)), o2 = at(o, near.get(1));
+    play(o, Card.ORDER_2_CENTER); order(o, o1, o2); movesDone(o);
+    o.applyRecorded(Action.decode("ATTACK|" + o1.id + "|6,5"));
+    yes("older game: no swarm", dk(o) != Decision.Kind.CHOOSE);
   }
 
   /** Terrain: forest 2 dice; hill 3 out, 2 in; castle: no retreat, a hit a flag; units entering a ravine may not battle. */

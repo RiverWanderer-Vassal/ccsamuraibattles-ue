@@ -14,9 +14,9 @@ CLONE="$CACHE/art-gmt"; export GIT_TERMINAL_PROMPT=0
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$CACHE"
   git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$REPO.git" "$CLONE"
-  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256"
+  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/classic-toolbar/"
 else
-  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256"
+  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/classic-toolbar/"
   git -C "$CLONE" fetch -q --depth 1 origin HEAD
   git -C "$CLONE" reset -q --hard FETCH_HEAD
 fi
@@ -42,3 +42,9 @@ echo "scenarios: $(ls engine/src/ccsbue/scenarios | wc -l) files from $SUB"
 rm -rf tools/i18n/scen; mkdir -p tools/i18n/scen
 if [ -d "$CLONE/$GAME/i18n" ]; then cp "$CLONE/$GAME/i18n"/*.scen.json tools/i18n/scen/ 2>/dev/null || true; fi
 python3 tools/i18n/scen.py write >/dev/null && echo "scenario text: $(ls tools/i18n/scen | grep -vc "^en\.") languages from $GAME/i18n"
+# The Classic Vassal look's toolbar icons (the classic 1.41 module's own, art-gmt cc-samurai-battles/sources/classic-toolbar):
+# into art/ as cl_<name>, where ccsbue.vassal.ClassicToolbar looks for them
+if [ -d "$CLONE/$GAME/sources/classic-toolbar/images" ]; then
+  mkdir -p art; for f in "$CLONE/$GAME/sources/classic-toolbar/images"/*; do cp "$f" "art/cl_$(basename "$f")"; done
+  echo "classic toolbar icons: $(ls art | grep -c '^cl_') in art/"
+fi
