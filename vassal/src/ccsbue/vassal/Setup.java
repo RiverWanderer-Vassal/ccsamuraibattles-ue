@@ -47,6 +47,13 @@ final class Setup implements CCSBUEModule.SetupHook {
   }
 
   void beginGame(Game g, Set<String> options) {
+    final boolean solo = m.mySide() == null || ccue.seat.SeatPlayers.choice(options) != null || m.computerGame();
+    // two players: both sign in with Discord (Mark, 31 Dec 2026: "make it mandatory", solo aside)
+    if (!solo && !options.contains(ccue.vassal.FairPlaySignIn.OPTION)) {
+      Set<String> so = new TreeSet<>(options); so.add(ccue.vassal.FairPlaySignIn.OPTION);
+      ccue.vassal.FairPlaySignIn.gate(m.holder, I18n::t, () -> beginGame(g, so), () -> { m.pendingOptions = options; if (m.panel != null) m.panel.refresh(); });
+      return;
+    }
     if (options.contains("SECURE_DICE")) {   // secure dice from the UE dice service: register the game; the opening deal comes from it too
       Set<String> o = new TreeSet<>(options); o.remove("SECURE_DICE");
       m.serviceBusy = true; m.panelFlash(I18n.t("ui.module.serviceWaiting"));
@@ -55,7 +62,7 @@ final class Setup implements CCSBUEModule.SetupHook {
       final Side me = m.mySide(); final ccue.engine.Hands.SeatKey[] handKey = new ccue.engine.Hands.SeatKey[1];
       new Thread(() -> {
         String gid = null; Exception err = null; boolean dealt = false;
-        try { gid = DiceService.newGame(label); } catch (Exception e) { err = e; }
+        try { gid = DiceService.newGame(label, solo); } catch (Exception e) { err = e; }
         if (gid != null && hide) {   // the service deals the Command cards: registered with the deck and both seats
           Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION);
           try { HiddenPlay.register(gid, g.scenario, ho); handKey[0] = m.hidden.claimNew(gid, me); dealt = true; } catch (Exception e) { System.err.println("CCSBUE: hidden hands not used (" + e + ")"); }

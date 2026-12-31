@@ -2943,9 +2943,18 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       });
     }, "ccsbue-dice").start();
   }
+  /** A game between two players begun with sign-in required (FairPlaySignIn.OPTION; Mark, 31 Dec 2026: "make it
+   *  mandatory", solo aside): nobody acts in it without signing in with Discord; the action is made once they have. */
+  private boolean signInFirst(Action a) {
+    if (game == null || !game.option(ccue.vassal.FairPlaySignIn.OPTION) || mySide() == null || a.type == Action.Type.CONCEDE || a.type == Action.Type.NOTE
+        || ccue.vassal.AccountIdentity.get().signedIn()) return false;
+    SwingUtilities.invokeLater(() -> ccue.vassal.FairPlaySignIn.gate(holder, I18n::t, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, null));
+    return true;
+  }
 
   /** Apply here and send to everyone (randomness, if any, made by this client: unsecured). */
   void actLocal(Action a) {
+    if (signInFirst(a)) return;
     Decision d = game.decision();
     if (game.hiddenHands()) {   // hidden hands: own cards named are shown; what the service must do first is asked, then the action is made again
       hidden.attach(game, mySide());
