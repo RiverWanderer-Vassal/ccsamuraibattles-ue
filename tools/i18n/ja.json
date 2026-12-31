@@ -2072,6 +2072,8 @@
  "ui.opt.EDGE_BANNER_STRENGTH": "各ブロックの戦力",
  "ui.opt.FIGURES": "ブロックの代わりにフィギュアを表示",
  "ui.opt.FIGURE_BASES": "フィギュア：各ユニットの下に軍の色の台座",
+ "ui.opt.FIGURE_ICONS": "フィギュア：各ユニットの戦力を兵種記号の中に表示",
+ "ui.opt.FIGURE_LEADER_ICONS": "フィギュア：指揮官の横にゲームの指揮官記号を表示",
  "ui.opt.HEX_COORDS": "盤面にヘクス座標を表示（A1 は左下のヘクス）",
  "ui.opt.HOVER_SUMMARY": "駒へのホバー：要約",
  "ui.opt.LABELS": "駒：ラベル",
@@ -2665,6 +2667,5 @@
  "why.onslaughtMissile": "歩兵の猛攻：これで命令を受けた射撃ユニットは戦闘できない",
  "why.range": "このユニットの射程は最大{0|other:#ヘクス}",
  "why.terrain": "地形：どのユニットもそのヘクスに入れない",
- "ui.opt.FIGURE_ICONS": "フィギュア：各ユニットの戦力を兵種記号の中に表示",
- "ui.opt.FIGURE_LEADER_ICONS": "フィギュア：指揮官の横にゲームの指揮官記号を表示"
+ "dragon.hidden": "伏せた龍カード"
 }

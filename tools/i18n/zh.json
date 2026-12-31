@@ -2072,6 +2072,8 @@
  "ui.opt.EDGE_BANNER_STRENGTH": "每个木块的兵力",
  "ui.opt.FIGURES": "以兵人代替方块显示",
  "ui.opt.FIGURE_BASES": "人物：每个部队下方有军队颜色的底座",
+ "ui.opt.FIGURE_ICONS": "人物：每个部队的兵力显示在其兵种符号内",
+ "ui.opt.FIGURE_LEADER_ICONS": "人物：在将领旁显示游戏的将领符号",
  "ui.opt.HEX_COORDS": "在战场上显示格坐标（A1 为左下角的格）",
  "ui.opt.HOVER_SUMMARY": "悬停棋子：摘要",
  "ui.opt.LABELS": "棋子：标签",
@@ -2665,6 +2667,5 @@
  "why.onslaughtMissile": "步兵猛攻：由此受命的远程部队不能战斗",
  "why.range": "该部队射程最多{0|other:#格}",
  "why.terrain": "地形：任何部队都不能进入那一格",
- "ui.opt.FIGURE_ICONS": "人物：每个部队的兵力显示在其兵种符号内",
- "ui.opt.FIGURE_LEADER_ICONS": "人物：在将领旁显示游戏的将领符号"
+ "dragon.hidden": "一张暗置的龙卡"
 }

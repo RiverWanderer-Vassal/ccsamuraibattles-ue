@@ -2072,6 +2072,8 @@
  "ui.opt.EDGE_BANNER_STRENGTH": "La forza di ogni blocco",
  "ui.opt.FIGURES": "Mostra figure invece dei blocchi",
  "ui.opt.FIGURE_BASES": "Figure: una basetta del colore dell'esercito sotto ogni unità",
+ "ui.opt.FIGURE_ICONS": "Figure: la forza di ogni unità dentro il suo simbolo di tipo",
+ "ui.opt.FIGURE_LEADER_ICONS": "Figure: i simboli dei generali del gioco accanto ai generali",
  "ui.opt.HEX_COORDS": "Coordinate degli esagoni sul tabellone (A1 è l'esagono in basso a sinistra)",
  "ui.opt.HOVER_SUMMARY": "Passaggio del mouse sui pezzi: Sintesi",
  "ui.opt.LABELS": "Pezzi: Etichette",
@@ -2665,6 +2667,5 @@
  "why.onslaughtMissile": "Assalto della fanteria: le unità da tiro che attiva non possono combattere",
  "why.range": "Questa unità tira al massimo a {0|one:# esagono|other:# esagoni}",
  "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono",
- "ui.opt.FIGURE_ICONS": "Figure: la forza di ogni unità dentro il suo simbolo di tipo",
- "ui.opt.FIGURE_LEADER_ICONS": "Figure: i simboli dei generali del gioco accanto ai generali"
+ "dragon.hidden": "una carta Drago coperta"
 }

@@ -2072,6 +2072,8 @@
  "ui.opt.EDGE_BANNER_STRENGTH": "각 블록의 전력",
  "ui.opt.FIGURES": "블록 대신 피규어 표시",
  "ui.opt.FIGURE_BASES": "피규어: 각 부대 아래에 군대 색의 받침",
+ "ui.opt.FIGURE_ICONS": "피규어: 각 부대의 전력을 병종 기호 안에 표시",
+ "ui.opt.FIGURE_LEADER_ICONS": "피규어: 지휘관 옆에 게임의 지휘관 기호 표시",
  "ui.opt.HEX_COORDS": "전장에 헥스 좌표 표시 (A1은 왼쪽 아래 헥스)",
  "ui.opt.HOVER_SUMMARY": "말 위 마우스 오버: 요약",
  "ui.opt.LABELS": "말: 라벨",
@@ -2665,6 +2667,5 @@
  "why.onslaughtMissile": "보병 맹공: 이 카드로 명령받은 사격 부대는 싸울 수 없다",
  "why.range": "이 부대의 사거리는 최대 {0|other:#헥스}이다",
  "why.terrain": "지형: 어떤 부대도 그 헥스에 들어갈 수 없다",
- "ui.opt.FIGURE_ICONS": "피규어: 각 부대의 전력을 병종 기호 안에 표시",
- "ui.opt.FIGURE_LEADER_ICONS": "피규어: 지휘관 옆에 게임의 지휘관 기호 표시"
+ "dragon.hidden": "숨겨진 용 카드"
 }

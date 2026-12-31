@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "White Fox Spirit",
  "dragon.WILD_WINDS": "Wild Winds",
  "dragon.WISE_ADVISOR": "Wise Advisor",
+ "dragon.hidden": "a hidden Dragon card",
  "err.alreadyStarted": "The battle has already started.",
  "err.badDestination": "{0} cannot move to {1}.",
  "err.badTarget": "{0} cannot battle {1}.",
