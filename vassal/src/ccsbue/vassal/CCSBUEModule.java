@@ -159,7 +159,8 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   @Override public boolean clocksPaused() { return clocks != null && clocks.paused(); }
   @Override public String clocksPausedBy() { return clocks == null ? null : clocks.pausedBy(); }
   @Override public void toggleClocks() {
-    if (clocks == null || observer()) return;
+    if (clocks == null) { if (!observer()) panelFlash(I18n.t("ui.clock.none")); return; }   // F8 in a game without clocks says so (core v0.206.0)
+    if (observer()) return;
     long now = System.currentTimeMillis();
     if (clocks.paused()) { clocks.resume(now); panelFlash(I18n.t("ui.clock.resumedBy", myName())); } else { clocks.pause(myName(), now); panelFlash(I18n.t("ui.clock.pausedBy", myName())); }
     if (onServer()) GameModule.getGameModule().getServer().sendToOthers(new ClocksCmd(clocksGame, clocks.encode(now), true));   // the table pauses together
@@ -453,7 +454,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // (core ChatPlace, standard "Where the chat sits", as CCA UE and CCN UE)
     gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccsbue", UI_TAB, I18n::t, holder), BorderLayout.CENTER);
     ScreenLayoutsCcsb.install(this, gm);   // a layout for each set of screens (core ScreenLayouts; standard "A layout for each set of screens")
-    ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
+    ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // Ctrl/Cmd+J or Shift+F8, More… (test reports and comments)
     newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
     // What I've changed (core ChangedSettings, v0.128.0): first on the display tab, and in the Display… menu
     gm.getPrefs().addOption(UI_TAB, new ccue.vassal.ChangedSettings.Row(gm, changedHost, restorable, prefsApply));
@@ -603,6 +604,19 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       prefsApply.add(() -> { String v = dc.getValueString(); for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ViewOptions.setDoubleClick(modes[i], false); });
       ViewOptions.setDoubleClickSaver(null);
       saveDoubleClick = m -> { for (int i = 0; i < modes.length; i++) if (modes[i].equals(m)) { dc.setValue(labels[i]); savePrefs(); } };
+    }
+    { // Enlarge cards on hover: Automatic / Always / Never (core CardZoom, v0.205.0; Mark, 31 Dec 2026: "this becomes the new default")
+      String[] modes = ccue.ui.CardZoom.MODES, labels = new String[modes.length];
+      for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.cardZoom." + modes[i]);
+      VASSAL.configure.StringEnumConfigurer zc = new VASSAL.configure.StringEnumConfigurer("ccsbue." + ccue.ui.CardZoom.PREF, I18n.t("ui.cardZoom.label"), labels);
+      zc.setValue(labels[0]);
+      gm.getPrefs().addOption(UI_TAB, zc); restorable.add(new Object[] { zc, labels[0] });
+      VASSAL.configure.StringConfigurer moved = new VASSAL.configure.StringConfigurer("ccsbue." + ccue.ui.CardZoom.MOVED, "", "");
+      gm.getPrefs().addOption(null, moved);   // kept, not shown
+      ccue.ui.CardZoom.migrateOnce(k -> { Object v = gm.getPrefs().getValue("ccsbue." + k); return v == null ? null : v.toString(); },
+        (k, v) -> { if (k.equals(ccue.ui.CardZoom.PREF)) zc.setValue(labels[0]); else gm.getPrefs().setValue("ccsbue." + k, v); savePrefs(); });
+      Runnable za = () -> { String v = zc.getValueString(); for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ccue.ui.CardZoom.set(ccue.ui.CardZoom.parse(modes[i])); };
+      za.run(); zc.addPropertyChangeListener(e -> za.run());
     }
     { // the scenario chooser's opening choice ("mode|side|level|where|solo"), also set by the Quick setup's Usual opponent
       VASSAL.configure.StringConfigurer last = new VASSAL.configure.StringConfigurer("ccsbue.START_CHOICE", "", "");

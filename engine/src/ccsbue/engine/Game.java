@@ -527,6 +527,8 @@ public final class Game {
   public String whyNot(Piece p, Hex want) { return Moves.whyNot(this, p, want); }
   /** Why the rules refuse this unit an attack on that hex ("why.range:2"), or null (core RulesNote). */
   public String whyNoAttack(Piece p, Hex h) { return Combat.whyNoAttack(this, p, h); }
+  /** Why an ordered unit can battle nothing now (a rule key), or null. */
+  public String whyNoBattle(Piece p) { return Combat.whyNoBattle(this, p); }
   /** Movement signs for a destination (core MoveSigns): {stop, noBattle}. */
   public boolean[] moveSigns(Piece p, Hex to, int n) { return Moves.signs(this, p, to, n); }
   public Map<Hex, Integer> destinations(Piece p) { return Moves.canMove(this, p) ? Moves.destinations(this, p) : Collections.emptyMap(); }

@@ -76,7 +76,6 @@ final class CcsbQuickSetup implements QuickSetupGame {
     set(Opt.ARROWS, full);
     set(Opt.MOVE_SIGNS, full);
     set(Opt.TOOLTIPS, !clean);
-    set(Opt.CARD_ZOOM, !clean);
     // Show
     Profile.Show s = p.show;
     // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")

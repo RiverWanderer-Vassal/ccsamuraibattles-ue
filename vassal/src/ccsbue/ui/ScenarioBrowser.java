@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.ui;
 
+import ccue.ui.Magnifier;
 import ccue.engine.Fair;
 import ccsbue.engine.*;
 import ccue.engine.Side;
@@ -484,6 +485,11 @@ public final class ScenarioBrowser extends JPanel {
     feedback.setToolTipText(tip(ccue.vassal.Feedback.t("ui.feedback.buttonTip")));
     feedback.addActionListener(e -> ccue.vassal.Feedback.open(SwingUtilities.getWindowAncestor(feedback), ccue.vassal.Feedback.CATALOGUE, selected == null ? null : selected.name + (selected.code.isEmpty() ? "" : " (" + selected.code + ")")));
     for (JButton x : new JButton[] { notes, online, feedback }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
+    { // Ctrl/Cmd+J opens Feedback… here too (core standard "F8 holds the clocks; Ctrl/Cmd+J comments", v0.206.0)
+      int menuK = java.awt.GraphicsEnvironment.isHeadless() ? java.awt.event.InputEvent.CTRL_DOWN_MASK : java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+      getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_J, menuK), "ccsbueFeedback");
+      getActionMap().put("ccsbueFeedback", new AbstractAction() { @Override public void actionPerformed(java.awt.event.ActionEvent e) { if (feedback.isShowing()) feedback.doClick(); } });
+    }
     JPanel eastRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)); eastRow.setOpaque(false); eastRow.add(feedback); eastRow.add(online);
     for (int i = 0; i < Tour.NAMES.length; i++) { final int mode = i; JButton b = new Flat(I18n.t("ui.browser.tours." + Tour.NAMES[i]));
       b.setToolTipText(tip(I18n.t("ui.browser.tours." + Tour.NAMES[i] + "Tip"))); b.setBorder(new EmptyBorder(6, 9, 6, 9));

@@ -637,11 +637,11 @@ public class CCSBHarness {
       java.lang.reflect.Method pa = fc.getDeclaredMethod("probeAt", Point.class); pa.setAccessible(true);
       java.lang.reflect.Method sc = fc.getDeclaredMethod("showCard"); sc.setAccessible(true);
       java.lang.reflect.Field lm = fc.getDeclaredField("lastMouse"); lm.setAccessible(true);
-      java.lang.reflect.Field mk = ccsbue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
+      java.lang.reflect.Field mk = ccue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
       SwingUtilities.invokeAndWait(() -> { try { lm.set(fi, fh); pa.invoke(fi, fh); sc.invoke(fi); } catch (Exception e) { e.printStackTrace(log); } });
       Thread.sleep(400); card = mk.get(null) != null;
       BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 810)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/s_hover.png"));
-      SwingUtilities.invokeAndWait(ccsbue.ui.Magnifier::hide);
+      SwingUtilities.invokeAndWait(ccue.ui.Magnifier::hide);
     }
     java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);
     SwingUtilities.invokeAndWait(() -> { try { st.invoke(sb, 0); } catch (Exception e) { e.printStackTrace(log); } }); idle(); Thread.sleep(600);
@@ -666,7 +666,7 @@ public class CCSBHarness {
       java.lang.reflect.Method sc = fc.getDeclaredMethod("showCard"); sc.setAccessible(true);
       java.lang.reflect.Field lm = fc.getDeclaredField("lastMouse"); lm.setAccessible(true);
       java.lang.reflect.Field hh = fc.getDeclaredField("hoverHex"); hh.setAccessible(true);
-      java.lang.reflect.Field mk = ccsbue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
+      java.lang.reflect.Field mk = ccue.ui.Magnifier.class.getDeclaredField("key"); mk.setAccessible(true);
       JComponent pane = (JComponent) fi; Point hit = null;
       for (int y = 20; y < pane.getHeight() - 20 && hit == null; y += 6) for (int x = 20; x < pane.getWidth() - 60 && hit == null; x += 6) {
         Point ip = (Point) ti.invoke(fi, x, y); Board.Hex h = probe.previewHexAt(ip);
@@ -677,7 +677,7 @@ public class CCSBHarness {
         Thread.sleep(400); card = mk.get(null) != null;
         log.println("TOURS hover at " + hit + " hex " + hh.get(fi) + " card shown " + card);
         BufferedImage shot = new java.awt.Robot().createScreenCapture(new Rectangle(0, 0, 1440, 810)); javax.imageio.ImageIO.write(shot, "png", new File(out + "/t_hover.png"));
-        SwingUtilities.invokeAndWait(ccsbue.ui.Magnifier::hide);
+        SwingUtilities.invokeAndWait(ccue.ui.Magnifier::hide);
       } else log.println("TOURS hover: no unit found on the preview");
     }
     java.lang.reflect.Method st = ccsbue.ui.ScenarioBrowser.class.getDeclaredMethod("startTour", int.class); st.setAccessible(true);

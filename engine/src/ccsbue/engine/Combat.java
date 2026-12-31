@@ -111,6 +111,23 @@ final class Combat {
     if (!los(g, p.hex, h)) return "why.los";
     return null;
   }
+  /** Why an ordered unit of the active side can battle nothing now, as a rule key ("why.movedFar:2"), or null when it
+   *  has a target (core standard "A unit that can't battle says why", v0.206.0; CCN #195). */
+  static String whyNoBattle(Game g, Piece p) {
+    if (p == null || p.hex == null || p.isLeader() || p.side != g.active || !p.ordered || !targets(g, p).isEmpty()) return null;
+    if (p.battled && !(holdAndShoot(g) && p.fires < 2)) return "why.battled";
+    if (p.noBattle) {
+      if (p.efficient) return "why.efficient";
+      if (p.moved > Moves.battleAllowance(g, p)) return "why.movedFar:" + Moves.battleAllowance(g, p);
+      Terrain t = g.board.terrain(p.hex);
+      if (p.moved > 0 && (t == Terrain.BUILDING || t == Terrain.RAVINE || t == Terrain.CASTLE)) return "why.enteredNoBattle";
+      if (p.moved > 0 && (t == Terrain.FENCE || t == Terrain.PALISADE) && p.kind.cavalry()) return "why.cavFenceNoBattle";
+      return "why.noBattleOrder";
+    }
+    if (p.kind.cavalry() && g.board.terrain(p.hex) == Terrain.CASTLE) return "why.cavOnCastle";
+    if (p.kind.arquebus() && p.moved > 0) return "why.arquebusMoved";
+    return p.missile() ? "why.noTargetRanged:" + p.range() : "why.noTargetClose";
+  }
   /** The enemy piece a battle in this hex would strike: a unit, or a lone leader. */
   static Piece enemyAt(Game g, Hex h, Side s) {
     Piece u = g.unitAt(h); if (u != null) return u.side != s ? u : null;

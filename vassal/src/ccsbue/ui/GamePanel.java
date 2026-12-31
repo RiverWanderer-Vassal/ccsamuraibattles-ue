@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.ui;
+import ccue.ui.Magnifier;
 import ccue.engine.Side;
 import ccue.engine.Msg;
 
@@ -273,7 +274,12 @@ public final class GamePanel extends JPanel {
         @Override public void actionPerformed(ActionEvent e) { if (c.redoSteps() > 0) c.requestRedo(); }
         @Override public boolean isEnabled() { return c != null && c.redoSteps() > 0; }   // else Page Down stays Vassal's (the next step through a log)
       });
-      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), "ccsbueComment");   // a comment on the last action (test reports; Mark, 16 Nov 2026)
+      // F8 holds the clocks (or resumes them), as in the classic modules; a comment on the last action is Ctrl/Cmd+J, or
+      // Shift+F8 (core standard "F8 holds the clocks; Ctrl/Cmd+J comments", v0.206.0; F8 needs Fn on many keyboards)
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), "ccsbueClocks");
+      am.put("ccsbueClocks", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (c.game() != null) { c.toggleClocks(); repaint(); } } });
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F8, InputEvent.SHIFT_DOWN_MASK), "ccsbueComment");
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_J, menu), "ccsbueComment");
       am.put("ccsbueComment", new AbstractAction() { @Override public void actionPerformed(ActionEvent e) { if (comment != null) comment.run(); } });
     }
     // Function keys wherever the focus is (core KeyRouter, standards "Function keys work wherever the focus is"; Mark,
@@ -791,7 +797,7 @@ public final class GamePanel extends JPanel {
   public static java.util.function.Supplier<String> debugHeader = () -> "CCSB UE (stand-alone)";
   static final int DEBUG_LINES = 25;
   /** Debug details: what the module and the game are, the decision in hand, the last log lines and every action. */
-  /** The comment window (F8, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
+  /** The comment window (Ctrl/Cmd+J or Shift+F8, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
   public static Runnable comment;
   public static String debugText(Game g) {
     Decision d = g.decision();
@@ -1696,7 +1702,7 @@ public final class GamePanel extends JPanel {
     final BufferedImage card = im;
     b.addMouseListener(new MouseAdapter() {
       @Override public void mouseEntered(MouseEvent e) {
-        if (!b.isShowing()) return;
+        if (!b.isShowing() || !ccue.ui.CardZoom.enlarge(b.getIcon() == null ? 0 : b.getIcon().getIconWidth())) return;   // a card on a button is small: Never turns it off
         Point p = b.getLocationOnScreen(); int w = 260, h = (int) Math.round(w * card.getHeight() / (double) card.getWidth());
         Magnifier.show(b, "cardbtn" + o, Magnifier.card(card, w), new Point(p.x, Math.max(0, p.y - h - 10)));
       }
@@ -1962,7 +1968,7 @@ public final class GamePanel extends JPanel {
             Magnifier.show(HandBar.this, "dhelp" + hj + dcards.get(hj), dragonHelp(dcards.get(hj)), horizontal || handWin != null ? new Point(p.x, p.y + r.height + 8) : new Point(p.x + w(), Math.max(0, p.y - 120)));
             return;
           }
-          if (!ViewOptions.on(ViewOptions.Opt.CARD_ZOOM) || zoomed()) { Magnifier.hide(); return; }   // already as large as the zoom
+          if (!ccue.ui.CardZoom.enlarge(cw)) { Magnifier.hide(); return; }   // Enlarge cards on hover (core CardZoom, v0.205.0): never when already as large as the zoom
           int j = dhit(e.getPoint());
           if (j >= 0) {
             Dragon dc = dcards.get(j);
@@ -2397,10 +2403,10 @@ public final class GamePanel extends JPanel {
       setToolTipText("");
       MouseAdapter zoom = new MouseAdapter() {
         @Override public void mouseMoved(MouseEvent e) {
-          Game g = c.game(); if (g == null || !ViewOptions.on(ViewOptions.Opt.CARD_ZOOM)) return;
+          Game g = c.game(); if (g == null) return;
           Card cd = null;
-          if (play.contains(at(e))) cd = g.played();
-          else if (discR().contains(at(e)) && !g.discardPile().isEmpty()) cd = g.discardPile().get(g.discardPile().size() - 1);
+          if (play.contains(at(e))) { if (ccue.ui.CardZoom.enlarge(play.width)) cd = g.played(); }
+          else if (discR().contains(at(e)) && !g.discardPile().isEmpty() && ccue.ui.CardZoom.enlarge(discR().width)) cd = g.discardPile().get(g.discardPile().size() - 1);
           if (cd == null) { Magnifier.hide(); return; }
           BufferedImage im = CardFaces.image(cd); if (im == null) return;
           Point p = new Point(0, 0); SwingUtilities.convertPointToScreen(p, CardTable.this);
