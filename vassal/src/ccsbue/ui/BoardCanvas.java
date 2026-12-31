@@ -1836,7 +1836,24 @@ public final class BoardCanvas extends JComponent {
       g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
     }
     base(g, u, new Point2D.Double(p.getX(), baseE.getCenterY()), bw + 8, bh + 8, d);
-    if (Boolean.getBoolean("ccsbue.figMarks") && !System.getProperty("ccsbue.combo", "").equals("C")) {   // PICTURE (Medieval 0.0.160): the army's pennant at the group's back left, flying right, the GMT type symbol on it
+    Composite old = g.getComposite();
+    double frontX = Double.NaN, frontY = 0;
+    List<Shape> feet = new ArrayList<>();   // one shadow for the group, on the ground before any figure (core GroupShadow, v0.135.0)
+    for (double[] o : f) feet.add(ccue.ui.GroupShadow.foot(p.getX() + o[0], p.getY() + o[1] + fh * 0.48, fw));
+    ccue.ui.GroupShadow.paint(g, feet);
+    double[] st = strideAt(u.id); ccue.ui.Stride.Gait gait = u.kind.cavalry() ? ccue.ui.Stride.Gait.HORSE : ccue.ui.Stride.Gait.FOOT; int k = 0;
+    ccue.ui.GroupShadow.Edges edges = new ccue.ui.GroupShadow.Edges();   // figure on figure: each later figure's faint edge on those drawn (core v0.149.0)
+    for (double[] o : f) {
+      double bx = p.getX() + o[0], by = p.getY() + o[1];
+      int fx = (int) (bx - fw / 2), fy = (int) (by - fh / 2);
+      edges.before(g, fig, fx, fy, (int) fw, (int) fh);
+      if (st == null) g.drawImage(fig, fx, fy, (int) fw, (int) fh, null);
+      else ccue.ui.Stride.draw(g, fig, fx, fy, (int) fw, (int) fh, gait, st[0], st[1], gait == ccue.ui.Stride.Gait.FOOT ? 0 : (k++) * 0.23);   // walking: foot in step, riders a little apart
+      edges.after(fig, fx, fy, (int) fw, (int) fh);
+      if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
+    }
+    g.setComposite(old);
+    if (Boolean.getBoolean("ccsbue.figMarks") && !System.getProperty("ccsbue.combo", "").equals("C")) {   // PICTURE (Medieval 0.0.160), drawn over the figures so none hides it: the army's pennant at the group's back left, flying right, the GMT type symbol on it
       double oy0 = 1e9; for (double[] o : f) oy0 = Math.min(oy0, o[1]);
       double dd0 = ccue.ui.PieceSizes.STRENGTH_MM * labelUpm(), fl = dd0 * (System.getProperty("ccsbue.combo", "").equals("A") ? 2.7 : 2.0), fhh = dd0 * 1.25, gx0 = p.getX() + minX - fw * 0.42;
       double sx = Math.max(gx0 + fw * 0.12, p.getX() - R * 0.78), top = p.getY() + oy0 - fh * 0.55, bot = p.getY() + oy0 + fh * 0.47;
@@ -1857,23 +1874,6 @@ public final class BoardCanvas extends JComponent {
         comboSymbol(g, u.kind.symbol, u.blocks, symX, top + fhh / 2, fhh * 0.92, null);
       } else typeSymbol(g, u.kind.symbol, symX, top + fhh / 2, fhh * 0.70);
     }
-    Composite old = g.getComposite();
-    double frontX = Double.NaN, frontY = 0;
-    List<Shape> feet = new ArrayList<>();   // one shadow for the group, on the ground before any figure (core GroupShadow, v0.135.0)
-    for (double[] o : f) feet.add(ccue.ui.GroupShadow.foot(p.getX() + o[0], p.getY() + o[1] + fh * 0.48, fw));
-    ccue.ui.GroupShadow.paint(g, feet);
-    double[] st = strideAt(u.id); ccue.ui.Stride.Gait gait = u.kind.cavalry() ? ccue.ui.Stride.Gait.HORSE : ccue.ui.Stride.Gait.FOOT; int k = 0;
-    ccue.ui.GroupShadow.Edges edges = new ccue.ui.GroupShadow.Edges();   // figure on figure: each later figure's faint edge on those drawn (core v0.149.0)
-    for (double[] o : f) {
-      double bx = p.getX() + o[0], by = p.getY() + o[1];
-      int fx = (int) (bx - fw / 2), fy = (int) (by - fh / 2);
-      edges.before(g, fig, fx, fy, (int) fw, (int) fh);
-      if (st == null) g.drawImage(fig, fx, fy, (int) fw, (int) fh, null);
-      else ccue.ui.Stride.draw(g, fig, fx, fy, (int) fw, (int) fh, gait, st[0], st[1], gait == ccue.ui.Stride.Gait.FOOT ? 0 : (k++) * 0.23);   // walking: foot in step, riders a little apart
-      edges.after(fig, fx, fy, (int) fw, (int) fh);
-      if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
-    }
-    g.setComposite(old);
     paintUnitMarks(g, u, fw, fh, frontX, frontY, u.blocks);
   }
 
@@ -2057,8 +2057,9 @@ public final class BoardCanvas extends JComponent {
     g.setColor(c); g.fill(sh);
     if (k == Types.Symbol.SWORDS) { double a = sz * 0.30; g.setColor(new Color(255, 255, 255, 110)); g.setStroke(new BasicStroke((float) (sz * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy - a, cx + a, cy + a)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy + a, cx + a, cy - a)); }
     g.setColor(army != null ? army : new Color(0, 0, 0, 150)); g.setStroke(new BasicStroke((float) Math.max(1.2, sz * (army != null ? 0.12 : 0.06)), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(sh);
-    double ny = k == Types.Symbol.TRIANGLE ? cy - sz * 0.10 : cy;
-    comboNumber(g, n, cx, ny, sz * (k == Types.Symbol.TRIANGLE ? 0.44 : 0.56), Color.WHITE);
+    double ny = k == Types.Symbol.TRIANGLE ? cy - sz * 0.06 : cy;   // one number size in every symbol (Mark: it may run past the triangle's edges)
+    if (k == Types.Symbol.TRIANGLE) comboNumber(g, n, cx + sz * 0.02, ny + sz * 0.02, sz * 0.56, new Color(0, 0, 0, 120));   // a soft shadow where it leaves the triangle
+    comboNumber(g, n, cx, ny, sz * 0.56, Color.WHITE);
     g.dispose();
   }
   static void typeSymbol(Graphics2D g0, Types.Symbol k, double cx, double cy, double sz) {
