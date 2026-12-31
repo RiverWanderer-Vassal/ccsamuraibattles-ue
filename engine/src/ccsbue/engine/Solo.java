@@ -361,7 +361,7 @@ public final class Solo implements java.io.Serializable {
     } else {
       if (slot >= 0) refillSlot(g, s, slot, null);
       int add = addedSlot(-after);
-      if (add >= 0 && doubled.get(o).add(add)) display.get(o).get(add).add(new Slotted(g.drawCard(o), false));
+      if (add >= 0 && doubled.get(o).add(add) && display.get(o).get(add).size() < 2) display.get(o).get(add).add(new Slotted(g.drawCard(o), false));   // (a leftover second card already fills it)
     }
   }
   /** A known card into the hand (Wise Advisor's card from the discard): CDG it refills the played slot face up; PO3 it
@@ -462,7 +462,7 @@ public final class Solo implements java.io.Serializable {
     int diff = level.get(s) - level.get(s.other());
     Set<Integer> want = new TreeSet<>(); for (int i : extraSlots(Math.max(0, diff))) want.add(i);
     Set<Integer> other = new TreeSet<>(); for (int i : extraSlots(Math.max(0, -diff))) other.add(i);
-    for (int i : want) if (doubled.get(s).add(i)) display.get(s).get(i).add(new Slotted(g.drawCard(s), false));
+    for (int i : want) if (doubled.get(s).add(i) && display.get(s).get(i).size() < 2) display.get(s).get(i).add(new Slotted(g.drawCard(s), false));   // a second card left over from before already fills it
     doubled.get(s).retainAll(want);
     doubled.get(s.other()).retainAll(other);
     sync(g);
