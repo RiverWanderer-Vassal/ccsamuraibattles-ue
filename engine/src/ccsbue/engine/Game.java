@@ -107,7 +107,12 @@ public final class Game {
    *  hand, the discard pile, cards face up), never the copies in the opponent's hand, which would tell them where those
    *  are (core standard "Reactions: asked only when there is a real choice", v0.202.3). Older games replay as played. */
   public static final String REACT_SEEN = "REACT_SEEN";
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN };
+  /** Games from 0.0.94: Levy Infantry Swarm (rule book p. 17): when 2 or more ordered Levy Irregular Infantry units are
+   *  adjacent to the same enemy unit and close combat it, they may combine their attack and roll all their dice at once;
+   *  the defender battles back against one of them, of its choice, and picks which one a First Strike or Ambush strikes
+   *  (Richard Borg's rulings on commandsandcolors.net, LI unit page). Older games replay as played. */
+  public static final String SWARM = "SWARM";
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;

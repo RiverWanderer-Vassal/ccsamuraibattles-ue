@@ -70,6 +70,17 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       case BONUS_ATTACK: return bonus(g, d);
       case LEADER_CHECK: reason = "rolls the leader check"; return new Action(Action.Type.ROLL);
       case CHOOSE_CARD: return keepCard(g, d);
+      case CHOOSE:
+        if (d.options.contains("SWARM")) { reason = "swarms: all the Levy units roll together, one battle back"; return new Action(Action.Type.RESPOND, "SWARM"); }
+        return null;
+      case SELECT_PIECE:
+        if (d.msg != null && ("prompt.swarmBack".equals(d.msg.key) || "prompt.swarmFirst".equals(d.msg.key)) && !d.pieces.isEmpty()) {
+          int best = d.pieces.get(0);   // the Levy unit nearest elimination (a banner), else the first
+          for (int id : d.pieces) if (g.piece(id).blocks < g.piece(best).blocks) best = id;
+          reason = "strikes the weakest Levy unit of the swarm";
+          return new Action(Action.Type.SELECT_PIECE, String.valueOf(best));
+        }
+        return null;
       default: return null;   // Dragon cards, Honor & Fortune, end-of-turn choices: random for now
     }
   }
