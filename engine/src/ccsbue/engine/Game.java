@@ -132,11 +132,11 @@ public final class Game {
   int rollsAtOrders;
 
   private final Random rng;
-  private Action current;
+  Action current;   // package: GameCopy will not copy mid-step
   private Consumer<String> logListener;
 
   /** Dice shown to the players: who rolled, why, the faces, and the result once known. */
-  public static final class Roll {
+  public static final class Roll implements java.io.Serializable {
     public final Side side; public final Msg title; public final List<Face> faces; public final int targetId; public Msg result;
     /** For results (cc-ue-core results-hooks): the faces that could score a hit on this roll, as the rules decided at the
      *  time (null for rolls that are not for hits); the hitting faces actually rolled (before sword ignores, armour or
@@ -1209,7 +1209,7 @@ public final class Game {
 
   // ------------------------------------------------------------------ procedures
 
-  interface Proc {
+  interface Proc extends java.io.Serializable {
     /** Advance; return a Decision when input is needed, or null when finished. */
     Decision run(Game g);
     /** Accept input for the current decision; return false if it is not valid. */

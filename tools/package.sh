@@ -30,7 +30,7 @@ cp $ROOT/engine/src/ccsbue/scenarios/*.txt $ROOT/engine/src/ccsbue/scenarios/*.t
 cp -r $ROOT/build/mod/ccsbue $ROOT/build/mod/ccue $ROOT/build/vmod/   # the game and core (core/, the pinned cc-ue-core release)
 if [ -n "$GUEST" ]; then   # the Guest Module: no set-up code, no playable library; the browse catalogue instead
   rm -rf $ROOT/build/vmod/ccsbue/scenarios $ROOT/build/vmod/ccsbue/vassal/Setup*.class $ROOT/build/vmod/ccsbue/ui/Standalone*.class
-  rm -f $ROOT/build/vmod/ccsbue/engine/RandomPlayer*.class $ROOT/build/vmod/ccsbue/vassal/ComputerPlayers*.class $ROOT/build/vmod/ccsbue/engine/HeuristicBot*.class $ROOT/build/vmod/ccsbue/engine/AiRules*.class   # no computer players
+  rm -f $ROOT/build/vmod/ccsbue/engine/RandomPlayer*.class $ROOT/build/vmod/ccsbue/vassal/ComputerPlayers*.class $ROOT/build/vmod/ccsbue/engine/HeuristicBot*.class $ROOT/build/vmod/ccsbue/engine/TurnPlanner*.class $ROOT/build/vmod/ccsbue/engine/AiRules*.class   # no computer players
   for c in Lookahead Fit Features Match Cases Record Candidate Guard Search TrainingData AiReply RulesSoak; do rm -f $ROOT/build/vmod/ccue/ai/$c.class $ROOT/build/vmod/ccue/ai/$c\$*.class; done
   rm -rf $ROOT/build/browsetool && mkdir -p $ROOT/build/browsetool
   javac -Xlint:-options -nowarn --release 11 -cp "$ROOT/build/mod:$V/*" -d $ROOT/build/browsetool $(find $ROOT/tools/java -name '*.java') 2>&1 | grep -v "Picked up\|^Note" || true

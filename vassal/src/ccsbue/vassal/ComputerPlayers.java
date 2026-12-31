@@ -3,7 +3,7 @@ package ccsbue.vassal;
 
 import ccsbue.engine.Action;
 import ccsbue.engine.Game;
-import ccsbue.engine.HeuristicBot;
+import ccsbue.engine.TurnPlanner;
 import ccsbue.ui.I18n;
 import ccue.ai.Bot;
 import ccue.seat.SeatPlayer;
@@ -13,8 +13,8 @@ import java.util.function.Supplier;
 
 /**
  * Computer players, offered through core's computer seat (cc-ue-core v0.7.0, {@code ccue.seat}): Varrobot, the
- * Standard level ({@link HeuristicBot}, ported from CCA UE's in 0.0.12; Mark, 30 Nov 2026: "develop bots for CCM and
- * CCSB"). Not in the Guest Module (tools/package.sh strips this class and the bot).
+ * Standard level, played by {@link TurnPlanner} (card and style of the turn chosen by playing three turns out, the rest by
+ * the first-level bot; as Medieval's, 30 Dec 2026). Not in the Guest Module (tools/package.sh strips this class and the bot).
  */
 final class ComputerPlayers {
   private ComputerPlayers() { }
@@ -29,5 +29,5 @@ final class ComputerPlayers {
   /** Register the built-in players (once; a second call keeps the first). */
   static void registerBuiltIn(String moduleVersion) { if (BOT != null) SeatPlayers.register(player(moduleVersion), null); }
   /** The bot's maker: Varrobot. */
-  static final Supplier<Bot<Game, Action>> BOT = HeuristicBot::new;
+  static final Supplier<Bot<Game, Action>> BOT = TurnPlanner::new;
 }
