@@ -383,7 +383,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static String tabOf(ViewOptions.Opt o) { return GAME_OPTS.contains(o) ? PREFS_TAB : MANUAL_OPTS.contains(o) ? MANUAL_TAB : UI_TAB; }
   /** Game set-up options (the rest of ViewOptions are Display). */
   static final java.util.EnumSet<ViewOptions.Opt> GAME_OPTS = java.util.EnumSet.of(ViewOptions.Opt.QUICK_START, ViewOptions.Opt.SOLO_SHOW_HANDS, ViewOptions.Opt.PASS_AND_PLAY,
-    ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.AUTO_LOG, ViewOptions.Opt.YUKI_DRAGON_DECK);
+    ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.AUTO_LOG, ViewOptions.Opt.YUKI_DRAGON_DECK, ViewOptions.Opt.REACT_ONLY_HOLDING);
   /**
    * Preferences are starting values: applied when a session starts (a new game, or a save or log opened), never live,
    * and nothing in a game writes back to them (in-game choices are for that game only).

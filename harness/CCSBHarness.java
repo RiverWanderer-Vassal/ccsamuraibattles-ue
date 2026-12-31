@@ -727,8 +727,9 @@ public class CCSBHarness {
     log.println("TOUR river step " + (ri + 1) + " phase " + ph1[0] + " hexes " + n1[0] + " -> phase " + ph2[0] + " hexes " + n2[0] + " pulse " + String.format("%.2f", pu[0]));
     log.println(ph1[0] == 1 && ph2[0] == 2 && n2[0] > n1[0] && pu[0] > 0 ? "RESULT OK tour" : "RESULT FAIL tour");
   }
-  /** -DskipCheck: "Skip reactions" until further notice for both sides (core standard reactions.skipKeepsCard, v0.201.1):
-   *  a reaction pause with a card in hand that could answer it is asked, without skip buttons; one without is passed. */
+  /** -DskipCheck: reactions follow Memoir '44's pattern (core v0.202.2, "Reactions: asked only when there is a real choice"):
+   *  with "Only ask when I hold a reaction card" on, a pause with a card in hand is asked (with the setting's tick, no skip
+   *  buttons) and one without is passed at once; with it off (second half of the game), every pause is asked. */
   static void skipCheck(GameModule gm, CCSBUEModule m, String out) throws Exception {
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "skip"); GameModule.getGameModule().setUserId("skip"); });
     SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
@@ -736,30 +737,34 @@ public class CCSBHarness {
     idle();
     java.lang.reflect.Field pf = CCSBUEModule.class.getDeclaredField("panel"); pf.setAccessible(true);
     ccsbue.ui.GamePanel gp = (ccsbue.ui.GamePanel) pf.get(m);
-    java.lang.reflect.Field sf = ccsbue.ui.GamePanel.class.getDeclaredField("skipReactions"); sf.setAccessible(true);
-    @SuppressWarnings("unchecked") java.util.Map<Side, String> skip = (java.util.Map<Side, String>) sf.get(gp);
-    skip.put(Side.TOP, "ALWAYS"); skip.put(Side.BOTTOM, "ALWAYS");
-    String turnLbl = ccsbue.ui.I18n.t("ui.panel.skipReactionsTurn"), alwaysLbl = ccsbue.ui.I18n.t("ui.panel.skipReactionsAlways");
+    java.lang.reflect.Method rp0 = ccsbue.ui.GamePanel.class.getDeclaredMethod("reactionPause", Game.class, ccsbue.engine.Decision.class); rp0.setAccessible(true);
+    String tickLbl = ccsbue.ui.I18n.t("ui.opt.REACT_ONLY_HOLDING");
+    ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, true);
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
-    int asked = 0, passed = 0, bad = 0; boolean shot = false;
+    int asked = 0, passed = 0, askedOff = 0, bad = 0, activeSide = 0; boolean shot = false, on = true;
     for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER; i++) {
+      if (on && i == 2500) { on = false; ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, false); }
       Game g = m.game(); ccsbue.engine.Decision d = g.decision();
-      if (d != null && d.side != null && d.side != g.active() && (d.kind == ccsbue.engine.Decision.Kind.DRAGON || d.kind == ccsbue.engine.Decision.Kind.RESPOND)) {
+      if (d != null && (Boolean) rp0.invoke(null, g, d)) {
         boolean holds = false; for (String o : d.options) if (!"STAND".equals(o)) holds = true;
+        if (d.side == g.active()) activeSide++;
         int before = g.historySize();
         SwingUtilities.invokeAndWait(gp::refresh); idle(); Thread.sleep(150); idle();
         boolean moved = m.game().historySize() != before;
-        boolean[] skipBtn = new boolean[1];
-        SwingUtilities.invokeAndWait(() -> { for (Component c : findAll(gm.getPlayerWindow().getContentPane(), JButton.class)) { String t = ((JButton) c).getText(); if (c.isShowing() && t != null && (t.contains(turnLbl) || t.contains(alwaysLbl))) skipBtn[0] = true; } });
-        if (holds) { asked++; if (moved || skipBtn[0]) { bad++; log.println("SKIP BAD held " + d.kind + " " + d.options + " moved " + moved + " skipButtons " + skipBtn[0]); }
-          if (!shot && !moved) { snap(gm, out + "/skip_held.png"); shot = true; } }
-        else { passed++; if (!moved) { bad++; log.println("SKIP BAD not passed " + d.kind + " " + d.options); } }
+        boolean[] tick = new boolean[1], skipBtn = new boolean[1];
+        SwingUtilities.invokeAndWait(() -> { for (Component c : findAll(gm.getPlayerWindow().getContentPane(), JComponent.class)) { if (!c.isShowing()) continue;
+          if (c instanceof JCheckBox && tickLbl.equals(((JCheckBox) c).getText())) tick[0] = true;
+          if (c instanceof JButton && ((JButton) c).getText() != null && ((JButton) c).getText().toLowerCase().contains("skip")) skipBtn[0] = true; } });
+        if (!on) { askedOff++; if (moved || !tick[0] || skipBtn[0]) { bad++; log.println("REACT BAD (off) " + d.kind + " " + d.options + " moved " + moved + " tick " + tick[0] + " skip " + skipBtn[0]); } }
+        else if (holds) { asked++; if (moved || !tick[0] || skipBtn[0]) { bad++; log.println("REACT BAD held " + d.kind + " " + d.options + " moved " + moved + " tick " + tick[0] + " skip " + skipBtn[0]); }
+          if (!shot && !moved) { snap(gm, out + "/react_held.png"); shot = true; } }
+        else { passed++; if (!moved) { bad++; log.println("REACT BAD not passed " + d.kind + " " + d.options); } }
         if (moved) continue;
       }
       SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
     }
-    log.println("SKIP asked with a card " + asked + ", passed without " + passed + ", wrong " + bad + ", phase " + m.game().phase());
-    log.println(bad == 0 && asked > 0 && passed > 0 ? "RESULT OK skip" : "RESULT FAIL skip");
+    log.println("REACT on: asked with a card " + asked + ", passed without " + passed + "; off: asked " + askedOff + "; attacker's own answers " + activeSide + "; wrong " + bad + ", phase " + m.game().phase());
+    log.println(bad == 0 && asked > 0 && passed > 0 && askedOff > 0 ? "RESULT OK skip" : "RESULT FAIL skip");
   }
   /** -DdicePress: dice on the battlefield take a press only on a die or the caption (core v0.202.0, DiceLanding.pressed):
    *  every point inside the dice's outer box but off them, units included, goes to the board. */

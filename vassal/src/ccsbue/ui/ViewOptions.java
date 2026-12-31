@@ -45,6 +45,10 @@ public final class ViewOptions {
      *  unit starts movement and picks it up; in movement, a click on an enemy ends movement and battles it, once no
      *  ordered unit still to move would lose its move (those are outlined first; a second click goes on anyway). */
     CLICK_THROUGH(true),
+    /** Only ask when I hold a reaction card (core standard "Reactions: asked only when there is a real choice", v0.202.2;
+     *  Mark, 31 Dec 2026: "just follow the memoir 44 pattern"): a side holding no card that could answer a reaction pause is
+     *  never asked; one holding such a card always is. Off: every pause is asked. */
+    REACT_ONLY_HOLDING(false),
     MOVE_ANIM(true),
     SOLO_SHOW_HANDS(false),
     /** Pass and play (core HandOver; Mark, 6 Dec 2026): two people, both sides, one computer; each side's cards hidden
