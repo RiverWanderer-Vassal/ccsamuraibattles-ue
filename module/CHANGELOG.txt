@@ -1,6 +1,9 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
-Next build
+0.0.96 (31 Dec 2026) - Hidden hands tied to the dice; the Card manifest shows only what you can see
+- The Card manifest shows only the cards you can see on your screen. Before, one person playing both sides with hands hidden, pass and play, Power of Three and the CDG Solo System could see more cards in the manifest than on screen, and both armies' Dragon cards were listed for everyone. The rule book says to keep Dragon cards secret from the other side.
+- Power of Three: a second copy of the card you kept is no longer shown face up before your turn.
+- CDG Solo System: a slot that holds two cards again keeps the second card it already had, instead of taking a third.
 - Hidden hands, each card tied to the dice (Mark, 31 Dec 2026: "full fix next"): in new games the card you draw also depends on the dice rolled so far, so it cannot be looked up before your last roll of the turn. Games under way go on as they were.
 - Hidden hands, seats (Mark, 31 Dec 2026): a seat stays with the player who took it. When you leave it yourself, with Choose side, another player can take it up with its cards, and the other side is told if that player held a seat against them before. Nobody can take the seat of a player who is only away.
 - Hidden hands, fewer messages over the internet: what the other computer has been shown is learnt with your own card draws instead of by reading the game's whole record every minute, so a warning about it can come a little later (with your next card, or after about ten minutes of play).
