@@ -467,6 +467,29 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) if (!MANUAL_OPTS.contains(o)) optOrder.add(o);
     for (ViewOptions.Opt o : optOrder) {
       if (o == ViewOptions.Opt.LABELS || o == ViewOptions.Opt.ONE_BLOCK || o == ViewOptions.Opt.HOVER_SUMMARY) continue;   // with FIGURES and TOOLTIPS, below
+      if (o == ViewOptions.Opt.TOOLTIPS) {   // the two hover ticks kept unseen: Unit details takes their place (core v0.208.0)
+        for (ViewOptions.Opt t : new ViewOptions.Opt[] { ViewOptions.Opt.TOOLTIPS, ViewOptions.Opt.HOVER_SUMMARY }) {
+          VASSAL.configure.BooleanConfigurer kept = new VASSAL.configure.BooleanConfigurer("ccsbue." + t.name(), null, t.def); addOpt(gm, null, kept);
+          ViewOptions.setQuiet(t, Boolean.TRUE.equals(kept.booleanValue()));
+        }
+        // Unit details: With Shift key (default) / On hover / Off (core UnitDetails; Mark, 31 Dec 2026, "Build as shown");
+        // once, Full and Summary move to With Shift key and None stays Off
+        String[] modes = ccue.ui.UnitDetails.MODES, labels = new String[modes.length];
+        for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.unitDetails." + modes[i]);
+        VASSAL.configure.StringConfigurer moved = new VASSAL.configure.StringConfigurer("ccsbue." + ccue.ui.UnitDetails.MOVED, null, "");
+        addOpt(gm, null, moved);
+        VASSAL.configure.StringEnumConfigurer uc = new VASSAL.configure.StringEnumConfigurer("ccsbue." + ccue.ui.UnitDetails.PREF, I18n.t("ui.unitDetails.label"), labels);
+        if (uc.getValueString() == null || uc.getValueString().isEmpty()) uc.setValue(labels[0]);
+        addOpt(gm, UI_TAB, uc);
+        java.util.function.Function<String, String> code = v -> { for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) return modes[i]; return modes[0]; };
+        ccue.ui.UnitDetails.migrateOnce(k -> k.equals(ccue.ui.UnitDetails.MOVED) ? moved.getValueString() : code.apply(uc.getValueString()),
+            (k, v) -> { if (k.equals(ccue.ui.UnitDetails.MOVED)) moved.setValue(v); else uc.setValue(labels[Arrays.asList(modes).indexOf(v)]); try { gm.getPrefs().save(); } catch (java.io.IOException ignored) { } }, ViewOptions.oldHover());
+        ccue.ui.UnitDetails.set(ccue.ui.UnitDetails.parse(code.apply(uc.getValueString())));
+        uc.addPropertyChangeListener(ev -> ccue.ui.UnitDetails.set(ccue.ui.UnitDetails.parse(code.apply(uc.getValueString()))));
+        ViewOptions.setUnitDetailsSaver(md -> { uc.setValue(labels[md.ordinal()]); try { gm.getPrefs().save(); } catch (java.io.IOException ignored) { } });
+        optCfgs.put(o, uc); restorable.add(new Object[] { uc, labels[0] });
+        continue;
+      }
       if (o == ViewOptions.Opt.FIGURES || o == ViewOptions.Opt.TOOLTIPS) {   // one choice of three (core PieceLook, v0.130.0), kept as the two ticks it replaces
         boolean pieces = o == ViewOptions.Opt.FIGURES;
         ViewOptions.Opt o2 = pieces ? ViewOptions.Opt.LABELS : ViewOptions.Opt.HOVER_SUMMARY;
@@ -621,6 +644,20 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         (k, v) -> { if (k.equals(ccue.ui.CardZoom.PREF)) zc.setValue(labels[0]); else gm.getPrefs().setValue("ccsbue." + k, v); savePrefs(); });
       Runnable za = () -> { String v = zc.getValueString(); for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ccue.ui.CardZoom.set(ccue.ui.CardZoom.parse(modes[i])); };
       za.run(); zc.addPropertyChangeListener(e -> za.run());
+    }
+    { // The put-away hint under a played card: On hover (default) / Always / Off (core CardLanding.Hint, v0.207.0; Mark,
+      // 31 Dec 2026), shown for a player's first few cards too; the count kept here across sessions
+      String[] modes = ccue.ui.CardLanding.HINT_MODES, labels = new String[modes.length];
+      for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.cardHint." + modes[i]);
+      VASSAL.configure.StringEnumConfigurer hc = new VASSAL.configure.StringEnumConfigurer("ccsbue." + ccue.ui.CardLanding.HINT_PREF, I18n.t("ui.cardHint.label"), labels);
+      hc.setValue(labels[0]);
+      addOpt(gm, UI_TAB, hc); restorable.add(new Object[] { hc, labels[0] });
+      VASSAL.configure.IntConfigurer seen = new VASSAL.configure.IntConfigurer("ccsbue." + ccue.ui.CardLanding.HINT_SEEN_PREF, "", 0);
+      addOpt(gm, null, seen);   // kept, not shown
+      ccue.ui.CardLanding.hintSeen = () -> { Object v = seen.getValue(); return v instanceof Integer ? (Integer) v : 0; };
+      ccue.ui.CardLanding.hintSeenSet = n -> { seen.setValue(n); savePrefs(); };
+      Runnable ha = () -> { String v = hc.getValueString(); for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ccue.ui.CardLanding.hint = ccue.ui.CardLanding.parseHint(modes[i]); };
+      ha.run(); hc.addPropertyChangeListener(e -> ha.run());
     }
     { // the scenario chooser's opening choice ("mode|side|level|where|solo"), also set by the Quick setup's Usual opponent
       VASSAL.configure.StringConfigurer last = new VASSAL.configure.StringConfigurer("ccsbue.START_CHOICE", "", "");
@@ -974,7 +1011,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
    *  before, unseen. The classic module had no Game Options of its own. */
   static final java.util.Set<String> CLASSIC_PREFS = new java.util.HashSet<>(Arrays.asList(
       "ccsbue.SOUND", "ccsbue.PIECES", "ccsbue.STRENGTH",
-      "ccsbue.HOVER_PIECES", "ccsbue." + ccue.ui.CardZoom.PREF, "ccsbue.MANUAL_CLICKOMATIC", "ccsbue.AUTO_LOG", "ccsbue.TOOLTIPS"));
+      "ccsbue." + ccue.ui.UnitDetails.PREF, "ccsbue." + ccue.ui.CardZoom.PREF, "ccsbue.MANUAL_CLICKOMATIC", "ccsbue.AUTO_LOG"));
   /** The Classic Vassal look (core v0.209.0 ClassicLook): the look setting, the settings filter, the Quick setup bridge. */
   ccue.vassal.ClassicLook look;
   ccue.vassal.ClassicLook look(GameModule gm) {
@@ -2832,6 +2869,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
 
   @Override public void act(Action a) {
+    // by email: the moves since the last visit are still being played back (ServerPlay.playBack goes through receive, not
+    // here); an action now would land on a partly replayed game and be lost in the resync (Neptune's two-copy test, 31 Dec 2026)
+    if (server.playingBack()) { panelFlash(I18n.t("ui.server.playBackWait")); return; }
     showAll();   // never on a position missing a step already received
     Decision d = game.decision();
     boolean concede = a.type == Action.Type.CONCEDE && canAct(Side.valueOf(a.arg(0))) && canSeeHand(Side.valueOf(a.arg(0)));

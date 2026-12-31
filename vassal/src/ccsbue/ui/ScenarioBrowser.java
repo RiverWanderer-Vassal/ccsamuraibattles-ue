@@ -151,7 +151,7 @@ public final class ScenarioBrowser extends JPanel {
       if (!Objects.equals(h, hoverHex)) { hoverHex = h; Magnifier.hide(); if (h != null) hoverTimer.restart(); else hoverTimer.stop(); }
     }
     void showCard() {
-      if (hoverHex == null || probe == null || lastMouse == null || !isShowing() || !ViewOptions.on(ViewOptions.Opt.TOOLTIPS)) return;
+      if (hoverHex == null || probe == null || lastMouse == null || !isShowing() || !ccue.ui.UnitDetails.any()) return;
       JComponent card = probe.previewCard(hoverHex); if (card == null) return;
       Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
       Magnifier.show(this, "preview" + hoverHex, card, new Point(sp.x + 22, sp.y + 22));

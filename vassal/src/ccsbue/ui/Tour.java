@@ -70,11 +70,12 @@ public final class Tour {
 
   /** Each kind of terrain on the battlefield (open ground left out). */
   static List<Step> terrain(Game g) {
-    Map<Terrain, List<Hex>> by = new TreeMap<>();
-    for (Hex h : g.board.allHexes()) { Terrain t = g.board.terrain(h); if (t != Terrain.CLEAR) by.computeIfAbsent(t, k -> new ArrayList<>()).add(h); }
+    // by kind, and a kind a special rule names apart (Lake Yogo beside an ordinary river; core TerrainByRule)
+    Map<String, List<Hex>> by = new TreeMap<>();
+    for (Hex h : g.board.allHexes()) { Terrain t = g.board.terrain(h); if (t != Terrain.CLEAR) by.computeIfAbsent(String.format("%02d", t.ordinal()) + TerrainNames.title(g, h), k -> new ArrayList<>()).add(h); }
     List<Step> l = new ArrayList<>();
-    for (Map.Entry<Terrain, List<Hex>> e : by.entrySet())
-      l.add(new Step(e.getValue(), "<b>" + I18n.t("terrain." + e.getKey().name()) + "</b>: " + I18n.t("ui.tour.terrainStep", e.getValue().size()), MiniAid.terrain(g, e.getValue().get(0))));
+    for (Map.Entry<String, List<Hex>> e : by.entrySet())
+      l.add(new Step(e.getValue(), "<b>" + TerrainNames.title(g, e.getValue().get(0)) + "</b>: " + I18n.t("ui.tour.terrainStep", e.getValue().size()), MiniAid.terrain(g, e.getValue().get(0))));
     if (l.isEmpty()) l.add(new Step(Collections.emptyList(), I18n.t("ui.tour.noTerrain"), ""));
     return l;
   }

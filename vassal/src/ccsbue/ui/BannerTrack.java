@@ -70,7 +70,7 @@ final class BannerTrack {
     if (i < 0 || i >= g.scenario.objectives.size()) return I18n.t("ui.track.objective");
     Scenario.Objective o = g.scenario.objectives.get(i);
     if (o.terrain != null) return I18n.t("terrain." + o.terrain.name());
-    for (Hex h : o.hexes) return I18n.t("terrain." + g.board.terrain(h).name());
+    for (Hex h : o.hexes) return TerrainNames.title(g, h);   // as a special rule names it (core TerrainByRule)
     return I18n.t("ui.track.objective");
   }
 }

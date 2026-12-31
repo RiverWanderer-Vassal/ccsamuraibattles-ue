@@ -165,8 +165,14 @@ public final class ViewOptions {
   /** The player's own Pieces choice. */
   public static ccue.ui.PieceLook.Style piecesRaw() { return raw(Opt.FIGURES) ? ccue.ui.PieceLook.Style.FIGURES : raw(Opt.LABELS) ? ccue.ui.PieceLook.Style.LABELS : ccue.ui.PieceLook.Style.BLOCKS; }
   public static void setPieces(ccue.ui.PieceLook.Style st) { set(Opt.FIGURES, st == ccue.ui.PieceLook.Style.FIGURES); set(Opt.LABELS, st == ccue.ui.PieceLook.Style.LABELS); set(Opt.ONE_BLOCK, false); }
-  public static ccue.ui.HoverLevel hover() { return ccue.ui.HoverLevel.of(raw(Opt.TOOLTIPS), raw(Opt.TOOLTIPS) && raw(Opt.HOVER_SUMMARY)); }   // core HoverLevel, v0.139.0
-  public static void setHover(ccue.ui.HoverLevel h) { set(Opt.TOOLTIPS, h != ccue.ui.HoverLevel.NONE); set(Opt.HOVER_SUMMARY, h == ccue.ui.HoverLevel.SUMMARY); }
+  /** The hover now, by Unit details (core v0.208.0): None when Off, Full when the full details show, else Summary. */
+  public static ccue.ui.HoverLevel hover() { return !ccue.ui.UnitDetails.any() ? ccue.ui.HoverLevel.NONE : ccue.ui.UnitDetails.full() ? ccue.ui.HoverLevel.FULL : ccue.ui.HoverLevel.SUMMARY; }
+  /** The old hover ticks (TOOLTIPS, HOVER_SUMMARY) as a Full / Summary / None word, for the one-time move to Unit details. */
+  public static String oldHover() { return !raw(Opt.TOOLTIPS) ? "NONE" : raw(Opt.HOVER_SUMMARY) ? "SUMMARY" : "FULL"; }
+  /** Unit details (core UnitDetails, v0.208.0) set from Quick setup or the menu, kept in the module's settings. */
+  static java.util.function.Consumer<ccue.ui.UnitDetails.Mode> unitDetailsSaver;
+  public static void setUnitDetailsSaver(java.util.function.Consumer<ccue.ui.UnitDetails.Mode> s) { unitDetailsSaver = s; }
+  public static void setUnitDetails(ccue.ui.UnitDetails.Mode m) { ccue.ui.UnitDetails.set(m); if (unitDetailsSaver != null) unitDetailsSaver.accept(ccue.ui.UnitDetails.mode()); }
   /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
   public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }

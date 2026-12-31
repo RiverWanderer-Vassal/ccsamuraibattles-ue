@@ -552,6 +552,7 @@ public final class BoardCanvas extends JComponent {
     MouseAdapter m = new MouseAdapter() {
       @Override public void mouseMoved(MouseEvent e) {
         lastMouse = e.getPoint();
+        landing.pointer(e.getPoint());   // the put-away hint on hover, and the landed card enlarged when too small (core v0.207.0)
         if (!losDragging) setCursor(losMode ? Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR) : Cursor.getDefaultCursor());
         String bt = rulesStrip != null && rulesStrip.contains(e.getPoint()) && manualSideHere() != null ? I18n.t("ui.rulesOff.stripTip") : buttonTip(e.getPoint());   // the map's buttons, + and - too (as CCA UE)
         setToolTipText(bt);
@@ -563,9 +564,10 @@ public final class BoardCanvas extends JComponent {
         setToolTipText(ruleNoteAt(h));   // a picked unit over a hex the rules refuse it: why not (core RulesNote)
         if (!Objects.equals(h, hover)) { hover = h; Magnifier.hide(); hoverTimer.setInitialDelay(ViewOptions.hoverDelay()); hoverTimer.restart(); repaint(); }
       }
-      @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
+      @Override public void mouseExited(MouseEvent e) { landing.pointer(null); if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
       @Override public void mousePressed(MouseEvent e) {
         hoverTimer.stop(); Magnifier.hide();
+        if (e.isShiftDown()) ccue.ui.UnitDetails.used();   // Shift-click keeps its job (a Leader in Manual): not the details
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null; aidPress = null;
         if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.grab(toBoard(e.getX(), e.getY()).getX(), toBoard(e.getX(), e.getY()).getY(), e.getPoint())) { pressAt = null; return; }   // the landed card
@@ -632,7 +634,7 @@ public final class BoardCanvas extends JComponent {
         // wheel / two-finger scroll moves the map (Shift: sideways); Ctrl or Cmd + wheel zooms about the pointer
         if (!(e.isControlDown() || e.isMetaDown())) {
           double d = e.getPreciseWheelRotation() * 36;
-          if (e.isShiftDown()) panX -= d; else panY -= d;
+          if (e.isShiftDown()) { ccue.ui.UnitDetails.used(); panX -= d; } else panY -= d;   // Shift + wheel keeps its job: not the details
           layoutView(); Magnifier.hide(); repaint(); return;
         }
         double old = scale, z = Math.max(1, Math.min(4, userZoom * Math.pow(1.12, -e.getPreciseWheelRotation())));
@@ -682,6 +684,8 @@ public final class BoardCanvas extends JComponent {
     addMouseWheelListener(zoom); addMouseListener(zoom); addMouseMotionListener(zoom);
     // no Ctrl+0: the keyboard standard (cc-ue-core v0.8.0) keeps only Undo and Esc; the zoom buttons fit the board
     hoverTimer.setRepeats(false);
+    ccue.ui.UnitDetails.install();   // Unit details: Shift on its own shows the full details (core v0.208.0)
+    if (panel != null) ccue.ui.UnitDetails.listen(() -> SwingUtilities.invokeLater(() -> { if (hover != null && isShowing()) { Magnifier.hide(); hoverTimer.stop(); showHover(); } }));
   }
 
   Game g() { return c.game(); }
@@ -2382,13 +2386,15 @@ public final class BoardCanvas extends JComponent {
   }
 
   void showHover() {
-    if (hover == null || g() == null || !ViewOptions.on(Opt.TOOLTIPS) || !isShowing()) return;
+    if (hover == null || g() == null || !ccue.ui.UnitDetails.any() || !isShowing()) return;   // Unit details Off: no hover (core v0.208.0)
     { Piece hp = g().unitAt(hover) != null ? g().unitAt(hover) : g().leaderAt(hover); if (manualMine(hp) && (!ViewOptions.on(Opt.MANUAL_HOVER) || ViewOptions.correction)) return; }   // #32
     Game gm = g();
     Piece u = gm.unitAt(hover), l = gm.leaderAt(hover);
     if (u != null || l != null) ccue.ui.Coach.signal("hover");   // the module tutorial
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
-    if (ViewOptions.hover() == ccue.ui.HoverLevel.SUMMARY) {   // Hover over pieces: Summary, the unit and its strength only (core PieceLook.Hover)
+    // Unit details (core UnitDetails, v0.208.0; Mark, 31 Dec 2026, "Build as shown"): With Shift key, the small label
+    // (army, type and strength) at rest and the full card while Shift is held; On hover, the full card at once
+    if (!ccue.ui.UnitDetails.full()) {
       if (u == null && l == null) return;
       StringBuilder sb = new StringBuilder("<html>");
       if (u != null) sb.append("<b>").append(I18n.piece(gm, u)).append("</b> &nbsp;").append(I18n.t("ui.board.hover.minBlocks", u.blocks));
@@ -2399,7 +2405,15 @@ public final class BoardCanvas extends JComponent {
       Magnifier.show(this, "min" + hover, lab, new Point(sp.x + 18, sp.y + 18));
       return;
     }
-    Magnifier.show(this, hover, Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(hover)), new Point(sp.x + 22, sp.y + 22), buttonsLeft());
+    JComponent card = Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(hover));
+    Window w = SwingUtilities.getWindowAncestor(this);
+    if ((u != null || l != null) && w != null && w.isShowing()) {   // a unit's full details: clear of its hex and its neighbours (core UnitDetails.place)
+      Point2D cc = centre(hover), ts = toScreen(cc.getX(), cc.getY());
+      Point us = new Point((int) Math.round(ts.getX()), (int) Math.round(ts.getY())); SwingUtilities.convertPointToScreen(us, this);
+      Magnifier.show(this, "full" + hover, card, ccue.ui.UnitDetails.place(card.getPreferredSize(), us, R * scale, new Rectangle(w.getLocationOnScreen(), w.getSize())));
+      return;
+    }
+    Magnifier.show(this, hover, card, new Point(sp.x + 22, sp.y + 22), buttonsLeft());
   }
 
   // ---------------------------------------------------------------- input

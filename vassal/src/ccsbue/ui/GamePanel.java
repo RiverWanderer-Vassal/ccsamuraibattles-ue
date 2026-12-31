@@ -212,11 +212,11 @@ public final class GamePanel extends JPanel {
         m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true));
         continue;
       }
-      if (o == ViewOptions.Opt.TOOLTIPS) {   // Hover over pieces: Full, Summary or None (core PieceLook.Hover)
-        JMenu hm = new JMenu(I18n.t("ui.prefs.hoverPieces")); ButtonGroup hg = new ButtonGroup();
-        for (ccue.ui.HoverLevel h : ccue.ui.HoverLevel.values()) {
-          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.prefs.hover." + h.name()), ViewOptions.hover() == h);
-          it.addActionListener(ev -> { ViewOptions.setHover(h); refresh(); }); hg.add(it); hm.add(it);
+      if (o == ViewOptions.Opt.TOOLTIPS) {   // Unit details: With Shift key, On hover or Off (core UnitDetails, v0.208.0)
+        JMenu hm = new JMenu(I18n.t("ui.unitDetails.label")); ButtonGroup hg = new ButtonGroup(); hm.setToolTipText(tipHtml(I18n.t("ui.unitDetails.tip")));
+        for (ccue.ui.UnitDetails.Mode md : ccue.ui.UnitDetails.Mode.values()) {
+          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.unitDetails." + md.name()), ccue.ui.UnitDetails.mode() == md);
+          it.addActionListener(ev -> { ViewOptions.setUnitDetails(md); refresh(); }); hg.add(it); hm.add(it);
         }
         m.add(hm);
         continue;
