@@ -1845,8 +1845,8 @@ public final class BoardCanvas extends JComponent {
       double dir = out ? -1 : 1; if (out) sx = Math.max(sx, p.getX() - R * 0.80) + fl;   // flying outwards: the pole in from the hex's side, the flag away from the Leader
       g.setStroke(new BasicStroke((float) Math.max(1.5, dd0 * 0.10))); g.setColor(new Color(0x5a3a1a)); g.draw(new java.awt.geom.Line2D.Double(sx, top - dd0 * 0.15, sx, bot));
       Path2D fl2 = new Path2D.Double(); fl2.moveTo(sx, top); fl2.lineTo(sx + dir * fl, top); fl2.lineTo(sx + dir * fl * 0.78, top + fhh / 2); fl2.lineTo(sx + dir * fl, top + fhh); fl2.lineTo(sx, top + fhh); fl2.closePath();
-      if (outline) {   // the pennant pale, edged in the army's block colour
-        g.setColor(new Color(0xf4ead2)); g.fill(fl2); g.setColor(sideColor(u.side)); g.setStroke(new BasicStroke((float) Math.max(2.0, dd0 * 0.16), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(fl2);
+      if (outline) {   // the pennant pale, edged in the army's block colour (the Bodyguard's blocks are black: a black pennant, its white swords show on it)
+        g.setColor(u.kind.bodyguard() ? new Color(0x1c1c1c) : new Color(0xf4ead2)); g.fill(fl2); g.setColor(sideColor(u.side)); g.setStroke(new BasicStroke((float) Math.max(2.0, dd0 * 0.16), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(fl2);
       } else { g.setColor(sideColor(u.side)); g.fill(fl2); g.setColor(new Color(0, 0, 0, 120)); g.setStroke(new BasicStroke(1f)); g.draw(fl2); }
       double symX = sx + dir * fl * 0.38;
       typeSymbol(g, u.kind.symbol, symX, top + fhh / 2, fhh * 0.70);
@@ -2041,10 +2041,13 @@ public final class BoardCanvas extends JComponent {
     g.setColor(c); g.fill(sh); g.dispose();
   }
   /** PICTURE: the Leader's sticker symbol, white on a dark disc: foot Leader a circle, mounted Leader a star, Army Commander a diamond. */
-  static void leaderSymbol(Graphics2D g0, ccsbue.engine.Types.LeaderKind k, Color army, double cx, double cy, double d) {
+  /** The Army Commander's own black block (rule book: "special black blocks"), also once he is a foot Leader in all respects. */
+  static boolean commanderBlock(Piece l) { return l.isCommander() || l.art != null && l.art.contains("Army_Leader"); }
+  /** A Leader's sticker symbol on a disc in his block's colour, ringed in his army's colour. */
+  static void leaderSymbol(Graphics2D g0, ccsbue.engine.Types.LeaderKind k, Color block, Color army, double cx, double cy, double d) {
     Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g.setColor(army); g.fill(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
-    g.setColor(new Color(20, 20, 20, 200)); g.setStroke(new BasicStroke((float) Math.max(1.2, d * 0.07))); g.draw(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    g.setColor(block); g.fill(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    g.setColor(block.equals(army) ? new Color(20, 20, 20, 200) : army); g.setStroke(new BasicStroke((float) Math.max(1.2, d * (block.equals(army) ? 0.07 : 0.13)))); g.draw(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
     double r = d * 0.30; g.setColor(Color.WHITE);
     if (k == ccsbue.engine.Types.LeaderKind.MOUNTED) {
       Path2D st = new Path2D.Double(); for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 == 0 ? r * 1.15 : r * 0.48; if (i == 0) st.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); else st.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } st.closePath(); g.fill(st);
@@ -2082,7 +2085,7 @@ public final class BoardCanvas extends JComponent {
         if (!attached) base(g, l, new Point2D.Double(cx, foot), fw * 1.2, R * 0.35, d);
         java.util.List<Shape> ft = new ArrayList<>(); ft.add(ccue.ui.GroupShadow.foot(cx, foot, fw * 0.8)); ccue.ui.GroupShadow.paint(g, ft);
         drawSmooth(g, fg, cx - fw / 2, foot - fh, fw, fh);
-        leaderSymbol(g, l.leaderKind, sideColor(l.side), cx + fw * 0.45, foot - fh * 0.86, ccue.ui.PieceSizes.STRENGTH_MM * labelUpm() * 1.05);
+        leaderSymbol(g, commanderBlock(l) ? ccsbue.engine.Types.LeaderKind.COMMANDER : l.leaderKind, commanderBlock(l) ? new Color(0x1c1c1c) : sideColor(l.side), sideColor(l.side), cx + fw * 0.45, foot - fh * 0.86, ccue.ui.PieceSizes.STRENGTH_MM * labelUpm() * 1.05);
         return;
       }
     }
