@@ -67,6 +67,16 @@ public final class LessonTest {
       if (!lg.canNext()) { fail(l, "step " + (s + 1) + ": Next not offered (decision " + lg.game.decision() + ")"); return; }
       for (String c : st.checks) if (!lg.holds(c)) { fail(l, "step " + (s + 1) + ": check '" + c + "' does not hold"); dumpLog(lg); }
       if (verbose) dumpLog(lg);
+      // doing what the next step asks before pressing Next moves the lesson on (Napoleonics' #151, #152, #178, #199):
+      // its first action, if the game already offers one, must be taken now
+      if (lg.game != null && s + 1 < l.steps.size() && !l.steps.get(s + 1).lines.isEmpty() && !l.steps.get(s + 1).lines.get(0).auto) {
+        List<String> want = l.steps.get(s + 1).lines.get(0).alternatives;
+        for (Action a : lg.candidates()) {
+          boolean fits = false; for (String p : want) if (Lesson.matches(a.core(), lg.resolve(p))) fits = true;
+          if (fits && !lg.wouldAccept(a)) { fail(l, "step " + (s + 1) + ": the next step's " + a.core() + " is refused before Next"); break; }
+          if (fits) break;
+        }
+      }
       lg.next();
     }
     Lesson.Try t = l.tryIt;

@@ -986,7 +986,7 @@ public final class BoardCanvas extends JComponent {
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
     for (CombatAnim a : anims) a.paint(g, R);
     if (!vignette()) paintCombatWindow(g);
-    if (panel != null && !film) { landing.update(g()); landing.paint(g); }
+    if (panel != null && !film && panel.c.landCards()) { landing.update(g()); landing.paint(g); }
     if (panel != null && !film) paintFlares(g);
     if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
   }
@@ -1088,7 +1088,7 @@ public final class BoardCanvas extends JComponent {
       if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(ug);
       for (CombatAnim a : anims) a.paint(ug, R);
       paintCombatWindow(ug);
-      if (panel != null && !film) { landing.update(g()); landing.paint(ug); }
+      if (panel != null && !film && panel.c.landCards()) { landing.update(g()); landing.paint(ug); }
     } finally { ug.dispose(); }
     if (panel != null && !film) {   // uppermost, lying on the board: the pieces standing in front never hide it (core standard "The line of sight on top")
       ProjectingGraphics lg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);

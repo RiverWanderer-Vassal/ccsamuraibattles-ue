@@ -100,6 +100,8 @@ public final class LessonWindow implements Controller, LessonCoach.Host {
   @Override public boolean isHotSeat() { return false; }
   @Override public boolean tourWanted() { return false; }
   @Override public boolean mayStart() { return false; }
+  @Override public boolean landCards() { return false; }
+  @Override public Boolean canUndoNow() { return lg.canUndo(); }
   @Override public void act(Action a) { coach.act(a); }
   /** Undo (the Undo arrow, Ctrl/Cmd+Z): the player's last action in this step or try is taken back, as in a game. */
   @Override public void requestUndo() { coach.requestUndo(); }
