@@ -24,14 +24,20 @@ public final class CardManifest {
   private CardManifest() {}
 
   /** Opens the manifest, or closes it when it is open. */
-  public static void toggle(Component near, java.util.function.Supplier<Game> game, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen) {
-    ccue.ui.CardManifest.toggle(near, I18n.t("ui.manifest.title"), host(game, seen, dragonSeen), "ccsbue/cardManifest");
+  public static java.awt.Window toggle(Component near, java.util.function.Supplier<Game> game, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen, java.util.function.Supplier<String> viewer) {
+    return ccue.ui.CardManifest.toggle(near, I18n.t("ui.manifest.title"), host(game, seen, dragonSeen, viewer), PREFS);
   }
+  /** The one prefs node: the card table's button and the Classic toolbar's open the same window (core v0.214.0). */
+  static final String PREFS = "ccsbue/cardManifest";
 
-  static ccue.ui.CardManifest.Host host(java.util.function.Supplier<Game> game, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen) {
+  /** The small list button in the card table (core v0.214.0 CardManifest.button; Mark, 31 Dec 2026). */
+  public static javax.swing.JComponent button(int size, Runnable open) { return ccue.ui.CardManifest.button(host(() -> null, s -> Collections.emptyList(), s -> false, () -> ""), size, open); }
+
+  static ccue.ui.CardManifest.Host host(java.util.function.Supplier<Game> game, java.util.function.Function<Side, List<Card>> seen, java.util.function.Predicate<Side> dragonSeen, java.util.function.Supplier<String> viewer) {
     return new ccue.ui.CardManifest.Host() {
       @Override public List<Deck> decks() { Game g = game.get(); return g == null ? Collections.emptyList() : decksOf(g, seen, dragonSeen); }
       @Override public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+      @Override public String viewer() { return viewer.get(); }   // who looks: a change rebuilds the list at once, twisties shut
     };
   }
 

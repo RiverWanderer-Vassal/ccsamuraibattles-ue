@@ -1563,7 +1563,7 @@ public final class BoardCanvas extends JComponent {
   }
   /** Figures view: the unit's figures cut out of its sticker (made 2x the sticker's size, see tools/fig), or null. */
   BufferedImage figArt(Piece p) {
-    return p.isLeader() || !figures() ? null : Art.get("fig_" + p.art + ".png");
+    return p.isLeader() || !figures() ? null : Art.get("fig_" + artFile(p));
   }
   /** The battlefield drawn as figures: the display's choice, or a battle close-up under way. */
   boolean figures() { return ViewOptions.on(Opt.FIGURES) || camera.active() && (camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM || inVignette); }
@@ -1630,6 +1630,7 @@ public final class BoardCanvas extends JComponent {
   double leaderMmAt(Piece u) { Piece l = u == null || u.hex == null ? null : g().leaderAt(u.hex); return l == null ? 21 : faceMm(l); }
   Point2D leaderSpot(Point2D p, Piece u) {
     if (u == null) return p;
+    if (leaderFigure(u)) return p;   // figures: his full-length figure behind his unit (Mark 31 Dec 2026)
     if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
     if (labels()) { Point2D o = labelPlaces(u).leader(labelUpm()); return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
     Point2D o = leaderOffset(u);
@@ -1687,13 +1688,13 @@ public final class BoardCanvas extends JComponent {
         uprightAt = p;
       } else uprightAt = null;
       unitWithLeader = u != null && l != null;
-      if (u != null && l != null && !figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks (labels: behind it at the upper right, core PieceSizes.places)
+      if (u != null && l != null && (!figures() || leaderFigure(l))) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks (labels: behind it at the upper right, core PieceSizes.places)
       if (u != null) {
         Point2D pu = p;
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         if (labels() && l != null) { Point2D o = labelPlaces(u).unit(labelUpm()); pu = new Point2D.Double(pu.getX() + o.getX(), pu.getY() + o.getY()); }
         paintUnit(g, u, pu, d);
-        if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
+        if (l != null && figures() && !leaderFigure(l)) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
     }
     } finally { if (g != g0) g.dispose(); uprightAt = null; unitWithLeader = false; }
@@ -1988,14 +1989,91 @@ public final class BoardCanvas extends JComponent {
   void paintUnitMarks(Graphics2D g, Piece u, double iw, double ih, double frontX, double frontY, int n) {
     double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
     if (u.special != null) { star(g, mx + 9, my + 9, 9); mx += 18; }
+    if (!ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX) && figures() && figArt(u) != null && ViewOptions.on(Opt.FIGURE_ICONS)) typeMark(g, u, n, iw, ih, frontX, frontY, false);   // the number off: the symbol stays, it shows side and type
     if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, on the front (front-right) block
       BufferedImage im = figures() ? null : blockArt(u); double[] lr = im == null ? null : BlockFaces.label(im);
-      if (lr == null) ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, labelUpm());   // Figures: the small black disc (core v0.196.0)
+      if (lr == null && ViewOptions.on(Opt.FIGURE_ICONS)) typeMark(g, u, n, iw, ih, frontX, frontY, true);   // Figures: the strength inside the unit's type symbol (Mark 31 Dec 2026, "C")
+      else if (lr == null) { Point2D at = markSpot(u, iw, ih, frontX, frontY); double upm = labelUpm(), gap = ccue.ui.PieceSizes.NUMERAL_GAP_MM * upm; ccue.ui.PieceSizes.numeralMm(g, n, at.getX() + gap, at.getY() + gap + 0.2 * upm, 0, 0, upm); }   // unit icons off: the Blocks view's numeral, in the same place
       else {   // blocks: Medieval's numeral at its one size, 6.3 mm, in the label's lower right (core numeralMm, v0.199.0; Mark 30 Dec 2026)
         double k = iw / im.getWidth(), bx = frontX - iw / 2, by = frontY - ih / 2;
         ccue.ui.PieceSizes.numeralMm(g, n, bx + lr[0] * k, by + lr[1] * k, lr[2] * k, lr[3] * k, lr[4] * k);
       }
     }
+  }
+  /** a bold numeral centred at (cx, cy), h tall. */
+  static void comboNumber(Graphics2D g0, int n, double cx, double cy, double h, Color c) {
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    Font f = new Font("SansSerif", Font.BOLD, 100); java.awt.font.GlyphVector gv = f.createGlyphVector(g.getFontRenderContext(), String.valueOf(n));
+    Rectangle2D b = gv.getVisualBounds(); double k = h / b.getHeight();
+    java.awt.geom.AffineTransform at = new java.awt.geom.AffineTransform(); at.translate(cx - b.getCenterX() * k, cy - b.getCenterY() * k); at.scale(k, k);
+    Shape t = at.createTransformedShape(gv.getOutline()); g.setColor(c); g.fill(t); g.dispose();
+  }
+  /** the community Naginata and No-Dachi stickers edge their red square in pale pink-white (the others: a thin dark line). */
+  static boolean paleEdge(Types.Kind k) { return k == Types.Kind.SN || k == Types.Kind.SND; }
+  static final Color PALE_EDGE = new Color(0xfbe3e3);
+  /** Figures view: the unit's type symbol below its front figures, inside the hex, with its strength when {@code number}. */
+  void typeMark(Graphics2D g, Piece u, int n, double iw, double ih, double frontX, double frontY, boolean number) {
+    Point2D at = markSpot(u, iw, ih, frontX, frontY);
+    comboSymbol(g, u.kind.symbol, number ? n : -1, at.getX(), at.getY(), ccue.ui.PieceSizes.NUMERAL_MM * labelUpm() * 1.55, sideColor(u.side), paleEdge(u.kind));
+  }
+  /** Figures view: where a unit's mark goes, below its front figures and inside its hex. */
+  Point2D markSpot(Piece u, double iw, double ih, double frontX, double frontY) {
+    double upm = labelUpm(), cd = ccue.ui.PieceSizes.NUMERAL_MM * upm * 1.55, cx = frontX + iw * 0.30, cy = frontY + ih * 0.48 + cd * 0.30;
+    Point2D hc = centre(u.hex); double vx = cx - hc.getX(), vy = cy - hc.getY(), lim = R * 0.866 - cd / 2 - upm, len = Math.hypot(vx, vy);
+    if (len > lim) { cx = hc.getX() + vx * lim / len; cy = hc.getY() + vy * lim / len; }
+    return new Point2D.Double(cx, cy);
+  }
+  /** Figures view: a Leader drawn as his own full-length figure (Mark 31 Dec 2026: "leaders are fully length in this game"),
+   *  unless the Leader's standard is chosen or his figure is missing. */
+  boolean leaderFigure(Piece l) {
+    if (!figures() || ViewOptions.on(Opt.LEADER_STANDARD) || l == null) return false;
+    Piece ld = l.isLeader() ? l : l.hex == null ? null : g().leaderAt(l.hex);
+    return ld != null && Art.get("fig_" + artFile(ld)) != null;
+  }
+  /** The white gap between a type symbol and its army-colour edge, so a red army's edge shows round the red square (Mark
+   *  hasn't seen it on its own yet: set false to drop it). */
+  static final boolean SYMBOL_GAP = true;
+  /** The GMT type symbol (Ashigaru Bowmen, Arquebusiers and Levies a green circle, Ashigaru Spearmen a blue triangle, Samurai a
+   *  red square, the Bodyguard a black disc with crossed swords) with the strength n in white inside (none when n &lt; 0), the
+   *  sticker's own edge, and the army's colour round it when {@code army} is given. */
+  static void comboSymbol(Graphics2D g0, Types.Symbol k, int n, double cx, double cy, double sz, Color army, boolean pale) {
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    Shape sh; Color c;
+    if (k == Types.Symbol.CIRCLE) { sh = new Ellipse2D.Double(cx - sz / 2, cy - sz / 2, sz, sz); c = new Color(0x2f9e3f); }
+    else if (k == Types.Symbol.TRIANGLE) { double h = sz * 1.12; Path2D t = new Path2D.Double(); t.moveTo(cx - h * 0.58, cy - h * 0.42); t.lineTo(cx + h * 0.58, cy - h * 0.42); t.lineTo(cx, cy + h * 0.58); t.closePath(); sh = t; c = new Color(0x2f86d0); }
+    else if (k == Types.Symbol.SQUARE) { sh = new Rectangle2D.Double(cx - sz * 0.45, cy - sz * 0.45, sz * 0.9, sz * 0.9); c = new Color(0xc62a2f); }
+    else { sh = new Ellipse2D.Double(cx - sz / 2, cy - sz / 2, sz, sz); c = new Color(0x1c1c1c); }
+    float j = BasicStroke.JOIN_ROUND, cp = BasicStroke.CAP_ROUND;
+    if (army != null) {   // C: the army's edge outside, a white gap between it and the sticker's own edge (so a red army's edge shows round a red square)
+      g.setColor(army); g.setStroke(new BasicStroke((float) Math.max(3.0, sz * 0.40), (int) cp, (int) j)); g.draw(sh);
+      if (SYMBOL_GAP) { g.setColor(Color.WHITE); g.setStroke(new BasicStroke((float) Math.max(2.0, sz * 0.20), (int) cp, (int) j)); g.draw(sh); }
+    }
+    g.setColor(c); g.fill(sh);
+    if (k == Types.Symbol.SWORDS) { double a = sz * 0.30; g.setColor(new Color(255, 255, 255, 110)); g.setStroke(new BasicStroke((float) (sz * 0.08), (int) cp, (int) j)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy - a, cx + a, cy + a)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy + a, cx + a, cy - a)); }
+    // the sticker's own edge: pale pink-white on the Naginata and No-Dachi, a thin dark line on the rest
+    if (pale) { g.setColor(PALE_EDGE); g.setStroke(new BasicStroke((float) Math.max(2.0, sz * (army != null ? 0.18 : 0.10)), (int) cp, (int) j)); }
+    else { g.setColor(new Color(30, 30, 30, 200)); g.setStroke(new BasicStroke((float) Math.max(1.0, sz * 0.05), (int) cp, (int) j)); }
+    g.draw(sh);
+    double ny = k == Types.Symbol.TRIANGLE ? cy - sz * 0.06 : cy;   // one number size in every symbol (Mark: it may run past the triangle's edges)
+    if (n < 0) { g.dispose(); return; }   // the symbol alone
+    if (k == Types.Symbol.TRIANGLE) comboNumber(g, n, cx + sz * 0.02, ny + sz * 0.02, sz * 0.56, new Color(0, 0, 0, 120));   // a soft shadow where it leaves the triangle
+    comboNumber(g, n, cx, ny, sz * 0.56, Color.WHITE);
+    g.dispose();
+  }
+  /** The Army Commander's own black block (rule book: "special black blocks"), also once he is a foot Leader in all respects. */
+  static boolean commanderBlock(Piece l) { return l.isCommander() || l.art != null && l.art.contains("Army_Leader"); }
+  /** A Leader's sticker symbol on a disc in his block's colour, ringed in his army's colour. */
+  static void leaderSymbol(Graphics2D g0, ccsbue.engine.Types.LeaderKind k, Color block, Color army, double cx, double cy, double d) {
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setColor(block); g.fill(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    g.setColor(block.equals(army) ? new Color(20, 20, 20, 200) : army); g.setStroke(new BasicStroke((float) Math.max(1.2, d * (block.equals(army) ? 0.07 : 0.13)))); g.draw(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    double r = d * 0.30; g.setColor(Color.WHITE);
+    if (k == ccsbue.engine.Types.LeaderKind.MOUNTED) {
+      Path2D st = new Path2D.Double(); for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 == 0 ? r * 1.15 : r * 0.48; if (i == 0) st.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); else st.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } st.closePath(); g.fill(st);
+    } else if (k == ccsbue.engine.Types.LeaderKind.COMMANDER) {
+      Path2D dm = new Path2D.Double(); dm.moveTo(cx, cy - r * 1.25); dm.lineTo(cx + r * 0.75, cy); dm.lineTo(cx, cy + r * 1.25); dm.lineTo(cx - r * 0.75, cy); dm.closePath(); g.fill(dm);
+    } else g.fill(new Ellipse2D.Double(cx - r, cy - r, 2 * r, 2 * r));
+    g.dispose();
   }
   static void star(Graphics2D g, double x, double y, double r) {
     Path2D s = new Path2D.Double();
@@ -2018,6 +2096,18 @@ public final class BoardCanvas extends JComponent {
   }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
+    if (leaderFigure(l)) {   // figures: the Leader's own full-length figure, behind his unit, with his sticker's symbol
+      BufferedImage fg = Art.get("fig_" + artFile(l));
+      if (fg != null) {
+        double fh = (l.leaderKind == ccsbue.engine.Types.LeaderKind.MOUNTED ? R * 0.96 : R * 0.86) * 1.08, fw = fg.getWidth() * fh / fg.getHeight();
+        double cx = attached ? p.getX() + R * 0.08 : p.getX(), foot = attached ? p.getY() - R * 0.12 : p.getY() + R * 0.36;
+        if (!attached) base(g, l, new Point2D.Double(cx, foot), fw * 1.2, R * 0.35, d);
+        java.util.List<Shape> ft = new ArrayList<>(); ft.add(ccue.ui.GroupShadow.foot(cx, foot, fw * 0.8)); ccue.ui.GroupShadow.paint(g, ft);
+        drawSmooth(g, fg, cx - fw / 2, foot - fh, fw, fh);
+        if (ViewOptions.on(Opt.FIGURE_LEADER_ICONS)) leaderSymbol(g, commanderBlock(l) ? ccsbue.engine.Types.LeaderKind.COMMANDER : l.leaderKind, commanderBlock(l) ? new Color(0x1c1c1c) : sideColor(l.side), sideColor(l.side), cx + fw * 0.45, foot - fh * 0.86, ccue.ui.PieceSizes.STRENGTH_MM * labelUpm() * 1.05);
+        return;
+      }
+    }
     if (ViewOptions.on(Opt.LEADER_STANDARD) && !figures() && im != null) { paintLeaderStandard(g, l, p, attached, d, im); return; }
     if (labels() && ViewOptions.oneBlock() && paintOneBlockLeader(g, l, p, attached, d)) return;
     if (labels() && im != null) { paintLabelLeader(g, l, p, attached, d, leaderFace(im)); return; }

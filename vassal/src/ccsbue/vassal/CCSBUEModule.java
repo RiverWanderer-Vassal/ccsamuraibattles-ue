@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.96";
+  public static final String VERSION = "0.0.97";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -521,7 +521,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         continue;
       }
       if (o == ViewOptions.Opt.STRENGTH_ICONS || o == ViewOptions.Opt.BLOCK_ICONS) continue;   // Pieces answers now (core v0.210.0 "Pieces choices"), kept with ONE_BLOCK above
-      if (o == ViewOptions.Opt.FIGURE_BASES) {   // under one answer of Pieces
+      if (o == ViewOptions.Opt.FIGURE_BASES || o == ViewOptions.Opt.FIGURE_ICONS || o == ViewOptions.Opt.FIGURE_LEADER_ICONS) {   // under one answer of Pieces
         VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccsbue." + o.name(), PREF_SUB_MARK + o.text(), o.def);
         addOpt(gm, UI_TAB, cfg);
         prefsApply.add(() -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
