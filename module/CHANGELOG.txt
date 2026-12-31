@@ -1,6 +1,10 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
-Next build - a stronger Varrobot
+Next build
+- The hand's own window fits its cards the same way as in the other games (core); nothing looks different.
+- At the end of a game, the closing words now say which unit fell last before saying who took it (core).
+- "Skip reactions" no longer passes on a pause while you hold a card that could answer it (First Strike or a Dragon card): you are asked, and the skip buttons are hidden.
+- Dice on the battlefield take a click only on the dice or their caption: a unit beside or between them gets its own click (core).
 - Varrobot plans its turns: for each card in hand and three styles of turn, it plays the game out on private copies for
   its own turn, your reply and its next turn, a few times with different dice and with your hand dealt again from the
   cards it has not seen (it never peeks), then plays the best. It won 59% of 1,248 test games against the old Varrobot,

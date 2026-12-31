@@ -2062,7 +2062,7 @@ public final class BoardCanvas extends JComponent {
     double unitsPerMm = ccue.ui.Dice3D.unitsPerMm(R * SQ3, ccue.ui.Dice3D.GMT_HEX_MM);
     ccue.ui.DiceLanding.Size ds = ccue.ui.DiceLanding.size(DICE.edge(unitsPerMm), scale, rings);
     double dieU = ds.dieU, gap = ds.gap;
-    Rectangle2D all = null; boolean moving = false; long prevEnd = 0;
+    Rectangle2D all = null; boolean moving = false; long prevEnd = 0; List<Rectangle2D> parts = new ArrayList<>();
     for (int b = 0; b < show.size(); b++) {
       Game.Roll r = show.get(b); int idx = from + b;
       Long t0 = thrownAt.get(idx);
@@ -2125,26 +2125,34 @@ public final class BoardCanvas extends JComponent {
       Rectangle2D box = new Rectangle2D.Double(x0 - dieU * 0.9, y0 - dieU * 0.9, rowW + dieU * 0.8, (rows - 1) * rowH + dieU * 1.8);
       if (cap != null && !cap.isEmpty()) {   // under the dice, else above, else beside: never over a unit in the fight (core DiceLanding)
         List<Shape> fightHexes = new ArrayList<>(); for (Hex q : keep) fightHexes.add(hexPath(centre(q), R));
-        box.add(ccue.ui.DiceLanding.caption(gd, cap, land.getX(), box, fightHexes, boardH(), sideColor(r.side), R, scale));
+        Rectangle2D capBox = ccue.ui.DiceLanding.caption(gd, cap, land.getX(), box, fightHexes, boardH(), sideColor(r.side), R, scale);
+        if (capBox != null) { box.add(capBox); parts.add(capBox); }
       }
+      for (ccue.ui.Dice3D.Throw<Face> d : throwsL) parts.add(new Rectangle2D.Double(d.lx - dieU * 0.6, d.ly - dieU * 0.6, dieU * 1.2, dieU * 1.2));   // each die its own part
       gd.dispose();
       if (all == null) all = box; else all.add(box);
     }
     cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
+    cwParts = parts;  // ...but only a press on a die or a caption: never on a unit beside or between them (core v0.202.0)
     diceStillMoving = moving;
     if (moving && !ccue.show.Clock.filming()) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
   }
   /** The combat window: every roll of the current battle (attack, battle back, leader checks…), stacked beside the target. */
   /** The combat window's place (board units) while painted, a position the player dragged it to, and the rolls it was closed at. */
-  Rectangle2D cwBounds; Point2D cwPos; String cwClosedAt; Point cwPress; boolean cwMoved;
+  Rectangle2D cwBounds; List<Rectangle2D> cwParts; Point2D cwPos; String cwClosedAt; Point cwPress; boolean cwMoved;
   /** Identifies what the window shows: closing hides it until another roll is made. */
   String rollsKey() { Game gm = g(); return gm == null ? "" : gm.historySize() > 0 ? gm.rolls.size() + "@" + gm.turnRollStart : ""; }
   /** The tray grows on large or zoomed-out maps so that its dice are at least about 40 px on screen (at most 2.2x). */
   double trayScale(int dw) { return Math.max(1, Math.min(2.2, 40.0 / (dw * Math.max(0.05, scale)))); }
-  boolean cwHit(Point p) { return hitsUpright(cwBounds, p.x, p.y); }
+  /** A press on the dice: on the battlefield, on one die or caption (core DiceLanding.pressed, v0.202.0); the tray, anywhere in it. */
+  boolean cwHit(Point p) {
+    if (cwBounds == null) return false;
+    if (cwParts != null) return ccue.ui.DiceLanding.pressed(cwParts, r -> hitsUpright(r, p.x, p.y));
+    return hitsUpright(cwBounds, p.x, p.y);
+  }
   void paintCombatWindow(Graphics2D g) {
     Game gm = g();
-    cwBounds = null;
+    cwBounds = null; cwParts = null;
     if (!ViewOptions.on(Opt.COMBAT_WINDOW)) return;
     if (rollsKey().equals(cwClosedAt)) return;   // closed by the player until the next roll
     int from = Math.max(gm.battleRollStart, gm.turnRollStart);

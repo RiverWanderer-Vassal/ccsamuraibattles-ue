@@ -1261,15 +1261,23 @@ public final class GamePanel extends JPanel {
   }
 
   /** Standing "skip reactions" choices per side: until the end of a turn (its key) or until further notice ("ALWAYS").
-   *  They apply whatever the hand holds, so the opponent learns nothing from them. */
+   *  They answer a pause only while the hand holds no card that could answer it (core standard reactions.skipKeepsCard,
+   *  v0.201.1; Mark 31 Dec 2026, Medieval report 216: "It should be granted automatically whilst First Strike is in hand"). */
   final java.util.EnumMap<Side, String> skipReactions = new java.util.EnumMap<>(Side.class);
   static String turnKey(Game g) { return g.turnLabel() + ":" + g.active(); }
   /** A reaction pause: the opponent's Dragon card windows and the defender's answer to a close combat. */
   static boolean reactionPause(Game g, Decision d) {
     return d.side != null && d.side != g.active() && (d.kind == Kind.DRAGON || d.kind == Kind.RESPOND);
   }
+  /** The pause offers a card this computer's hand holds (First Strike or a Dragon card): never skipped, no skip buttons.
+   *  The decision is as this computer sees it, so hidden hands offer only cards in the seen hand. */
+  static boolean holdsAnswer(Decision d) {
+    for (String o : d.options) if (!"STAND".equals(o)) return true;
+    return false;
+  }
   boolean skipping(Game g, Side s) { String k = skipReactions.get(s); return k != null && (k.equals("ALWAYS") || k.equals(turnKey(g))); }
   void addSkipButtons(Game g, Decision d) {
+    if (holdsAnswer(d)) return;   // a card in hand that could answer: the pause is asked, never skipped
     button(I18n.t("ui.panel.skipReactionsTurn"), Role.DECLINE, () -> { skipReactions.put(d.side, turnKey(g)); declineReaction(d); });
     button(I18n.t("ui.panel.skipReactionsAlways"), Role.DECLINE, () -> { skipReactions.put(d.side, "ALWAYS"); declineReaction(d); });
   }
@@ -1322,7 +1330,7 @@ public final class GamePanel extends JPanel {
     boolean mine = c.canActOn(d);
     if (!(mine && (d.kind == Kind.CHOOSE_CARD || d.kind == Kind.SOLO_KEEP || d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD))) ccue.ui.CardChooser.close();
     setTag(g, d, mine);
-    if (mine && reactionPause(g, d) && skipping(g, d.side) && flashText == null) {   // a standing choice answers it
+    if (mine && reactionPause(g, d) && skipping(g, d.side) && !holdsAnswer(d) && flashText == null) {   // a standing choice answers it
       promptText.setText(I18n.t("ui.panel.reactionSkipped"));
       SwingUtilities.invokeLater(() -> { if (c.game().decision() == d) declineReaction(d); });
       donePrompt(); return;
@@ -2210,23 +2218,9 @@ public final class GamePanel extends JPanel {
       winR = null;
     }
     static final int WIN_MIN_CH = 60;
-    /** Card height, rows, columns and step for n cards in w × h (from CCN UE's winFit): the rows that make the cards
-     *  largest, up to the zoomed size; below WIN_MIN_CH the cards overlap in as few rows as fit at that size. */
+    /** Card height, rows, columns and step for n cards in w × h: core CardSizes.winFit (v0.200.0, Napoleonics' fit). */
     int[] winFit(int n, int w, int h, int rowExtra, int gapX, int gapY) {
-      n = Math.max(1, n);
-      int max = ZOOM_W * CH / CW, best = -1, bestR = 1;
-      for (int r = 1; r <= n; r++) {
-        int cols = (n + r - 1) / r;
-        int chW = (w - (cols - 1) * gapX) / cols * CH / CW, chH = (h - r * rowExtra - (r - 1) * gapY) / r;
-        int c1 = Math.min(chW, chH);
-        if (c1 >= max) { best = max; bestR = r; break; }   // as large as they go: the fewest rows that allow it
-        if (c1 > best) { best = c1; bestR = r; }
-      }
-      if (best >= WIN_MIN_CH) return new int[] { best, bestR, (n + bestR - 1) / bestR, best * CW / CH + gapX };
-      int c1 = Math.max(24, Math.min(WIN_MIN_CH, h - rowExtra));
-      int rows = Math.max(1, Math.min(n, (h + gapY) / (c1 + rowExtra + gapY))), cols = (n + rows - 1) / rows, cw1 = c1 * CW / CH;
-      int step = cols <= 1 ? cw1 + gapX : Math.max(16, Math.min(cw1 + gapX, (w - cw1) / (cols - 1)));
-      return new int[] { c1, rows, cols, step };
+      return ccue.ui.CardSizes.winFit(n, w, h, 0, rowExtra, gapX, gapY, CW, CH, ZOOM_W * CH / CW, WIN_MIN_CH);
     }
     void paintWinButton(Graphics2D gr) {
       if (winR == null) return;
