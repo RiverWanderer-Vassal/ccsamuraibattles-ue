@@ -144,6 +144,36 @@ public final class ManifestPrivacyCheck {
     return CardManifest.decksOf(g, gp::shownHand, gp::dragonUp);
   }
 
+  static int windowChecks, minimisedChecks;
+  /**
+   * The real manifest window across a hand-over (core v0.214.0): opened from the card table's button, open or minimised,
+   * after the game reports the change of viewer (GamePanel.viewerCheck, as its refresh does) every line in the window is
+   * the list for the viewer now (checked private above), never what the side before saw.
+   */
+  static List<String> windowCheck(String who, GamePanel gp, boolean minimise) {
+    List<String> bad = new ArrayList<>();
+    if (!ccue.ui.CardManifest.isOpen(CardManifest.PREFS)) ((AbstractButton) gp.table.manifestButton).doClick();
+    java.awt.Window win = null; for (java.awt.Window w : java.awt.Window.getWindows()) if ("ccue.cardManifest".equals(w.getName()) && w.isDisplayable()) win = w;
+    if (win == null) { bad.add(who + ": the button opened no window"); return bad; }
+    if (win instanceof java.awt.Frame) ((java.awt.Frame) win).setExtendedState(minimise ? java.awt.Frame.ICONIFIED : java.awt.Frame.NORMAL);
+    if (minimise) minimisedChecks++;
+    windowChecks++;
+    gp.viewerCheck();
+    JTree tree = find(win, JTree.class);
+    if (tree == null) { bad.add(who + ": no list in the window"); return bad; }
+    List<String> got = new ArrayList<>(); walk((javax.swing.tree.DefaultMutableTreeNode) tree.getModel().getRoot(), got);
+    List<String> want = new ArrayList<>(); for (ccue.ui.CardManifest.Line l : ccue.ui.CardManifest.build(CardManifest.host(gp.c::game, gp::shownHand, gp::dragonUp, gp::manifestViewer))) want.add(l.text);
+    if (!got.equals(want)) bad.add(who + (minimise ? " (minimised)" : "") + ": window shows " + got + " but the viewer may see " + want);
+    return bad;
+  }
+  static void walk(javax.swing.tree.DefaultMutableTreeNode n, List<String> out) {
+    for (int i = 0; i < n.getChildCount(); i++) { javax.swing.tree.DefaultMutableTreeNode k = (javax.swing.tree.DefaultMutableTreeNode) n.getChildAt(i); out.add(String.valueOf(k.getUserObject())); walk(k, out); }
+  }
+  static <T> T find(java.awt.Container c, Class<T> t) {
+    for (java.awt.Component k : c.getComponents()) { if (t.isInstance(k)) return t.cast(k); if (k instanceof java.awt.Container) { T f = find((java.awt.Container) k, t); if (f != null) return f; } }
+    return null;
+  }
+
   public static void main(String[] a) throws Exception {
     Standalone.setArt(System.getProperty("ccsbue.art", "art"));
     F_DECK = Game.class.getDeclaredField("deck"); F_HANDS = Game.class.getDeclaredField("hands");
@@ -221,6 +251,7 @@ public final class ManifestPrivacyCheck {
                     if ((fi / 5) % 2 == 1 && dsd != null) { gate.getClass().getMethod("reveal", String.class).invoke(gate, dsd.name()); sees = EnumSet.of(dsd); }
                     else { gate.getClass().getMethod("reset").invoke(gate); sees = EnumSet.noneOf(Side.class); }
                     if (!gp.passPlay()) problems.add(code + " pass and play not on");
+                    problems.addAll(windowCheck(code + " run " + fr + " step " + fi + " pass and play window", gp, (fi / 10) % 2 == 1));
                   }
                 }
                 Runnable[] rd = redeal(g, sees, fi * 101L + fr);
@@ -232,14 +263,16 @@ public final class ManifestPrivacyCheck {
             } catch (Exception ex) { throw new RuntimeException(ex); }
           });
         }
+        SwingUtilities.invokeAndWait(() -> ccue.ui.CardManifest.closeAll());
         if (frame[0] != null) SwingUtilities.invokeAndWait(() -> frame[0].dispose());
       }
     }
     for (String p : problems.subList(0, Math.min(25, problems.size()))) System.out.println("BAD " + p);
     System.out.println("views " + views);
+    System.out.println("pass and play window checks " + windowChecks + " (" + minimisedChecks + " minimised)");
     System.out.println("reshuffles " + reshuffles[0] + ", Dragon hands held " + dragonsHeld[0] + ", CDG face-down cards " + unseenSlots[0] + ", Power of Three unseen hands " + unseenPo3[0]);
     int total = 0; for (int v : views.values()) total += v;
-    boolean ok = problems.isEmpty() && total > 0 && reshuffles[0] > 0 && dragonsHeld[0] > 0 && unseenSlots[0] > 0 && unseenPo3[0] > 0;
+    boolean ok = problems.isEmpty() && total > 0 && reshuffles[0] > 0 && dragonsHeld[0] > 0 && unseenSlots[0] > 0 && unseenPo3[0] > 0 && windowChecks > 0 && minimisedChecks > 0;
     System.out.println(ok ? "ALL OK (" + total + " views)" : "FAILED " + problems.size());
     System.exit(ok ? 0 : 1);
   }

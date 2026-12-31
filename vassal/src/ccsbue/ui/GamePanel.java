@@ -701,6 +701,7 @@ public final class GamePanel extends JPanel {
     if (g.historySize() < passPlaySeen) handOver().reset();   // pass and play: a new or loaded game is covered for the side to decide
     passPlaySeen = g.historySize();
     handOver().refresh();
+    viewerCheck();
     // buttons by role (#30): never relevant to this role → hidden; this role's but not now → greyed, the hover says why
     boolean obs = c.isObserver();
     flip.setVisible(obs); FrontDoor.available(flip, obs, null); flip.setToolTipText(I18n.t("ui.panel.flipTip"));
@@ -821,7 +822,17 @@ public final class GamePanel extends JPanel {
   /** The classic Charts: the player aids (F1). */
   public void classicCharts() { PlayerAids.toggle(this); }
   /** The classic card manifest: the Command and Dragon cards, where each copy is. */
-  public void classicManifest() { CardManifest.toggle(this, c::game, this::shownHand, this::dragonUp); }   // the manifest lists a hand's cards only where the screen shows their faces
+  public void classicManifest() { CardManifest.toggle(this, c::game, this::shownHand, this::dragonUp, this::manifestViewer); }
+  /** Who is looking, for the card manifest (core v0.214.0 Host.viewer): the seat, observer, and which hands and Dragon
+   *  cards this screen shows face up now (pass and play's side, solo's side to play). */
+  String manifestViewer() {
+    StringBuilder b = new StringBuilder(c.isObserver() ? "obs" : "seat");
+    for (Side s : Side.values()) b.append(':').append(c.canAct(s) ? 'a' : '-').append(faceUp(s, null) ? 'h' : '-').append(dragonUp(s) ? 'd' : '-');
+    return b.toString();
+  }
+  /** An open manifest follows the game and a change of viewer at once, not at its next tick (core refreshAll; a list
+   *  that hasn't changed is left alone). */
+  void viewerCheck() { ccue.ui.CardManifest.refreshAll(); }   // the manifest lists a hand's cards only where the screen shows their faces
   /** The classic End Turn / Clear Board: the phase's finish button, as F12. */
   public void classicFinish() { finishKey(); }
 
@@ -835,7 +846,7 @@ public final class GamePanel extends JPanel {
     }
   }
   @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); }
-  @Override public void removeNotify() { if (fnKeys != null) fnKeys.stop(); if (handOver != null) handOver.dispose(); super.removeNotify(); }
+  @Override public void removeNotify() { if (fnKeys != null) fnKeys.stop(); if (handOver != null) handOver.dispose(); ccue.ui.CardManifest.closeAll(); super.removeNotify(); }
   /** A message in the prompt bar for a few seconds, without the error beep. */
   public void note(String s) { flashText = s; flashUntil = System.currentTimeMillis() + 5000; if (c.game() != null) refreshPrompt(); }
   /** The host's header for the debug details (VASSAL: module, VASSAL, Java and OS versions). */
@@ -2432,7 +2443,7 @@ public final class GamePanel extends JPanel {
         public void revealed(String side) { GamePanel.this.refresh(); repaintAll(); }
         public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
       });
-      ViewOptions.addListener(() -> SwingUtilities.invokeLater(() -> { if (handOver != null) { handOver.refresh(); repaintAll(); } }));   // ticked or unticked mid-game
+      ViewOptions.addListener(() -> SwingUtilities.invokeLater(() -> { if (handOver != null) { handOver.refresh(); repaintAll(); } viewerCheck(); }));   // ticked or unticked mid-game
     }
     return handOver;
   }
@@ -2506,7 +2517,13 @@ public final class GamePanel extends JPanel {
         @Override public void mouseExited(MouseEvent e) { Magnifier.hide(); }
       };
       addMouseMotionListener(zoom); addMouseListener(zoom);
+      setLayout(null); add(manifestButton);   // the card manifest's small button, at a fixed place over the table (core v0.214.0)
     }
+    /** The card manifest button (Mark, 31 Dec 2026: "a small button within the played cards/decks area"): under the discard
+     *  pile's column at the right, clear of the piles, the card dice and the lines at the foot. */
+    final JComponent manifestButton = CardManifest.button(MB, () -> classicManifest());
+    static final int MB = 24;
+    @Override public void doLayout() { manifestButton.setBounds((int) Math.round((lw() - 10 - MB) * k), (int) Math.round(188 * k), (int) Math.round(MB * k), (int) Math.round(MB * k)); }
     @Override public String getToolTipText(MouseEvent e) {
       Game g = c.game(); if (g == null) return null;
       if (deckR().contains(e.getPoint())) return I18n.t("ui.panel.deck", g.deckSize());
