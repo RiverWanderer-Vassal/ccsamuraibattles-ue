@@ -1,0 +1,64 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-14
+course: rules
+title: Levy Infantry Swarm
+rules: Rule book: Levy Irregular Infantry; Levy Infantry Swarm
+seed: 11
+player: BOTTOM
+hand: BOTTOM ORDER_3_CENTER ORDER_2_LEFT ORDER_2_RIGHT CRANES_WING ORDER_2_CENTER
+scenario:
+name: Lesson 14 — Levy Infantry Swarm
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM LI 6,7 art=Levies_Irregular_Infantry.png
+unit: BOTTOM LI 7,7 art=Levies_Irregular_Infantry.png
+unit: BOTTOM LI 5,6 art=Levies_Irregular_Infantry.png
+unit: BOTTOM LI 2,6 art=Levies_Irregular_Infantry.png
+unit: BOTTOM LI 1,6 art=Levies_Irregular_Infantry.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+unit: TOP ASP 6,6 art=Red-ASP.png
+unit: TOP AB 2,5 art=Red-AB.png
+unit: TOP AB 10,3 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: <b>Levy Irregular Infantry</b> are peasants pressed into service: a green circle, 2 dice in close combat, and no ranged weapons. Three of them stand next to the same Red <b>Ashigaru Infantry Spearmen</b> unit. Play <b>Order Three Units Center</b> and press <b>Finish movement</b>.
+card: ORDER_3_CENTER
+do: PLAY_CARD|ORDER_3_CENTER
+do: MOVES_DONE
+done: On its own, each of these units would roll just 2 dice, and the Ashigaru Infantry Spearmen would battle back against each one in turn.
+
+step:
+light: 6,7 6,6
+say: Click the lit <b>Levy Irregular Infantry</b> unit, then the lit <b>Ashigaru Infantry Spearmen</b>.
+do: ATTACK|@6,7|6,6
+done: When two or more ordered Levy Irregular Infantry units are next to the same enemy unit and attack it in close combat, they may <b>swarm</b>: combine into one attack.
+
+step:
+light: 6,7 7,7 5,6
+say: Press <b>Swarm</b>: all three Levy units roll their dice together, 6 dice in one close combat.
+do: RESPOND|SWARM
+do: ROLL x+
+do: RESPOND|* x+
+check: battled @7,7 and battled @5,6
+done: If the enemy unit survives and stays, it battles back against only <b>one</b> of the swarming units, of its own choice. All three Levy units have now battled this turn.
+
+step:
+say: Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Two more things about Levy units: an enemy attacking them gains no Honor &amp; Fortune from the dice, and each flag rolled against them makes them retreat 2 hexes, not 1.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> and swarm the Red <b>Ashigaru Infantry Bowmen</b> with your two Levy units on the left. Score at least 1 hit.
+goal: lost @2,5 1
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@2,6|2,5
+solve: RESPOND|SWARM
+success: Well done. Levy units are weak alone, but a swarm hits hard and takes only one battle back.
