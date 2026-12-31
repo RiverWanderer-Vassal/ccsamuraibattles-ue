@@ -411,7 +411,16 @@ public final class ScenarioBrowser extends JPanel {
     JPanel lp = new JPanel(new BorderLayout(6, 0)); lp.setOpaque(false); lp.add(lbl[2], BorderLayout.WEST); lp.add(lengthFilter);
     JPanel rp = new JPanel(new BorderLayout(6, 0)); rp.setOpaque(false); rp.add(lbl[3], BorderLayout.WEST); rp.add(ruleButton);
     formatFilter.setToolTipText(tip(I18n.t("ui.browser.fmtTip"))); lengthFilter.setToolTipText(tip(I18n.t("ui.browser.lenTip")));
-    groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild()); lengthFilter.addActionListener(e -> rebuild());
+    groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild());
+    lengthFilter.addActionListener(e -> { rebuild(); ccue.ui.Coach.signal(lengthFilter.getSelectedIndex() == 0 ? "browser.lengthAny" : "browser.length"); });
+    // the module tutorial's anchors (core Coach), as CCA UE's
+    search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {   // the module tutorial
+      void sig() { ccue.ui.Coach.signal(search.getText().trim().isEmpty() ? "browser.searchClear" : "browser.search"); }
+      public void insertUpdate(javax.swing.event.DocumentEvent e) { sig(); }
+      public void removeUpdate(javax.swing.event.DocumentEvent e) { sig(); }
+      public void changedUpdate(javax.swing.event.DocumentEvent e) { }
+    });
+    tree.setName("coach.browser.list"); search.setName("coach.browser.search"); lengthFilter.setName("coach.browser.length");
     notReadyToo.setOpaque(false); notReadyToo.setToolTipText(tip(I18n.t("ui.browser.notReadyTip"))); notReadyToo.addActionListener(e -> rebuild());
     communityToo.setOpaque(false); communityToo.setToolTipText(tip(I18n.t("ui.browser.communityTooTip"))); communityToo.addActionListener(e -> rebuild());
     JPanel fseg = new JPanel(new GridLayout(1, 0, 0, 0)); fseg.setOpaque(false); ButtonGroup fg = new ButtonGroup();
@@ -438,7 +447,7 @@ public final class ScenarioBrowser extends JPanel {
     tree.addTreeSelectionListener(e -> {
       Object o = e.getPath().getLastPathComponent();
       Object u = o instanceof DefaultMutableTreeNode ? ((DefaultMutableTreeNode) o).getUserObject() : null;
-      if (u instanceof Item) select((Item) u);
+      if (u instanceof Item) { select((Item) u); ccue.ui.Coach.signal("browser.select"); }
     });
     tree.addMouseListener(new java.awt.event.MouseAdapter() {
       @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2 && selected != null && start.isEnabled()) start.doClick(); }
@@ -568,6 +577,7 @@ public final class ScenarioBrowser extends JPanel {
       if (modes.shown(m)) modes.offer(m, armyFree, I18n.t("ui.browser.taken"));
     if (modes.shown(ccue.ui.PlayModes.Mode.SOLO) && takenSides.contains(SOLO)) modes.offer(ccue.ui.PlayModes.Mode.SOLO, false, I18n.t("ui.browser.taken"));
     for (JRadioButton rb : sideButtons.values()) rb.addActionListener(e -> syncMode());
+    for (JRadioButton rb : sideButtons.values()) rb.addActionListener(e -> ccue.ui.Coach.signal("browser.players"));   // the module tutorial
     opponent.addActionListener(e -> syncMode());
     JLabel howTo = new JLabel(I18n.t("ui.browser.mode.ask")); howTo.setFont(howTo.getFont().deriveFont(Font.BOLD));
     JPanel modeHead = row(howTo);
