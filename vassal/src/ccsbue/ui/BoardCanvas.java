@@ -2057,10 +2057,17 @@ public final class BoardCanvas extends JComponent {
     else if (k == Types.Symbol.TRIANGLE) { double h = sz * 1.12; Path2D t = new Path2D.Double(); t.moveTo(cx - h * 0.58, cy - h * 0.42); t.lineTo(cx + h * 0.58, cy - h * 0.42); t.lineTo(cx, cy + h * 0.58); t.closePath(); sh = t; c = new Color(0x2f86d0); }
     else if (k == Types.Symbol.SQUARE) { sh = new Rectangle2D.Double(cx - sz * 0.45, cy - sz * 0.45, sz * 0.9, sz * 0.9); c = new Color(0xc62a2f); }
     else { sh = new Ellipse2D.Double(cx - sz / 2, cy - sz / 2, sz, sz); c = new Color(0x1c1c1c); }
+    float j = BasicStroke.JOIN_ROUND, cp = BasicStroke.CAP_ROUND;
+    if (army != null) {   // C: the army's edge outside, a white gap between it and the sticker's own edge (so a red army's edge shows round a red square)
+      g.setColor(army); g.setStroke(new BasicStroke((float) Math.max(3.0, sz * 0.40), (int) cp, (int) j)); g.draw(sh);
+      g.setColor(Color.WHITE); g.setStroke(new BasicStroke((float) Math.max(2.0, sz * 0.20), (int) cp, (int) j)); g.draw(sh);
+    }
     g.setColor(c); g.fill(sh);
-    if (pale) { g.setColor(PALE_EDGE); g.setStroke(new BasicStroke((float) Math.max(1.5, sz * 0.10), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(sh); sh = new Rectangle2D.Double(cx - sz * 0.52, cy - sz * 0.52, sz * 1.04, sz * 1.04); }   // the army edge goes round the pale one
-    if (k == Types.Symbol.SWORDS) { double a = sz * 0.30; g.setColor(new Color(255, 255, 255, 110)); g.setStroke(new BasicStroke((float) (sz * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy - a, cx + a, cy + a)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy + a, cx + a, cy - a)); }
-    g.setColor(army != null ? army : new Color(0, 0, 0, 150)); g.setStroke(new BasicStroke((float) Math.max(1.2, sz * (army != null ? 0.12 : 0.06)), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(sh);
+    if (k == Types.Symbol.SWORDS) { double a = sz * 0.30; g.setColor(new Color(255, 255, 255, 110)); g.setStroke(new BasicStroke((float) (sz * 0.08), (int) cp, (int) j)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy - a, cx + a, cy + a)); g.draw(new java.awt.geom.Line2D.Double(cx - a, cy + a, cx + a, cy - a)); }
+    // the sticker's own edge: pale pink-white on the Naginata and No-Dachi, a thin dark line on the rest
+    if (pale) { g.setColor(PALE_EDGE); g.setStroke(new BasicStroke((float) Math.max(2.0, sz * (army != null ? 0.18 : 0.10)), (int) cp, (int) j)); }
+    else { g.setColor(new Color(30, 30, 30, 200)); g.setStroke(new BasicStroke((float) Math.max(1.0, sz * 0.05), (int) cp, (int) j)); }
+    g.draw(sh);
     double ny = k == Types.Symbol.TRIANGLE ? cy - sz * 0.06 : cy;   // one number size in every symbol (Mark: it may run past the triangle's edges)
     if (k == Types.Symbol.TRIANGLE) comboNumber(g, n, cx + sz * 0.02, ny + sz * 0.02, sz * 0.56, new Color(0, 0, 0, 120));   // a soft shadow where it leaves the triangle
     comboNumber(g, n, cx, ny, sz * 0.56, Color.WHITE);
