@@ -1,0 +1,28 @@
+# Course "Using the module": rules and player aids (as CCN UE's module-07). Our own words.
+lesson: module-05
+course: module
+title: Rules and player aids
+rules: Using the module
+where: module
+
+step:
+say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
+say: Open <b>Help › Rules</b> and choose any rule book.
+wait: rules.open
+todo: In the menu bar, choose <b>Help › Rules</b>, then any rule book.
+done: The rule books open in your web browser, beside the game, so you can keep playing while you read.
+
+step:
+say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+wait: aids.open
+todo: In the menu bar, choose <b>Help › Player Aids</b>.
+done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
+
+step:
+say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
+say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
+
+try:
+say: Open a rule book and the player aids once more, then press <b>Finish</b>.
+goal: seen rules.open and seen aids.open
+success: Help is never more than a menu away.

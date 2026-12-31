@@ -1,0 +1,31 @@
+# Lesson module-08 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Getting help, and telling us
+5dcc4cbe: Hulp vinden, en het ons vertellen
+
+# rules: Using the module
+f7505ee2: De module gebruiken
+
+# say: Stuck on a rule, or on the module? <b>Help › Rules</b> opens GMT's rule books, and <b>Help › Ask AI</b> opens an AI notebook in your web browser (a Google account is needed): one knows the rules of the game, the other knows this module. Each copies a line saying what you are playing: paste it ahead of your question.
+1d482b17: Vast bij een regel of in de module? <b>Help › Regels</b> opent de regelboeken van GMT, en <b>Help › AI vragen</b> opent een AI-notitieboek in je webbrowser (een Google-account is nodig): het ene kent de spelregels, het andere kent deze module. Elk kopieert een regel die zegt wat je speelt: plak die voor je vraag.
+
+# todo: Open <b>Help › Ask AI</b> and choose either notebook (or Help › Rules, if you have no Google account).
+b7d10458: Open <b>Help › AI vragen</b> en kies een van de notitieboeken (of Help › Regels als je geen Google-account hebt).
+
+# say: Something looks wrong in a game? Press the speech bubble among the map buttons (or F8) and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
+0009fa19:
+
+# say: <b>Help › Report an issue…</b> works at any time: say what happened, and tick what goes with it.
+c01f8dd9: <b>Help › Probleem melden…</b> werkt altijd: zeg wat er gebeurde en vink aan wat mee moet.
+
+# say: The <b>Feedback…</b> button, in this window and in the scenario browser, tells us what is unclear, wrong or missing in what you are looking at. When you close a game, press <b>Send</b> to give us its test report.
+32489349: De knop <b>Feedback…</b>, in dit venster en in de scenariobrowser, vertelt ons wat onduidelijk, fout of ontbrekend is aan wat je bekijkt. Als je een spel sluit, druk dan op <b>Versturen</b> om ons het testverslag te geven.
+
+# say: One last thing. Players of the classic <b>Samurai Battles module</b> can keep the look they know: the <b>Quick setup</b> offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
+679cb201:
+
+# say: Press <b>Finish</b>. The rules courses come next if you are new to the game; otherwise, start a battle.
+38578f3e: Druk op <b>Klaar</b>. Daarna komen de regelcursussen als het spel nieuw voor je is; anders begin je een veldslag.
+
+# success: Thank you: every report and idea makes the module better.
+eb2616bc: Bedankt: elke melding en elk idee maakt de module beter.

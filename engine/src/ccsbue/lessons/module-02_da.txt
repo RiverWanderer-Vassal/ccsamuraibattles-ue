@@ -1,0 +1,79 @@
+# Lesson module-02 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Choosing a battle
+368202d4: At vælge et slag
+
+# rules: Using the module
+f7505ee2: Brug af modulet
+
+# say: This is the <b>scenario browser</b>. The list on the left holds every battle, in groups (by box at first; <b>Group by</b> above the list changes that).
+0221c249: Dette er <b>scenariebrowseren</b>. Listen til venstre rummer hvert slag, i grupper (først efter æske; <b>Gruppér efter</b> over listen ændrer det).
+
+# say: Open a group with the small triangle beside its name, and click a battle in it to see it.
+b6d0fd8b: Åbn en gruppe med den lille trekant ved dens navn, og klik på et slag for at se det.
+
+# todo: In the list on the left, click the small triangle beside a group, then click any battle in it.
+a372297f: Klik i listen til venstre på den lille trekant ved en gruppe og derefter på et vilkårligt slag.
+
+# done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
+38fc8e45: Eksemplet viser slagmarken, hærene, de sejrsbannere, der skal til, og slagets særregler.
+
+# say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
+22e275db:
+
+# todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
+b280de80:
+
+# done: The list now shows only the battles that match.
+011746aa: Listen viser nu kun de slag, der passer.
+
+# say: A search stays until you clear it, and while it is there the list hides every other battle. Clear the <b>Search</b> box now.
+55feeea1: En søgning bliver stående, til du sletter den, og imens skjuler listen alle andre slag. Tøm nu feltet <b>Søg</b>.
+
+# todo: Delete the text in the <b>Search</b> box.
+e696dbdd: Slet teksten i feltet <b>Søg</b>.
+
+# done: Every battle is listed again.
+c77aea83: Alle slag er på listen igen.
+
+# say: The format bar and the <b>Length</b> filter narrow the list. Choose a length.
+29413a0d: Formatbjælken og filteret <b>Længde</b> gør listen mindre. Vælg en længde.
+
+# todo: Above the list, click <b>Length</b> and choose any length.
+f5217750: Klik over listen på <b>Længde</b>, og vælg en vilkårlig længde.
+
+# done: Filters and search work together.
+b6c56717: Filtre og søgning virker sammen.
+
+# say: Like a search, a filter stays until you set it back. Set <b>Length</b> back to <i>Any</i>.
+1115075e: Ligesom en søgning bliver et filter stående, til du nulstiller det. Sæt <b>Længde</b> tilbage til <i>Alle</i>.
+
+# todo: Click <b>Length</b> and choose <i>Any</i>.
+961ef7c0: Klik på <b>Længde</b>, og vælg <i>Alle</i>.
+
+# done: Every battle is listed again. If the list ever looks short, check the Search box and the filters.
+2385abf1: Alle slag er på listen igen. Ser listen nogensinde kort ud, så tjek søgefeltet og filtrene.
+
+# say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
+a30c0cff: Rundvisningsknapperne under eksemplet viser slaget del for del: målene, enhederne, førerne, terrænet. Tryk på <b>Mål</b>.
+
+# todo: Under the preview, click <b>Objectives</b>.
+460399e3: Klik på <b>Mål</b> under eksemplet.
+
+# done: The same tours are offered when a game starts.
+6866a214: De samme rundvisninger tilbydes, når et spil starter.
+
+# say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
+f0a459d2:
+
+# say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
+2f36eebd: <b>Spil Manuel</b> slår regelkontrollen fra fra første træk: du flytter brikkerne og slår terningerne selv, som ved bordet. Lad den være tom, så modulet kontrollerer hver regel for dig.
+
+# say: <b>Start the battle</b>, at the foot, sets the battle out. You don't need to start one now.
+2ab1a865: <b>Start slaget</b>, helt nederst, sætter slaget op. Du behøver ikke starte et nu.
+
+# say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
+9b898738:
+
+# success: You can find any battle and see what makes it special before you play it.
+ffd52987: Nu kan du finde ethvert slag og se, hvad der gør det særligt, før du spiller det.

@@ -1,0 +1,70 @@
+# Lesson module-04 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The game window
+38a8c3f6: 게임 창
+
+# rules: Using the module
+f7505ee2: 모듈 사용법
+
+# say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
+1f15fd1a:
+
+# say: The line above the battlefield always says what to do next.
+602c0e0f: 전장 위의 줄은 다음에 할 일을 항상 알려 줍니다.
+
+# say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
+a1d8ce68:
+
+# todo: Move the pointer over any block on the battlefield and keep it still for a moment.
+25f2870a: 전장의 아무 블록 위에 포인터를 올리고 잠시 그대로 두십시오.
+
+# done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
+b4341796: 포인터 올리기는 부대, 지휘관, 지형, 카드, 목표에서 작동합니다. 얼마나 보여 줄지는 표시 옵션입니다.
+
+# say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
+2c9cde36: 전장 오른쪽 가장자리의 버튼들이 <b>지도 버튼</b>입니다. <b>+</b>로 확대합니다(Ctrl/Cmd + 마우스 휠도 됩니다. 전장을 끌면 이동합니다).
+
+# todo: Click <b>+</b>, the top button down the right edge of the battlefield.
+4b54ad23: 전장 오른쪽 가장자리의 첫 번째 버튼 <b>+</b>를 클릭하십시오.
+
+# done: Zoomed in.
+4f994879: 확대했습니다.
+
+# say: The third button shows the <b>whole battlefield</b> again.
+1cd7948c: 세 번째 버튼은 다시 <b>전장 전체</b>를 보여 줍니다.
+
+# todo: Click the third button down the right edge of the battlefield.
+6ddaff72: 전장 오른쪽 가장자리의 세 번째 버튼을 클릭하십시오.
+
+# done: In a game, the one below it puts the battlefield in a window of its own, for a second screen.
+6a2a776f: 게임 중에는 그 아래 버튼으로 전장을 별도 창에 띄워 두 번째 화면에 둘 수 있습니다.
+
+# say: The eye is the <b>line of sight</b> tool: click it, then drag from one hex to another. The line is clear where the view is open and red where it is blocked. Try it.
+e510b351: 눈 버튼은 <b>시선</b> 도구입니다. 클릭한 뒤 한 헥스에서 다른 헥스로 끌어 보십시오. 시야가 트인 곳은 선이 밝고, 막힌 곳은 빨갛습니다. 해 보십시오.
+
+# todo: Click the eye button down the right edge of the battlefield, then drag from one hex to another.
+6b8c570e: 전장 오른쪽 가장자리의 눈 버튼을 클릭한 뒤 한 헥스에서 다른 헥스로 끌어 보십시오.
+
+# done: Click the eye again to put it away.
+f6c3a933: 눈 버튼을 다시 클릭하면 치워집니다.
+
+# say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
+bb9b8cb2:
+
+# todo: Click <b>More…</b>, under the battle log on the right.
+62643580: 오른쪽 전투 기록 아래의 <b>더 보기…</b>를 클릭하십시오.
+
+# done: A display choice made there is for this game; the defaults for new games are this module's own settings, in {settings}.
+4f508efe: 그곳에서 고른 표시는 이 게임에 적용됩니다. 새 게임의 기본값은 이 모듈 자체의 설정({settings})에 있습니다.
+
+# say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
+35d9d791:
+
+# say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
+62f74d41: <b>전투 노트</b>와 <b>플레이어 보조 자료</b>도 전투 기록 아래에 있고, 게임 중에는 <b>시나리오 둘러보기</b>도 있습니다.
+
+# say: Look round as long as you like: hover over the units and terrain, zoom, open the menus. Then press <b>Finish</b>.
+85ec9850: 원하는 만큼 둘러보십시오. 부대와 지형에 포인터를 올리고, 확대하고, 메뉴를 열어 보십시오. 그런 다음 <b>완료</b>를 누르십시오.
+
+# success: Next: the rules and player aids, always at hand.
+9c81d948: 다음: 언제나 가까이 있는 규칙과 플레이어 보조 자료.

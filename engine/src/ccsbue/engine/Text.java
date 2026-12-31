@@ -47,6 +47,11 @@ public final class Text {
     if (name.equals("Preferences")) return;
     for (String k : p.stringPropertyNames()) { String v = p.getProperty(k); if (v.contains("Preferences")) p.setProperty(k, v.replace("Preferences", name)); }
   }
+  /** A text resource from the module (the tutorial's lessons, ccsbue/lessons/), or null (as CCA UE's Text.resource). */
+  public static String resource(String name) {
+    try (InputStream in = resourceLoader.apply(name)) { return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8); }
+    catch (Exception e) { return null; }
+  }
   /** Use another source for the built-in bundles (e.g. the VASSAL module archive) and reload them. */
   public static synchronized void setResourceLoader(Function<String, InputStream> loader) {
     Function<String, InputStream> old = resourceLoader;

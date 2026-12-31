@@ -1,0 +1,40 @@
+# Lesson module-05 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Rules and player aids
+332b45f7: Règles et aides de jeu
+
+# rules: Using the module
+f7505ee2: Utiliser le module
+
+# say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book and the rules for playing solo.
+406d68f3:
+
+# say: Open <b>Help › Rules</b> and choose any rule book.
+336298ee: Ouvrez <b>Aide › Règles</b> et choisissez un livret de règles.
+
+# todo: In the menu bar, choose <b>Help › Rules</b>, then any rule book.
+8c78c27b: Dans la barre des menus, choisissez <b>Aide › Règles</b>, puis un livret de règles.
+
+# done: The rule books open in your web browser, beside the game, so you can keep playing while you read.
+e4430590: Les livrets de règles s'ouvrent dans votre navigateur web, à côté de la partie : vous pouvez continuer à jouer en lisant.
+
+# say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card and the terrain chart. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+20e8cc1f:
+
+# todo: In the menu bar, choose <b>Help › Player Aids</b>.
+717023af: Dans la barre des menus, choisissez <b>Aide › Aides de jeu</b>.
+
+# done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
+bbfb8b45: Dans une partie, les bulles du champ de bataille donnent les mêmes informations pour l'unité ou l'hexagone sous le pointeur.
+
+# say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
+fa3efe0c: Dans une partie, le bouton <b>Présentation du scénario</b> reprend la présentation de la bataille (objectifs, règles spéciales, unités et terrain du champ de bataille), et <b>Aides de jeu</b> à côté ouvre aussi les aides.
+
+# say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
+d581fd61: Les règles spéciales propres à une bataille figurent aussi dans la bulle de chaque objectif et dans les <b>Notes de bataille</b>.
+
+# say: Open a rule book and the player aids once more, then press <b>Finish</b>.
+8ca826a3: Ouvrez encore une fois un livret de règles et les aides de jeu, puis appuyez sur <b>Terminer</b>.
+
+# success: Help is never more than a menu away.
+44ed0631: L'aide n'est jamais à plus d'un menu.

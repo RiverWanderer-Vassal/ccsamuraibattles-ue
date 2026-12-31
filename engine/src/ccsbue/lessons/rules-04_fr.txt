@@ -1,0 +1,61 @@
+# Lesson rules-04 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: Chefs
+
+# rules: Rule book: Leaders; Leader Movement
+d3f02b9a:
+
+# say: A Leader is not a unit. A foot Leader (white circle) may lead only infantry; a mounted Leader (white star) may lead infantry or cavalry. A Leader in the same hex as a friendly unit is <b>attached</b> to it and goes where it goes.
+9f06e345:
+
+# done: Your foot Leader is attached to your Samurai Infantry Spearmen. Your mounted Leader stands alone on the right.
+e5be32c8:
+
+# say: Play <b>Order Two Units Center</b>. Section cards carry a helmet: with them a Leader may be ordered on his own and leave his unit.
+5c884d39:
+
+# done: Ordering the unit orders its Leader too, for one order. Here you will split them instead.
+f7b19eae:
+
+# say: Click the <b>Leader's own block</b> in the lit hex. That gives him an order of his own: he splits from the unit, which is not ordered.
+2009a152:
+
+# done: One order spent on the Leader alone.
+e931d0f3:
+
+# say: Now click the <b>Samurai Infantry Spearmen</b> in the same hex. For a second order the unit may move too, without its Leader.
+5193b43c:
+
+# done: Two orders: the Leader and the unit each move on their own.
+4dc7688e:
+
+# say: Press <b>Done ordering</b> if it is shown.
+9d1118de:
+
+# done: Now move them.
+7b846b45:
+
+# say: A foot Leader on his own moves up to 2 hexes, a mounted Leader up to 3. Move your <b>Leader</b> onto the <b>Ashigaru Infantry Spearmen</b> (lit) to join them.
+70848f9a:
+
+# done: Joined. The unit he joins is not ordered by this, and he may not move on with it this turn.
+aa9cc6c3:
+
+# say: Move the <b>Samurai Infantry Spearmen</b> 1 hex forward, now without a Leader.
+16c3a8db:
+
+# done: A unit with a Leader is steadier in battle, as later lessons show.
+e579017e:
+
+# say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+342dedcd:
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb:
+
+# say: Play <b>Order Two Units Right</b> and move your lone <b>mounted Leader</b> onto your <b>Samurai Spearmen Cavalry</b>. A Leader may move through a friendly unit that already has a Leader, but never through an enemy.
+aa1d8864:
+
+# success: Well done. Keep your Leaders with the units that will fight hardest.
+62b2c310:

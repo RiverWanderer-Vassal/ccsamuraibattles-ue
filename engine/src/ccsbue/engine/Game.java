@@ -587,11 +587,14 @@ public final class Game {
       history.add(a); stepActor.add(actor); stepTurn.add(atTurn); stepPhase.add(atPhase);
     } catch (RuntimeException ex) {
       List<String> enc = new ArrayList<>(); for (int i = 0; i < before && i < history.size(); i++) enc.add(history.get(i).encode());
-      restore(enc);
+      if (!noRestore) restore(enc);   // a lesson (LessonGame) rebuilds itself: its hands are not the scenario's
       throw ex instanceof IllegalArgumentException ? ex : new IllegalArgumentException(ex.toString(), ex);
     } finally { current = null; }
   }
 
+  /** A tutorial lesson's game (LessonGame, as CCA UE's): a refused action is not undone here by a replay of the scenario,
+   *  which would deal other hands; the lesson rebuilds the game itself. */
+  public boolean noRestore;
   /** Put the game back as it was (after a rejected action): replay, then take every field of the replayed game. */
   private void restore(List<String> enc) {
     HiddenHands oldHh = hh != null ? hh : hhBefore;

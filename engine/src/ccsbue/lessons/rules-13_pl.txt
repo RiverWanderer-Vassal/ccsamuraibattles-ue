@@ -1,0 +1,31 @@
+# Lesson rules-13 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: Zwycięstwo
+
+# rules: Rule book: End Game & Victory; Enemy Command Tent
+84ccd628:
+
+# say: You win by gaining the number of Victory Banners the scenario asks for, here 4. Eliminating an enemy unit or Leader gains 1. The Red <b>command tent</b> (lit) is worth 3, and it is unguarded.
+3ee5f670:
+
+# done: The game ends the moment a side reaches its banners, even in the middle of a turn, even on a battle back.
+2684241d:
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Samurai Spearmen Cavalry</b> into the command tent. A unit entering it must stop.
+6780eb0e:
+
+# done: A unit that holds the enemy command tent at the start of its own turn takes it.
+121be08b:
+
+# say: Press <b>Finish movement</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens. Your cavalry must hold the tent through the Red turn.
+7e6ed520:
+
+# done: The tent is taken: 3 Victory Banners, and the Red army lost a Command card at random. One banner to go.
+e23141bd:
+
+# say: One more thing: a player who starts a turn with only 1 Command card in hand must surrender. Now finish the battle: play <b>Order Two Units Left</b> and eliminate the Red <b>Ashigaru Infantry Spearmen</b>, down to their last block.
+221a7d3d:
+
+# success: Victory! You know the rules of Samurai Battles. The Dragon cards lessons show the last, most legendary part.
+5e902c5d:

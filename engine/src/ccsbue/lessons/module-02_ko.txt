@@ -1,0 +1,79 @@
+# Lesson module-02 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Choosing a battle
+368202d4: 전투 고르기
+
+# rules: Using the module
+f7505ee2: 모듈 사용법
+
+# say: This is the <b>scenario browser</b>. The list on the left holds every battle, in groups (by box at first; <b>Group by</b> above the list changes that).
+0221c249: 이것이 <b>시나리오 브라우저</b>입니다. 왼쪽 목록에 모든 전투가 그룹별로 있습니다(처음에는 상자별이며, 목록 위의 <b>그룹 기준</b>으로 바꿀 수 있습니다).
+
+# say: Open a group with the small triangle beside its name, and click a battle in it to see it.
+b6d0fd8b: 그룹 이름 옆의 작은 삼각형으로 그룹을 열고, 전투를 클릭해 보십시오.
+
+# todo: In the list on the left, click the small triangle beside a group, then click any battle in it.
+a372297f: 왼쪽 목록에서 그룹 옆의 작은 삼각형을 클릭한 다음 아무 전투나 클릭하십시오.
+
+# done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
+38fc8e45: 미리보기에는 전장, 양군, 필요한 승리 깃발, 그 전투의 특수 규칙이 나옵니다.
+
+# say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
+22e275db:
+
+# todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
+b280de80:
+
+# done: The list now shows only the battles that match.
+011746aa: 이제 목록에는 일치하는 전투만 보입니다.
+
+# say: A search stays until you clear it, and while it is there the list hides every other battle. Clear the <b>Search</b> box now.
+55feeea1: 검색은 지울 때까지 남아 있고, 그동안 목록은 다른 전투를 모두 숨깁니다. 이제 <b>검색</b> 칸을 비우십시오.
+
+# todo: Delete the text in the <b>Search</b> box.
+e696dbdd: <b>검색</b> 칸의 글자를 지우십시오.
+
+# done: Every battle is listed again.
+c77aea83: 모든 전투가 다시 목록에 있습니다.
+
+# say: The format bar and the <b>Length</b> filter narrow the list. Choose a length.
+29413a0d: 형식 막대와 <b>길이</b> 필터로 목록을 좁힐 수 있습니다. 길이를 고르십시오.
+
+# todo: Above the list, click <b>Length</b> and choose any length.
+f5217750: 목록 위의 <b>길이</b>를 클릭하고 아무 길이나 고르십시오.
+
+# done: Filters and search work together.
+b6c56717: 필터와 검색은 함께 작동합니다.
+
+# say: Like a search, a filter stays until you set it back. Set <b>Length</b> back to <i>Any</i>.
+1115075e: 검색처럼 필터도 되돌릴 때까지 남아 있습니다. <b>길이</b>를 <i>전체</i>로 되돌리십시오.
+
+# todo: Click <b>Length</b> and choose <i>Any</i>.
+961ef7c0: <b>길이</b>를 클릭하고 <i>전체</i>를 고르십시오.
+
+# done: Every battle is listed again. If the list ever looks short, check the Search box and the filters.
+2385abf1: 모든 전투가 다시 목록에 있습니다. 목록이 짧아 보이면 검색 칸과 필터를 확인하십시오.
+
+# say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
+a30c0cff: 미리보기 아래의 둘러보기 버튼은 목표, 부대, 지휘관, 지형처럼 전투를 하나씩 보여 줍니다. <b>목표</b>를 누르십시오.
+
+# todo: Under the preview, click <b>Objectives</b>.
+460399e3: 미리보기 아래의 <b>목표</b>를 클릭하십시오.
+
+# done: The same tours are offered when a game starts.
+6866a214: 같은 둘러보기는 게임을 시작할 때도 제공됩니다.
+
+# say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
+f0a459d2:
+
+# say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
+2f36eebd: <b>수동으로 플레이</b>는 첫 수부터 규칙 확인을 끕니다. 테이블에서처럼 직접 말을 옮기고 주사위를 굴립니다. 체크하지 않으면 모듈이 모든 규칙을 대신 확인합니다.
+
+# say: <b>Start the battle</b>, at the foot, sets the battle out. You don't need to start one now.
+2ab1a865: 맨 아래의 <b>전투 시작</b>이 전투를 배치합니다. 지금 시작할 필요는 없습니다.
+
+# say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
+9b898738:
+
+# success: You can find any battle and see what makes it special before you play it.
+ffd52987: 이제 어떤 전투든 찾고, 플레이하기 전에 그 특징을 볼 수 있습니다.

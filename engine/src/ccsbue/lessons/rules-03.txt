@@ -1,0 +1,75 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-03
+course: rules
+title: Movement
+rules: Rule book: Phase 3 Movement
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_3_CENTER ORDER_3_LEFT ORDER_2_RIGHT CRANES_WING ORDER_2_CENTER
+scenario:
+name: Lesson 3 — Movement
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=4 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=4 first colour=blue
+banners: 4
+terrain: FOREST 2,7
+tile: 2,7 ForestA-163.png 0
+unit: BOTTOM SSPC 2,9 art=Samurai_Spearmen_Cavalry.png
+unit: BOTTOM AB 3,8 art=Ashigaru_Bowmen.png
+unit: BOTTOM LI 4,9 art=Levies_Irregular_Infantry.png
+unit: BOTTOM ASP 5,9 art=Ashigaru_Spearmen.png
+unit: BOTTOM SSP 6,9 art=Samurai_Spearmen_v5.png
+unit: BOTTOM AA 7,8 art=Ashigaru_Arquebusiers.png
+unit: BOTTOM SB 10,9 art=Samurai_Bowmen.png
+unit: BOTTOM SBC 11,9 art=Samurai_Bowmen_Cavalry.png
+leader: BOTTOM FOOT 6,9 art=FootLeader.png
+unit: TOP ASP 4,3 art=Red-ASP.png
+unit: TOP SSP 6,3 art=Red-SSp2.png
+unit: TOP ASP 7,3 art=Red-ASP.png
+unit: TOP AB 9,3 art=Red-AB.png
+leader: TOP FOOT 6,3 art=Red-ArmyLeader.png
+end
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Three Units Center</b>: it orders up to 3 units or Leaders in your centre section (lit).
+card: ORDER_3_CENTER
+do: PLAY_CARD|ORDER_3_CENTER
+done: You have exactly 3 units in the centre, so all three are ordered for you. The Leader goes with the Samurai he is attached to.
+
+step:
+say: With a Leader in the section the orders wait for you to check them (a helmet card could give him an order of his own instead). Press <b>Done ordering</b>.
+do: ORDERS_DONE x+
+done: Now each ordered unit may move, one at a time, in any order you like.
+
+step:
+light: 5,9
+say: Click your <b>Ashigaru Infantry Spearmen</b>: the hexes it may reach are lit. They move 1 hex and may still battle, or 2 hexes and not battle this turn. Click a hex to move it there.
+do: MOVE|@5,9|*
+done: It has moved. Hover over a unit at any time to see how far it moves and when it may battle.
+
+step:
+light: 7,8
+say: <b>Ashigaru Infantry Arquebusiers</b> move up to 2 hexes, but a unit of them that moves may not battle this turn: they shoot best standing still. Move it 1 or 2 hexes.
+do: MOVE|@7,8|*
+done: Moved: this unit will not battle this turn.
+
+step:
+light: 6,9
+say: <b>Samurai Infantry Spearmen</b> move only 1 hex, and may still battle. Move them forward: the Leader moves with them.
+do: MOVE|@6,9|*
+done: No unit may move onto or through another unit, friend or enemy: a path through one is never lit.
+
+step:
+say: Press <b>Finish movement</b>. Battles come in the next lessons, so then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: MOVES_DONE
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT T:FOREST
+say: Play <b>Order Three Units Left</b> and move your <b>Samurai Spearmen Cavalry</b> and your <b>Ashigaru Infantry Bowmen</b>. Cavalry move 2 hexes and battle; Ashigaru Infantry Bowmen and Levy Irregular Infantry move 2 hexes and battle too. A unit entering a forest (lit) must stop there.
+goal: moved @2,9 and moved @3,8
+success: Well done. Fast units decide many battles by being in the right place.

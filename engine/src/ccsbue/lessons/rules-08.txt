@@ -1,0 +1,72 @@
+# The rule-book course: our own words, following the rule book's order.
+lesson: rules-08
+course: rules
+title: Retreats and honor
+rules: Rule book: Retreats; Bolster Morale; Retreat & Loss of Honor; Lack of Honor
+seed: 54
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_2_LEFT ORDER_3_RIGHT CRANES_WING ORDER_2_RIGHT
+scenario:
+name: Lesson 8 — Retreats and honor
+board: 12 11
+side: TOP Red cards=4 dragons=0 honor=6 colour=red
+side: BOTTOM Blue cards=5 dragons=0 honor=6 first colour=blue
+banners: 4
+unit: BOTTOM SSPC 2,8 art=Samurai_Spearmen_Cavalry.png
+unit: BOTTOM AB 3,9 art=Ashigaru_Bowmen.png
+unit: BOTTOM SSP 5,8 art=Samurai_Spearmen_v5.png
+unit: BOTTOM ASP 7,8 art=Ashigaru_Spearmen.png
+unit: BOTTOM SB 11,9 art=Samurai_Bowmen.png
+unit: TOP AB 2,7 art=Red-AB.png
+unit: TOP ASP 5,7 art=Red-ASP.png
+unit: TOP SSP 7,7 art=Red-SSp2.png
+unit: TOP AB 8,7 art=Red-AB.png
+unit: TOP AB 7,6 art=Red-AB.png
+end
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b> and press <b>Finish movement</b>.
+card: ORDER_2_CENTER
+do: PLAY_CARD|ORDER_2_CENTER
+do: MOVES_DONE
+done: Now watch the flags.
+
+step:
+light: 5,8 5,7
+say: Attack the <b>Ashigaru Infantry Spearmen</b> with your <b>Samurai Infantry Spearmen</b>. Each flag that cannot be ignored pushes a unit 1 hex back toward its own side (Levy Irregular Infantry 2 hexes), never sideways, and never onto or through another unit.
+do: ATTACK|@5,8|5,7
+do: RESPOND|* x+
+check: retreated @5,7
+done: They fell back. Each retreat costs Honor &amp; Fortune: 1 token a hex for a green circle or blue triangle unit, 2 for a red square, 1 more a hex with a Leader; Levy Irregular Infantry lose 2 in all. A unit that cannot retreat loses a block for each hex it cannot move instead.
+
+step:
+light: 5,7
+say: Your unit may <b>gain ground</b> into the empty hex; the next lesson shows why. For now press <b>Stay</b>.
+do: DECLINE
+done: A retreat also stops the enemy from battling back.
+
+step:
+light: 7,8 7,7 8,7 7,6
+say: Attack the Red <b>Samurai Infantry Spearmen</b> with your <b>Ashigaru Infantry Spearmen</b>. They will be hard to move: a red square unit may ignore 1 flag, and a unit with 2 friendly units next to it (lit) is supported and may ignore 1 flag more.
+do: ATTACK|@7,8|7,7
+do: RESPOND|* x+
+check: at @7,7 7,7
+done: A unit may ignore 1 flag with a Leader in its hex, 1 for being supported, 1 for a red square, and some for Dragon cards, but never more than 2 in one roll. Keep your units side by side.
+
+step:
+say: If a side must lose more Honor &amp; Fortune than it has, it loses all it has and makes a <b>Lack of Honor</b> roll: 4 dice, plus 1 for each token it could not pay. Each symbol rolled costs a block in the nearest unit with that symbol. Press <b>Finish combat</b> if it is shown, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+do: COMBAT_DONE x+
+do: RESPOND|END_TURN
+do: RESPOND|HONOR
+done: Your turn is over, and the Red army has had its turn.
+
+try:
+light: SECTION:LEFT
+say: Play <b>Order Two Units Left</b> and drive back the Red <b>Ashigaru Infantry Bowmen</b>: they stand alone, with no support.
+goal: retreated @2,7 or eliminated @2,7
+solve: PLAY_CARD|ORDER_2_LEFT
+solve: MOVES_DONE
+solve: ATTACK|@2,8|2,7
+solve: ATTACK|@3,9|*
+success: Well done. A lone unit is easy to push back, and every hex costs its army honor.

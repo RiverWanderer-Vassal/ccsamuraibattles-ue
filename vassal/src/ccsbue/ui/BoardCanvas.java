@@ -547,6 +547,7 @@ public final class BoardCanvas extends JComponent {
   BoardCanvas(GamePanel panel, Controller c) {
     this.panel = panel; this.c = c;
     setOpaque(true);
+    if (panel != null) { synchronized (SHOWN) { SHOWN.put(this, Boolean.TRUE); } }   // the module tutorial's anchors
     MouseAdapter m = new MouseAdapter() {
       @Override public void mouseMoved(MouseEvent e) {
         lastMouse = e.getPoint();
@@ -787,6 +788,21 @@ public final class BoardCanvas extends JComponent {
   /** The zoom buttons' left edge on screen: hover cards keep clear of them (as CCN UE). */
   int buttonsLeft() { Point p = new Point(zoomButton(0).x - 6, 0); SwingUtilities.convertPointToScreen(p, this); return p.x; }
   Rectangle zoomButton(int i) { return ccue.ui.BoardButtons.at(getWidth(), i); }
+  /** The battlefields made (the module tutorial points at the one showing, the front one first; as CCA UE). */
+  static final Map<BoardCanvas, Boolean> SHOWN = new WeakHashMap<>();
+  static {
+    // the module tutorial's anchors (core Coach): the map buttons down the battlefield's right edge, and the battlefield
+    String[] names = { "zoomIn", "zoomOut", "fit", "window", "los" };
+    for (int k = 0; k < names.length; k++) { final int i = k; ccue.ui.Coach.region("map." + names[k], () -> onScreenPart(b -> b.zoomButton(i))); }
+    ccue.ui.Coach.region("map.board", () -> onScreenPart(b -> new Rectangle(0, 0, b.getWidth(), b.getHeight())));
+  }
+  static Rectangle onScreenPart(java.util.function.Function<BoardCanvas, Rectangle> part) {
+    List<BoardCanvas> l; synchronized (SHOWN) { l = new ArrayList<>(SHOWN.keySet()); }
+    BoardCanvas best = null;
+    for (BoardCanvas b : l) if (b.isShowing() && (best == null || SwingUtilities.getWindowAncestor(b) != null && SwingUtilities.getWindowAncestor(b).isFocused())) best = b;
+    if (best == null) return null;
+    Rectangle r = part.apply(best); Point p = best.getLocationOnScreen(); r.translate(p.x, p.y); return r;
+  }
   /** The full set of map buttons (core v0.59.0 BoardButtons, as CCN UE and CCA UE; Mark, 30 Nov 2026: "these should be
    *  core already ... Error reporting and chat logging is key to module development"): zoom in, out, the whole
    *  battlefield, its own window (F6), the line of sight eye, a comment on the last action for the test report (F8), a
@@ -843,7 +859,7 @@ public final class BoardCanvas extends JComponent {
     Magnifier.hide();
     switch (hit) {
       case ccue.ui.BoardButtons.WINDOW: if (panel != null) panel.toggleBattleWindow(); return true;
-      case ccue.ui.BoardButtons.SLOT_LOS: setLosMode(!losMode); return true;
+      case ccue.ui.BoardButtons.SLOT_LOS: setLosMode(!losMode); if (losMode) ccue.ui.Coach.signal("map.los"); return true;
       case ccue.ui.BoardButtons.SLOT_COMMENT: SwingUtilities.invokeLater(GamePanel.comment); return true;
       case ccue.ui.BoardButtons.SLOT_PHOTO: { java.io.File f = photoFile(); if (f.exists()) panel.note(I18n.t("ui.photo.taken", f.getName())); else c.takePhoto(); repaint(); return true; }
       case ccue.ui.BoardButtons.SLOT_VIDEO: SwingUtilities.invokeLater(c::makeVideo); return true;
@@ -857,7 +873,9 @@ public final class BoardCanvas extends JComponent {
       double cx = getWidth() / 2.0, cy = getHeight() / 2.0, bx = (cx - ox) / old, by = (cy - oy) / old;
       userZoom = z; layoutView(); panX += cx - (ox + bx * scale); panY += cy - (oy + by * scale);
     }
-    layoutView(); repaint(); return true;
+    layoutView(); repaint();
+    ccue.ui.Coach.signal(hit == ccue.ui.BoardButtons.ZOOM_IN ? "map.zoomIn" : hit == ccue.ui.BoardButtons.ZOOM_OUT ? "map.zoomOut" : "map.fit");   // the module tutorial
+    return true;
   }
 
   // ---------------------------------------------------------------- the line of sight thread (LosThread; as CCA UE)
@@ -1309,6 +1327,7 @@ public final class BoardCanvas extends JComponent {
       }
       return;
     }
+    if (panel != null) for (Hex h : panel.lessonHexes()) ccue.ui.TourHighlight.light(g, hexPath(centre(h), R - 3));   // a lesson step's light, under the play's own highlights
     paintForced(g);
     Decision d = g().decision(); planRetreat(d); if (d == null) return;
     boolean mine = c.canActOn(d);
@@ -2365,6 +2384,7 @@ public final class BoardCanvas extends JComponent {
     { Piece hp = g().unitAt(hover) != null ? g().unitAt(hover) : g().leaderAt(hover); if (manualMine(hp) && (!ViewOptions.on(Opt.MANUAL_HOVER) || ViewOptions.correction)) return; }   // #32
     Game gm = g();
     Piece u = gm.unitAt(hover), l = gm.leaderAt(hover);
+    if (u != null || l != null) ccue.ui.Coach.signal("hover");   // the module tutorial
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
     if (ViewOptions.hover() == ccue.ui.HoverLevel.SUMMARY) {   // Hover over pieces: Summary, the unit and its strength only (core PieceLook.Hover)
       if (u == null && l == null) return;
