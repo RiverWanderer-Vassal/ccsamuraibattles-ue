@@ -743,7 +743,7 @@ public class CCSBHarness {
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
     int asked = 0, passed = 0, askedOff = 0, bad = 0, activeSide = 0; boolean shot = false, on = true;
     for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER; i++) {
-      if (on && i == 2500) { on = false; ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, false); }
+      if (on && passed >= 40 && asked >= 3) { on = false; ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.REACT_ONLY_HOLDING, false); }
       Game g = m.game(); ccsbue.engine.Decision d = g.decision();
       if (d != null && (Boolean) rp0.invoke(null, g, d)) {
         boolean holds = false; for (String o : d.options) if (!"STAND".equals(o)) holds = true;
