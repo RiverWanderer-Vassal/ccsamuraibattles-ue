@@ -341,7 +341,7 @@ public final class LessonGame {
   /**
    * A goal or check: "none"; "played CARD [CARD...]"; "ordered @x,y [@x,y...]"; "eliminated @x,y"; "lost @x,y N" (N blocks
    * or more lost, or gone); "occupy x,y" (a unit of the player's); "inrange N" (N of the player's ordered units could
-   * battle an enemy now); "banners N" (the player's); "orders N"; "honor N" (the player's Honor &amp; Fortune tokens); "dragons N" (Dragon cards held); "at @x,y HEX"; "moved @x,y"; "intact @x,y"; "retreated
+   * battle an enemy now); "banners N" (the player's); "orders N"; "honor N" (the player's Honor &amp; Fortune tokens); "dragons N" (Dragon cards held); "dragonplayed [CARD...]" (the player played a Dragon card this turn); "at @x,y HEX"; "moved @x,y"; "intact @x,y"; "retreated
    * @x,y" (left its hex and still on the battlefield); "turn" (the player's turn is over); "ended" (the turn under way
    * when the try began is over: a try in the other side's turn); "enemylost N" (the other side's
    * blocks lost, all told); "full @x,y" (back to full strength); conditions joined with " and " (each may be
@@ -372,6 +372,7 @@ public final class LessonGame {
       case "banners": return game.banners(player) >= Integer.parseInt(w[1]);
       case "honor": return game.honor(player) >= Integer.parseInt(w[1]);
       case "dragons": return game.dragonHand(player).size() >= Integer.parseInt(w[1]);
+      case "dragonplayed": { Dragon p = game.dragonPlayed(player); if (p == null) return false; if (w.length == 1) return true; for (int i = 1; i < w.length; i++) if (p.name().equals(w[i])) return true; return false; }
       case "at": { Piece p = startPiece(w[1]); return p != null && !p.gone && p.hex != null && p.hex.equals(Board.parse(w[2])); }
       case "moved": { Piece p = startPiece(w[1]); return p != null && (p.gone || p.hex == null || !p.hex.equals(Board.parse(w[1].replace("@L", "").replace("@", "")))); }
       case "retreated": { Piece p = startPiece(w[1]); return p != null && !p.gone && p.hex != null && !p.hex.equals(Board.parse(w[1].replace("@L", "").replace("@", ""))); }
