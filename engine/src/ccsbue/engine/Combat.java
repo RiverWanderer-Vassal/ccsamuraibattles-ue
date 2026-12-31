@@ -367,7 +367,7 @@ final class Combat {
     private boolean respondPossible(Game g, Piece a, Piece d) {
       int fs = Card.FIRST_STRIKE.count;
       for (Card c : g.discard) if (c == Card.FIRST_STRIKE) fs--;
-      for (Card c : g.hands.get(a.side)) if (c == Card.FIRST_STRIKE) fs--;
+      if (!g.option(Game.REACT_SEEN)) for (Card c : g.hands.get(a.side)) if (c == Card.FIRST_STRIKE) fs--;   // (new games: never the attacker's hand)
       if (g.played == Card.FIRST_STRIKE) fs--;
       if (fs > 0) return true;
       if (Dragons.anyPossible(g, d.side, Dragon.Window.RESPOND)) return true;

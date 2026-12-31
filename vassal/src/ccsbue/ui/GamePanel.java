@@ -1091,6 +1091,7 @@ public final class GamePanel extends JPanel {
   }
   void donePrompt() {
     promptLine.removeAll(); promptLine.add(promptText);
+    if (wantReactTick) putReactTick();
     placeAnswers();
     pending.clear();
     bubbleUpdate();
@@ -1275,18 +1276,21 @@ public final class GamePanel extends JPanel {
     return false;
   }
   /** "Only ask when I hold a reaction card" as a tick on the reaction prompt itself (the same setting as in Settings). */
-  void addReactTick() {
+  void addReactTick() { wantReactTick = true; }   // added by donePrompt, after the answers are placed
+  boolean wantReactTick;
+  void putReactTick() {
+    wantReactTick = false;
     JCheckBox t = new JCheckBox(I18n.t("ui.opt.REACT_ONLY_HOLDING"), ViewOptions.on(ViewOptions.Opt.REACT_ONLY_HOLDING));
     t.setName("ui.opt.REACT_ONLY_HOLDING"); t.setOpaque(false);
     t.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.panel.reactOnlyTip")));
     t.addActionListener(e -> ViewOptions.set(ViewOptions.Opt.REACT_ONLY_HOLDING, t.isSelected()));
-    promptLine.add(t); wrapPrompt(); prompt.revalidate(); prompt.repaint();
+    promptLine.add(t);
   }
   void declineReaction(Decision d) { act(d.kind == Kind.RESPOND ? new Action(Action.Type.RESPOND, "STAND") : new Action(Action.Type.DECLINE)); }
 
   void refreshPrompt() {
     Game g = c.game(); Decision d = g.decision();
-    pending.clear(); tag.set(null, null, null); ask = null; promptText.splitY = -1;
+    pending.clear(); tag.set(null, null, null); ask = null; promptText.splitY = -1; wantReactTick = false;
     List<String[]> steps = tourSteps(g);
     if (tourStep >= 0 && tourStep < steps.size()) {
       int n = steps.size();

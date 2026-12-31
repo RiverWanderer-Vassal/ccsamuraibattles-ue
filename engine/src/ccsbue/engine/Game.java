@@ -103,7 +103,11 @@ public final class Game {
   /** End turn before the draw (core PlayFlow, v0.143.0): the turn's player presses End turn (draw) before the card is
    *  drawn, so a mistake can still be taken back. Games started before 0.0.58 go on without it. */
   public static final String END_CONFIRM = "END_CONFIRM";
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM };
+  /** Games from 0.0.93: whether a reaction pause can be left out counts only what the asked player can see (their own
+   *  hand, the discard pile, cards face up), never the copies in the opponent's hand, which would tell them where those
+   *  are (core standard "Reactions: asked only when there is a real choice", v0.202.3). Older games replay as played. */
+  public static final String REACT_SEEN = "REACT_SEEN";
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;

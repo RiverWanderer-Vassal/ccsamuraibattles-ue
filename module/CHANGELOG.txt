@@ -3,7 +3,7 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 Next build
 - The hand's own window fits its cards the same way as in the other games (core); nothing looks different.
 - At the end of a game, the closing words now say which unit fell last before saying who took it (core).
-- Reactions as in Memoir '44: the skip buttons and More… › Pause for reactions are gone. New setting "Only ask when I hold a reaction card" (off by default; in Settings and as a tick on the prompt): when on, you are asked only when you hold First Strike or a Dragon card that could answer, otherwise play goes straight on. Answers to the defender's roll count too.
+- Reactions as in Memoir '44: the skip buttons and More… › Pause for reactions are gone. New setting "Only ask when I hold a reaction card" (off by default; in Settings and as a tick on the prompt): when on, you are asked only when you hold First Strike or a Dragon card that could answer, otherwise play goes straight on. Answers to the defender's roll count too, and in new games a pause is never left out because the cards are in your opponent's hand.
 - Dice on the battlefield take a click only on the dice or their caption: a unit beside or between them gets its own click (core).
 - The big red and blue L and R flank letters are gone from the battlefield's side borders, as in Medieval.
 - Varrobot plans its turns: for each card in hand and three styles of turn, it plays the game out on private copies for
