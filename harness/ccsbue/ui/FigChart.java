@@ -25,8 +25,8 @@ public final class FigChart {
       String[] red = { "Red-SSpC.png", "Red-SBC.png", "Red-SSp2.png", "Red-SSB2.png", "unit_red_naginata.png", "unit_red_nodachi.png", "Red-ASP.png", "Red-AB.png", "Red-AA.png", "Red-LI.png", "Bodyguard.png" };
       String[] blue = { "Samurai_Spearmen_Cavalry.png", "Samurai_Bowmen_Cavalry.png", "Samurai_Spearmen_v5.png", "Samurai_Bowmen.png", "unit_blue_naginata.png", "unit_blue_nodachi.png", "Ashigaru_Spearmen.png", "Ashigaru_Bowmen.png", "Ashigaru_Arquebusiers.png", "Levies_Irregular_Infantry.png", "Bodyguard_Blue.png" };
       for (int i = 0; i < k.length; i++) { s.append("unit: TOP ").append(k[i]).append(' ').append(i + 1).append(",1 art=").append(red[i]).append("\n"); s.append("unit: BOTTOM ").append(k[i]).append(' ').append(i + 1).append(",5 art=").append(blue[i]).append("\n"); }
-      s.append("leader: TOP FOOT 2,2\nleader: TOP MOUNTED 4,2\nleader: TOP COMMANDER 6,2\nunit: TOP SSP 9,2 art=Red-SSp2.png\nleader: TOP FOOT 9,2\nunit: TOP SSPC 11,2 art=Red-SSpC.png\nleader: TOP MOUNTED 11,2\n");
-      s.append("leader: BOTTOM FOOT 2,4\nleader: BOTTOM MOUNTED 4,4\nleader: BOTTOM COMMANDER 6,4\nunit: BOTTOM SSP 9,4 art=Samurai_Spearmen_v5.png\nleader: BOTTOM FOOT 9,4\nunit: BOTTOM SSPC 11,4 art=Samurai_Spearmen_Cavalry.png\nleader: BOTTOM MOUNTED 11,4\n");
+      s.append("leader: TOP FOOT 2,2\nleader: TOP MOUNTED 4,2\nunit: TOP BG 6,2 art=Bodyguard.png\nleader: TOP COMMANDER 6,2\nunit: TOP SSP 9,2 art=Red-SSp2.png\nleader: TOP FOOT 9,2\nunit: TOP SSPC 11,2 art=Red-SSpC.png\nleader: TOP MOUNTED 11,2\n");
+      s.append("leader: BOTTOM FOOT 2,4\nleader: BOTTOM MOUNTED 4,4\nunit: BOTTOM BG 6,4 art=Bodyguard_Blue.png\nleader: BOTTOM COMMANDER 6,4\nunit: BOTTOM SSP 9,4 art=Samurai_Spearmen_v5.png\nleader: BOTTOM FOOT 9,4\nunit: BOTTOM SSPC 11,4 art=Samurai_Spearmen_Cavalry.png\nleader: BOTTOM MOUNTED 11,4\n");
       text = s.toString();
     }
     final String t = text; int W = Integer.getInteger("w", 2600), H = Integer.getInteger("h", 1100);

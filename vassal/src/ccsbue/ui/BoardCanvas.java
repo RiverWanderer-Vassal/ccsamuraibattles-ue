@@ -1630,7 +1630,7 @@ public final class BoardCanvas extends JComponent {
   double leaderMmAt(Piece u) { Piece l = u == null || u.hex == null ? null : g().leaderAt(u.hex); return l == null ? 21 : faceMm(l); }
   Point2D leaderSpot(Point2D p, Piece u) {
     if (u == null) return p;
-    if (figures() && Boolean.getBoolean("ccsbue.figMarks")) return new Point2D.Double(p.getX(), p.getY() - R * 0.58);   // PICTURE: his standard at the apex, behind
+    if (figures() && Boolean.getBoolean("ccsbue.figMarks")) return p;   // PICTURE: his figure behind his unit
     if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
     if (labels()) { Point2D o = labelPlaces(u).leader(labelUpm()); return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
     Point2D o = leaderOffset(u);
@@ -2040,6 +2040,19 @@ public final class BoardCanvas extends JComponent {
     g.setColor(new Color(0, 0, 0, 150)); g.setStroke(new BasicStroke(hair * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(sh);
     g.setColor(c); g.fill(sh); g.dispose();
   }
+  /** PICTURE: the Leader's sticker symbol, white on a dark disc: foot Leader a circle, mounted Leader a star, Army Commander a diamond. */
+  static void leaderSymbol(Graphics2D g0, ccsbue.engine.Types.LeaderKind k, Color army, double cx, double cy, double d) {
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setColor(army); g.fill(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    g.setColor(new Color(20, 20, 20, 200)); g.setStroke(new BasicStroke((float) Math.max(1.2, d * 0.07))); g.draw(new Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d));
+    double r = d * 0.30; g.setColor(Color.WHITE);
+    if (k == ccsbue.engine.Types.LeaderKind.MOUNTED) {
+      Path2D st = new Path2D.Double(); for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 == 0 ? r * 1.15 : r * 0.48; if (i == 0) st.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); else st.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } st.closePath(); g.fill(st);
+    } else if (k == ccsbue.engine.Types.LeaderKind.COMMANDER) {
+      Path2D dm = new Path2D.Double(); dm.moveTo(cx, cy - r * 1.25); dm.lineTo(cx + r * 0.75, cy); dm.lineTo(cx, cy + r * 1.25); dm.lineTo(cx - r * 0.75, cy); dm.closePath(); g.fill(dm);
+    } else g.fill(new Ellipse2D.Double(cx - r, cy - r, 2 * r, 2 * r));
+    g.dispose();
+  }
   static void star(Graphics2D g, double x, double y, double r) {
     Path2D s = new Path2D.Double();
     for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 == 0 ? r : r * 0.45; if (i == 0) s.moveTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); else s.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); }
@@ -2061,7 +2074,19 @@ public final class BoardCanvas extends JComponent {
   }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
-    if ((ViewOptions.on(Opt.LEADER_STANDARD) && !figures() || figures() && Boolean.getBoolean("ccsbue.figMarks")) && im != null) { paintLeaderStandard(g, l, p, attached, d, im); return; }
+    if (figures() && Boolean.getBoolean("ccsbue.figMarks")) {   // PICTURE: the Leader's own full-length figure, behind his unit, with his sticker's symbol
+      BufferedImage fg = Art.get("fig_" + artFile(l));
+      if (fg != null) {
+        double fh = (l.leaderKind == ccsbue.engine.Types.LeaderKind.MOUNTED ? R * 0.96 : R * 0.86) * 1.08, fw = fg.getWidth() * fh / fg.getHeight();
+        double cx = attached ? p.getX() + R * 0.08 : p.getX(), foot = attached ? p.getY() - R * 0.12 : p.getY() + R * 0.36;
+        if (!attached) base(g, l, new Point2D.Double(cx, foot), fw * 1.2, R * 0.35, d);
+        java.util.List<Shape> ft = new ArrayList<>(); ft.add(ccue.ui.GroupShadow.foot(cx, foot, fw * 0.8)); ccue.ui.GroupShadow.paint(g, ft);
+        drawSmooth(g, fg, cx - fw / 2, foot - fh, fw, fh);
+        leaderSymbol(g, l.leaderKind, sideColor(l.side), cx + fw * 0.45, foot - fh * 0.86, ccue.ui.PieceSizes.STRENGTH_MM * labelUpm() * 1.05);
+        return;
+      }
+    }
+    if (ViewOptions.on(Opt.LEADER_STANDARD) && !figures() && im != null) { paintLeaderStandard(g, l, p, attached, d, im); return; }
     if (labels() && ViewOptions.oneBlock() && paintOneBlockLeader(g, l, p, attached, d)) return;
     if (labels() && im != null) { paintLabelLeader(g, l, p, attached, d, leaderFace(im)); return; }
     im = blockArt(l);
