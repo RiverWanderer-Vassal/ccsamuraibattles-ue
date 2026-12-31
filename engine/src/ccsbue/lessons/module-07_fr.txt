@@ -1,0 +1,25 @@
+# Lesson module-07 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Chat and playing online
+ccb46b76: Le chat et le jeu en ligne
+
+# rules: Using the module
+f7505ee2: Utiliser le module
+
+# say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+fb016104: Dans une partie, le <b>chat</b> se trouve à côté du champ de bataille (<b>Plus…</b> permet de choisir où, ou de lui donner sa propre fenêtre). Tapez une ligne et appuyez sur Entrée pour l'envoyer à tous les joueurs de la table.
+
+# say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+e563a237: Une ligne qui commence par <b>#</b> est un commentaire sur la partie : elle est conservée avec le journal de la partie, pour que vous, votre adversaire et les développeurs du module la retrouviez plus tard.
+
+# say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+257afa67: <b>Rejoindre</b> se connecte au serveur de Vassal. Dans la salle principale, rejoignez ou créez une salle de jeu ; prenez-y une place, et le module met la bataille en place pour les deux joueurs.
+
+# say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+c47a309f:
+
+# say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+f9f5a8e0: Appuyez sur <b>Terminer</b>. La dernière leçon de ce cours montre où trouver de l'aide, et comment nous dire ce que vous remarquez.
+
+# success: You can play online and by email.
+57edfe1b: Vous savez jouer en ligne et par e-mail.

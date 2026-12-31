@@ -1,0 +1,70 @@
+# Lesson module-04 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The game window
+38a8c3f6: Das Spielfenster
+
+# rules: Using the module
+f7505ee2: Das Modul benutzen
+
+# say: This is a game window, with a small practice battlefield. You command the <b>Blue</b> army at the bottom; the Red army is at the top. The battlefield is the large area in the middle.
+1f15fd1a:
+
+# say: The line above the battlefield always says what to do next.
+602c0e0f: Die Zeile über dem Schlachtfeld sagt immer, was als Nächstes zu tun ist.
+
+# say: Your <b>Command cards</b> are in your hand, at the side of the window (or at its foot, as you choose in the display options); your Honor &amp; Fortune tokens and Dragon cards are counted beside it. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
+a1d8ce68:
+
+# todo: Move the pointer over any block on the battlefield and keep it still for a moment.
+25f2870a: Beweg den Zeiger über einen Block auf dem Schlachtfeld und halte ihn einen Moment still.
+
+# done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
+b4341796: Das Überfahren funktioniert bei Einheiten, Anführern, Gelände, Karten und Zielen. Wie viel es zeigt, ist eine Anzeigeoption.
+
+# say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
+2c9cde36: Die Knöpfe am rechten Rand des Schlachtfelds sind die <b>Kartenknöpfe</b>. Vergrößere mit <b>+</b> (oder Strg/Cmd + Mausrad; zieh das Schlachtfeld, um es zu verschieben).
+
+# todo: Click <b>+</b>, the top button down the right edge of the battlefield.
+4b54ad23: Klicke auf <b>+</b>, den obersten Knopf am rechten Rand des Schlachtfelds.
+
+# done: Zoomed in.
+4f994879: Vergrößert.
+
+# say: The third button shows the <b>whole battlefield</b> again.
+1cd7948c: Der dritte Knopf zeigt wieder das <b>ganze Schlachtfeld</b>.
+
+# todo: Click the third button down the right edge of the battlefield.
+6ddaff72: Klicke auf den dritten Knopf am rechten Rand des Schlachtfelds.
+
+# done: In a game, the one below it puts the battlefield in a window of its own, for a second screen.
+6a2a776f: In einer Partie legt der Knopf darunter das Schlachtfeld in ein eigenes Fenster, für einen zweiten Bildschirm.
+
+# say: The eye is the <b>line of sight</b> tool: click it, then drag from one hex to another. The line is clear where the view is open and red where it is blocked. Try it.
+e510b351: Das Auge ist das Werkzeug für die <b>Sichtlinie</b>: klicke darauf und zieh dann von einem Feld zu einem anderen. Die Linie ist hell, wo die Sicht frei ist, und rot, wo sie blockiert ist. Probier es aus.
+
+# todo: Click the eye button down the right edge of the battlefield, then drag from one hex to another.
+6b8c570e: Klicke auf den Augen-Knopf am rechten Rand des Schlachtfelds und zieh dann von einem Feld zu einem anderen.
+
+# done: Click the eye again to put it away.
+f6c3a933: Klicke wieder auf das Auge, um es wegzulegen.
+
+# say: <b>More…</b> holds the rest: the display options (blocks or labels, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
+bb9b8cb2:
+
+# todo: Click <b>More…</b>, under the battle log on the right.
+62643580: Klicke auf <b>Mehr …</b>, unter dem Schlachtprotokoll rechts.
+
+# done: A display choice made there is for this game; the defaults for new games are this module's own settings, in {settings}.
+4f508efe: Eine dort getroffene Anzeigewahl gilt für diese Partie; die Vorgaben für neue Partien sind die eigenen Einstellungen dieses Moduls, unter {settings}.
+
+# say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> at the top right); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
+35d9d791:
+
+# say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
+62f74d41: <b>Schlachtnotizen</b> und <b>Spielhilfen</b> sind ebenfalls unter dem Schlachtprotokoll; in einer Partie auch der <b>Szenario-Rundgang</b>.
+
+# say: Look round as long as you like: hover over the units and terrain, zoom, open the menus. Then press <b>Finish</b>.
+85ec9850: Sieh dich in Ruhe um: fahre über die Einheiten und das Gelände, zoome, öffne die Menüs. Drücke dann <b>Abschließen</b>.
+
+# success: Next: the rules and player aids, always at hand.
+9c81d948: Als Nächstes: die Regeln und Spielhilfen, immer zur Hand.

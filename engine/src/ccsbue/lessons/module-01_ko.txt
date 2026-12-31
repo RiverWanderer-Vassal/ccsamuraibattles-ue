@@ -1,0 +1,40 @@
+# Lesson module-01 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The Start Screen
+d745a16c: 시작 화면
+
+# rules: Using the module
+f7505ee2: 모듈 사용법
+
+# say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
+18f1cfde:
+
+# say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
+7e9ff64b: 이 안내는 화면 오른쪽에 머뭅니다. 무언가를 하라고 하는 단계는 그 일을 마치면 저절로 넘어가고, 그렇지 않으면 <b>다음</b>을 누르십시오. 단계가 설명하는 모듈의 부분은 파란색 테두리로 표시됩니다.
+
+# say: <b>Browse scenarios</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it. Until you have fought your first battle, <b>Start here</b> beside it leads you step by step: these lessons, then a first battle.
+6ad961dc:
+
+# say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
+34b93f05: <b>참여</b>는 Vassal의 서버로 가서 다른 사람과 온라인으로 대전합니다. 게임 방을 찾아 자리에 앉으면 두 사람을 위해 전투가 준비됩니다.
+
+# say: <b>Open</b> opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
+1632399a: <b>열기</b>는 저장한 게임이나 기록을 엽니다. 예전에 저장한 게임, 이메일로 받은 차례, 또는 한 단계씩 다시 볼 끝난 게임입니다.
+
+# say: <b>Turn-based games…</b> plays a game a turn at a time, at your own pace: each move is kept online, so there are no files to swap.
+04216772:
+
+# say: <b>Report a game</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
+1e4a6079:
+
+# say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the lessons on the rules, and the Dragon cards and special rules.
+2063f618:
+
+# say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
+cfc2e916: <b>빠른 설정…</b>은 어떻게 플레이하고 싶은지 몇 가지 묻고 모듈을 그에 맞춥니다. 언제든 다시 할 수 있습니다. <b>정보…</b>에는 버전, 만든 사람들, 게임 구입처가 있습니다.
+
+# say: Open the <b>About</b> page, have a look, then come back here and press <b>Finish</b>.
+68dbc916: <b>정보</b> 페이지를 열어 둘러본 뒤, 여기로 돌아와 <b>완료</b>를 누르십시오.
+
+# success: That is the Start Screen. Next lesson: choosing a battle.
+490012cb: 이것이 시작 화면입니다. 다음 강의: 전투 고르기.

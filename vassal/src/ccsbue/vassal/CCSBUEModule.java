@@ -2205,7 +2205,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     for (ccsbue.lessons.Lesson x : ccsbue.engine.LessonGame.library()) if (x.course.equals(course) && l.size() < max) l.add(x.id);
     return l;
   }
-  static List<String> rulesLessons() { return courseLessons("rules", 5); }
+  static List<String> rulesLessons() { return courseLessons("rules", 6); }   // up to close combat (Leaders come before battle in the rule book)
   static List<String> moduleLessons() { return courseLessons("module", 99); }
   boolean knowsBoardGame() {
     try { return quickSetup.stored().experience == ccue.setup.Profile.Experience.BOARD_GAME; } catch (RuntimeException e) { return false; }

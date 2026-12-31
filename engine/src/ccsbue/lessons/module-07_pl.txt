@@ -1,0 +1,25 @@
+# Lesson module-07 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Chat and playing online
+ccb46b76: Czat i gra online
+
+# rules: Using the module
+f7505ee2: Korzystanie z modułu
+
+# say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+fb016104: W grze <b>czat</b> jest obok pola bitwy (<b>Więcej…</b> pozwala wybrać jego miejsce albo dać mu własne okno). Wpisz wiersz i naciśnij Enter, by wysłać go wszystkim przy stole.
+
+# say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+e563a237: Wiersz zaczynający się od <b>#</b> to komentarz o grze: zostaje zapisany z dziennikiem gry, by ty, twój przeciwnik i twórcy modułu mogli go później znaleźć.
+
+# say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+257afa67: <b>Dołącz</b> łączy z serwerem Vassala. W głównym pokoju dołącz do pokoju gry albo utwórz go; zajmij w nim miejsce, a moduł przygotuje bitwę dla obu graczy.
+
+# say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+c47a309f:
+
+# say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+f9f5a8e0: Naciśnij <b>Zakończ</b>. Ostatnia lekcja tego kursu pokazuje, gdzie szukać pomocy i jak powiedzieć nam, co zauważysz.
+
+# success: You can play online and by email.
+57edfe1b: Teraz potrafisz grać online i przez e-mail.

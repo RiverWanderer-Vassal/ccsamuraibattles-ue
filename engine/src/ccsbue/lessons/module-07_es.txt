@@ -1,0 +1,25 @@
+# Lesson module-07 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Chat and playing online
+ccb46b76: El chat y el juego en línea
+
+# rules: Using the module
+f7505ee2: Usar el módulo
+
+# say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+fb016104: En una partida, el <b>chat</b> está junto al campo de batalla (<b>Más…</b> te permite elegir dónde, o darle su propia ventana). Escribe una línea y pulsa Intro para enviarla a todos los de la mesa.
+
+# say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+e563a237: Una línea que empieza por <b>#</b> es un comentario sobre la partida: se guarda con el registro de la partida, para que tú, tu rival y los desarrolladores del módulo podáis encontrarla después.
+
+# say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+257afa67: <b>Unirse</b> conecta con el servidor de Vassal. En la sala principal, únete a una sala de juego o crea una; ocupa en ella un asiento y el módulo prepara la batalla para los dos jugadores.
+
+# say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+c47a309f:
+
+# say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+f9f5a8e0: Pulsa <b>Terminar</b>. La última lección de este curso muestra dónde conseguir ayuda y cómo contarnos lo que encuentres.
+
+# success: You can play online and by email.
+57edfe1b: Ya puedes jugar en línea y por correo electrónico.

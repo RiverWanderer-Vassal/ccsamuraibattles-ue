@@ -1,0 +1,25 @@
+# Lesson module-07 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Chat and playing online
+ccb46b76: チャットとオンライン対戦
+
+# rules: Using the module
+f7505ee2: モジュールの使い方
+
+# say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+fb016104: ゲーム中、<b>チャット</b>は戦場の横にあります（<b>その他…</b>で場所を選んだり、別ウィンドウにしたりできます）。一行入力して Enter を押すと、テーブルの全員に送られます。
+
+# say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+e563a237: <b>#</b> で始まる行はゲームについてのコメントです。ゲームのログと一緒に保存されるので、あなたも相手もモジュールの開発者も後で見つけられます。
+
+# say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+257afa67: <b>参加</b>は Vassal のサーバーに接続します。メインルームでゲームルームに入るか作成し、そこで席に着くと、モジュールが両プレイヤーのために戦闘を用意します。
+
+# say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+c47a309f:
+
+# say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+f9f5a8e0: <b>終了</b>を押してください。このコースの最後のレッスンでは、助けを得る場所と、気づいたことを私たちに伝える方法を紹介します。
+
+# success: You can play online and by email.
+57edfe1b: これでオンラインでもメールでも遊べます。

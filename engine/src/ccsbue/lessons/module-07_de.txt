@@ -1,0 +1,25 @@
+# Lesson module-07 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Chat and playing online
+ccb46b76: Chat und Online-Spiel
+
+# rules: Using the module
+f7505ee2: Das Modul benutzen
+
+# say: In a game, the <b>chat</b> sits beside the battlefield (<b>More…</b> lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+fb016104: In einer Partie steht der <b>Chat</b> neben dem Schlachtfeld (unter <b>Mehr …</b> wählst du, wo, oder gibst ihm ein eigenes Fenster). Tippe eine Zeile und drücke die Eingabetaste, um sie an alle am Tisch zu senden.
+
+# say: A line that begins with <b>#</b> is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+e563a237: Eine Zeile, die mit <b>#</b> beginnt, ist ein Kommentar zur Partie: sie wird mit dem Protokoll der Partie aufbewahrt, sodass du, dein Gegner und die Entwickler des Moduls sie später finden.
+
+# say: <b>Join</b> connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+257afa67: <b>Beitreten</b> verbindet mit Vassals eigenem Server. Tritt im Hauptraum einem Spielraum bei oder leg einen an; nimm darin Platz, und das Modul baut die Schlacht für beide Spieler auf.
+
+# say: You can also play a <b>turn-based</b> game, a turn at a time: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+c47a309f:
+
+# say: Press <b>Finish</b>. The last lesson of this course shows where to get help, and how to tell us what you find.
+f9f5a8e0: Drücke <b>Abschließen</b>. Die letzte Lektion dieses Kurses zeigt, wo du Hilfe bekommst und wie du uns mitteilst, was dir auffällt.
+
+# success: You can play online and by email.
+57edfe1b: Du kannst online und per E-Mail spielen.

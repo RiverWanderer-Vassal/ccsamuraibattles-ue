@@ -1,0 +1,79 @@
+# Lesson module-02 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Choosing a battle
+368202d4: Elegir una batalla
+
+# rules: Using the module
+f7505ee2: Usar el módulo
+
+# say: This is the <b>scenario browser</b>. The list on the left holds every battle, in groups (by box at first; <b>Group by</b> above the list changes that).
+0221c249: Este es el <b>explorador de escenarios</b>. La lista de la izquierda tiene cada batalla, en grupos (al principio por caja; <b>Agrupar por</b>, encima de la lista, lo cambia).
+
+# say: Open a group with the small triangle beside its name, and click a battle in it to see it.
+b6d0fd8b: Abre un grupo con el pequeño triángulo junto a su nombre y haz clic en una batalla para verla.
+
+# todo: In the list on the left, click the small triangle beside a group, then click any battle in it.
+a372297f: En la lista de la izquierda, haz clic en el pequeño triángulo junto a un grupo y luego en cualquier batalla.
+
+# done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
+38fc8e45: La vista previa muestra el campo de batalla, los ejércitos, los estandartes de victoria necesarios y sus reglas especiales.
+
+# say: To find a battle quickly, type part of its name, its code, a year or a clan in the <b>Search</b> box: try <i>Arita</i>.
+22e275db:
+
+# todo: Click in the <b>Search</b> box above the list and type <i>Arita</i>.
+b280de80:
+
+# done: The list now shows only the battles that match.
+011746aa: Ahora la lista muestra solo las batallas que coinciden.
+
+# say: A search stays until you clear it, and while it is there the list hides every other battle. Clear the <b>Search</b> box now.
+55feeea1: Una búsqueda se queda hasta que la borres, y mientras tanto la lista oculta todas las demás batallas. Vacía ahora la casilla <b>Buscar</b>.
+
+# todo: Delete the text in the <b>Search</b> box.
+e696dbdd: Borra el texto de la casilla <b>Buscar</b>.
+
+# done: Every battle is listed again.
+c77aea83: Todas las batallas vuelven a aparecer.
+
+# say: The format bar and the <b>Length</b> filter narrow the list. Choose a length.
+29413a0d: La barra de formatos y el filtro <b>Duración</b> acotan la lista. Elige una duración.
+
+# todo: Above the list, click <b>Length</b> and choose any length.
+f5217750: Encima de la lista, haz clic en <b>Duración</b> y elige cualquier duración.
+
+# done: Filters and search work together.
+b6c56717: Los filtros y la búsqueda funcionan juntos.
+
+# say: Like a search, a filter stays until you set it back. Set <b>Length</b> back to <i>Any</i>.
+1115075e: Como una búsqueda, un filtro se queda hasta que lo restablezcas. Vuelve a poner <b>Duración</b> en <i>Cualquiera</i>.
+
+# todo: Click <b>Length</b> and choose <i>Any</i>.
+961ef7c0: Haz clic en <b>Duración</b> y elige <i>Cualquiera</i>.
+
+# done: Every battle is listed again. If the list ever looks short, check the Search box and the filters.
+2385abf1: Todas las batallas vuelven a aparecer. Si alguna vez la lista parece corta, revisa la casilla de búsqueda y los filtros.
+
+# say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
+a30c0cff: Los botones de recorrido bajo la vista previa muestran la batalla parte por parte: los objetivos, las unidades, los líderes, el terreno. Pulsa <b>Objetivos</b>.
+
+# todo: Under the preview, click <b>Objectives</b>.
+460399e3: Bajo la vista previa, haz clic en <b>Objetivos</b>.
+
+# done: The same tours are offered when a game starts.
+6866a214: Los mismos recorridos se ofrecen al empezar una partida.
+
+# say: Under <b>Players</b>, choose how you want to play: against <b>Varrobot</b>, the computer opponent; against another player, at this computer or online; <b>solo</b>, playing both armies; or watch. Then choose your army. Below are the battle's <b>options</b>.
+f0a459d2:
+
+# say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
+2f36eebd: <b>Jugar en Manual</b> desactiva la comprobación de reglas desde el primer movimiento: tú mueves las piezas y tiras los dados, como en la mesa. Déjalo sin marcar para que el módulo compruebe cada regla por ti.
+
+# say: <b>Start the battle</b>, at the foot, sets the battle out. You don't need to start one now.
+2ab1a865: <b>Empezar la batalla</b>, abajo del todo, despliega la batalla. No hace falta que empieces una ahora.
+
+# say: Type <i>Kori</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
+9b898738:
+
+# success: You can find any battle and see what makes it special before you play it.
+ffd52987: Ya puedes encontrar cualquier batalla y ver qué la hace especial antes de jugarla.

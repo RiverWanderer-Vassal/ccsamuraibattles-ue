@@ -1,0 +1,40 @@
+# Lesson module-01 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The Start Screen
+d745a16c: 开始界面
+
+# rules: Using the module
+f7505ee2: 使用本模块
+
+# say: Welcome to <b>Commands &amp; Colors: Samurai Battles, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
+18f1cfde:
+
+# say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
+7e9ff64b: 本指南停留在屏幕右侧。要求你做某件事的步骤，在你完成后会自动继续；否则请按<b>下一步</b>。步骤所讲的模块部分会用蓝色圈出。
+
+# say: <b>Browse scenarios</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it. Until you have fought your first battle, <b>Start here</b> beside it leads you step by step: these lessons, then a first battle.
+6ad961dc:
+
+# say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
+34b93f05: <b>加入</b>带你到 Vassal 的服务器，与他人在线对战：找到一个游戏房间，坐上一个座位，战斗就会为你们两人布置好。
+
+# say: <b>Open</b> opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
+1632399a: <b>打开</b>可打开已保存的对局或记录：你之前保存的对局、通过电子邮件收到的回合，或可逐步回看的已结束对局。
+
+# say: <b>Turn-based games…</b> plays a game a turn at a time, at your own pace: each move is kept online, so there are no files to swap.
+04216772:
+
+# say: <b>Report a game</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
+1e4a6079:
+
+# say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the lessons on the rules, and the Dragon cards and special rules.
+2063f618:
+
+# say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
+cfc2e916: <b>快速设置…</b>会问几个关于你喜欢怎样玩的问题，并据此设置模块；随时可以重新运行。<b>关于…</b>显示版本、制作人员和购买游戏的地方。
+
+# say: Open the <b>About</b> page, have a look, then come back here and press <b>Finish</b>.
+68dbc916: 打开<b>关于</b>页面看一看，然后回到这里按<b>完成</b>。
+
+# success: That is the Start Screen. Next lesson: choosing a battle.
+490012cb: 这就是开始界面。下一课：选择一场战斗。

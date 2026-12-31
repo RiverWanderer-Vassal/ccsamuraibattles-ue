@@ -1,0 +1,31 @@
+# Lesson module-06 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Saving, logs and reports
+e5c370d4: Enregistrement, journaux et comptes rendus
+
+# rules: Using the module
+f7505ee2: Utiliser le module
+
+# say: You never need to save by hand. Every game is <b>logged as it goes</b>, in your Documents folder under <i>C&amp;C Ultimate Edition for Vassal › Samurai Battles</i>, one folder for each battle and game: the log, the chat, the battle report and pictures.
+771081a1:
+
+# say: When a battle ends, <b>Save and exit…</b> saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
+167d12e3: Quand une bataille se termine, <b>Enregistrer et quitter…</b> enregistre la partie, une image du champ de bataille et un compte rendu à côté du journal, puis la ferme.
+
+# say: <b>Open</b> opens any saved game or log. A log can be played through step by step, to see how a battle went. Games played with the classic Samurai Battles module can be brought in with <b>Tools › Import a game from the classic module…</b>.
+2426c63b:
+
+# say: <b>Report a game</b> turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
+71bf984a:
+
+# todo: Click <b>Report a game</b>, lit in the window.
+d6b0c4d8:
+
+# done: Choose a finished game to report, or close it for now.
+1fb654f8: Choisissez une partie terminée pour le compte rendu, ou fermez-le pour l'instant.
+
+# say: Open <b>Report a game</b> once more, then press <b>Finish</b>.
+20625e0f:
+
+# success: Your games are kept, and easy to share.
+46f2b2f8: Vos parties sont conservées et faciles à partager.

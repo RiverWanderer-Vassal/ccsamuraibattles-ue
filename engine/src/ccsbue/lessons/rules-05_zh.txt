@@ -1,0 +1,43 @@
+# Lesson rules-05 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Ranged combat
+7c95a4ec: 远程战斗
+
+# rules: Rule book: Battle; Ranged Combat (Fire)
+e3952934:
+
+# say: Units with bows or arquebuses may battle an enemy unit 2 or more hexes away: this is <b>ranged combat</b>. Play <b>Order Two Units Center</b>.
+769df3b6:
+
+# done: Your two centre units are ordered.
+c6d80dd3:
+
+# say: Ashigaru Infantry Arquebusiers that move may not battle, and bowmen roll fewer dice after moving. Stand still: press <b>Finish movement</b> without moving.
+5b6966ec:
+
+# done: Now the battles. Each ordered unit battles once, one at a time, in any order you like.
+0ca36ed9:
+
+# say: Click your <b>Samurai Infantry Bowmen</b>, then the lit <b>Ashigaru Infantry Spearmen</b>. The target must be in range (count its hex, not your own) and in line of sight: units, Leaders and some terrain in between block it. Hover over your unit to see its range and dice.
+59958e2c:
+
+# done: A die scores a hit for each symbol matching the target's: a blue triangle hits these Ashigaru Infantry Spearmen. For bowmen a sword is no hit, but each Honor &amp; Fortune rolled gains you a token. A flag may make the target retreat. A unit fired on may not battle back.
+7b153c81:
+
+# say: Now fire your <b>Ashigaru Infantry Arquebusiers</b> at any lit target. Arquebusiers also hit on each sword rolled, but gain no Honor &amp; Fortune.
+d7fb4d40:
+
+# done: Each hit removes a block. When the last block goes, the enemy unit is eliminated and you gain a Victory Banner.
+3c456cf8:
+
+# say: A unit next to an enemy may not fire at all: if it battles, it must fight that enemy in close combat. Press <b>Finish combat</b>, then end the turn: <b>End turn (draw)</b>, and take 2 Honor &amp; Fortune tokens.
+b928f17d:
+
+# done: Your turn is over, and the Red army has had its turn.
+4b4655cb:
+
+# say: Play <b>Order Two Units Left</b> and fire both units at the Red <b>Ashigaru Infantry Bowmen</b>. A green circle hits them. Score at least 1 hit.
+aed09866:
+
+# success: Well done. Ranged fire wears the enemy down before your swords reach them.
+ba7897fe:

@@ -1,0 +1,37 @@
+# Lesson module-03 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: How much the module does for you
+75cf4bf8: Quanto fa il modulo per te
+
+# rules: Using the module
+f7505ee2: Usare il modulo
+
+# say: The module knows the rules, so it can do as much or as little of the work as you like. You choose a <b>play level</b>:
+9787ee3d: Il modulo conosce le regole, quindi può fare tanto o poco del lavoro, come preferisci. Scegli un <b>livello di gioco</b>:
+
+# say: <b>Hands on</b>: you do every step yourself; the module only stops what the rules forbid. <b>Standard</b>: the module does the obvious book-keeping, such as hits and retreats with only one way to go. <b>Full auto</b>: more of the routine is done for you, so the game moves at the pace of your decisions.
+28ed4187: <b>Tutto a mano</b>: fai tu ogni passo; il modulo impedisce solo ciò che le regole vietano. <b>Standard</b>: il modulo tiene i conti ovvi, come i colpi e le ritirate con una sola strada. <b>Tutto automatico</b>: più routine viene fatta per te, e la partita procede al ritmo delle tue decisioni.
+
+# say: There is also <b>Manual</b>: the rules checking is off and you play as at the table, by drag and drop and the right-click menus.
+6f826df6: C'è anche il <b>Manuale</b>: il controllo delle regole è spento e giochi come al tavolo, trascinando e rilasciando e con i menu del clic destro.
+
+# say: The <b>Quick setup</b> asks how you like to play and sets the module up to suit you: your name, how much the module does, how the battlefield looks and sounds. Open it now.
+60bbdde2: La <b>Configurazione rapida</b> chiede come ti piace giocare e imposta il modulo di conseguenza: il tuo nome, quanto fa il modulo, l'aspetto e i suoni del campo di battaglia. Aprila ora.
+
+# todo: Click the <b>Quick setup…</b> button, lit in the window.
+1d4f8151: Fai clic sul pulsante <b>Configurazione rapida…</b>, evidenziato nella finestra.
+
+# done: Walk through its pages, choosing what suits you. The answer marked with a star is the usual choice.
+4538988d: Scorri le sue pagine scegliendo ciò che ti va. La risposta segnata con una stella è la scelta abituale.
+
+# say: You can change everything later. In a game, <b>More…</b> holds the display options for that game and the rest. The defaults for new games are this module's own settings, in <b>{settings}</b>.
+22955216: Puoi cambiare tutto più tardi. In una partita, <b>Altro…</b> contiene le opzioni di visualizzazione di quella partita e il resto. Le impostazioni predefinite delle nuove partite sono le impostazioni proprie di questo modulo, in <b>{settings}</b>.
+
+# say: In a game, <b>More…</b> also lets you turn the rules off for a moment (Manual), to fix something by hand, and on again. Online, your opponent is asked first.
+c8070d39: In una partita, <b>Altro…</b> permette anche di disattivare le regole per un momento (Manuale), per sistemare qualcosa a mano, e poi riattivarle. Online, prima viene chiesto al tuo avversario.
+
+# say: Open the <b>Quick setup</b> once more and go through it to the end, then press <b>Finish</b>.
+bae39d1d: Apri ancora una volta la <b>Configurazione rapida</b> e arriva fino in fondo, poi premi <b>Fine</b>.
+
+# success: The module is now set up the way you like to play.
+5a84a5ad: Il modulo è ora impostato sul tuo modo di giocare.

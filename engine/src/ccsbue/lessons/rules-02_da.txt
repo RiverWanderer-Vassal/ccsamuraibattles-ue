@@ -1,0 +1,55 @@
+# Lesson rules-02 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Command cards and orders
+ed5cebd3: Kommandokort og ordrer
+
+# rules: Rule book: Game Turn, Phase 1 Play a Command Card, Phase 2 Order Units and Leaders
+2a09cc55:
+
+# say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and end the turn by drawing a new card.
+06e7eca0:
+
+# say: Your hand is beside the battlefield. Its size is your <b>command</b>: 5 cards here.
+d87402d3:
+
+# say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in your centre section (lit).
+fc4cd3c0:
+
+# done: The card is played.
+5978decc: Kortet er spillet.
+
+# say: Click your <b>Samurai Infantry Spearmen</b>, then the <b>Ashigaru Infantry Spearmen</b> beside it, to order them. The Leader is attached to the Samurai, so he goes with them and needs no order of his own.
+fb5fa3df:
+
+# done: Two units ordered. Only ordered units may move and battle this turn, and each unit takes one order at most.
+882c12af:
+
+# say: A hex the dotted line runs through belongs to both sections: your <b>Ashigaru Infantry Bowmen</b> could have been ordered by a centre card or a left-flank card.
+f3e10c6c:
+
+# say: The helmet on a section card means a Leader with a unit may be given an order of his own, to leave the unit; a card without a helmet can't split them.
+53bbe8d0:
+
+# say: This lesson is about orders only: press <b>Finish movement</b> to end your movement without moving. With no enemy in reach, there is no battle.
+51281142:
+
+# done: Movement is over.
+50e5aa13: Bevægelsen er slut.
+
+# say: Your turn ends with <b>End turn (draw)</b>: until you press it, Back can still take back a slip. Press it now to draw a new Command card.
+8290296b:
+
+# done: You drew a new card.
+0bd29015:
+
+# say: Then choose: <b>Draw a Dragon card</b>, or <b>Take 2 Honor &amp; Fortune</b> tokens. Take the tokens this time.
+edd7f7e1:
+
+# done: You gained 2 tokens, and the Red army had its turn. It is your turn again.
+7318383e:
+
+# say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
+6c181efe: Spil <b>Tre enheder venstre fløj</b> og giv ordre til 3 enheder i din venstre sektion.
+
+# success: Well done: 3 units ordered on the left.
+10042d2f: Godt gået: 3 enheder på venstre fløj har fået ordre.
