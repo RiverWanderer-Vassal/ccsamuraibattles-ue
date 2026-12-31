@@ -1261,15 +1261,23 @@ public final class GamePanel extends JPanel {
   }
 
   /** Standing "skip reactions" choices per side: until the end of a turn (its key) or until further notice ("ALWAYS").
-   *  They apply whatever the hand holds, so the opponent learns nothing from them. */
+   *  They answer a pause only while the hand holds no card that could answer it (core standard reactions.skipKeepsCard,
+   *  v0.201.1; Mark 31 Dec 2026, Medieval report 216: "It should be granted automatically whilst First Strike is in hand"). */
   final java.util.EnumMap<Side, String> skipReactions = new java.util.EnumMap<>(Side.class);
   static String turnKey(Game g) { return g.turnLabel() + ":" + g.active(); }
   /** A reaction pause: the opponent's Dragon card windows and the defender's answer to a close combat. */
   static boolean reactionPause(Game g, Decision d) {
     return d.side != null && d.side != g.active() && (d.kind == Kind.DRAGON || d.kind == Kind.RESPOND);
   }
+  /** The pause offers a card this computer's hand holds (First Strike or a Dragon card): never skipped, no skip buttons.
+   *  The decision is as this computer sees it, so hidden hands offer only cards in the seen hand. */
+  static boolean holdsAnswer(Decision d) {
+    for (String o : d.options) if (!"STAND".equals(o)) return true;
+    return false;
+  }
   boolean skipping(Game g, Side s) { String k = skipReactions.get(s); return k != null && (k.equals("ALWAYS") || k.equals(turnKey(g))); }
   void addSkipButtons(Game g, Decision d) {
+    if (holdsAnswer(d)) return;   // a card in hand that could answer: the pause is asked, never skipped
     button(I18n.t("ui.panel.skipReactionsTurn"), Role.DECLINE, () -> { skipReactions.put(d.side, turnKey(g)); declineReaction(d); });
     button(I18n.t("ui.panel.skipReactionsAlways"), Role.DECLINE, () -> { skipReactions.put(d.side, "ALWAYS"); declineReaction(d); });
   }
@@ -1322,7 +1330,7 @@ public final class GamePanel extends JPanel {
     boolean mine = c.canActOn(d);
     if (!(mine && (d.kind == Kind.CHOOSE_CARD || d.kind == Kind.SOLO_KEEP || d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD))) ccue.ui.CardChooser.close();
     setTag(g, d, mine);
-    if (mine && reactionPause(g, d) && skipping(g, d.side) && flashText == null) {   // a standing choice answers it
+    if (mine && reactionPause(g, d) && skipping(g, d.side) && !holdsAnswer(d) && flashText == null) {   // a standing choice answers it
       promptText.setText(I18n.t("ui.panel.reactionSkipped"));
       SwingUtilities.invokeLater(() -> { if (c.game().decision() == d) declineReaction(d); });
       donePrompt(); return;
