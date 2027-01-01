@@ -191,6 +191,7 @@ public final class ManifestPrivacyCheck {
     int played = 0;
     for (String code : codes) {
       if (played >= games) break;
+      if (System.getProperty("only") != null && !Arrays.asList(System.getProperty("only").split(",")).contains(code)) continue;   // -Donly=G12: those battles alone
       Scenario sc; try { sc = Scenario.parse(Scenarios.text(code)); } catch (RuntimeException e) { continue; }
       played++;
       for (String mode : modes) for (int run = 0; run < 2; run++) {

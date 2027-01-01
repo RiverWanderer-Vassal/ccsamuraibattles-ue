@@ -2473,7 +2473,9 @@ public final class GamePanel extends JPanel {
     if (ViewOptions.on(ViewOptions.Opt.SOLO_SHOW_HANDS)) return true;
     Decision d = g.decision();
     if (g.solo != null && g.solo.mode == Solo.Mode.PO3 && cd != null && !Boolean.TRUE.equals(g.solo.seen.get(s)) && (!keptCopy || g.solo.kept.get(s) != cd))   // Power of Three: cards drawn stay unseen until the side's turn
-      return cd == Card.FIRST_STRIKE && d != null && d.side == s && d.kind == Kind.RESPOND && d.options.contains("FIRST_STRIKE");
+      // asked for a First Strike: an unseen copy shows so it can be played, unless the card kept is a First Strike
+      // itself (that one answers; a second copy drawn since stays unseen, as core ManifestPrivacy requires)
+      return cd == Card.FIRST_STRIKE && g.solo.kept.get(s) != Card.FIRST_STRIKE && d != null && d.side == s && d.kind == Kind.RESPOND && d.options.contains("FIRST_STRIKE");
     if (g.solo != null && g.solo.mode == Solo.Mode.CDG && cd == null) return true;   // CDG: Dragon cards lie face up beside the display
     if (d != null && d.side == s && d.kind != Kind.RESPOND) return true;
     if (g.active() == s && (d == null || d.side == null || d.side == s)) return true;

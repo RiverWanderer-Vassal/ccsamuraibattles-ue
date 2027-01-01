@@ -1,5 +1,8 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.104 (1 Jan 2027) - Power of Three keeps a second First Strike hidden
+- Fixed (solo, Power of Three, hands hidden): when the side was asked whether to play First Strike and the card it had kept was a First Strike, a second First Strike drawn since was shown face up, in the hand and in the card manifest. Only the kept one shows now; the new draw stays unseen until the side's turn.
+
 0.0.103 (1 Jan 2027) - Turn rules off button, Catch-up, and the Online button
 - Turn rules off… now has its own button at the top of the commands panel, as in the other UE games. Online, the other player is asked first, and the button says who you are waiting for (click it again to take the request back). While the rules are off it reads Turn rules on…, its text slowly pulsing red.
 - More… › Catch-up (new games): when a side's turn has ended and it forgot something its card still allowed, it can complete that turn before the other side plays its Command card. It may give the orders left on the card, move units that did not move and battle with units that did not battle; nothing is ordered, moved or battles twice, and Dragon cards follow the usual rules (still one a turn). The reason goes in the battle log, and online the other player is asked to agree. The other side's start-of-turn banners are then checked again. Catch-up is not offered after a start of turn that rolled dice, captured a command tent, drew cards or destroyed a village. Samurai Battles has no optional rules that can change during a game, so More… has no Optional rules menu.
