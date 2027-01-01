@@ -65,6 +65,9 @@ public final class OneBlockLayout {
     public double[] unit, leader, marker, flat, base;
     /** The mix these places were worked out for (the nearest one when the asked mix is not in the table). */
     public String mix;
+    /** Labels view only: the marker, the counter laid flat, tucked partly under the labels, so drawn before them (Mark,
+     *  1 Jan 2027, 19:59: counters in the hex's bottom corner "shift left and up slightly, even to underlie the blocks"). */
+    public boolean markerUnder, flatUnder;
   }
 
   /** The base block: a Leader block laid flat, its long side across (mm). */
@@ -74,7 +77,7 @@ public final class OneBlockLayout {
   /** Flat view: the base block's top, a parallelogram round its centre (its far edge carried right and its depth squashed
    *  as the blocks' drawn depth); its thickness hangs below the near edge and the right side. */
   public static Shape baseTop(double cx, double cy) {
-    double w = baseW(), h = baseH(), kx = OneBlockSolver.KX, ky = OneBlockSolver.KY;
+    double w = baseW(), h = baseH(), kx = OneBlockSolver.ONE_KX, ky = OneBlockSolver.ONE_KY;
     return new AffineTransform(1, 0, -kx, ky, cx - w / 2 + h / 2 * kx, cy - h / 2 * ky).createTransformedShape(new Rectangle2D.Double(0, 0, w, h));
   }
   /** Tilted view: the base block leans back half as far as the blocks' side faces (Mark 17:15, half lean). */
@@ -90,8 +93,9 @@ public final class OneBlockLayout {
 
   /** The places for this mix, or for the nearest mix in the table: a round counter laid flat dropped first, then a round
    *  marker taken as a square one, then the marker, then the base block, then the Leader. */
-  public static Places get(Mix m) {
-    Map<String, Places> t = table();
+  public static Places get(Mix m) { return nearest(table(), m); }
+
+  static Places nearest(Map<String, Places> t, Mix m) {
     Places p = t.get(m.key());
     if (p != null) return p;
     Mix n = m.copy();
@@ -120,16 +124,17 @@ public final class OneBlockLayout {
         String[] f = line.split("\t");
         Places p = new Places(); p.mix = f[0];
         p.unit = pt(f[1]); p.leader = pt(f[2]); p.marker = pt(f[3]); p.flat = pt(f[4]); p.base = pt(f[5]);
+        if (f.length > 6) { p.markerUnder = f[6].indexOf('m') >= 0; p.flatUnder = f[6].indexOf('f') >= 0; }
         t.put(f[0], p);
       }
     } catch (java.io.IOException e) { throw new IllegalStateException(e); }
     return t;
   }
-  private static double[] pt(String s) {
+  static double[] pt(String s) {
     if (s.equals("-")) return null;
     String[] v = s.split(" "); return new double[] { Double.parseDouble(v[0]), Double.parseDouble(v[1]) };
   }
-  private static String fmt(double x, double y) { return Double.isNaN(x) ? "-" : String.format(Locale.ROOT, "%.2f %.2f", x, y); }
+  static String fmt(double x, double y) { return Double.isNaN(x) ? "-" : String.format(Locale.ROOT, "%.2f %.2f", x, y); }
 
   // ---- the search (slow: run by main to write the table) ----
 
@@ -149,7 +154,7 @@ public final class OneBlockLayout {
   static Places solve0(Mix m) {
     PieceSizes.Kind L = PieceSizes.Kind.LEADER, u = m.unit;
     double mk = PieceSizes.Kind.MARKER.wMm;
-    OneBlockBase.W = L.oneH(); OneBlockBase.H = L.oneW(); OneBlockBase.T = L.oneD();
+    OneBlockBase.W = OneBlockSolver.h(L); OneBlockBase.H = OneBlockSolver.w(L); OneBlockBase.T = OneBlockSolver.d(L);
     Places p = new Places(); p.mix = m.key();
     boolean counters = m.flat || m.marker == Marker.ROUND;
     if (counters) {   // Napoleonics' counters: a unit and its Leader, no base block
@@ -201,7 +206,7 @@ public final class OneBlockLayout {
   static Places fromHex(Places p, OneBlockTilt.Hex h, Mix m) {
     for (Object[] b : h.blocks) {
       PieceSizes.Kind k = (PieceSizes.Kind) b[0]; double x = (double) b[1], foot = (double) b[2];
-      double[] at = m.tilted ? new double[] { x, foot } : new double[] { x, foot - k.oneH() / 2 };
+      double[] at = m.tilted ? new double[] { x, foot } : new double[] { x, foot - OneBlockSolver.h(k) / 2 };
       if (k == PieceSizes.Kind.LEADER && p.leader == null && m.leader) p.leader = at; else p.unit = at;
     }
     for (Object[] c : h.counters) {
@@ -260,5 +265,5 @@ public final class OneBlockLayout {
     sb.append("  };\n}\n");
     java.nio.file.Files.write(java.nio.file.Paths.get(out), sb.toString().getBytes(StandardCharsets.UTF_8));
   }
-  private static String f(double[] p) { return p == null ? "-" : fmt(p[0], p[1]); }
+  static String f(double[] p) { return p == null ? "-" : fmt(p[0], p[1]); }
 }
