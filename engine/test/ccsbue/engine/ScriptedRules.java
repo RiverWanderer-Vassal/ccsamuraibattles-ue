@@ -48,6 +48,7 @@ public final class ScriptedRules {
     manual();
     confirmRolls();
     System.out.println(fail == 0 ? "ALL " + pass + " RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed");
+    if (fail == 0) System.out.println("ALL OK");
     if (fail > 0) System.exit(1);
   }
 

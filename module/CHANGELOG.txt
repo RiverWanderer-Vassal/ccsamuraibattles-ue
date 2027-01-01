@@ -1,5 +1,15 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.103 (1 Jan 2027) - Turn rules off button, Catch-up, and the Online button
+- Turn rules off… now has its own button at the top of the commands panel, as in the other UE games. Online, the other player is asked first, and the button says who you are waiting for (click it again to take the request back). While the rules are off it reads Turn rules on…, its text slowly pulsing red.
+- More… › Catch-up (new games): when a side's turn has ended and it forgot something its card still allowed, it can complete that turn before the other side plays its Command card. It may give the orders left on the card, move units that did not move and battle with units that did not battle; nothing is ordered, moved or battles twice, and Dragon cards follow the usual rules (still one a turn). The reason goes in the battle log, and online the other player is asked to agree. The other side's start-of-turn banners are then checked again. Catch-up is not offered after a start of turn that rolled dice, captured a command tent, drew cards or destroyed a village. Samurai Battles has no optional rules that can change during a game, so More… has no Optional rules menu.
+- More… also has Battlefield in its own window (F6) and Player Aids (F1).
+- Help › Submit: send a scenario, a variation or a feature request from the module.
+- The Online button on the toolbar: connect or disconnect, join a game, leave this game's room, see rooms and players. Vassal's Retire stays hidden once a battle starts.
+- Tools › Start here as a new player: the Start Screen as a new player sees it, for this session only. Nothing is saved.
+- The battle log's own window, the Settings tabs and their order, and the "module was replaced" message now come from the part every UE game shares. The message says to save, quit the module and open it again.
+- Wording: the dice record says "undone", the statistics say "Battle dice", Direct Connection says "They use Join", and "Could not connect" points to the connection settings in Preferences.
+
 0.0.102 (1 Jan 2027) - Unit summary on hover; Shift always gives the details
 - Unit details (Mark, 1 Jan 2027: "leave on/off for the simple summary (on by default), Shift for the full popup is always on"): one setting, Unit summary on hover, on by default. Resting the pointer on a unit shows its name and strength; holding Shift shows its full details at any time, whether the summary is on or off. The old three-way Unit details choice is gone; everyone starts with the summary on.
 - The small label carries a faint second line, "Hold Shift for details", until you have used Shift on a unit three times.

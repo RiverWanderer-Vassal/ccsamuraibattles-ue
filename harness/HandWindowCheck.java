@@ -15,7 +15,7 @@ public class HandWindowCheck extends CCSBHarness {
   /** As CCSBHarness.killDialogs, but the module's own kept windows (the hand window) stay open. */
   static void answerDialogs() {
     Thread t = new Thread(() -> { while (true) { try { Thread.sleep(300);
-      for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !Boolean.TRUE.equals(((JDialog) w).getRootPane().getClientProperty("ccsbue.keep"))) {
+      for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !Boolean.TRUE.equals(((JDialog) w).getRootPane().getClientProperty("ccsbue.keep")) && !Boolean.TRUE.equals(((JDialog) w).getRootPane().getClientProperty("ccue.keep"))) {
         JDialog d = (JDialog) w; java.util.List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs); JButton pick = null;
         for (JButton b : bs) if (String.valueOf(b.getText()).matches("(?i)ok|finish|yes|close|continue")) { pick = b; break; }
         final JButton p = pick; SwingUtilities.invokeLater(() -> { if (p != null) p.doClick(); else d.dispose(); }); Thread.sleep(500);
@@ -77,6 +77,18 @@ public class HandWindowCheck extends CCSBHarness {
       log.println("HANDDOCK plain drag stays " + plainStays + ", Shift drag docks " + shiftDocks + " (layout " + ccsbue.ui.ViewOptions.handLayout() + ")");
       snap(gm, out + "/hw_docked.png");
       ok &= plainStays && shiftDocks;
+      // core v0.225.0: the Online button on the toolbar, Vassal's Retire hidden once a battle is on
+      boolean[] tb = new boolean[2];
+      SwingUtilities.invokeAndWait(() -> {
+        String tip = ccsbue.ui.I18n.t("ui.online.buttonTip");
+        for (java.awt.Component c : gm.getToolBar().getComponents()) if (c instanceof javax.swing.AbstractButton && c.isVisible()) {
+          String t = ((javax.swing.AbstractButton) c).getToolTipText(); String x = ((javax.swing.AbstractButton) c).getText();
+          if (t != null && t.contains(tip.substring(0, 20))) tb[0] = true;
+          if ((x != null && x.toLowerCase().contains("retire")) || (t != null && t.toLowerCase().contains("retire"))) tb[1] = true;
+        }
+      });
+      log.println("TOOLBAR online button " + tb[0] + ", Retire shown " + tb[1]);
+      ok &= tb[0] && !tb[1];
     } catch (Throwable t) { t.printStackTrace(log); }
     log.println(ok ? "RESULT OK handwindow" : "RESULT FAIL handwindow");
     Runtime.getRuntime().halt(0);

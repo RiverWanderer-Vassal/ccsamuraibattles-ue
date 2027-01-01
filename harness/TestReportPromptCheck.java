@@ -87,7 +87,7 @@ public class TestReportPromptCheck {
     Thread t = new Thread(() -> { while (true) { try { Thread.sleep(400);
       for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !TITLE.equals(((JDialog) w).getTitle())) {
         JDialog d = (JDialog) w;
-        if (Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccsbue.keep")) || !d.isModal()) continue;
+        if (Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccsbue.keep")) || Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccue.keep")) || !d.isModal()) continue;
         log.println("DIALOG " + d.getTitle());
         String yes = "Game modified".equals(d.getTitle()) ? "(?i)no" : "(?i)ok|yes|finish|continue|close";
         SwingUtilities.invokeLater(() -> { List<Component> all = new ArrayList<>(); walk(d.getContentPane(), all);

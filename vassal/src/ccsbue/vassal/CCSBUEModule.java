@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.102";
+  public static final String VERSION = "0.0.103";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -381,7 +381,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static String UI_TAB = "Game Display", MANUAL_TAB = "Game Manual", PREFS_TAB = "Game Setup", SYSTEM_TAB = "Game System";
   /** The Manual tab's options (core "Play levels are core"). */
   static final java.util.EnumSet<ViewOptions.Opt> MANUAL_OPTS = java.util.EnumSet.of(ViewOptions.Opt.MANUAL_CLICKOMATIC, ViewOptions.Opt.MANUAL_HINTS, ViewOptions.Opt.MANUAL_HOVER);
-  static String tabOf(ViewOptions.Opt o) { return GAME_OPTS.contains(o) ? PREFS_TAB : MANUAL_OPTS.contains(o) ? MANUAL_TAB : UI_TAB; }
+  static String tabOf(ViewOptions.Opt o) { return o == ViewOptions.Opt.AUTO_LOG ? SYSTEM_TAB : GAME_OPTS.contains(o) ? PREFS_TAB : MANUAL_OPTS.contains(o) ? MANUAL_TAB : UI_TAB; }   // Log every game automatically: System (core SettingsTabs.SHARED autoLog, v0.226.0)
   /** Game set-up options (the rest of ViewOptions are Display). */
   static final java.util.EnumSet<ViewOptions.Opt> GAME_OPTS = java.util.EnumSet.of(ViewOptions.Opt.QUICK_START, ViewOptions.Opt.SOLO_SHOW_HANDS, ViewOptions.Opt.PASS_AND_PLAY,
     ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE, ViewOptions.Opt.AUTO_LOG, ViewOptions.Opt.YUKI_DRAGON_DECK, ViewOptions.Opt.REACT_ONLY_HOLDING);
@@ -424,6 +424,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     I18n.setLanguage(VASSAL.i18n.Resources.getLocale().getLanguage());
     UI_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.DISPLAY, I18n::t); MANUAL_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.MANUAL, I18n::t);
     PREFS_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.SETUP, I18n::t); SYSTEM_TAB = ccue.ui.SettingsTabs.name(ccue.ui.SettingsTabs.Tab.SYSTEM, I18n::t);
+    ccue.vassal.SettingsOrder.open(gm.getPrefs(), I18n::t);   // the four Settings tabs in core's order before any setting (v0.226.0)
     gm.addCommandEncoder(this);
     gm.getGameState().addGameComponent(this);
     Art.setLoader(name -> {   // sounds from sounds/ (core repo standard), falling back to images/ for older builds
@@ -732,6 +733,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       JMenuBar mb = GameModule.getGameModule().getPlayerWindow().getJMenuBar();
       if (mb == null) return;
       ccue.vassal.ModuleMenus.Tools tl = new ccue.vassal.ModuleMenus.Tools();   // core: after Vassal's line, its unused entries hidden
+      if (!Edition.GUEST) tl.startHereAsNew(I18n::t, this::previewAsNew);   // core v0.225.0: the Start Screen as a new player sees it, this session only
       tl.item(st("start.title"), ccue.ui.BrowserLook.tip(st("start.toolbarTip")), this::showFront);
       // Tools › Turn-based games… and Sign in with Discord… (Discord notes, as CCN UE; Mark, 13 Dec 2026: "add discord
       // sign in to all"; 29 Dec 2026: "the same level of integration as 12 days"). The Guest too: it joins turn-based games.
@@ -812,6 +814,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     h.links(ccue.vassal.ModuleMenus.Place.COMMUNITY, I18n.t("ui.module.menuCommunity"), new String[][] {
         { "commandsandcolors.net", "https://www.commandsandcolors.net/samuraibattles" },
         { "Vassal Module Support forum", "https://forum.vassalengine.org/c/module-support/11" } });
+    { List<String> labels = new ArrayList<>(); List<Runnable> runs = new ArrayList<>();   // Submit ›: a scenario, a variation or a feature request (as Napoleonics)
+      for (String kind : BugReports.SUBMIT_FORMS) { labels.add(I18n.t("ui.submit." + kind)); runs.add(() -> BugReports.submit(kind)); }
+      h.submenu(ccue.vassal.ModuleMenus.Place.SUBMIT, I18n.t("ui.submit.menu"), labels, runs); }
     h.item(ccue.vassal.ModuleMenus.Place.REPORT, I18n.t("ui.module.menuReportIssue"), BugReports::reportManually);
     h.item(ccue.vassal.ModuleMenus.Place.PRIVACY, I18n.t("ui.privacy.menu"), () -> ccue.ui.PrivacyNotice.show(GameModule.getGameModule().getPlayerWindow(), I18n::t));   // core PrivacyNotice: "Privacy in short", then Full details
     // Help › Update this module… (core ModuleUpdate), in the released builds only (the Guest; versions in vassal-module-issues)
@@ -1174,15 +1179,22 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     } catch (Exception | LinkageError e) { /* the settings start afresh */ }
   }
 
-  /** VASSAL's Retire button is hidden: the module's own side button does the same job, solo, hot-seat and online. */
+  /** VASSAL's Retire button is hidden: the module's own side button does the same job, solo, hot-seat and online. It
+   *  stays hidden after a game starts too, when Vassal shows it again (core RetireHidden, v0.225.0). The toolbar's Online
+   *  button is core's too (ccue.vassal.OnlineButton): connect or disconnect, Join a game…, leave this game's room for
+   *  the Main Room, and the rooms and players in a window of their own, in place of Vassal's server panel. */
   void updateRetire() {
-    GameModule gm = GameModule.getGameModule();
-    try {
-      for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) {
-        Object b = ccue.vassal.VassalHooks.retireButton(r);
-        if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); gm.getToolBar().repaint(); }
-      }
-    } catch (Exception e) { /* leave it as VASSAL shows it */ }
+    hookOnlineButton();
+    ccue.vassal.RetireHidden.keep();
+  }
+  void hookOnlineButton() {
+    if (ccue.vassal.OnlineButton.hooked()) return;
+    ccue.vassal.OnlineButton.pinToolbar();
+    ccue.vassal.OnlineButton.hook(new ccue.vassal.OnlineButton.Host() {
+      @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+      @Override public String joinLabel() { return I18n.t("ui.browser.joinGame"); }
+      @Override public void joinGame() { CCSBUEModule.this.joinGame(); }
+    });
   }
 
 
@@ -1190,6 +1202,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   @Override public void setup(boolean gameStarting) {
     resetSecure();
+    SwingUtilities.invokeLater(this::updateRetire);   // Vassal shows Retire again as a game starts (core RetireHidden, v0.225.0)
     if (gameStarting) for (Runnable r : prefsApply) r.run();   // Preferences as they now stand, for this game
     if (battleNotesAction != null) SwingUtilities.invokeLater(() -> battleNotesAction.setEnabled(game != null));
     if (!gameStarting) {
@@ -1267,14 +1280,14 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     GameModule gm = GameModule.getGameModule(); VASSAL.build.module.BasicLogger bl = gm == null ? null : gm.getBasicLogger();
     if (bl == null || !bl.isLogging() || bl.isReplaying() || ccue.results.GameTimes.key().isEmpty()) return;
     try {
-      java.lang.reflect.Field f = VASSAL.build.module.BasicLogger.class.getDeclaredField("beginningState"); f.setAccessible(true);
-      Object cur = f.get(bl);
+      final String BL = "VASSAL.build.module.BasicLogger";   // through core's one door to Vassal (VassalHooks, KNOWN row)
+      Object cur = ccue.vassal.VassalHooks.get(bl, BL, "beginningState");
       if (!(cur instanceof Command)) return;
       if (cur != logSet) logBase = gm.encode((Command) cur);   // a log begun since: its own starting state
       Command c = logBase == null ? null : gm.decode(logBase);
       if (c == null) return;
-      c.append(timesAll()); f.set(bl, c); logSet = c;
-    } catch (ReflectiveOperationException | RuntimeException e) { /* the times stay in the next save */ }
+      c.append(timesAll()); if (ccue.vassal.VassalHooks.set(bl, BL, "beginningState", c)) logSet = c;
+    } catch (RuntimeException e) { /* the times stay in the next save */ }
   }
   void announceHost() { if (hostId != null && onServer()) GameModule.getGameModule().getServer().sendToOthers(new TableCmd("HOST", hostId, "")); }
 
@@ -1499,6 +1512,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.0.74");
         else if (o.equals(Game.REACT_SEEN)) v = max(v, "0.0.93");
         else if (o.equals(Game.SWARM) || o.equals(Game.BB_ASK) || o.equals(Game.COMBAT_ENDS)) v = max(v, "0.0.94");   // a module before these would play the game differently
+        else if (o.equals(Game.CATCH_UP)) v = max(v, "0.0.103");   // More… › Catch-up
         else if (o.startsWith("AI:") || o.startsWith(Starter.BY)) v = max(v, "0.0.10");
       }
       else if (a.startsWith("NOTE")) v = max(v, "0.0.10");
@@ -2127,8 +2141,14 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   // ---------------------------------------------------------------- Start here (core StartHere, v0.146.0/v0.150.0)
   /** The starter battles: small, even battles of the base game. */
   static final String[] STARTERS = { "G01", "G02" };
-  static boolean pref(String k) { Object v = GameModule.getGameModule().getPrefs().getValue(k); return v != null && Boolean.parseBoolean(v.toString()); }
-  static void setPref(String k, boolean v) { ensurePref(k); GameModule.getGameModule().getPrefs().setValue(k, v); savePrefs(); }
+  static boolean pref(String k) { if (asNew != null && k.startsWith("ccsbue.FIRST_")) return asNew.contains(k); Object v = GameModule.getGameModule().getPrefs().getValue(k); return v != null && Boolean.parseBoolean(v.toString()); }
+  static void setPref(String k, boolean v) { if (asNew != null && k.startsWith("ccsbue.FIRST_")) { if (v) asNew.add(k); else asNew.remove(k); return; } ensurePref(k); GameModule.getGameModule().getPrefs().setValue(k, v); savePrefs(); }
+  /** Tools › Start here as a new player (core ModuleMenus.Tools.startHereAsNew, v0.225.0): until the module closes the
+   *  player is treated as new (no first battle, no lessons done, Start here offered), and nothing of it is saved: the
+   *  Start here answers given meanwhile live in this set only. Null when not previewing. */
+  static Set<String> asNew;
+  Set<String> lessonsAsNew;
+  void previewAsNew() { asNew = new HashSet<>(); lessonsAsNew = new TreeSet<>(); showFront(); SwingUtilities.invokeLater(this::showStartHere); }
   static void ensurePref(String k) { if (GameModule.getGameModule().getPrefs().getOption(k) == null) GameModule.getGameModule().getPrefs().addOption(null, new VASSAL.configure.BooleanConfigurer(k, null, Boolean.FALSE)); }
   boolean startHereNever() { ensurePref("ccsbue.FIRST_NEVER"); return pref("ccsbue.FIRST_NEVER"); }
   boolean firstBattleDone() { ensurePref("ccsbue.FIRST_DONE"); return pref("ccsbue.FIRST_DONE"); }
@@ -2305,6 +2325,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The lessons finished on this computer (a hidden preference: the ticks on the course list). */
   static final String LESSONS_DONE = "ccsbue.LESSONS_DONE";
   Set<String> lessonsDone() {
+    if (lessonsAsNew != null) return new TreeSet<>(lessonsAsNew);   // Start here as a new player: nothing done yet, this session
     GameModule gm = GameModule.getGameModule();
     if (gm.getPrefs().getOption(LESSONS_DONE) == null) gm.getPrefs().addOption(null, new VASSAL.configure.StringConfigurer(LESSONS_DONE, "", ""));
     Set<String> done = new TreeSet<>();
@@ -2312,7 +2333,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (v != null) for (String x : v.toString().split(",")) if (!x.trim().isEmpty()) done.add(x.trim());
     return done;
   }
-  void lessonDone(Set<String> done) { lessonsDone(); GameModule.getGameModule().getPrefs().setValue(LESSONS_DONE, String.join(",", done)); savePrefs(); }
+  void lessonDone(Set<String> done) { if (lessonsAsNew != null) { lessonsAsNew.clear(); lessonsAsNew.addAll(done); return; } lessonsDone(); GameModule.getGameModule().getPrefs().setValue(LESSONS_DONE, String.join(",", done)); savePrefs(); }
   /** The lessons Start here's first two steps name: the first rules lessons and the whole module course. */
   static List<String> courseLessons(String course, int max) {
     List<String> l = new ArrayList<>();
@@ -3030,6 +3051,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     panelFlash(I18n.t("ui.module.overrideProposed"));
   }
 
+  @Override public boolean manualAsked() { for (Action a : pendingOverrides.values()) if ("MANUAL".equals(a.arg(0)) && !"0".equals(a.arg(2))) return true; return false; }
+  @Override public void withdrawManual() { pendingOverrides.values().removeIf(a -> "MANUAL".equals(a.arg(0)) && !"0".equals(a.arg(2))); panelFlash(I18n.t("ui.rulesOff.cancelled")); if (panel != null) panel.refresh(); }
+
   void onRequest(RequestCmd r) {
     if (game == null || mySide() == null || mySide().name().equals(r.from)) return;
     if (r.kind.equals("COMMITQ")) { if (amResponder()) sendCommit(); return; }
@@ -3051,6 +3075,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
   String describeOverride(String enc) {
     Action a = Action.decode(enc);
+    if ("CATCHUP".equals(a.arg(0)) && game != null) return I18n.t("ui.catchUp.ask", I18n.side(game, Side.valueOf(a.arg(1))), a.args.size() > 2 ? a.arg(2) : "");   // core InGameRules
     if ("MANUAL".equals(a.arg(0)) && game != null) return I18n.t("ui.manual.ask", I18n.side(game, Side.valueOf(a.arg(1))), a.args.size() > 3 ? a.arg(3) : "");   // #32
     return I18n.t("ui.module.overrideDetail", String.join(" ", a.args.subList(0, Math.max(0, a.args.size() - 1))), a.args.isEmpty() ? "" : a.args.get(a.args.size() - 1));
   }

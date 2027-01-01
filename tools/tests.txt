@@ -1,0 +1,41 @@
+# Samurai Battles' tests for tools/test-all.sh (core v0.226.0; format in that script's header). Run from the repo root:
+#   bash tools/test-all.sh            (or a pattern: bash tools/test-all.sh CatchUp)
+# The scenarios come from tools/get-scenarios.sh (private art-gmt); the UI checks also want the GMT art in art/.
+build: bash tools/get-scenarios.sh >/dev/null 2>&1; javac -nowarn -Xlint:-options --release 11 -cp "$V/*" -d "$OUT" $(find engine/src core vassal/src engine/test harness -name '*.java') && mkdir -p "$OUT/ccsbue/i18n" "$OUT/ccsbue/scenarios" "$OUT/ccsbue/lessons" && cp engine/src/ccsbue/i18n/*.properties "$OUT/ccsbue/i18n/" && cp engine/src/ccsbue/scenarios/*.txt engine/src/ccsbue/scenarios/*.tsv "$OUT/ccsbue/scenarios/" && cp engine/src/ccsbue/lessons/*.txt "$OUT/ccsbue/lessons/"
+classpath: $V/*:engine/src
+ccsbue.engine.TextBundlesTest
+ccsbue.engine.ScriptedRules
+ccsbue.engine.LessonTest
+ccsbue.engine.Soak 20 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
+ccsbue.engine.CatchUpTest 3 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G02.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
+ccsbue.engine.RetreatPlanTest 3 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
+ccsbue.engine.SpentCheck 3 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt
+ccsbue.engine.RulesNoteCheck 3 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt
+ccsbue.engine.SoloTest engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
+ccsbue.ui.HandStripCheck
+ccsbue.ui.HoverShiftCheck
+ccsbue.ui.CommandsPanelCheck
+ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
+# not run here (each needs something test-all can't give it; run by hand as their headers say):
+# ccsbue.engine.HiddenHandsTest: about a minute a battle
+# ccsbue.engine.CopyCheck: prints no ALL OK yet
+# ccsbue.engine.ScenarioWriterTest: prints no ALL OK yet
+# ccsbue.engine.ServiceRollTest: prints no ALL OK yet
+# ccsbue.ui.CombatWindowCheck: needs a built .vmod and an output folder
+# ccsbue.ui.EditorCheck: needs a built .vmod and an output folder
+# ccsbue.ui.FirstRunCheck: needs a built .vmod and an output folder
+# ccsbue.ui.FlipCheck: needs a built .vmod and an output folder
+# ccsbue.ui.StatsCheck: needs a built .vmod and an output folder
+# ccsbue.ui.TournamentCheck: needs a built .vmod and an output folder
+# ccsbue.ui.TutorialCheck: needs a built .vmod and an output folder
+# HandWindowCheck: needs a built .vmod and an output folder
+# LoadCheck: needs a built .vmod and an output folder
+# PrivacyTextsCheck: needs a built .vmod and an output folder
+# TestReportPromptCheck: needs a built .vmod and an output folder
+# ccsbue.ui.LightGraphicsCheck: needs a built .vmod and an output folder
+# ccsbue.vassal.ExpertOnlyCheck: needs a local Vassal server and dice service
+# ccsbue.vassal.HiddenCardsCheck: needs a local Vassal server and dice service
+# ccsbue.vassal.HiddenOnlineCheck: needs a local Vassal server and dice service
+# ccsbue.vassal.HiddenServiceCheck: needs a local Vassal server and dice service
+# ServerPlayCheck: needs a local Vassal server and dice service
+# ClassicImportCheck: needs the classic logs (private)

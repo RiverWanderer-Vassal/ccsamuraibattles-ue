@@ -393,7 +393,7 @@ final class Orders {
    */
   static boolean canUnorder(Game g, Piece p) {
     if (!(p.ordered || p.detached) || p.side != g.active || p.gone || p.hex == null) return false;
-    if (p.moved > 0 || p.moveDone || p.battled) return false;
+    if (p.moved > 0 || p.moveDone || p.battled || g.catchUpLocked.contains(p.id)) return false;
     if (p.id == g.leadershipLeader) { Piece u = g.unitAt(p.hex); if (u != null && (u.moved > 0 || u.moveDone)) return false; }
     Card c = g.effective;
     if (c == null) return false;

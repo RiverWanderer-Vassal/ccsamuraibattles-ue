@@ -255,7 +255,7 @@ public final class GamePanel extends JPanel {
   }
 
   JPanel toolStrip() {
-    JPanel p = new JPanel(new GridLayout(3, 1, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
+    JPanel p = new JPanel(new GridLayout(4, 1, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
     JButton tour = new ccue.ui.ReadableButton(I18n.t("ui.panel.tour")); tour.addActionListener(e -> startTour());
     JButton notes = new ccue.ui.ReadableButton(I18n.t("ui.panel.battleNotes")); notes.addActionListener(e -> BattleNotes.show(this, c.game()));
     JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids")); aids.addActionListener(e -> PlayerAids.toggle(this));   // Battle Notes is its first tab
@@ -308,6 +308,13 @@ public final class GamePanel extends JPanel {
       JPopupMenu m = new JPopupMenu();
       for (JButton b : new JButton[] { flip, tour, sideButton, banner, concede }) { JMenuItem it = new JMenuItem(b.getText()); it.setEnabled(b.isEnabled() && !FrontDoor.suppressed(b)); it.setToolTipText(b.getToolTipText()); it.addActionListener(ev -> b.doClick()); m.add(it); }
       for (ViewOptions.Opt o : GAME_VIEW_OPTS) { JCheckBoxMenuItem it = new JCheckBoxMenuItem(o.text(), ViewOptions.on(o)); it.addActionListener(ev -> ViewOptions.set(o, it.isSelected())); m.add(it); }   // this game only
+      {   // Battlefield in its own window (F6) and Player Aids (F1), as Napoleonics' More… menu
+        JCheckBoxMenuItem bw = new JCheckBoxMenuItem(I18n.t("ui.battleWin.menu"), ccue.ui.BattlefieldWindow.isOpen());
+        bw.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0)); bw.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.battleWin.menuTip")));
+        bw.addActionListener(ev -> toggleBattleWindow()); m.add(bw);
+        JMenuItem pa = new JMenuItem(I18n.t("ui.panel.playerAids")); pa.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
+        pa.addActionListener(ev -> PlayerAids.show(GamePanel.this)); m.add(pa);
+      }
       Game gm = c.game();
       if (gm != null && gm.historySize() > 0 && gm.phase() != Game.Phase.OVER && !c.isObserver()) {   // Hand corrections (core PlayFlow, v0.143.0; standard "Hand corrections")
         JMenu hc = new JMenu(I18n.t("ui.handFix.menu"));
@@ -376,6 +383,7 @@ public final class GamePanel extends JPanel {
       } else if (gm != null && gm.historySize() == 0 && c.canSaveScenario()) {   // set out, not started: Save scenario on its own Manual sub-menu
         JMenu man = new JMenu(I18n.t("ui.manual.menu")); man.add(saveScenarioItem(gm)); m.add(man);
       }
+      if (gm != null && gm.historySize() > 0) ccue.ui.InGameRules.addTo(m, inGameRules(gm));   // Optional rules ▸ (none may change in Samurai Battles) and Catch-up (core v0.225.0)
       { // online (#50): Get the game from… (a pull, replacing only this copy) and Join a game…
         JMenuItem gg = new JMenuItem(I18n.t("ui.module.getGame")); gg.setToolTipText(I18n.t("ui.module.getGameTip")); gg.setEnabled(c.online()); gg.addActionListener(ev -> c.getGame()); m.add(gg);
         JMenuItem jg = new JMenuItem(I18n.t("ui.module.joinGame")); jg.setToolTipText(I18n.t("ui.module.joinGameTip")); jg.addActionListener(ev -> c.joinGame()); m.add(jg);
@@ -405,7 +413,8 @@ public final class GamePanel extends JPanel {
     // three rows (as CCM): Undo | Reset, Player Aids | Display, More: each button at half width, so no label is cut
     JPanel ur = new JPanel(new GridLayout(1, 2, 4, 0)); ur.setOpaque(false); ur.add(undoRedo.pair()); ur.add(reset);
     JPanel ad = new JPanel(new GridLayout(1, 2, 4, 0)); ad.setOpaque(false); ad.add(aids); ad.add(display);
-    p.add(ur); p.add(ad); p.add(more);   // no separate Battle Notes button: it is a tab of Player Aids
+    rulesOff = makeRulesOff();   // Turn rules off… on its own row above the rest (core rulesOff.button, v0.225.0)
+    p.add(rulesOff.button); p.add(ur); p.add(ad); p.add(more);   // no separate Battle Notes button: it is a tab of Player Aids
     return p;
   }
 
@@ -570,55 +579,28 @@ public final class GamePanel extends JPanel {
   final JPanel logBox = new JPanel(new BorderLayout()), logDock = new JPanel(new BorderLayout());
   public JDialog logWin;
   static java.util.prefs.Preferences logPrefs() { return java.util.prefs.Preferences.userRoot().node("ccsbue/logWindow"); }
-  /** The log's heading: its name, and a button that takes it out into a window (or, in the window, back to the right). */
-  JComponent logHeader() {
-    JPanel h = new JPanel(new BorderLayout()); h.setBackground(PARCH); h.setBorder(BorderFactory.createEmptyBorder(1, 6, 1, 2));
-    JLabel t = new JLabel(I18n.t("ui.panel.battleLog")); t.setFont(t.getFont().deriveFont(Font.BOLD, 12f)); t.setForeground(new Color(0x5a4a2a));
-    JButton b = new ccue.ui.ReadableButton("⧉"); b.setMargin(new Insets(0, 4, 0, 4)); b.setFocusable(false); b.setFont(b.getFont().deriveFont(13f));
-    b.setToolTipText(I18n.t("ui.log.detach"));
-    b.addActionListener(e -> { if (logWin == null) detachLog(); else dockLog(); });
-    h.add(t, BorderLayout.CENTER); h.add(b, BorderLayout.EAST);
-    return h;
-  }
-  void detachLog() {
-    if (logWin != null) { logWin.toFront(); return; }
-    Window owner = SwingUtilities.getWindowAncestor(this);
-    logWin = new JDialog(owner, I18n.t("ui.panel.battleLog"), Dialog.ModalityType.MODELESS); logWin.getRootPane().putClientProperty("ccsbue.keep", true);
-    logDock.remove(logBox); logDock.revalidate(); logDock.repaint();
-    logWin.add(logBox);
-    java.util.prefs.Preferences p = logPrefs();
-    Point at = isShowing() ? getLocationOnScreen() : new Point(80, 80);
-    logWin.setBounds(p.getInt("x", at.x + Math.max(0, getWidth() - 420)), p.getInt("y", at.y + 80), p.getInt("w", 380), p.getInt("h", 520));
-    logWin.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-    logWin.addComponentListener(new ComponentAdapter() {
-      void save() { if (logWin == null) return; Rectangle r = logWin.getBounds(); java.util.prefs.Preferences q = logPrefs(); q.putInt("x", r.x); q.putInt("y", r.y); q.putInt("w", r.width); q.putInt("h", r.height); }
-      @Override public void componentMoved(ComponentEvent e) { save(); }
-      @Override public void componentResized(ComponentEvent e) { save(); }
-    });
-    logWin.addWindowListener(new java.awt.event.WindowAdapter() {
-      @Override public void windowClosing(java.awt.event.WindowEvent e) { logPrefs().putBoolean("detached", false); }
-      @Override public void windowClosed(java.awt.event.WindowEvent e) { putLogBack(); }
-    });
-    logPrefs().putBoolean("detached", true);
-    logWin.setVisible(true);
-    placeHands();
-  }
+  /** The battle log in a window of its own is core's (ccue.ui.LogWindow, v0.225.0, from Ancients' own ⧉): its place and
+   *  size kept in the same node as before; closing the window, or the button again, puts it back on the right. logWin
+   *  mirrors its window (null while the log is docked). */
+  final ccue.ui.LogWindow logWindow = new ccue.ui.LogWindow(new ccue.ui.LogWindow.Host() {
+    @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+    @Override public Component owner() { return GamePanel.this; }
+    @Override public void moved() { logWin = logWindow == null ? null : logWindow.window(); placeHands(); }
+  }, logBox, logDock, BorderLayout.CENTER, "ccsbue/logWindow");
+  /** The log's heading: its name, and the button that takes it out into a window (or, in the window, back to the right). */
+  JComponent logHeader() { return logWindow.header(PARCH, new Color(0x5a4a2a)); }
+  void detachLog() { logWindow.detach(); logWin = logWindow.window(); }
   /** Back to the right of the screen (closing the window does the same). */
-  void dockLog() { logPrefs().putBoolean("detached", false); if (logWin != null) logWin.dispose(); }
-  private void putLogBack() {
-    if (logWin != null) { logWin.remove(logBox); logWin = null; }
-    if (logBox.getParent() != logDock) { logDock.add(logBox, BorderLayout.CENTER); logDock.revalidate(); logDock.repaint(); }
-    placeHands();
-  }
+  void dockLog() { logWindow.dock(); }
   /** The game closed: close its windows without changing where the player keeps them. */
   public void closeWindows() { BannerTrack.closeAll(); diceTray.close();
-    if (logWin != null) { JDialog w = logWin; putLogBack(); w.dispose(); }
+    if (logWindow.out()) { boolean out = logWindow.wasOut(); logWindow.window().dispose(); logPrefs().putBoolean("detached", out); }   // the place is remembered, and whether it was out
     if (handWindow.isOpen()) { handWindow.close(); handWin = null; placed = null; placeHands(); }
   }
   /** On showing a game: the log as the player left it (docked, or in its window). Closing the game closes the window. */
   void syncLogWindow() {
     if (!isShowing()) return;
-    if (logWin == null && logPrefs().getBoolean("detached", false)) SwingUtilities.invokeLater(() -> { if (logWin == null && isShowing()) detachLog(); });
+    if (!logWindow.out() && logWindow.wasOut()) SwingUtilities.invokeLater(() -> { if (!logWindow.out() && isShowing()) detachLog(); });
   }
 
   public BoardCanvas board() { return board; }
@@ -652,6 +634,7 @@ public final class GamePanel extends JPanel {
     c.beforeRefresh();
     Game g = c.game();
     if (g == null) return;
+    if (rulesOff != null) rulesOff.refresh();   // off / waiting / on (core RulesOffButton)
     {   // a step taken: a hand card's enlargement goes, as the card may have left the hand under a pointer that has not
         // moved (core standard "A card's enlargement goes with the card"; CCN UE #310); moving the pointer brings it back
       int st = g.historySize();
@@ -1428,6 +1411,7 @@ public final class GamePanel extends JPanel {
       if (d.side != g.active()) text += "<br>" + I18n.t("ui.panel.theirChoice");
       text += "</html>";
     }
+    if (g.catchingUp() && flashText == null) text = text.startsWith("<html>") ? "<html>" + I18n.t("ui.panel.catchUpPrompt", text.substring(6)) : I18n.t("ui.panel.catchUpPrompt", text);   // core InGameRules
     promptText.setText(text);
     JButton[] backReset = mine && !c.isObserver() && (d.kind == Kind.ORDER || d.kind == Kind.MOVE || d.kind == Kind.COMBAT || d.kind == Kind.PLAY_CARD) ? backReset(g) : null;
     if (mine) switch (d.kind) {
@@ -1596,6 +1580,61 @@ public final class GamePanel extends JPanel {
   }
   /** More… › Manual (#32, as CCN UE #282): Play in Manual… (with the reason; online the opponent agrees) and Back to
    *  the rules, for each army this player commands. */
+  /** More… › Optional rules and Catch-up (core InGameRules). Samurai Battles has no optional rule that may change during a
+   *  game, so only Catch-up shows. */
+  ccue.ui.InGameRules.Host inGameRules(Game gm) {
+    return new ccue.ui.InGameRules.Host() {
+      @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+      @Override public List<String> changeable() { return java.util.Collections.emptyList(); }
+      @Override public String label(String option) { return option; }
+      @Override public boolean on(String option) { return false; }
+      @Override public void change(String option, boolean to) { }
+      @Override public String catchUpSide() { Side cu = gm.catchUpSide(); Side a = gm.active(); return a == null ? null : I18n.side(gm, cu != null ? cu : a.other()); }
+      @Override public boolean catchUpPossible() {   // greyed when nothing is left to complete (the engine tries it on a copy)
+        Side cu = gm.catchUpSide(); if (cu == null || !c.canAct(cu) || !c.canSeeHand(cu)) return false;
+        Game copy = gm.again(); copy.apply(new Action(Action.Type.OVERRIDE, "CATCHUP", cu.name(), "?"));
+        return copy.catchingUp();
+      }
+      @Override public void catchUp() {
+        Side cu = gm.catchUpSide(); if (cu == null) return;
+        String reason = JOptionPane.showInputDialog(GamePanel.this, I18n.t("ui.panel.overrideReason"), I18n.t("ui.panel.overrideTitle"), JOptionPane.QUESTION_MESSAGE);
+        if (reason == null) { flash(I18n.t("ui.panel.overrideCancelled")); return; }
+        if (reason.trim().isEmpty()) reason = I18n.t("ui.panel.overrideNoReason");
+        try { c.requestOverride(new Action(Action.Type.OVERRIDE, "CATCHUP", cu.name(), reason.trim().replace('|', '/'))); } catch (IllegalArgumentException ex) { flash(I18n.err(c.game(), ex)); }
+        refresh();
+      }
+    };
+  }
+  // ---------------------------------------------------------------- Turn rules off… (core RulesOffButton, v0.225.0)
+  ccue.ui.RulesOffButton rulesOff;
+  /** This player's armies (a side they command and whose hand they see). */
+  List<Side> mySides() { List<Side> l = new ArrayList<>(); for (Side sd : Side.values()) if (c.canAct(sd) && c.canSeeHand(sd)) l.add(sd); return l; }
+  List<Side> manualSides(Game g) { List<Side> l = new ArrayList<>(); for (Side sd : mySides()) if (g.manual(sd)) l.add(sd); return l; }
+  ccue.ui.RulesOffButton makeRulesOff() { return new ccue.ui.RulesOffButton(new ccue.ui.RulesOffButton.Host() {
+    @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+    @Override public ccue.ui.RulesOffButton.State state() {
+      Game g = c.game();
+      if (g != null && !manualSides(g).isEmpty()) return ccue.ui.RulesOffButton.State.OFF;
+      return c.manualAsked() ? ccue.ui.RulesOffButton.State.ASKED : ccue.ui.RulesOffButton.State.ON;
+    }
+    @Override public boolean usable() {
+      Game g = c.game();
+      return g != null && g.historySize() > 0 && g.phase() != Game.Phase.OVER && !c.isObserver() && !mySides().isEmpty();
+    }
+    @Override public String other() {
+      Game g = c.game(); if (g == null) return "";
+      List<Side> mine = mySides(); Side o = mine.size() == 1 ? mine.get(0).other() : g.active();
+      String n = o == null ? null : c.playerName(o);
+      return n != null && !n.isEmpty() ? n : o == null ? "" : I18n.side(g, o);
+    }
+    @Override public void press(ccue.ui.RulesOffButton.State from) {
+      Game g = c.game(); if (g == null) return;
+      if (from == ccue.ui.RulesOffButton.State.ON) playInManual(mySides());
+      else if (from == ccue.ui.RulesOffButton.State.ASKED) c.withdrawManual();
+      else for (Side sd : manualSides(g)) backToRules(sd);
+      refresh();
+    }
+  }); }
   JMenuItem saveScenarioItem(Game g) {
     JMenuItem ss = new JMenuItem(I18n.t("ui.scenario.save")); ss.setToolTipText(ccue.ui.Tip.wrap(I18n.t(g.beforeFirstCard() ? "ui.scenario.saveTip" : "ui.scenario.saveLate")));
     ss.setEnabled(g.beforeFirstCard()); ss.addActionListener(ev -> c.saveScenario()); return ss;
@@ -1677,6 +1716,18 @@ public final class GamePanel extends JPanel {
     if (k >= 0) runs.get(k).run();
   }
   static JMenuItem item(String t, Runnable r) { JMenuItem i = new JMenuItem(t); i.addActionListener(e -> r.run()); return i; }
+  /** Turn rules off… for every army of this player's (one reason; online the other player is asked once for each). */
+  void playInManual(List<Side> sides) {
+    List<Side> l = new ArrayList<>(); Game g = c.game(); for (Side sd : sides) if (!g.manual(sd)) l.add(sd);
+    if (l.size() == 1) { playInManual(l.get(0)); return; }
+    if (l.isEmpty()) return;
+    JTextField why = new JTextField(30);
+    JPanel p = new JPanel(new BorderLayout(4, 6)); p.add(new JLabel("<html><body style='width:340px'>" + I18n.t("ui.manual.whyAll") + "</body></html>"), BorderLayout.NORTH); p.add(why, BorderLayout.CENTER);
+    int k = JOptionPane.showConfirmDialog(this, p, I18n.t("ui.manual.menu"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+    if (k != JOptionPane.OK_OPTION || why.getText().trim().isEmpty()) return;
+    for (Side sd : l) try { c.requestOverride(new Action(Action.Type.OVERRIDE, "MANUAL", sd.name(), "1", why.getText().trim().replace('|', '/'))); } catch (IllegalArgumentException ex) { flash(I18n.err(c.game(), ex)); }
+    refresh();
+  }
   void playInManual(Side s) {
     JTextField why = new JTextField(30); JCheckBox sup = new JCheckBox(I18n.t("ui.manual.supervisedTick"));
     sup.setToolTipText(I18n.t("ui.manual.supervisedTip"));

@@ -58,6 +58,7 @@ public final class SoloTest {
       }
     }
     System.out.println(fails == 0 ? "SOLO OK (" + games + " games)" : fails + " SOLO FAILURES");
+    if (fails == 0) System.out.println("ALL OK");
     if (fails > 0) System.exit(1);
   }
 }

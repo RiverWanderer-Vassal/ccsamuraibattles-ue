@@ -46,6 +46,10 @@ public class HandWin {
     void placed();
     /** A layout's name in the game's words, for the lit zone. */
     default String layoutName(String layout) { return words() == null ? layout : words().t("ui.handLayout." + layout); }
+    /** The docked layouts this game has, in its own names (with {@link #rowName()} for the bottom row), or null for all three
+     *  (BAND, the row, COLUMN). A Shift-drag to an edge whose layout the game lacks lights nothing and docks nothing
+     *  (core v0.225.1; Medieval, which had only the column, lit a band at the top and then docked to the column). */
+    default java.util.Set<String> layouts() { return null; }
     /** The game's name for the bottom row layout ("ROW" or "ROWS"). */
     default String rowName() { return "ROW"; }
     /** The window's title when the game has its own, else null (then "&lt;army&gt; hand"). */
@@ -187,7 +191,7 @@ public class HandWin {
     if (docker != null) docker.stop();
     docker = new HandDock.Docker(win, new HandDock.Host() {
       @Override public Rectangle gameOnScreen() { JComponent g = host.game(); return g != null && g.isShowing() ? new Rectangle(g.getLocationOnScreen(), g.getSize()) : null; }
-      @Override public String modeAt(Rectangle w, Rectangle g) { String m = HandDock.edge(w, g); return "ROW".equals(m) ? host.rowName() : m; }
+      @Override public String modeAt(Rectangle w, Rectangle g) { return modeFor(HandDock.edge(w, g), host.rowName(), host.layouts()); }
       @Override public void hint(String mode, Rectangle zone) {
         JComponent g = host.game();
         hintMode = mode; hint = mode == null || g == null ? null : HandDock.zone(mode.equals(host.rowName()) ? "ROW" : mode, g.getSize());
@@ -195,6 +199,11 @@ public class HandWin {
       }
       @Override public void dock(String mode) { if (isOpen()) HandWin.this.dock(mode); }
     }).dragByContent();
+  }
+  /** The game's layout for an edge ({@link HandDock#edge}), or null when the game has no such docked layout. */
+  public static String modeFor(String edge, String rowName, java.util.Set<String> layouts) {
+    String m = "ROW".equals(edge) ? rowName : edge;
+    return m == null || (layouts != null && !layouts.contains(m)) ? null : m;
   }
   void repaintGame() { JComponent g = host.game(); if (g != null) g.repaint(); }
 

@@ -88,6 +88,8 @@ public final class Board {
   }
 
   public Terrain terrain(Hex h) { return terrain.getOrDefault(h, Terrain.CLEAR); }
+  /** A fingerprint of the terrain (catch-up: whether a start-of-turn check razed anything). */
+  int terrainSig() { return terrain.hashCode(); }
   public void setTerrain(Hex h, Terrain t) { if (t == Terrain.CLEAR) terrain.remove(h); else terrain.put(h, t); }
   public String label(Hex h) { return labels.get(h); }
   public void setLabel(Hex h, String s) { labels.put(h, s); }
