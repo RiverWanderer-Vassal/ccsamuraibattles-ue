@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.102 (1 Jan 2027) - Unit summary on hover; Shift always gives the details
+- Unit details (Mark, 1 Jan 2027: "leave on/off for the simple summary (on by default), Shift for the full popup is always on"): one setting, Unit summary on hover, on by default. Resting the pointer on a unit shows its name and strength; holding Shift shows its full details at any time, whether the summary is on or off. The old three-way Unit details choice is gone; everyone starts with the summary on.
+- The small label carries a faint second line, "Hold Shift for details", until you have used Shift on a unit three times.
+
 0.0.101 (1 Jan 2027) - The hand strip and hand window shared with every UE game
 - Hand (Mark, 1 Jan 2027: "do make the hand window / panel handling absolutely core for CCUE"): the cards' places, sizes and overlap in the band, the row, the column and the hand's own window, and where the window button sits, now come from the part every UE game shares, so the hand looks and behaves the same in each. In the band the window button is at the strip's top left; in the row and the column it is in the corner of the army's box. In the band, the row and the window the Dragon cards follow the Command cards at the same size, after a short line; in the column they keep their own box at the far end. Every card and the button stay on the strip at any window size.
 - Hand window: it opens where you left it and fits itself to the cards, never smaller than the cards need; its title names whose hand it is. Close it, or hold Shift and drag it to an edge of the battlefield, to put the hand back.

@@ -14,13 +14,13 @@ import java.util.function.Function;
 
 /**
  * Unit details with the Shift key (Mark, 31 Dec 2026, "Build as shown" on the mock-up at the MacBook's 1283 x 720
- * window). One setting in every game, <b>Unit details</b>:
- * <ul>
- * <li>{@link Mode#SHIFT} With Shift key (default): resting on a unit gives a small label (its name and strength); holding
- * Shift gives the full details, placed clear of the unit and its neighbours ({@link #place}).</li>
- * <li>{@link Mode#HOVER} On hover: the full details at once.</li>
- * <li>{@link Mode#OFF} Off: nothing.</li>
- * </ul>
+ * window), as Mark settled it on 1 Jan 2027 ("leave on/off for the simple summary (on by default), Shift for the full popup
+ * is always on"): resting on a unit on the battlefield gives a small label (its name and strength) unless the player
+ * turned the one setting, <b>Unit summary on hover</b> ({@link #summary()}), off; holding Shift always gives the full
+ * details, placed clear of the unit and its neighbours ({@link #place}). The full card never comes on hover alone: a
+ * player's old choice (On hover, Off) is never read. Until the player has used Shift on a unit {@link #HINT_USES} times,
+ * on any UE module, the label carries a faint second line "Hold Shift for details" ({@link #hint()}, {@link #shownFull()}).
+ * The scenario browser's map keeps its full card on hover (Mark, 31 Dec 2026); that is not this class.
  * The same in the bot's turn. Shift is "held" only on its own: Shift with any other key (Shift+F8, Cmd+Shift+Z) or a
  * click (Shift-click picks a Leader) or the wheel (Shift+wheel slides the map) does not open the details, and the details
  * box never sits under the pointer, so the click still lands on the board. The label and the box are their own small
@@ -29,39 +29,61 @@ import java.util.function.Function;
  */
 public final class UnitDetails {
   private UnitDetails() {}
-  public enum Mode { SHIFT, HOVER, OFF }
-  /** The setting's choices in Settings' order. */
-  public static final String[] MODES = { "SHIFT", "HOVER", "OFF" };
+  /** Only SHIFT is in force (v0.223.0); HOVER and OFF stay so older callers compile, and are ignored. */
+  public enum Mode { SHIFT, @Deprecated HOVER, @Deprecated OFF }
+  /** The one way (v0.223.0: no setting; games take the Unit details choice out of Settings). */
+  @Deprecated public static final String[] MODES = { "SHIFT" };
   /** The preference that holds the choice, and the one that marks the one-time move to With Shift key. */
   public static final String PREF = "UNIT_DETAILS_MODE", MOVED = "UNIT_DETAILS_MOVED";
 
   private static volatile Mode mode = Mode.SHIFT;
   public static Mode mode() { return mode; }
-  public static void set(Mode m) { Mode was = mode; mode = m == null ? Mode.SHIFT : m; if (was != mode) fire(); }
-  /** The mode named (SHIFT, HOVER, OFF), With Shift key for anything else. */
-  public static Mode parse(String s) {
-    if (s != null) for (Mode m : Mode.values()) if (m.name().equalsIgnoreCase(s.trim())) return m;
-    return Mode.SHIFT;
+  /** Ignored since v0.223.0: it is always With Shift key. */
+  @Deprecated public static void set(Mode m) { mode = Mode.SHIFT; }
+  /** With Shift key, whatever was saved (v0.223.0). */
+  @Deprecated public static Mode parse(String s) { return Mode.SHIFT; }
+  /** The small label when the pointer rests on a unit? The setting Unit summary on hover (on by default; v0.224.0). */
+  public static boolean any() { return summary(); }
+
+  // ---------------------------------------------------------------- the one setting and the Shift hint (v0.224.0)
+
+  /** The game's preference for Unit summary on hover: a new name, so no older choice is read. On by default. */
+  public static final String SUMMARY_PREF = "UNIT_SUMMARY_ON_HOVER";
+  private static volatile boolean summary = true;
+  /** Whether the small label shows on rest. Shift gives the full details either way. */
+  public static boolean summary() { return summary; }
+  /** The game sets it from its preference (Boolean, default true) and when the player changes it. */
+  public static void setSummary(boolean on) { if (summary != on) { summary = on; fire(); } }
+  /** The label's hint shows until Shift has opened the details this many times (any UE module on the computer). */
+  public static int HINT_USES = 3;
+  private static final String HINT_NODE = "ccue/unitDetails", HINT_KEY = "shiftUses";
+  private static volatile int uses = -1;
+  private static volatile boolean countedThisPress, testing;
+  private static int uses() {
+    if (uses < 0) { try { uses = java.util.prefs.Preferences.userRoot().node(HINT_NODE).getInt(HINT_KEY, 0); } catch (Exception e) { uses = 0; } }
+    return uses;
   }
-  /** Anything shown when the pointer rests on a unit? */
-  public static boolean any() { return mode != Mode.OFF; }
-  /** The full details now (otherwise the small label)? */
-  public static boolean full() { return full(mode, shiftHeld()); }
-  public static boolean full(Mode m, boolean shiftHeld) { return m == Mode.HOVER || (m == Mode.SHIFT && shiftHeld); }
+  /** Whether the label carries its second line, {@code ui.unitDetails.hint} ("Hold Shift for details"). */
+  public static boolean hint() { return uses() < HINT_USES; }
+  /** The game calls this each time it shows the full details for a unit: counted once per press of Shift. */
+  public static void shownFull() {
+    if (countedThisPress || uses() >= HINT_USES) return;
+    countedThisPress = true; uses = uses + 1;
+    if (!testing) try { java.util.prefs.Preferences.userRoot().node(HINT_NODE).putInt(HINT_KEY, uses); } catch (Exception ignored) {}
+  }
+  /** For tests: the count as if the player had used Shift n times (not saved). */
+  static void usesForTest(int n) { uses = n; countedThisPress = false; testing = true; }
+  /** The full details now (otherwise the small label)? While Shift is held on its own. */
+  public static boolean full() { return shiftHeld(); }
+  /** Whether the full details show with Shift held or not: only Shift decides (v0.223.0; the mode is ignored). */
+  public static boolean full(Mode m, boolean shiftHeld) { return shiftHeld; }
 
   /**
-   * A game's old three-way hover choice (Full / Summary / None) as the new setting, once: an old "None" stays Off; Full
-   * and Summary both become With Shift key, the new default (Mark's pick).
+   * A game's old hover choice: always With Shift key now (v0.223.0; before, an old "None" stayed Off).
    */
-  public static Mode fromOld(String oldFullSummaryNone) {
-    return oldFullSummaryNone != null && oldFullSummaryNone.trim().equalsIgnoreCase("NONE") ? Mode.OFF : Mode.SHIFT;
-  }
-  /** Once per player: the choice is set from the old one ({@link #fromOld}) and a mark says it was done. {@code old} is
-   *  the game's old choice as FULL, SUMMARY or NONE (null when it had none). Returns the mode in force. */
-  public static Mode migrateOnce(Function<String, String> get, BiConsumer<String, String> put, String old) {
-    if (get.apply(MOVED) == null || get.apply(MOVED).isEmpty()) { Mode m = fromOld(old); put.accept(PREF, m.name()); put.accept(MOVED, "1"); set(m); return mode; }
-    set(parse(get.apply(PREF))); return mode;
-  }
+  @Deprecated public static Mode fromOld(String oldFullSummaryNone) { return Mode.SHIFT; }
+  /** Was the one-time move of a player's old choice; now always With Shift key, reads and writes nothing (v0.223.0). */
+  @Deprecated public static Mode migrateOnce(Function<String, String> get, BiConsumer<String, String> put, String old) { return Mode.SHIFT; }
 
   // ---------------------------------------------------------------- the Shift key, on its own
 
@@ -126,7 +148,7 @@ public final class UnitDetails {
   public static void used() { setShift(false); }
   static void setShift(boolean on) {
     if (on && KeyState.down() == Boolean.FALSE) on = false;   // the system says it is already up
-    if (shift != on) { shift = on; if (on) watchStart(); else watchStop(); fire(); }
+    if (shift != on) { shift = on; if (on) watchStart(); else { watchStop(); countedThisPress = false; } fire(); }
   }
   /** While Shift counts as held: the key itself asked every 100 ms (where it can be), so the details go with it. */
   private static final javax.swing.Timer WATCH = new javax.swing.Timer(100, e -> { if (shift && KeyState.down() == Boolean.FALSE) setShift(false); if (!shift) ((javax.swing.Timer) e.getSource()).stop(); });
@@ -224,15 +246,14 @@ public final class UnitDetails {
     return new Point(Math.max(b.x + 4, Math.min(p.x, b.x + b.width - d.width - 4)), Math.max(b.y + 4, Math.min(p.y, b.y + b.height - d.height - 4)));
   }
 
-  /** The setting's words in English (keys {@code ui.unitDetails.*}); games copy them into every language. */
+  /** The setting's and the hint's words in English (keys {@code ui.unitDetails.*}, new in v0.224.0); games copy them into
+   *  every language. */
   public static final Map<String, String> EN;
   static {
     Map<String, String> m = new LinkedHashMap<>();
-    m.put("ui.unitDetails.label", "Unit details");
-    m.put("ui.unitDetails.SHIFT", "With Shift key");
-    m.put("ui.unitDetails.HOVER", "On hover");
-    m.put("ui.unitDetails.OFF", "Off");
-    m.put("ui.unitDetails.tip", "Rest the pointer on a unit for its name and strength; hold Shift for its full details. On hover shows the full details at once.");
+    m.put("ui.unitDetails.summary", "Unit summary on hover");
+    m.put("ui.unitDetails.summaryTip", "Rest the pointer on a unit for its name and strength. Hold Shift at any time for its full details.");
+    m.put("ui.unitDetails.hint", "Hold Shift for details");
     EN = Collections.unmodifiableMap(m);
   }
 }

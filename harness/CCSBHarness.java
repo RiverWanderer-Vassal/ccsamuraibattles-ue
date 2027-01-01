@@ -914,7 +914,7 @@ public class CCSBHarness {
     snapBoard(gm, out + "/9y_labels_tick_off_x3.png", 3); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH, true);
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());
-    log.println("UNIT DETAILS " + ccue.ui.UnitDetails.mode() + " full " + ccue.ui.UnitDetails.full() + " card hint " + ccue.ui.CardLanding.hint + " seen " + ccue.ui.CardLanding.hintSeen.getAsInt());
+    log.println("UNIT DETAILS summary " + ccue.ui.UnitDetails.summary() + " hint " + ccue.ui.UnitDetails.hint() + " full " + ccue.ui.UnitDetails.full() + " card hint " + ccue.ui.CardLanding.hint + " seen " + ccue.ui.CardLanding.hintSeen.getAsInt());
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.BLOCKS);
     // choices beside the unit and the answers on the left (core v0.140.0); the Window menu
     { boolean[] menu = new boolean[1]; SwingUtilities.invokeAndWait(() -> { JMenuBar mb = gm.getPlayerWindow().getJMenuBar(); for (int i = 0; i < mb.getMenuCount(); i++) if (mb.getMenu(i) != null && "Window".equals(mb.getMenu(i).getText())) menu[0] = true; });
