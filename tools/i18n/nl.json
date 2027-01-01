@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "Geest van de witte vos",
  "dragon.WILD_WINDS": "Wilde winden",
  "dragon.WISE_ADVISOR": "Wijze raadgever",
+ "dragon.hidden": "een verborgen drakenkaart",
  "err.alreadyStarted": "De slag is al begonnen.",
  "err.badDestination": "{0} kan niet naar {1} bewegen.",
  "err.badTarget": "{0} kan {1} niet aanvallen.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Gast voor Vassal · v{0}",
  "ui.guest.tutorial": "Uitleg",
  "ui.guest.tutorialTip": "De tutorial (lessen over de module en de regels), de regel-FAQ, de spelhulpen en de video Hoe je speelt.",
- "ui.hand.dockHere": "Hier vasthouden om te koppelen: {0}",
  "ui.hand.idle": "zou niets bevelen in: {0}",
  "ui.hand.layout": "Kaartindeling",
  "ui.hand.layout.AUTO": "Auto",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "Infanteriestorm: afstandseenheden die ermee bevolen worden mogen niet vechten",
  "why.range": "Deze eenheid schiet hoogstens {0|one:# hex|other:# hexen} ver",
  "why.terrain": "Terrein: geen eenheid mag die hex betreden",
- "dragon.hidden": "een verborgen drakenkaart"
+ "ui.hand.detachTip": "Zet je hand in een eigen venster. Om hem terug te zetten, sluit je het venster, of houd je Shift ingedrukt en sleep je het venster naar een rand van het slagveld.",
+ "ui.hand.dockShift": "Loslaten met Shift ingedrukt om te koppelen: {0}",
+ "ui.hand.windowTip": "Houd Shift ingedrukt en sleep dit venster naar een rand van het slagveld om de hand daar terug te zetten, of sluit het."
 }

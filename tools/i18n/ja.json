@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "白狐の霊",
  "dragon.WILD_WINDS": "荒れ狂う風",
  "dragon.WISE_ADVISOR": "賢き軍師",
+ "dragon.hidden": "伏せた龍カード",
  "err.alreadyStarted": "戦闘はすでに始まっています。",
  "err.badDestination": "{0}は{1}へ移動できません。",
  "err.badTarget": "{0}は{1}と戦闘できません。",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Vassal用ゲスト · v{0}",
  "ui.guest.tutorial": "チュートリアル",
  "ui.guest.tutorialTip": "チュートリアル（モジュールとルールのレッスン）、ルールFAQ、プレイヤーエイド、遊び方動画。",
- "ui.hand.dockHere": "ここで保持してドッキング：{0}",
  "ui.hand.idle": "命令できるものがない：{0}",
  "ui.hand.layout": "手札の配置",
  "ui.hand.layout.AUTO": "自動",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "歩兵の猛攻：これで命令を受けた射撃ユニットは戦闘できない",
  "why.range": "このユニットの射程は最大{0|other:#ヘクス}",
  "why.terrain": "地形：どのユニットもそのヘクスに入れない",
- "dragon.hidden": "伏せた龍カード"
+ "ui.hand.detachTip": "手札を別ウィンドウに出します。戻すには、ウィンドウを閉じるか、Shiftを押したままウィンドウを戦場の端までドラッグします。",
+ "ui.hand.dockShift": "Shiftを押したまま離すとドッキング：{0}",
+ "ui.hand.windowTip": "Shiftを押したままこのウィンドウを戦場の端までドラッグすると手札がそこに戻ります。閉じても戻ります。"
 }

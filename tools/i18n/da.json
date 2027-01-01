@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "Den hvide ræveånd",
  "dragon.WILD_WINDS": "Vilde vinde",
  "dragon.WISE_ADVISOR": "Vis rådgiver",
+ "dragon.hidden": "et skjult dragekort",
  "err.alreadyStarted": "Slaget er allerede begyndt.",
  "err.badDestination": "{0} kan ikke flytte til {1}.",
  "err.badTarget": "{0} kan ikke kæmpe mod {1}.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Gæst til Vassal · v{0}",
  "ui.guest.tutorial": "Introduktion",
  "ui.guest.tutorialTip": "Vejledningen (lektioner om modulet og reglerne), regel-FAQ'en, spilhjælpen og videoen Sådan spiller du.",
- "ui.hand.dockHere": "Hold her for at docke: {0}",
  "ui.hand.idle": "ville ikke give ordre i: {0}",
  "ui.hand.layout": "Kortlayout",
  "ui.hand.layout.AUTO": "Auto",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "Infanteristorm: fjernkampsenheder, der får ordre med det, må ikke kæmpe",
  "why.range": "Denne enhed skyder højst {0|one:# felt|other:# felter}",
  "why.terrain": "Terræn: ingen enhed må gå ind i det felt",
- "dragon.hidden": "et skjult dragekort"
+ "ui.hand.detachTip": "Læg din hånd i sit eget vindue. For at lægge den tilbage: luk vinduet, eller hold Shift nede og træk vinduet til en kant af slagmarken.",
+ "ui.hand.dockShift": "Slip med Shift holdt nede for at docke: {0}",
+ "ui.hand.windowTip": "Hold Shift nede og træk dette vindue til en kant af slagmarken for at lægge hånden tilbage der, eller luk det."
 }

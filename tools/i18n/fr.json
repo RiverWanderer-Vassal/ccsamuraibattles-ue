@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "Esprit du renard blanc",
  "dragon.WILD_WINDS": "Vents sauvages",
  "dragon.WISE_ADVISOR": "Sage conseiller",
+ "dragon.hidden": "une carte Dragon cachée",
  "err.alreadyStarted": "La bataille a déjà commencé.",
  "err.badDestination": "{0} ne peut pas se déplacer vers {1}.",
  "err.badTarget": "{0} ne peut pas combattre {1}.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Invité pour Vassal · v{0}",
  "ui.guest.tutorial": "Tutoriel",
  "ui.guest.tutorialTip": "Le tutoriel (des leçons sur le module et les règles), la FAQ des règles, les aides de jeu et la vidéo Comment jouer.",
- "ui.hand.dockHere": "Maintenez ici pour ancrer : {0}",
  "ui.hand.idle": "ne donnerait aucun ordre dans : {0}",
  "ui.hand.layout": "Disposition des cartes",
  "ui.hand.layout.AUTO": "Auto",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "Assaut d'infanterie : les unités de tir qu'il active ne peuvent pas combattre",
  "why.range": "Cette unité tire à {0|one:# hex|other:# hex} au plus",
  "why.terrain": "Terrain : aucune unité ne peut entrer dans cet hex",
- "dragon.hidden": "une carte Dragon cachée"
+ "ui.hand.detachTip": "Mettez votre main dans sa propre fenêtre. Pour la remettre, fermez la fenêtre, ou maintenez Maj et faites glisser la fenêtre vers un bord du champ de bataille.",
+ "ui.hand.dockShift": "Relâchez avec Maj enfoncée pour ancrer : {0}",
+ "ui.hand.windowTip": "Maintenez Maj et faites glisser cette fenêtre vers un bord du champ de bataille pour y remettre la main, ou fermez-la."
 }

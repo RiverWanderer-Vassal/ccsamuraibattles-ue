@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "흰 여우의 영",
  "dragon.WILD_WINDS": "거친 바람",
  "dragon.WISE_ADVISOR": "현명한 군사",
+ "dragon.hidden": "숨겨진 용 카드",
  "err.alreadyStarted": "전투가 이미 시작되었습니다.",
  "err.badDestination": "{0}은(는) {1}(으)로 이동할 수 없습니다.",
  "err.badTarget": "{0}은(는) {1}와(과) 전투할 수 없습니다.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Vassal용 게스트 · v{0}",
  "ui.guest.tutorial": "튜토리얼",
  "ui.guest.tutorialTip": "튜토리얼(모듈과 규칙 강의), 규칙 FAQ, 플레이어 도움말, 플레이 방법 영상.",
- "ui.hand.dockHere": "여기서 잡고 있으면 도킹: {0}",
  "ui.hand.idle": "명령할 것이 없음: {0}",
  "ui.hand.layout": "카드 배치",
  "ui.hand.layout.AUTO": "자동",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "보병 맹공: 이 카드로 명령받은 사격 부대는 싸울 수 없다",
  "why.range": "이 부대의 사거리는 최대 {0|other:#헥스}이다",
  "why.terrain": "지형: 어떤 부대도 그 헥스에 들어갈 수 없다",
- "dragon.hidden": "숨겨진 용 카드"
+ "ui.hand.detachTip": "손패를 별도 창으로 꺼냅니다. 되돌리려면 창을 닫거나, Shift를 누른 채 창을 전장 가장자리로 끕니다.",
+ "ui.hand.dockShift": "Shift를 누른 채 놓으면 도킹: {0}",
+ "ui.hand.windowTip": "Shift를 누른 채 이 창을 전장 가장자리로 끌면 손패가 그곳으로 돌아갑니다. 창을 닫아도 됩니다."
 }

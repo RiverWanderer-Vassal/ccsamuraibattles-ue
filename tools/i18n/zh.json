@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "白狐之灵",
  "dragon.WILD_WINDS": "狂风",
  "dragon.WISE_ADVISOR": "智谋军师",
+ "dragon.hidden": "一张暗置的龙卡",
  "err.alreadyStarted": "战斗已经开始。",
  "err.badDestination": "{0}不能移动到{1}。",
  "err.badTarget": "{0}不能与{1}战斗。",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Vassal 访客版 · v{0}",
  "ui.guest.tutorial": "教程",
  "ui.guest.tutorialTip": "教程（关于本模块与规则的课程）、规则常见问题、玩家辅助与玩法视频。",
- "ui.hand.dockHere": "在此按住以停靠：{0}",
  "ui.hand.idle": "将无部队可命令：{0}",
  "ui.hand.layout": "手牌布局",
  "ui.hand.layout.AUTO": "自动",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "步兵猛攻：由此受命的远程部队不能战斗",
  "why.range": "该部队射程最多{0|other:#格}",
  "why.terrain": "地形：任何部队都不能进入那一格",
- "dragon.hidden": "一张暗置的龙卡"
+ "ui.hand.detachTip": "将手牌放入单独窗口。要放回，请关闭窗口，或按住 Shift 将窗口拖到战场边缘。",
+ "ui.hand.dockShift": "按住 Shift 松开即可停靠：{0}",
+ "ui.hand.windowTip": "按住 Shift 将此窗口拖到战场边缘即可把手牌放回那里，或关闭此窗口。"
 }
