@@ -3,6 +3,4 @@
 vassal.oneDoor  # core v0.226.0: no reflection into Vassal remains; the two setAccessible calls left are the engine copying its own Game (engine Game.java, GameCopy.java), which the register's pattern also matches (told core)
 hand.closeOnly
 hand.escape
-services.serverNames
-services.serverPlay  # core v0.240.0: waits for the coordinator (the next bump)
-markers.bevel  # core v0.241.0: Samurai Battles has no counters or markers on its hexes; needs Mark's exception
+markers.bevel  # core v0.241.0: Samurai Battles has no counters or markers on its hexes; core asked to apply the check only to games that have them (1 Jan 2027)

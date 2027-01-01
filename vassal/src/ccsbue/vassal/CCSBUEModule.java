@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Samurai Battles game code, not LGPL.
 package ccsbue.vassal;
+import ccue.vassal.ServerPlay;
 import ccue.vassal.DiceService;
 import ccue.engine.Side;
 import ccue.engine.Fair;
@@ -63,7 +64,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
    *  Mark, 29 Dec 2026: "the same level of integration as 12 days"). */
-  final ServerPlay server = new ServerPlay(this);
+  final ccue.vassal.ServerPlay server = new ccue.vassal.ServerPlay(new ServerHost(this));
   /** Why the last action received failed this computer's rules check, or null; and why the last loadState could not
    *  rebuild its history. A turn-based game reports another seat's refused move to the server's audit page. */
   volatile String refusedWhy, rebuildWhy;

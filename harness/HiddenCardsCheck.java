@@ -209,10 +209,10 @@ public final class HiddenCardsCheck {
       SwingUtilities.invokeAndWait(() -> { m.claimSide(ccsbue.ui.ScenarioBrowser.BOTTOM); m.startNew(code, opts); m.server.wanted = true; });
       idle(); SwingUtilities.invokeAndWait(m::startGame);
     } else { String id = read("room").trim(); SwingUtilities.invokeLater(() -> m.server.open(id, gm.getPlayerWindow(), host ? "BOTTOM" : "TOP", false)); }
-    for (int i = 0; i < 300 && (m.game == null || m.game.historySize() == 0 || m.server.link == null); i++) Thread.sleep(200);
-    check(m.game != null && m.server.link != null && m.game.hiddenHands() && m.game.hiddenDragons() == !HiddenPlay.EXTRA.isEmpty(), "the by-email game is open, with hidden hands (Dragon cards too)");
-    if (m.game == null || m.server.link == null) return;
-    if (first) { write("room", new StringBuilder(m.server.link.game)); write("games", new StringBuilder(m.game.hiddenGame() + "\n" + (m.game.hiddenGame('D') == null ? "" : m.game.hiddenGame('D')))); }
+    for (int i = 0; i < 300 && (m.game == null || m.game.historySize() == 0 || m.server.link() == null); i++) Thread.sleep(200);
+    check(m.game != null && m.server.link() != null && m.game.hiddenHands() && m.game.hiddenDragons() == !HiddenPlay.EXTRA.isEmpty(), "the by-email game is open, with hidden hands (Dragon cards too)");
+    if (m.game == null || m.server.link() == null) return;
+    if (first) { write("room", new StringBuilder(m.server.link().game)); write("games", new StringBuilder(m.game.hiddenGame() + "\n" + (m.game.hiddenGame('D') == null ? "" : m.game.hiddenGame('D')))); }
     for (int i = 0; i < 600 && m.server.playingBack(); i++) Thread.sleep(200);
     Thread.sleep(2500);
     Side me = m.mySide(); int[] n = new int[2]; Random r = new Random(m.game.historySize());

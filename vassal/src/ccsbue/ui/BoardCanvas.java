@@ -1609,15 +1609,15 @@ public final class BoardCanvas extends JComponent {
   }
   /** The flat Blocks view's layout (core FlatBlocks, standards "Flat multi-block layout", v0.241.0; Mark, 1 Jan 2027: "the
    *  layout model here is core and intended to be used by all CCue modules") with Samurai Battles' own spacing: a step
-   *  back of 0.27 x 0.21 of the block's picture (its look until now), spread up to 1.5 times while the hex allows; foot
-   *  two up, the second file 0.98 of a picture across; mounted units and the Bodyguard in one file; the Leader's block
+   *  back of 0.27 x 0.21 of the block's picture (its look until now), spread up to 2 times while the hex allows; foot
+   *  (the Bodyguard too) two up, the files 2.5 mm apart as Medieval's; mounted units in one file; the Leader's block
    *  tucked in behind at the upper left. No counters or markers stand on Samurai Battles' hexes. */
   static final ccue.ui.FlatBlocks FLAT = new ccue.ui.FlatBlocks(flatSpec());
   static ccue.ui.FlatBlocks.Spec flatSpec() {
     ccue.ui.FlatBlocks.Spec s = new ccue.ui.FlatBlocks.Spec();
     s.stepXmm = 0; s.stepYmm = 0; s.stepXshare = FILE_DX; s.stepYshare = FILE_DY;
-    s.kMax = 1.5; s.kMaxMounted = 1.5; s.fit = true;
-    s.twoUpGapFace = 0; s.twoUpGapShare = TWO_UP_GAP; s.twoUpGapMm = 0;
+    s.kMax = 2; s.kMaxMounted = 2; s.fit = true;
+    s.twoUpGapFace = 0; s.twoUpGapShare = 1; s.twoUpGapMm = 2.5;   // the files 2.5 mm apart, as Medieval's (coordinator, 1 Jan 2027)
     s.leaderTwoUpX = 0.35; s.leaderTwoUpY = 0.30; s.leaderFileX = 0.30; s.leaderFileY = 0.46;
     return s;
   }
@@ -1630,7 +1630,7 @@ public final class BoardCanvas extends JComponent {
     double upm = labelUpm(), sc = blockScale(u, im);
     ccue.ui.FlatBlocks.Ask a = new ccue.ui.FlatBlocks.Ask();
     a.n = Math.max(1, Math.min(u.blocks, 6)); a.picW = im.getWidth() * sc / upm; a.picH = im.getHeight() * sc / upm; a.faceW = faceMm(u);
-    a.sideX = GROUND.spec.padW * sc / upm; a.twoUp = twoUp(u); a.mounted = !u.kind.foot;
+    a.sideX = GROUND.spec.padW * sc / upm; a.twoUp = u.kind.foot && a.n >= 2; a.mounted = !u.kind.foot;   // the Bodyguard two up too, as every foot unit
     Piece l = u.hex == null ? null : g().leaderAt(u.hex); BufferedImage li = l == null ? null : blockArt(l);
     if (li != null) { double ls = trueScale(l, li); a.leaderW = li.getWidth() * ls / upm; a.leaderH = li.getHeight() * ls / upm; }
     ccue.ui.FlatBlocks.Layout lay = FLAT.solve(a);
