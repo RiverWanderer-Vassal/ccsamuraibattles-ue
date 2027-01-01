@@ -22,7 +22,7 @@ public final class OneBlockShot {
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false); ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
     ViewOptions.setPieceKey(System.getProperty("pieces", "ONE_BLOCK"));
     ViewOptions.setQuiet(ViewOptions.Opt.TILT, Boolean.getBoolean("tilt"));
-    StringBuilder s = new StringBuilder("code: ONE\ncollection: Chart\nname: Hex mixes\nboard: 13 9\nside: TOP Red cards=5 dragons=3 honor=5 colour=red\nside: BOTTOM Blue cards=5 dragons=3 honor=5 first colour=blue\nbanners: 5\n");
+    StringBuilder s = new StringBuilder("code: ONE\ncollection: Chart\nname: Hex mixes\nboard: 12 11\nside: TOP Red cards=5 dragons=3 honor=5 colour=red\nside: BOTTOM Blue cards=5 dragons=3 honor=5 first colour=blue\nbanners: 5\n");
     if (Boolean.getBoolean("mixes")) {   // every hex mix: columns foot 1-4 blocks, cavalry 1-3; rows no Leader, foot Leader, mounted Leader
       String[] lk = { null, "FOOT", "MOUNTED" }; int[] rows = { 2, 4, 6 }; int[] cols = { 1, 3, 5, 7, 9, 11 }; int[] ns = { 1, 2, 3, 4, 1, 3 };
       for (int r = 0; r < 3; r++) for (int c = 0; c < 6; c++) {

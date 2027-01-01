@@ -1650,22 +1650,33 @@ public final class BoardCanvas extends JComponent {
     for (int i = 0; i < f.length; i++) f[i] = new double[] { lay.blocks[i][0] * upm, lay.blocks[i][1] * upm };
     return f;
   }
-  /** One block: the unit's and its Leader's face centres (board units from the hex centre) from core OneBlockLayout
-   *  (v0.243.0, standards "One block layout"): its places are a block's face centre flat, or its x and its front face's
-   *  foot on the ground tilted, made face centres here (oneBox stands each block on its foot). Its Leader's place is a
-   *  mounted Leader's; a foot Leader's smaller block keeps the same right edge and foot. Null when not One block. */
-  Point2D[] onePlaces(Piece u) {
-    if (u == null || u.hex == null || g() == null || !ViewOptions.oneBlock()) return null;
-    Piece l = g().leaderAt(u.hex); boolean tl = tilting();
-    ccue.ui.PieceSizes.Kind uk = labelKind(u), big = ccue.ui.PieceSizes.Kind.LEADER;
-    ccue.ui.OneBlockLayout.Places p = ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(uk, l != null, ccue.ui.OneBlockLayout.Marker.NONE, false, false, tl));
-    if (p == null || p.unit == null) return null;
+  /** One block and Labels: the unit's and its Leader's face centres (board units from the hex centre; either may be
+   *  absent: a unit alone, a Leader alone). One block from core OneBlockLayout (v0.243.0, standards "One block layout"):
+   *  a block's face centre flat, or its x and its front face's foot on the ground tilted, made face centres here (oneBox
+   *  stands each block on its foot). Labels from core LabelLayout (v0.244.0, standards "Labels layout"; Mark, 1 Jan 2027,
+   *  21:48, "Yes to the labels sheet"): label centres, never tilted. The tables' Leader is a mounted Leader's; a foot
+   *  Leader's smaller piece keeps the same right edge, and its foot (One block) or its top (Labels, where he stands behind
+   *  at the upper right and his top is what shows). Null when neither view is on. */
+  Point2D[] onePlaces(Piece u) { return u == null ? null : piecePlaces(u, u.hex == null || g() == null ? null : g().leaderAt(u.hex)); }
+  Point2D[] piecePlaces(Piece u, Piece l) {
+    if (!labels() || g() == null || (u == null && l == null)) return null;
+    boolean one = ViewOptions.oneBlock(), tl = one && tilting();
+    ccue.ui.PieceSizes.Kind uk = u == null ? null : labelKind(u), big = ccue.ui.PieceSizes.Kind.LEADER;
+    ccue.ui.OneBlockLayout.Mix mix = new ccue.ui.OneBlockLayout.Mix(uk, l != null, ccue.ui.OneBlockLayout.Marker.NONE, false, false, tl);
+    ccue.ui.OneBlockLayout.Places p = one ? ccue.ui.OneBlockLayout.get(mix) : ccue.ui.LabelLayout.get(mix);
+    if (p == null || (u != null && p.unit == null) || (u == null && p.leader == null)) return null;
     double upm = labelUpm();
-    Point2D pu = new Point2D.Double(p.unit[0] * upm, (p.unit[1] - (tl ? uk.oneH() / 2 : 0)) * upm);
+    Point2D pu = u == null ? null : new Point2D.Double(p.unit[0] * upm, (p.unit[1] - (tl ? (one ? uk.oneH() : uk.labelH()) / 2 : 0)) * upm);
     Point2D pl = null;
     if (l != null && p.leader != null) {
-      ccue.ui.PieceSizes.Kind lk = labelKind(l); double dx = (big.oneW() - lk.oneW()) / 2, dy = (big.oneH() - lk.oneH()) / 2;
-      pl = new Point2D.Double((p.leader[0] + dx) * upm, (tl ? p.leader[1] - lk.oneH() / 2 : p.leader[1] + dy) * upm);
+      ccue.ui.PieceSizes.Kind lk = labelKind(l);
+      if (one) {
+        double dx = (big.oneW() - lk.oneW()) / 2, dy = (big.oneH() - lk.oneH()) / 2;
+        pl = new Point2D.Double((p.leader[0] + dx) * upm, (tl ? p.leader[1] - lk.oneH() / 2 : p.leader[1] + dy) * upm);
+      } else {
+        double dx = (big.labelW() - lk.labelW()) / 2, dy = (big.labelH() - lk.labelH()) / 2;
+        pl = new Point2D.Double((p.leader[0] + dx) * upm, (p.leader[1] - dy) * upm);
+      }
     }
     return new Point2D[] { pu, pl };
   }
@@ -1694,7 +1705,7 @@ public final class BoardCanvas extends JComponent {
     if (u == null) return p;
     if (leaderFigure(u)) return p;   // figures: his full-length figure behind his unit (Mark 31 Dec 2026)
     if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
-    if (labels() && ViewOptions.oneBlock()) { Point2D[] o = onePlaces(u); if (o != null && o[1] != null) return new Point2D.Double(p.getX() + o[1].getX(), p.getY() + o[1].getY()); }
+    if (labels()) { Point2D[] o = onePlaces(u); if (o != null && o[1] != null) return new Point2D.Double(p.getX() + o[1].getX(), p.getY() + o[1].getY()); }   // One block and Labels: core OneBlockLayout / LabelLayout
     if (labels()) { Point2D o = labelPlaces(u).leader(labelUpm()); return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
     ccue.ui.FlatBlocks.Layout lay = flatLayout(u);
     if (lay != null && lay.leader != null) return new Point2D.Double(p.getX() + lay.leader[0] * labelUpm(), p.getY() + lay.leader[1] * labelUpm());
@@ -1757,12 +1768,15 @@ public final class BoardCanvas extends JComponent {
       if (u != null) {
         Point2D pu = p;
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
-        Point2D[] one = labels() && ViewOptions.oneBlock() ? onePlaces(u) : null;
-        if (one != null) pu = new Point2D.Double(pu.getX() + one[0].getX(), pu.getY() + one[0].getY());   // One block: core OneBlockLayout places a unit alone too
+        Point2D[] one = labels() ? onePlaces(u) : null;
+        if (one != null) pu = new Point2D.Double(pu.getX() + one[0].getX(), pu.getY() + one[0].getY());   // One block and Labels: core OneBlockLayout / LabelLayout place a unit alone too
         else if (labels() && l != null) { Point2D o = labelPlaces(u).unit(labelUpm()); pu = new Point2D.Double(pu.getX() + o.getX(), pu.getY() + o.getY()); }
         paintUnit(g, u, pu, d);
         if (l != null && figures() && !leaderFigure(l)) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
-      } else paintLeader(g, l, p, false, d);
+      } else {
+        Point2D[] lone = labels() ? piecePlaces(null, l) : null;   // a Leader alone: his place from the same tables (core v0.243.4: no further forward than a lone mounted block)
+        paintLeader(g, l, lone != null && lone[1] != null ? new Point2D.Double(p.getX() + lone[1].getX(), p.getY() + lone[1].getY()) : p, false, d);
+      }
     }
     } finally { if (g != g0) g.dispose(); uprightAt = null; unitWithLeader = false; }
   }
@@ -1937,15 +1951,11 @@ public final class BoardCanvas extends JComponent {
     double w = kind.labelW() * upm, h = kind.labelH() * upm, side = FRAME_MM * upm, band = side, tagH = w * 10 / 57.0;   // the Labels view's sizes (core v0.215.0: foot 24 mm, mounted from core)
     // the same army-colour edge all round as the Leaders (core BORDER_MM; Mark 30 Dec 2026: "give CCSB units the same alround
     // colour margin as CCSB leaders"); the type tag sits just inside the top edge
-    double x = p.getX() - w / 2, y = p.getY() - h / 2 + R * 0.04;
+    double x = p.getX() - w / 2, y = p.getY() - h / 2;   // centred on its place (core LabelLayout)
     base(g, u, new Point2D.Double(p.getX(), p.getY() + R * 0.02), R * 1.55, R * 1.2, d);
     // the picture without the sticker's own thin frame, inside a frame in the army's colour as wide as the Leaders'
     BufferedImage face = UNIT_FACES.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.tallFace(a, kind, false, null, 0));
-    g.setColor(armyColour(u)); g.fill(new Rectangle2D.Double(x, y, w, h));
-    Object ip0 = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
-    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-    g.drawImage(face, (int) Math.round(x + side), (int) Math.round(y + side), (int) Math.round(w - 2 * side), (int) Math.round(h - 2 * side), null);
-    if (ip0 != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip0);
+    ccue.ui.PieceLook.labelCounterBevelled(g, face, armyColour(u), x, y, w, h, side, side, ccue.ui.PieceLook.PLAIN);   // face-on with core Bevel's bevel (core v0.244.0, standards "Labels layout")
     Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     ccue.ui.PieceSizes.codeMm(g, u.kind.name(), p.getX(), y + side + tagH / 2, upm);   // the code in the strength numeral's form, one size on every label (core v0.215.0; Mark 31 Dec 2026)
@@ -2053,11 +2063,7 @@ public final class BoardCanvas extends JComponent {
     BufferedImage face = TALL.computeIfAbsent(pic, a -> ccue.ui.PieceSizes.onBlock(a, kind.labelW(), kind.labelH()));
     double side = FRAME_MM * upm;
     if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
-    Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
-    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-    g.setColor(army); g.fill(new Rectangle2D.Double(x, y, w, h));
-    g.drawImage(face, (int) Math.round(x + side), (int) Math.round(y + side), (int) Math.round(w - 2 * side), (int) Math.round(h - 2 * side), null);
-    if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
+    ccue.ui.PieceLook.labelCounterBevelled(g, face, army, x, y, w, h, side, side, ccue.ui.PieceLook.PLAIN);   // face-on with core Bevel's bevel (core v0.244.0)
     if (!ViewOptions.on(Opt.LEADER_NAME_PLATES) || l.name == null || l.name.isEmpty()) return;
     ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), y, upm, null, nameRoom(l));   // a cream plate above him, inside his hex (core v0.199.2)
   }

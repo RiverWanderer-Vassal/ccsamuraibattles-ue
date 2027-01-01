@@ -3,19 +3,21 @@ import java.awt.*; import java.awt.geom.*; import java.awt.image.BufferedImage; 
 /** The agreed One block layouts on the tilted board (45 degrees): ground compressed by sin(45); blocks stand upright at
  *  their feet; counters and the base block lie on the board and follow its tilt. */
 final class OneBlockTilt {
-  static final double C = Math.sin(Math.toRadians(45)), S = 5.2;
+  static final double S = 5.2;
+  /** The board's foreshortening: the tilted board's sin(45); 1 for the Labels view's search (a flat board). */
+  static double C = Math.sin(Math.toRadians(45));
   static final PieceSizes.Kind L = PieceSizes.Kind.LEADER, F = PieceSizes.Kind.FOOT, M = PieceSizes.Kind.MOUNTED, A = PieceSizes.Kind.WIDE, E = PieceSizes.Kind.LARGE;
   static double mk = PieceSizes.Kind.MARKER.wMm, PD = OneBlockSolver.PD;
   /** pieces for one hex in GROUND coordinates: blocks {kind, x, footY}; counters {x, y, d, round, colour, text}; base {x, nearY} */
   static final class Hex { java.util.List<Object[]> blocks = new ArrayList<>(), counters = new ArrayList<>(); double[] base; String title; }
-  static void blk(Hex h, PieceSizes.Kind k, double x, double y, Color c) { h.blocks.add(new Object[] { k, x, y + k.oneH() / 2, c }); }
+  static void blk(Hex h, PieceSizes.Kind k, double x, double y, Color c) { h.blocks.add(new Object[] { k, x, y + OneBlockSolver.h(k) / 2, c }); }
   static final Color U = new Color(120, 160, 220), LC = new Color(200, 170, 120), Y = new Color(230, 200, 40);
   static Hex fromLayout(String t, PieceSizes.Kind u, boolean lead, boolean wag, boolean mar, boolean relaxed) {
-    OneBlockBase.W = L.oneH(); OneBlockBase.H = L.oneW(); OneBlockBase.T = L.oneD();
+    OneBlockBase.W = OneBlockSolver.h(L); OneBlockBase.H = OneBlockSolver.w(L); OneBlockBase.T = OneBlockSolver.d(L);
     double[] q = OneBlockBase.layout(u, lead ? L : null, wag, mar, relaxed, mk); Hex h = new Hex(); h.title = t;
     if (u != null) blk(h, u, q[0], q[1], U); if (lead) blk(h, L, q[2], q[3], LC);
     if (mar) h.counters.add(new Object[] { q[6], q[7], mk, false, Y, null });
-    if (wag) { PieceSizes.Kind f = u != null ? u : L; double foot = (u != null ? q[1] : q[3]) + f.oneH() / 2; h.base = new double[] { q[4], foot + 0.35 * OneBlockBase.H }; }
+    if (wag) { PieceSizes.Kind f = u != null ? u : L; double foot = (u != null ? q[1] : q[3]) + OneBlockSolver.h(f) / 2; h.base = new double[] { q[4], foot + 0.35 * OneBlockBase.H }; }
     return h;
   }
   static Hex ccn(String t, int which) { return ccn(t, which, which == 1 ? A : F); }
@@ -35,20 +37,20 @@ final class OneBlockTilt {
   }
   static Area grow(Shape s, double r) { Area a = new Area(s); for (int k = 0; k < 8; k++) { double t = Math.PI / 4 * k; a.add(new Area(AffineTransform.getTranslateInstance(r * Math.cos(t), r * Math.sin(t)).createTransformedShape(s))); } return a; }
   static Shape cscreen(double x, double y, double d, boolean rd) { Shape s = rd ? new Ellipse2D.Double(x - d / 2, y - d / 2, d, d) : new Rectangle2D.Double(x - d / 2, y - d / 2, d, d); return new AffineTransform(1, 0, 0, C, 0, 0).createTransformedShape(s); }
-  static Area bscreen(PieceSizes.Kind k, double x, double foot) { return new Area(OneBlockSolver.shape(x, foot * C - k.oneH() / 2, k.oneW(), k.oneH(), k.oneD())); }
-  static Rectangle2D bground(PieceSizes.Kind k, double x, double foot, double grow) { return new Rectangle2D.Double(x - k.oneW() / 2 - grow, foot - k.oneD() * 2 - grow, k.oneW() + k.oneD() + 2 * grow, k.oneD() * 2 + 2 * grow); }
+  static Area bscreen(PieceSizes.Kind k, double x, double foot) { return new Area(OneBlockSolver.shape(x, foot * C - OneBlockSolver.h(k) / 2, OneBlockSolver.w(k), OneBlockSolver.h(k), OneBlockSolver.d(k))); }
+  static Rectangle2D bground(PieceSizes.Kind k, double x, double foot, double grow) { return new Rectangle2D.Double(x - OneBlockSolver.w(k) / 2 - grow, foot - OneBlockSolver.d(k) * 2 - grow, OneBlockSolver.w(k) + OneBlockSolver.d(k) + 2 * grow, OneBlockSolver.d(k) * 2 + 2 * grow); }
   static double outG(Shape s) { Area a = new Area(s); a.subtract(OneBlockSolver.HEXA); return OneBlockSolver.area(a); }
   /** tilted: the blocks may step back together; each counter, square marker first, goes where all of it shows on the
    *  board (GAP clear of the blocks' feet and the other counters), least outside the hex, nearest the unit's feet */
   static boolean RELAX;
   static Hex tilted(Hex h0) { RELAX = false; Hex h = tilted1(h0); if (h == null) { RELAX = true; h = tilted1(h0); } return h; }   // null: no tilted place (the nearest mix stands in)
   static Hex tilted1(Hex h0) {
-    if (h0.counters.isEmpty()) return h0;
+    if (h0.counters.isEmpty() && (!OneBlockSolver.LABELS || h0.base == null)) return h0;
     Hex best = null; double bc = 1e18;
-    for (double dy = 0; dy >= -14; dy -= 2) for (double dx = -6; dx <= 6; dx += 3) {
+    for (double dy = OneBlockSolver.LABELS ? 8 : 0; dy >= -14; dy -= 2) for (double dx = -6; dx <= 6; dx += 3) {
       Hex h = new Hex(); h.title = h0.title; h.base = h0.base == null ? null : new double[] { h0.base[0] + dx, h0.base[1] + dy };
       double cost = 0; for (Object[] b : h0.blocks) { Object[] nb = b.clone(); nb[1] = (double) b[1] + dx; nb[2] = (double) b[2] + dy; h.blocks.add(nb);
-        PieceSizes.Kind k = (PieceSizes.Kind) b[0]; cost += outG(new Rectangle2D.Double((double) nb[1] - k.oneW() / 2, (double) nb[2] - 1, k.oneW(), 1)) * 3; }   // feet stay in the hex
+        PieceSizes.Kind k = (PieceSizes.Kind) b[0]; cost += outG(new Rectangle2D.Double((double) nb[1] - OneBlockSolver.w(k) / 2, (double) nb[2] - 1, OneBlockSolver.w(k), 1)) * 3; }   // feet stay in the hex
       if (h.base != null) cost += outG(new Rectangle2D.Double(h.base[0] - OneBlockBase.W / 2, h.base[1] - OneBlockBase.H, OneBlockBase.W, OneBlockBase.H));
       Object[] front = h.blocks.get(0); for (Object[] b : h.blocks) if ((double) b[2] > (double) front[2]) front = b;
       java.util.List<Object[]> done = new ArrayList<>(); boolean fail = false;
@@ -73,7 +75,7 @@ final class OneBlockTilt {
           if (cc < pc) { pc = cc; pick = new double[] { x, y }; } }
         if (pick == null) { fail = true; break; }
         Object[] nc = c.clone(); nc[0] = pick[0]; nc[1] = pick[1]; done.add(nc); cost += pc; }
-      if (fail) continue; h.counters.addAll(done); cost += -dy * 0.8 + Math.abs(dx) * 0.3;
+      if (fail) continue; h.counters.addAll(done); cost += Math.abs(dy) * 0.8 + Math.abs(dx) * 0.3;
       if (cost < bc) { bc = cost; best = h; } }
     return best;
   }
