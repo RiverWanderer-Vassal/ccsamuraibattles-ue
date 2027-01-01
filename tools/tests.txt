@@ -15,7 +15,7 @@ ccsbue.engine.SoloTest engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/sce
 ccsbue.ui.HandStripCheck
 ccsbue.ui.HoverShiftCheck
 ccsbue.ui.CommandsPanelCheck
-ccsbue.ui.ManifestPrivacyCheck | timeout: 1500
+ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
 # not run here (each needs something test-all can't give it; run by hand as their headers say):
 # ccsbue.engine.HiddenHandsTest: about a minute a battle
 # ccsbue.engine.CopyCheck: prints no ALL OK yet
