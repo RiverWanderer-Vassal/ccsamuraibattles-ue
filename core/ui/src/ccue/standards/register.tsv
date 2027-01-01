@@ -137,4 +137,8 @@ words.quitModule	Player text says "Quit the module", never "quit Vassal" (Mark, 
 settings.order	Settings tabs in the standard order: Game Display, Game Manual, Game Setup, Game System (core SettingsOrder.open before any setting)	code	SettingsOrder\.open\(	v0.226.0
 settings.sharedTabs	A setting several games share sits on the same tab in every game (core SettingsTabs.SHARED)	screen	Open Settings: Only ask when I hold a reaction card on Game Setup; Start at the scenario browser on Game System; Click-o-Matic on Game Manual	v0.226.0
 cards.takeBack	With Touch move off, Back takes back a Command card play (card back in hand, hidden again with hidden hands) unless it drew, rolled or showed other hidden cards	screen	Open hands, Touch move off: play a Command card, press Back: the card is back in the hand, the turn at its card play	v0.234.0
-services.serverNames	Turn-based games: player names, invitations and the game list from core (ServerNames with its Host), no copy of its own	code	ServerNames\.Host	v0.236.0
+services.serverNames	Turn-based games: player names, invitations and the game list from core (ServerNames with its Host, or core ServerPlay's), no copy of its own	code	ServerNames\.Host|ServerPlay\.Host	v0.236.0
+services.serverPlay	Turn-based games on the server from core (ServerPlay with its Host; RoomText, RoomFlag), no copy of its own	code	ServerPlay\.Host	v0.240.0
+one.layout	One block view: pieces placed by core OneBlockLayout (table of every mix, nearest match otherwise)	code	OneBlockLayout\.get\(	v0.243.0
+blocks.flatLayout	Flat Blocks view: blocks, Leader, counters and markers placed by core FlatBlocks (markers behind the blocks and the Leader)	code	FlatBlocks\.	v0.241.0
+markers.bevel	Counters and markers in the flat views bevelled by core Bevel, no drop shadow	code	Bevel\.of\(	v0.241.0
