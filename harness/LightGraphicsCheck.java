@@ -25,9 +25,9 @@ public final class LightGraphicsCheck {
     check("light: tip says Light", ViewOptions.lightTip().contains("Light"));
     GraphicsPower.setMode(GraphicsPower.Mode.AUTO);
     check("auto, not judged slow: figures back", ViewOptions.on(Opt.FIGURES));
-    GraphicsPower.restore(true);
-    check("auto, slow in an earlier session: light", !ViewOptions.on(Opt.FIGURES) && ViewOptions.lightTip().contains("too slowly"));
-    GraphicsPower.restore(false);
+    GraphicsPower.measureNow(8, 8, g -> { try { Thread.sleep(60); } catch (InterruptedException e) { } });   // the one check on this computer found it slow (core v0.246.0)
+    check("auto, this computer checked slow: light", !ViewOptions.on(Opt.FIGURES) && ViewOptions.lightTip().contains("too slowly"));
+    GraphicsPower.measureNow(8, 8, g -> { });
     ViewOptions.setQuiet(Opt.COMBAT_WINDOW, false); check("no combat window: where the dice go greyed", !ViewOptions.parentOn(Opt.DICE_ON_BOARD) && !ViewOptions.parentOn(Opt.RING_DICE));
     ViewOptions.setQuiet(Opt.COMBAT_WINDOW, true); check("combat window: where the dice go open", ViewOptions.parentOn(Opt.DICE_ON_BOARD));
     for (String k : new String[] { "ui.light.pref", "ui.light.AUTO", "ui.light.FULL", "ui.light.LIGHT", "ui.light.menu", "ui.light.now", "ui.light.tipSet", "ui.light.tipSlow" })
