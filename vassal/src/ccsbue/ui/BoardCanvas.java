@@ -948,12 +948,8 @@ public final class BoardCanvas extends JComponent {
   // ---------------------------------------------------------------- painting
 
   @Override protected void paintComponent(Graphics g0) {
-    // light graphics (core v0.97.0 GraphicsPower): real frames timed while something moves, never in a film, never in the
-    // tilted view and never in a close-up's zoom (core v0.245.0, as Napoleonics and Ancients since 18 Dec 2026: frames no
-    // game draws in flat play must not judge a computer slow)
-    boolean timed = !film && panel != null && busy() && !tilting() && !camera.active();
-    long t0 = timed ? System.nanoTime() : 0;
-    try { paintComponent0(g0); } finally { if (timed) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
+    // light graphics are decided once per computer, at the first opening (core v0.246.0 GraphicsPower.measure): no frame is timed in play
+    paintComponent0(g0);
   }
   void paintComponent0(Graphics g0) {
     Graphics2D g = (Graphics2D) g0.create();
