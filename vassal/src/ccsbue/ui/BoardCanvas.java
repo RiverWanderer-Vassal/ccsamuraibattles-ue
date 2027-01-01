@@ -595,7 +595,7 @@ public final class BoardCanvas extends JComponent {
           if (to != null && !to.equals(p.hex)) manual("PLACE", String.valueOf(p.id), to.toString()); else repaint();
           return;
         }
-        if (cwPress != null) { if (!cwMoved) cwClosedAt = rollsKey(); cwPress = null; setCursor(Cursor.getDefaultCursor()); repaint(); return; }
+        if (cwPress != null) { if (!cwMoved) { cwClosedAt = rollsKey(); diceFlight.landed(); } cwPress = null; setCursor(Cursor.getDefaultCursor()); repaint(); return; }
         if (aidPress != null) { if (!aidMoved) { aids.remove(aidPress); aidOff.remove(aidPress); } aidPress = null; setCursor(Cursor.getDefaultCursor()); repaint(); return; }
         if (pressAt == null || !SwingUtilities.isLeftMouseButton(e) || e.isAltDown()) { pressAt = null; return; }
         boolean was = dragged; pressAt = null; dragged = false;
@@ -948,8 +948,10 @@ public final class BoardCanvas extends JComponent {
   // ---------------------------------------------------------------- painting
 
   @Override protected void paintComponent(Graphics g0) {
-    // light graphics (core v0.97.0 GraphicsPower): real frames timed while something moves, never in a film
-    boolean timed = !film && panel != null && busy();
+    // light graphics (core v0.97.0 GraphicsPower): real frames timed while something moves, never in a film, never in the
+    // tilted view and never in a close-up's zoom (core v0.245.0, as Napoleonics and Ancients since 18 Dec 2026: frames no
+    // game draws in flat play must not judge a computer slow)
+    boolean timed = !film && panel != null && busy() && !tilting() && !camera.active();
     long t0 = timed ? System.nanoTime() : 0;
     try { paintComponent0(g0); } finally { if (timed) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
   }
@@ -2263,9 +2265,13 @@ public final class BoardCanvas extends JComponent {
    *  (a load, a replay) lies at rest. */
   private final Map<Integer, Long> thrownAt = new HashMap<>(); private Game thrownGame;
   /** The thrown dice were still rolling when last drawn (a film holds its step until they settle). */
-  boolean diceStillMoving;
-  boolean diceMoving() { return diceStillMoving; }
-  private final javax.swing.Timer diceTimer = new javax.swing.Timer(33, e -> repaint());
+  /** Dice in the air, from the throw's own times (core DiceFlight, v0.245.0), never from the dice being painted: light
+   *  graphics switched on in mid-throw, or dice clicked away, can't leave it stuck. Films keep the same landing time on
+   *  the film's clock (diceUntil), as DiceFlight's clock is the wall clock. */
+  final ccue.ui.DiceFlight diceFlight = new ccue.ui.DiceFlight();
+  private long diceUntil;
+  boolean diceMoving() { return ccue.show.Clock.filming() ? ccue.show.Clock.now() < diceUntil : diceFlight.inAir(); }
+  final javax.swing.Timer diceTimer = new javax.swing.Timer(33, e -> { repaint(); diceFlight.stopWhenDown((javax.swing.Timer) e.getSource()); });
   /**
    * The battle's dice thrown onto the battlefield instead of the combat window (Mark, 12 Nov 2026; CCN UE #189): each
    * roll flies from the unit that rolled it, tumbles and settles beside its target with the rolled faces up, true to
@@ -2353,6 +2359,7 @@ public final class BoardCanvas extends JComponent {
         throwsL.add(d); end = Math.max(end, d.end());
       }
       if (t0 > 0) prevEnd = t0 + (long) ((end + 0.4) * 1000);
+      if (t0 > 0) { long down = t0 + (long) ((end + 0.15) * 1000); if (down > diceUntil) { diceUntil = down; if (!ccue.show.Clock.filming() && down > now) diceFlight.thrown(down - now); } }   // this throw lands then (core DiceFlight)
       List<ccue.ui.Dice3D.Throw<Face>> order = new ArrayList<>(throwsL); final double tt = t; order.sort(Comparator.comparingDouble(d -> d.landed(tt) ? 0 : 1));
       Graphics2D gd = (Graphics2D) g.create();
       gd.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -2380,7 +2387,6 @@ public final class BoardCanvas extends JComponent {
     }
     cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
     cwParts = parts;  // ...but only a press on a die or a caption: never on a unit beside or between them (core v0.202.0)
-    diceStillMoving = moving;
     if (moving && !ccue.show.Clock.filming()) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
   }
   /** The combat window: every roll of the current battle (attack, battle back, leader checks…), stacked beside the target. */

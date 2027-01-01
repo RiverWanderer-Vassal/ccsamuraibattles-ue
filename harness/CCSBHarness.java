@@ -118,6 +118,7 @@ public class CCSBHarness {
     if (Boolean.getBoolean("edgeCheck")) { edgeCheck(gm, m, out); return; }
     if (Boolean.getBoolean("skipCheck")) { skipCheck(gm, m, out); return; }
     if (Boolean.getBoolean("dicePress")) { dicePress(gm, m, out); return; }
+    if (Boolean.getBoolean("diceFlight")) { diceFlight(gm, m, out); return; }
     if (Boolean.getBoolean("landCheck")) { landCheck(gm, m, out); return; }
     if (Boolean.getBoolean("classicShot")) { classicShot(gm, m, out); return; }
     if (Boolean.getBoolean("tourCheck")) { tourCheck(gm, m, out); return; }
@@ -805,6 +806,35 @@ public class CCSBHarness {
     }
     log.println("DICEPRESS rolls " + rolls + ", points off the dice in their box " + gap + ", of them on units " + onUnit + ", wrong " + bad);
     log.println(rolls > 0 && gap > 0 && onUnit > 0 && bad == 0 ? "RESULT OK dicePress" : "RESULT FAIL dicePress");
+  }
+  /** -DdiceFlight (core DiceFlight, v0.245.0): a throw painted once is in the air and its repaint timer runs; with the dice
+   *  then no longer drawn on the battlefield (as when light graphics come on in mid-throw), "in the air" ends by itself at
+   *  the landing time and the timer stops, with no more dice painted. */
+  static void diceFlight(GameModule gm, CCSBUEModule m, String out) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue("SecretName", "dice"); GameModule.getGameModule().setUserId("dice"); });
+    SwingUtilities.invokeAndWait(() -> m.startGame()); idle(); Thread.sleep(800); idle();
+    SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Solo"); } catch (Exception e) { e.printStackTrace(log); } });
+    idle();
+    ccsbue.ui.BoardCanvas bc = (ccsbue.ui.BoardCanvas) find(gm.getPlayerWindow(), ccsbue.ui.BoardCanvas.class);
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
+    int tries = 0, ok = 0, bad = 0, lastRolls = 0;
+    for (int i = 0; i < 6000 && m.game().phase() != Game.Phase.OVER && tries < 5; i++) {
+      ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.DICE_ON_BOARD, true); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.ANIMATION, true);
+      SwingUtilities.invokeAndWait(() -> { Action act = rp.choose(m.game()); if (act == null) return; try { m.act(act); } catch (IllegalArgumentException e) { } });
+      if (m.game().rolls.size() == lastRolls) continue;
+      lastRolls = m.game().rolls.size();
+      int[][] a = new int[1][];
+      SwingUtilities.invokeAndWait(() -> { bc.paintImmediately(0, 0, bc.getWidth(), bc.getHeight()); a[0] = ccsbue.ui.DiceFlightProbe.probe(bc); });
+      if (a[0][0] == 0) continue;   // not thrown with animation (a roll of the same step, or no dice drawn)
+      tries++;
+      ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.DICE_ON_BOARD, false);   // the dice stop being drawn in mid-throw
+      boolean down = false; long t0 = System.currentTimeMillis();
+      while (System.currentTimeMillis() - t0 < 8000) { Thread.sleep(100); int[][] b = new int[1][]; SwingUtilities.invokeAndWait(() -> b[0] = ccsbue.ui.DiceFlightProbe.probe(bc)); if (b[0][0] == 0 && b[0][1] == 0) { down = true; break; } }
+      log.println("DICEFLIGHT throw " + tries + ": in the air " + a[0][0] + ", timer " + a[0][1] + " -> down and stopped " + down + " after " + (System.currentTimeMillis() - t0) + " ms");
+      if (down && a[0][1] == 1) ok++; else bad++;
+      idle();
+    }
+    log.println(tries > 0 && bad == 0 ? "RESULT OK diceFlight " + ok : "RESULT FAIL diceFlight " + ok + "/" + tries);
   }
   /** -DlandCheck: a played card lands at the new size (core v0.204.0: 7.56 hex radii, never under 284 px) and every card
    *  is cleared when the turn ends. */
