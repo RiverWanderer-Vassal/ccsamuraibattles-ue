@@ -1021,7 +1021,7 @@ public final class BoardCanvas extends JComponent {
   final TiltView tilt = new TiltView();
   /** Drawing tilted now: the option is on, in a game window (never the scenario browser's preview, a film or a picture
    *  made for a report). */
-  boolean tilting() { return g() != null && !film && !inVignette && (panel != null && ViewOptions.on(Opt.TILT) || previewTilt); }
+  boolean tilting() { return g() != null && !film && !inVignette && (panel != null && ViewOptions.on(Opt.TILT) || previewTilt) && ccue.ui.PieceSizes.tiltFor(ViewOptions.pieceKeyRaw()); }   // never in Labels (core v0.237.0 tiltFor)
   /** The browser's preview: tilted (its map button, core MapButtons TILT), and terrain only (its TERRAIN_ONLY). */
   public boolean previewTilt, noPieces;
   /** Graphics in board units over this canvas's picture (g in its pixels): lying on the tilted board when tilted. */
@@ -1607,6 +1607,68 @@ public final class BoardCanvas extends JComponent {
     for (int i = 0; i < n; i++) { int j = n - 1 - i; f[i] = new double[] { (j - (n - 1) / 2.0) * dx, -(j - (n - 1) / 2.0) * dy }; }
     return f;
   }
+  /** The flat Blocks view's layout (core FlatBlocks, standards "Flat multi-block layout", v0.241.0; Mark, 1 Jan 2027: "the
+   *  layout model here is core and intended to be used by all CCue modules") with Samurai Battles' own spacing: a step
+   *  back of 0.27 x 0.21 of the block's picture (its look until now), spread up to 2 times while the hex allows; foot
+   *  (the Bodyguard too) two up, the files 2.5 mm apart as Medieval's; mounted units in one file; the Leader's block
+   *  tucked in behind at the upper left. No counters or markers stand on Samurai Battles' hexes. */
+  static final ccue.ui.FlatBlocks FLAT = new ccue.ui.FlatBlocks(flatSpec());
+  static ccue.ui.FlatBlocks.Spec flatSpec() {
+    ccue.ui.FlatBlocks.Spec s = new ccue.ui.FlatBlocks.Spec();
+    s.stepXmm = 0; s.stepYmm = 0; s.stepXshare = FILE_DX; s.stepYshare = FILE_DY;
+    s.kMax = 2; s.kMaxMounted = 2; s.fit = true;
+    s.twoUpGapFace = 0; s.twoUpGapShare = 1; s.twoUpGapMm = 2.5;   // the files 2.5 mm apart, as Medieval's (coordinator, 1 Jan 2027)
+    s.leaderTwoUpX = 0.35; s.leaderTwoUpY = 0.30; s.leaderFileX = 0.30; s.leaderFileY = 0.46;
+    return s;
+  }
+  /** The layout of u's hex in the flat Blocks view (mm from the hex centre, picture centres), or null (tilted, Figures,
+   *  Labels, One block, no art). The Leader's place is moved for a narrower Leader: half the difference in from the
+   *  widest, and a foot Leader 2 mm lower (Mark, 30 Dec 2026). */
+  ccue.ui.FlatBlocks.Layout flatLayout(Piece u) {
+    if (u == null || tilting() || figures() || labels() || g() == null) return null;
+    BufferedImage im = blockArt(u); if (im == null) return null;
+    double upm = labelUpm(), sc = blockScale(u, im);
+    ccue.ui.FlatBlocks.Ask a = new ccue.ui.FlatBlocks.Ask();
+    a.n = Math.max(1, Math.min(u.blocks, 6)); a.picW = im.getWidth() * sc / upm; a.picH = im.getHeight() * sc / upm; a.faceW = faceMm(u);
+    a.sideX = GROUND.spec.padW * sc / upm; a.twoUp = u.kind.foot && a.n >= 2; a.mounted = !u.kind.foot;   // the Bodyguard two up too, as every foot unit
+    Piece l = u.hex == null ? null : g().leaderAt(u.hex); BufferedImage li = l == null ? null : blockArt(l);
+    if (li != null) { double ls = trueScale(l, li); a.leaderW = li.getWidth() * ls / upm; a.leaderH = li.getHeight() * ls / upm; }
+    ccue.ui.FlatBlocks.Layout lay = FLAT.solve(a);
+    if (lay.leader == null || l == null) return lay;
+    double lm = faceMm(l), in = (21 - lm) / 2, down = lm == 16 ? 2 : 0;
+    ccue.ui.FlatBlocks.Layout o = new ccue.ui.FlatBlocks.Layout();
+    o.blocks = lay.blocks; o.marker = lay.marker; o.base = lay.base; o.k = lay.k;
+    o.leader = new double[] { lay.leader[0] + in, lay.leader[1] + down };
+    return o;
+  }
+  /** The blocks' centres (board units from the hex centre), back block first: core FlatBlocks in the flat Blocks view,
+   *  else the formation. */
+  double[][] flatForm(Piece u, double iw, double ih) {
+    ccue.ui.FlatBlocks.Layout lay = flatLayout(u);
+    if (lay == null) return formation(u, iw, ih);
+    double upm = labelUpm(); double[][] f = new double[lay.blocks.length][];
+    for (int i = 0; i < f.length; i++) f[i] = new double[] { lay.blocks[i][0] * upm, lay.blocks[i][1] * upm };
+    return f;
+  }
+  /** One block: the unit's and its Leader's face centres (board units from the hex centre) from core OneBlockLayout
+   *  (v0.243.0, standards "One block layout"): its places are a block's face centre flat, or its x and its front face's
+   *  foot on the ground tilted, made face centres here (oneBox stands each block on its foot). Its Leader's place is a
+   *  mounted Leader's; a foot Leader's smaller block keeps the same right edge and foot. Null when not One block. */
+  Point2D[] onePlaces(Piece u) {
+    if (u == null || u.hex == null || g() == null || !ViewOptions.oneBlock()) return null;
+    Piece l = g().leaderAt(u.hex); boolean tl = tilting();
+    ccue.ui.PieceSizes.Kind uk = labelKind(u), big = ccue.ui.PieceSizes.Kind.LEADER;
+    ccue.ui.OneBlockLayout.Places p = ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(uk, l != null, ccue.ui.OneBlockLayout.Marker.NONE, false, false, tl));
+    if (p == null || p.unit == null) return null;
+    double upm = labelUpm();
+    Point2D pu = new Point2D.Double(p.unit[0] * upm, (p.unit[1] - (tl ? uk.oneH() / 2 : 0)) * upm);
+    Point2D pl = null;
+    if (l != null && p.leader != null) {
+      ccue.ui.PieceSizes.Kind lk = labelKind(l); double dx = (big.oneW() - lk.oneW()) / 2, dy = (big.oneH() - lk.oneH()) / 2;
+      pl = new Point2D.Double((p.leader[0] + dx) * upm, (tl ? p.leader[1] - lk.oneH() / 2 : p.leader[1] + dy) * upm);
+    }
+    return new Point2D[] { pu, pl };
+  }
   /** Where an attached leader stands (offset from the hex centre): tucked in behind the unit, its top showing. */
   Point2D leaderOffset(Piece u) {
     BufferedImage im = art(u);
@@ -1632,7 +1694,10 @@ public final class BoardCanvas extends JComponent {
     if (u == null) return p;
     if (leaderFigure(u)) return p;   // figures: his full-length figure behind his unit (Mark 31 Dec 2026)
     if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
+    if (labels() && ViewOptions.oneBlock()) { Point2D[] o = onePlaces(u); if (o != null && o[1] != null) return new Point2D.Double(p.getX() + o[1].getX(), p.getY() + o[1].getY()); }
     if (labels()) { Point2D o = labelPlaces(u).leader(labelUpm()); return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
+    ccue.ui.FlatBlocks.Layout lay = flatLayout(u);
+    if (lay != null && lay.leader != null) return new Point2D.Double(p.getX() + lay.leader[0] * labelUpm(), p.getY() + lay.leader[1] * labelUpm());
     Point2D o = leaderOffset(u);
     return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY());
   }
@@ -1692,7 +1757,9 @@ public final class BoardCanvas extends JComponent {
       if (u != null) {
         Point2D pu = p;
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
-        if (labels() && l != null) { Point2D o = labelPlaces(u).unit(labelUpm()); pu = new Point2D.Double(pu.getX() + o.getX(), pu.getY() + o.getY()); }
+        Point2D[] one = labels() && ViewOptions.oneBlock() ? onePlaces(u) : null;
+        if (one != null) pu = new Point2D.Double(pu.getX() + one[0].getX(), pu.getY() + one[0].getY());   // One block: core OneBlockLayout places a unit alone too
+        else if (labels() && l != null) { Point2D o = labelPlaces(u).unit(labelUpm()); pu = new Point2D.Double(pu.getX() + o.getX(), pu.getY() + o.getY()); }
         paintUnit(g, u, pu, d);
         if (l != null && figures() && !leaderFigure(l)) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
@@ -1772,7 +1839,7 @@ public final class BoardCanvas extends JComponent {
     int n = u.blocks;
     double sc = im == null ? BLOCK : blockScale(u, im);
     double iw = im == null ? 50 : im.getWidth() * sc, ih = im == null ? 50 : im.getHeight() * sc;
-    double[][] f = formation(u, iw, ih);
+    double[][] f = flatForm(u, iw, ih);
     double minY = 0, maxY = 0; for (double[] o : f) { minY = Math.min(minY, o[1]); maxY = Math.max(maxY, o[1]); }
     BufferedImage fig = figArt(u);
     if (fig != null) {   // figures: spread the formation out; each block is one group of figures
@@ -1888,39 +1955,67 @@ public final class BoardCanvas extends JComponent {
     if (u.special != null) star(g, x + side + 9, y + side + tagH + 9, 9);
     return true;
   }
-  /** One block (as the other games; core PieceSizes): the unit's block from the Blocks view (BlockFaces: GMT's size, the
-   *  label 1 mm in with no outline) drawn once at the Labels place, Medieval's numeral on its label, no shadow in a flat
-   *  view (Mark, 30 Dec 2026). False when the art is missing. */
+  /** One block (core v0.238.0, standard "One block at the Labels sizes, standing on the board"): one block for the unit,
+   *  its face 85% of its Labels size (core PieceSizes.Kind.oneW/oneH: foot 20.4 mm, mounted 24.9 mm), its top and right
+   *  side drawn Kind.oneD deep (in proportion to its face), the label from the Blocks view's block 1 mm in from its edge,
+   *  Medieval's numeral on the label or the strength icons up the side. Its bottom edge stands on the board: no shadow in
+   *  the flat view, and on the tilted board its foot on the ground where it stands (Mark, 1 Jan 2027: "block bottom edges
+   *  should always appear grounded to the board!!"). False when the art is missing. */
   boolean paintOneBlock(Graphics2D g, Piece u, Point2D p, Decision d) {
     BufferedImage im = blockArt(u); double[] lr = im == null ? null : BlockFaces.label(im); if (lr == null) return false;
-    double upm = labelUpm(), k = faceMm(u) * upm / (lr[2] + 2 * lr[4]);
-    double x0 = p.getX() - (lr[0] + lr[2] / 2) * k, y0 = p.getY() - (lr[1] + lr[3] / 2) * k;
-    base(g, u, new Point2D.Double(p.getX(), p.getY() + R * 0.02), R * 1.55, R * 1.2, d);
-    drawSmooth(g, im, x0, y0, im.getWidth() * k, im.getHeight() * k);
-    double lx = x0 + lr[0] * k, ly = y0 + lr[1] * k, lw = lr[2] * k, lh = lr[3] * k;
-    if (ViewOptions.blockIcons()) {   // One block, with strength icons: a small block up the block's right side for each block of strength (core PieceLook.strengthIcons)
-      double rx = lx + lw + lr[4] * k, dep = Math.max(lw * 0.1, x0 + im.getWidth() * k - rx);   // the block's side, right of its label's margin
-      ccue.ui.PieceLook.strengthIcons(g, u.blocks, rx, ly - lr[4] * k, lh + 2 * lr[4] * k, lh + 2 * lr[4] * k, dep);
-    } else {   // One block always shows its number (core v0.210.0 "Pieces choices")
+    double[] f = oneBox(p, labelKind(u));
+    double x = f[0], y = f[1], w = f[2], h = f[3], dep = f[4], s = f[5];
+    base(g, u, new Point2D.Double(x + w / 2, y + h * 0.75), w * 1.5, h * 0.9, d);
+    double[] lab = oneFace(g, im, lr, x, y, w, h, dep, s);
+    if (ViewOptions.blockIcons()) ccue.ui.PieceLook.strengthIcons(g, u.blocks, x + w, y, h, h, dep);   // One block, with strength icons: up the block's right side, as deep as the block (core PieceLook)
+    else {   // One block always shows its number (core v0.210.0 "Pieces choices")
       Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
       g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-      ccue.ui.PieceSizes.numeralMm(g, u.blocks, lx, ly, lw, lh, lr[4] * k);
+      ccue.ui.PieceSizes.numeralMm(g, u.blocks, lab[0], lab[1], lab[2], lab[3], labelUpm() * s);
       if (aa != null) g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
     }
-    if (u.special != null) star(g, lx + 9, ly + 9, 9);
+    if (u.special != null) star(g, lab[0] + 9 * s, lab[1] + 9 * s, 9 * s);
     return true;
   }
-  /** One block: a Leader's own block (BlockFaces, 16 x 21 or 21 x 26 mm) at his Labels place, behind his unit. */
+  /** One block: a Leader's own block at his One block size (foot Leader 20.4 x 25.5 mm, mounted 24.9 x 30.8 mm) at his
+   *  place behind his unit (core PieceSizes.onePlaces: his foot never lower than the unit's). */
   boolean paintOneBlockLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = blockArt(l); double[] lr = im == null ? null : BlockFaces.label(im); if (lr == null) return false;
-    double upm = labelUpm(), k = faceMm(l) * upm / (lr[2] + 2 * lr[4]);
-    double x0 = p.getX() - (lr[0] + lr[2] / 2) * k, y0 = p.getY() - (lr[1] + lr[3] / 2) * k, top = y0 + (lr[1] - lr[4]) * k;
-    double h = lr[3] * k + 2 * lr[4] * k, w = faceMm(l) * upm;
-    if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(p.getX(), p.getY() + h * 0.42), w * 1.6, attached ? 16 : R * 0.4, d);
-    drawSmooth(g, im, x0, y0, im.getWidth() * k, im.getHeight() * k);
+    double[] f = oneBox(p, labelKind(l));
+    double x = f[0], y = f[1], w = f[2], h = f[3], dep = f[4], s = f[5];
+    if (!attached || l.detached || (selected != null && selected == l.id)) base(g, l, new Point2D.Double(x + w / 2, y + h * 0.92), w * 1.6, attached ? 16 : R * 0.4, d);
+    oneFace(g, im, lr, x, y, w, h, dep, s);
     if (ViewOptions.on(Opt.LEADER_NAME_PLATES) && l.name != null && !l.name.isEmpty())
-      ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), p.getX(), top, upm, null, nameRoom(l));
+      ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), x + w / 2, y - dep, labelUpm() * s, null, nameRoom(l));
     return true;
+  }
+  /** A One block piece's face {left, top, width, height, depth, scale} for the face centre p (the flat board's place):
+   *  flat, the face centred there; tilted (p in the hex's upright frame), the face's bottom edge stood on the ground where
+   *  the flat face's bottom edge would lie, scaled as the board is there (core TiltView). */
+  double[] oneBox(Point2D p, ccue.ui.PieceSizes.Kind k) {
+    double upm = labelUpm(), w = k.oneW() * upm, h = k.oneH() * upm, dep = k.oneD() * upm;
+    if (uprightAt == null || tilt == null) return new double[] { p.getX() - w / 2, p.getY() - h / 2, w, h, dep, 1 };
+    double fx = p.getX(), fy = p.getY() + h / 2;   // the foot on the flat board
+    Point2D tf = tilt.toTilt(fx, fy), l = tilt.toBoardUpright(tf.getX(), tf.getY(), uprightAt);
+    double s = tilt.scaleAt(fx, fy) / tilt.scaleAt(uprightAt.getX(), uprightAt.getY());
+    return new double[] { l.getX() - w * s / 2, l.getY() - h * s, w * s, h * s, dep * s, s };
+  }
+  /** Draws a One block block (no shadow: its bottom edge is on the board): the top and the right side dep deep in the
+   *  block's colour, lit and shaded as core PieceLook.classicBlock, then the face with the art's label 1 mm in from its
+   *  edge; returns the label's {x, y, w, h}. */
+  double[] oneFace(Graphics2D g, BufferedImage im, double[] lr, double x, double y, double w, double h, double dep, double s) {
+    Color c = new Color((int) lr[5], true);
+    Path2D top = new Path2D.Double(); top.moveTo(x, y); top.lineTo(x + dep, y - dep); top.lineTo(x + w + dep, y - dep); top.lineTo(x + w, y); top.closePath();
+    Path2D side = new Path2D.Double(); side.moveTo(x + w, y); side.lineTo(x + w + dep, y - dep); side.lineTo(x + w + dep, y + h - dep); side.lineTo(x + w, y + h); side.closePath();
+    g.setColor(ccue.ui.PieceLook.shade(c, 1.18)); g.fill(top);
+    g.setColor(ccue.ui.PieceLook.shade(c, 0.72)); g.fill(side);
+    g.setColor(c); g.fill(new Rectangle2D.Double(x, y, w, h));
+    double[] r = ccue.ui.PieceSizes.labelOnBlock(x, y, w, h, labelUpm() * s);
+    BufferedImage lab = im.getSubimage((int) Math.round(lr[0]), (int) Math.round(lr[1]), (int) Math.round(Math.min(lr[2], im.getWidth() - lr[0])), (int) Math.round(Math.min(lr[3], im.getHeight() - lr[1])));
+    drawSmooth(g, lab, r[0], r[1], r[2], r[3]);
+    g.setColor(ccue.ui.PieceLook.shade(c, 0.5)); Stroke st = g.getStroke(); g.setStroke(new BasicStroke((float) Math.max(0.6, 0.8 * s)));
+    g.draw(top); g.draw(side); g.draw(new Rectangle2D.Double(x, y, w, h)); g.setStroke(st);
+    return r;
   }
   static void drawSmooth(Graphics2D g, BufferedImage im, double x, double y, double w, double h) {
     Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
@@ -1940,7 +2035,7 @@ public final class BoardCanvas extends JComponent {
   ccue.ui.PieceSizes.Places labelPlaces(Piece u) {
     Piece l = u == null ? null : g().leaderAt(u.hex);
     if (!ViewOptions.oneBlock()) return ccue.ui.PieceSizes.labelPlaces(labelKind(u), l == null ? null : labelKind(l));   // Labels: places at the Labels sizes (core v0.215.0)
-    return ccue.ui.PieceSizes.places(labelKind(u), l == null ? null : labelKind(l), true);
+    return ccue.ui.PieceSizes.onePlaces(labelKind(u), l == null ? null : labelKind(l));   // One block: 85% of the Labels sizes, thickness counted (core v0.238.0)
   }
   /** Board units a millimetre (a GMT hex at true size). */
   double labelUpm() { return ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM); }

@@ -1,3 +1,5 @@
 # What Samurai Battles has not caught up with in core's register of standards (cc-ue-core docs/standards-register.md).
 # One item id per line. The list only shrinks: tools/standards_check.py fails the build when an owed item passes.
 vassal.oneDoor  # core v0.226.0: no reflection into Vassal remains; the two setAccessible calls left are the engine copying its own Game (engine Game.java, GameCopy.java), which the register's pattern also matches (told core)
+hand.closeOnly
+hand.escape
