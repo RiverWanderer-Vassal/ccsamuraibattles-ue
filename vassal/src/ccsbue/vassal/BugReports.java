@@ -138,6 +138,13 @@ final class BugReports implements BugHandler {
 
   /** Help › Report an issue…: the same report, with no error attached (sent through the relay only: core v0.93.0). */
   static void reportManually() { IssueReporter.open(HOST, null, null); }
+  /** Help › Submit (core standard "Help menu", as Napoleonics): a scenario, a variation or a feature request, sent from
+   *  the module as a request through the same report window. */
+  static final String[] SUBMIT_FORMS = { "scenario", "variation", "feature" };
+  static void submit(String kind) {
+    String title = kind.equals("scenario") ? "[Scenario] " : kind.equals("variation") ? "[Variation] " : "[Feature] ";
+    IssueReporter.openRequest(HOST, title);
+  }
 
   /** This module, as the shared reporter (IssueReporter, a common-core file) sees it. */
   static final IssueReporter.Host HOST = new IssueReporter.Host() {

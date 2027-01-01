@@ -120,3 +120,13 @@ hand.shiftDock	The hand window docks only with Shift held (core HandDock.Docker,
 hand.core	The hand's window on core HandWin (place and size kept, fitted, Shift docking, minimise, two hands)	code	HandWin\(	v0.220.0
 hand.strip	The hand strip's card and button places from core HandStrip, with a rendered check in every layout	code	HandStrip\.layout\(	v0.221.0
 unitDetails.noSetting	Unit details: no full card on hover; the only setting is Unit summary on hover (old saved choices never read)	no-code	UnitDetails\.(set|parse|migrateOnce)\(|UnitDetails\.MODES|ui\.unitDetails\.(HOVER|OFF|SHIFT)	v0.223.0
+rulesOff.button	Turn rules off… button in the commands panel: off / waiting for the other player / on (pulsing), fitted, never cut (core RulesOffButton)	code	RulesOffButton\(	v0.225.0
+more.inGameRules	More… has Optional rules ▸ (logged override, opponent agrees online) and Catch-up (core InGameRules)	code	InGameRules\.	v0.225.0
+online.button	Toolbar Online button: connect, Join a game…, leave the room, Rooms and players… in a window (core OnlineButton)	code	OnlineButton\.hook\(	v0.225.0
+tools.startHereAsNew	Tools › Start here as a new player, this session only, nothing saved (core ModuleMenus.Tools.startHereAsNew)	code	startHereAsNew\(	v0.225.0
+log.window	The battle log's ⧉ button takes it into a window of its own and back, place and size kept (core LogWindow)	code	LogWindow\(	v0.225.0
+retire.hidden	Vassal's Retire button stays hidden, also after a game starts (core RetireHidden)	code	RetireHidden\.keep\(	v0.225.0
+vassal.oneDoor	S12. One door to Vassal's internals: no reflection into Vassal outside core VassalHooks (VassalHooks.get/set/call, KNOWN row first)	no-code	\.setAccessible\(	v0.226.0
+words.quitModule	Player text says "Quit the module", never "quit Vassal" (Mark, 22 Dec 2026; core ModuleReplaced.WORDS)	no-text	(?i)\bquit Vassal\b	v0.226.0
+settings.order	Settings tabs in the standard order: Game Display, Game Manual, Game Setup, Game System (core SettingsOrder.open before any setting)	code	SettingsOrder\.open\(	v0.226.0
+settings.sharedTabs	A setting several games share sits on the same tab in every game (core SettingsTabs.SHARED)	screen	Open Settings: Only ask when I hold a reaction card on Game Setup; Start at the scenario browser on Game System; Click-o-Matic on Game Manual	v0.226.0

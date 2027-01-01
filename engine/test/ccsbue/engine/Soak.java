@@ -52,6 +52,7 @@ public final class Soak {
     System.out.println("Scenarios not yet ready (TODOs): " + skipped);
     System.out.println("routes checked " + routes + " (" + bent + " not straight)");
     System.out.println(fails == 0 ? "ALL " + total + " GAMES OK" : fails + " of " + total + " FAILED");
+    if (fails == 0) System.out.println("ALL OK");
     if (fails > 0) System.exit(1);
   }
   static long routes, bent;

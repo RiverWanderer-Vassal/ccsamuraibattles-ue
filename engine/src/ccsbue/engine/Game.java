@@ -60,6 +60,13 @@ public final class Game {
   int extraOrders;
   /** The order in which pieces were ordered this turn (Efficient Command takes its extra units from the last). */
   final List<Integer> orderSeq = new ArrayList<>();
+  /** Catch-up (core InGameRules): the last turn as it ended, the current turn's scoring before its start-of-turn checks,
+   *  a catch-up in progress, and the pieces it may not order again. */
+  CatchUp.Turn lastTurn; CatchUp.Start startRec; boolean catchUp; final Set<Integer> catchUpLocked = new TreeSet<>();
+  public boolean catchUpAvailable() { return CatchUp.available(this); }
+  public boolean catchingUp() { return catchUp; }
+  /** The side that may catch up now, or null. */
+  public Side catchUpSide() { return catchUpAvailable() ? lastTurn.side : null; }
   /** End of turn: the step reached (0 draw, 1 discard Dragon, 2 Dragon or H&F, 3 done). */
   int endStep;
   /** Order One Unit: the two cards drawn to choose from. */
@@ -120,7 +127,10 @@ public final class Game {
    *  (no Finish combat press, so Back never lands on an empty combat step); the turn still waits at End turn (END_CONFIRM).
    *  Mark, 31 Dec 2026; core standard "Combat ends by itself when it is over" (v0.210.2/3, v0.211.2). */
   public static final String COMBAT_ENDS = "COMBAT_ENDS";
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS };
+  /** Games from 0.0.103: More… › Catch-up (core InGameRules, rulings as Napoleonics UE) may be used. Games begun before
+   *  carry on without it. */
+  public static final String CATCH_UP = "CATCH_UP";
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS, CATCH_UP };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;
@@ -542,7 +552,7 @@ public final class Game {
    *  start-of-turn steps are not repeated). */
   void resumeTurn(Side s) {
     if (played != null && !hands.get(active).contains(played) && !discard.contains(played)) hands.get(active).add(played);
-    procs.clear(); active = s; cardPending = false;
+    procs.clear(); active = s; cardPending = false; lastTurn = null; catchUp = false; catchUpLocked.clear();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
     dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
@@ -1029,6 +1039,11 @@ public final class Game {
   void spendHonor(Side s, int n) { honor.put(s, honor.get(s) - n); pool += n; }
 
   void turnStart() {
+    startRec = new CatchUp.Start(this);
+    turnStartChecks();
+    if (phase == Phase.OVER) startRec.overAtStart = true;
+  }
+  private void turnStartChecks() {
     turnRollStart = battleRollStart = rolls.size();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
@@ -1118,6 +1133,7 @@ public final class Game {
 
   /** End of turn (rule book Phase 5): discard and draw a Command card; draw a Dragon card or take 2 H&F. */
   void endTurn() {
+    if (catchUp) { CatchUp.end(this); return; }
     phase = Phase.END; procs.clear();
     push(new EndTurn());
   }
@@ -1247,6 +1263,7 @@ public final class Game {
       reshuffleDiscards(null); if (hh != null && hh.dragons != null) hh.dragons.reshuffle(this); dragonDeck.addAll(dragonDiscard); dragonDiscard.clear(); log("log.shogunReshuffle");
     }
     sideTurns.merge(active, 1, Integer::sum);
+    lastTurn = new CatchUp.Turn(this);
     active = active.other(); turn++;
     turnStart();
   }

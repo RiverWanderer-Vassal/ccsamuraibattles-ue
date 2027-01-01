@@ -15,7 +15,7 @@ public class HandWindowCheck extends CCSBHarness {
   /** As CCSBHarness.killDialogs, but the module's own kept windows (the hand window) stay open. */
   static void answerDialogs() {
     Thread t = new Thread(() -> { while (true) { try { Thread.sleep(300);
-      for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !Boolean.TRUE.equals(((JDialog) w).getRootPane().getClientProperty("ccsbue.keep"))) {
+      for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible() && !Boolean.TRUE.equals(((JDialog) w).getRootPane().getClientProperty("ccsbue.keep")) && !Boolean.TRUE.equals(((JDialog) w).getRootPane().getClientProperty("ccue.keep"))) {
         JDialog d = (JDialog) w; java.util.List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs); JButton pick = null;
         for (JButton b : bs) if (String.valueOf(b.getText()).matches("(?i)ok|finish|yes|close|continue")) { pick = b; break; }
         final JButton p = pick; SwingUtilities.invokeLater(() -> { if (p != null) p.doClick(); else d.dispose(); }); Thread.sleep(500);

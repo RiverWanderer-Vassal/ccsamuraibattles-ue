@@ -1,0 +1,2 @@
+# Standards Samurai Battles does not follow, by Mark's own decision: "<item id> | <reason> | <Mark's words, date>"
+# Only Mark grants an exception. None so far.

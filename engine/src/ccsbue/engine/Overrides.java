@@ -83,6 +83,13 @@ final class Overrides {
         g.hands.get(s).remove(out); g.hands.get(s).add(in); g.deck.add(out);
         g.log("log.overrideSwapCard", s, out, in); break;
       }
+      case "CATCHUP": {   // OVERRIDE|CATCHUP|side|reason: the side whose turn has just ended completes what its card still allowed
+        g.need(g.catchUpAvailable() && g.lastTurn.side == Side.valueOf(a.arg(1)), "err.notLegalNow");
+        g.overrides--;   // not itself a change to the battlefield
+        g.log("log.catchUpWhy", g.lastTurn.side, a.args.size() > 2 ? a.arg(2) : "");
+        CatchUp.start(g);
+        break;
+      }
       default: throw g.err("err.override");
     }
   }
