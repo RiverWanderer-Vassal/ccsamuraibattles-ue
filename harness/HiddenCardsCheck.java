@@ -213,6 +213,7 @@ public final class HiddenCardsCheck {
     for (int i = 0; i < 600 && m.server.playingBack(); i++) Thread.sleep(200);
     Thread.sleep(2500);
     Side me = m.mySide(); int[] n = new int[2]; Random r = new Random(m.game.historySize());
+    if (Boolean.getBoolean("concede") && m.game.phase() != Game.Phase.OVER) SwingUtilities.invokeAndWait(() -> m.act(new Action(Action.Type.CONCEDE, me.name())));   // to see the end by email
     HeuristicBot bot = new HeuristicBot(); RandomPlayer rp = new RandomPlayer(r); long quiet = System.currentTimeMillis();
     while (System.currentTimeMillis() - quiet < 6000 && m.game.phase() != Game.Phase.OVER) {
       boolean[] did = { false };
@@ -231,6 +232,7 @@ public final class HiddenCardsCheck {
     boolean over = m.game.phase() == Game.Phase.OVER;
     if (over) for (int i = 0; i < 120 && !(m.game.hiddenPublished() && m.game.hiddenPublished('D') == m.game.hiddenDragons()); i++) { SwingUtilities.invokeAndWait(() -> { if (m.panel != null) m.panel.refresh(); }); Thread.sleep(250); }
     if (!over) snap(gm, m, String.format("visit%03d", visit), visit % 2 == 1);
+    if (over) log.println("published: Command cards " + m.game.hiddenPublished() + ", Dragon cards " + m.game.hiddenPublished('D') + " (Dragon pile " + m.game.hiddenDragons() + ")");
     if (over) { if (on("over")) check(m.game.hiddenPublished() && (!m.game.hiddenDragons() || m.game.hiddenPublished('D')), "both have seen the end: every card is shown"); mark("over"); }
   }
   /** The save of the latest visit, for the observer. */
@@ -266,7 +268,9 @@ public final class HiddenCardsCheck {
     for (String s : snaps) {
       File d = new File(out, s);
       Set<String> unseen = lines(s + "/unseen"), own = lines(s + "/own");
-      for (String k : unseen) if (k.startsWith("D:")) dragonsUnseen++;
+      for (String k : unseen) if (k.startsWith("D:") && card.get(k) != null) dragonsUnseen++;
+      { int unknown = 0; for (String k : unseen) if (card.get(k) == null) unknown++; for (String k : own) if (card.get(k) == null) unknown++;
+        check(unknown == 0, s + ": every card it holds or can't see was published at the end (" + unknown + " not)"); }
       Map<String, String> where = new LinkedHashMap<>();
       where.put("save", unzipped(new File(d, "game.vsav")));
       if (new File(d, "game.vlog").exists()) where.put("log and commands received", unzipped(new File(d, "game.vlog")));
@@ -289,7 +293,7 @@ public final class HiddenCardsCheck {
         if (want.isEmpty()) continue;
         Set<String> held = HiddenOnlineCheck.scan(hp, want); int leaks = 0, mine = 0;
         for (String k : unseen) if (card.get(k) != null && held.contains(card.get(k)[1])) { leaks++; log.println("LEAK " + s + " memory: " + k + " " + card.get(k)[0]); }
-        for (String k : own) if (card.get(k) != null && held.contains(card.get(k)[1])) mine++;
+        for (String k : own) if (card.get(k) != null && held.contains(card.get(k)[1])) mine++; else if (card.get(k) != null) log.println("own card not in memory " + s + ": " + k + " " + (card.get(k) == null ? "?" : card.get(k)[0]));
         check(leaks == 0, s + ": none of the " + unseen.size() + " unseen cards in this copy's memory");
         if (!s.contains("-watch-")) check(mine == own.size(), s + ": its own " + mine + " of " + own.size() + " were (the search works)");
       }

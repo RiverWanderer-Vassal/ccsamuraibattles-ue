@@ -337,17 +337,18 @@ final class HiddenPlay {
           // every card only once the service says the game is over: its record shows the cards already shown during the game
           // too, so a list fetched before then is not the whole game (CCA UE 0.1.321; core HandService.published says otherwise)
           Hands.SeatKey sk = ks.get(e.getKey());
+          // every pile gets this seat's vote, though an earlier one is not over yet: by email the other player ends the
+          // game on another day, and a vote not cast now would leave that pile closed (HiddenCardsCheck by email, 1 Jan 2027)
           boolean done = me != null && sk != null ? HandService.finish(e.getValue(), Game.hiddenSeat(me), sk) : HandService.record(e.getValue()).matches("(?s).*\"finished\":\"[^\"]+\".*");
-          if (!done) break;
-          all.put(e.getKey(), HandService.published(e.getValue()));
-        } catch (Exception x) { LOG.info("CCSBUE: hidden hands: not published yet (" + x + ")"); break; }
+          if (done) all.put(e.getKey(), HandService.published(e.getValue()));
+        } catch (Exception x) { LOG.info("CCSBUE: hidden hands: not published yet (" + x + ")"); }
       }
       SwingUtilities.invokeLater(() -> {
         finishing = false;
         if (!game.equals(gid)) return;
         Game g = m.game();
-        for (Map.Entry<Character, List<Hands.Card>> e : all.entrySet()) {
-          char p = e.getKey(); List<Hands.Card> got = e.getValue();
+        for (char p : gs.keySet()) {   // in order, the main pile first
+          List<Hands.Card> got = all.get(p);
           if (got == null || got.isEmpty()) break;
           Map<Integer, String[]> pubd = new TreeMap<>();
           for (Hands.Card c : got) { open.put(at(p, c.k), new String[] { c.card, c.salt }); pubd.put(c.k, new String[] { c.card, c.salt }); }
