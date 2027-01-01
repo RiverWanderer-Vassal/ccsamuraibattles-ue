@@ -18,7 +18,8 @@ final class BlockFaces {
   private BlockFaces() {}
   private static final Map<String, BufferedImage> CACHE = new HashMap<>();
   private static final Map<BufferedImage, double[]> LABELS = new java.util.IdentityHashMap<>();
-  /** Where the label lies on a picture made here (x, y, w, h in its pixels) and its pixels a millimetre; null if not made here. */
+  /** Where the label lies on a picture made here (x, y, w, h in its pixels), its pixels a millimetre and the block's
+   *  colour (ARGB, as a double); null if not made here. */
   static synchronized double[] label(BufferedImage im) { return LABELS.get(im); }
 
   /** The art file's block, relabelled for a face of wMm x hMm (the label's height follows hMm when hMm > 0). */
@@ -66,7 +67,7 @@ final class BlockFaces {
     g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
     g.drawImage(label, (int) Math.round(r[0]), (int) Math.round(r[1]), (int) Math.round(r[2]), (int) Math.round(r[3]), null);
     g.dispose();
-    LABELS.put(out, new double[] { r[0], r[1], r[2], r[3], pxPerMm });
+    LABELS.put(out, new double[] { r[0], r[1], r[2], r[3], pxPerMm, colour });
     return out;
   }
 }
