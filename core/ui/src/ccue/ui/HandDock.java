@@ -52,7 +52,7 @@ public final class HandDock {
   public static String windowTip(Strings game) { return t(game, KEY_WIN_TIP, EN_WIN_TIP); }
 
   /** Where the button goes on a strip: its top left corner, before the cards. */
-  public static Rectangle place() { return new Rectangle(INSET, INSET, SIZE, SIZE); }
+  public static Rectangle place() { return new Rectangle(INSET, HandStrip.Y0, SIZE, SIZE); }   // as HandStrip puts it on a band
 
   /** The button: two overlapping windows on a dark square with a gold edge, centred whatever its size. */
   public static void paintButton(Graphics2D g0, Rectangle r) {
@@ -86,9 +86,15 @@ public final class HandDock {
     } else if (e instanceof InputEvent) shift = ((InputEvent) e).isShiftDown();
   }
   /** Whether Shift is held, as far as the module has seen. */
-  public static boolean shiftDown() { return shift; }
+  public static boolean shiftDown() {
+    // the key itself where the system can be asked (macOS, Windows; UnitDetails.KeyState, v0.219.0): Shift pressed or let go
+    // in the middle of a title-bar drag, which sends the module no event, still counts
+    if (!forTest && UnitDetails.KeyState.available()) { Boolean k = UnitDetails.KeyState.down(); if (k != null) return k; }
+    return shift;
+  }
+  private static volatile boolean forTest;
   /** For tests. */
-  static void setShift(boolean on) { shift = on; }
+  static void setShift(boolean on) { forTest = true; shift = on; }
 
   /** The game's side of docking. */
   public interface Host {

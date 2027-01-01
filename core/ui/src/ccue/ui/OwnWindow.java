@@ -28,6 +28,7 @@ public final class OwnWindow {
       return d;
     }
     JFrame f = new JFrame(title);
+    f.getRootPane().putClientProperty(OWNER, owner);   // the game's window in all but name: its keys work here (KeyRouter.ownedBy)
     if (owner != null) f.setIconImages(owner.getIconImages());
     f.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     if (owner != null) follow(owner, f);
@@ -76,6 +77,15 @@ public final class OwnWindow {
     });
   }
 
+  /** The game window a frame of its own stands for (elsewhere than the Mac a frame has no owner). */
+  public static final String OWNER = "ccue.ownWindow.owner";
+  /** The window w belongs to: its owner, or for a frame of its own the game window it was made for. */
+  public static Window ownerOf(Window w) {
+    if (w == null) return null;
+    if (w.getOwner() != null) return w.getOwner();
+    Object o = w instanceof RootPaneContainer ? ((RootPaneContainer) w).getRootPane().getClientProperty(OWNER) : null;
+    return o instanceof Window ? (Window) o : null;
+  }
   private static final String MINIMISED = "ccue.ownWindow.minimised";
   /** Notes when a dialog is minimised with the Mac's yellow button: Java has no state for that on a dialog, and a
    *  minimised dialog still counts as showing. */

@@ -116,4 +116,6 @@ combat.endsItself	Combat ends by itself when it is over (no Finish combat press)
 lessons.core	Lessons on core (core Lesson, LessonRun, LessonCoach)	code	ccue\.lesson\.|LessonRun|LessonCoach	v0.211.1	ccnue,ccaue,ccsbue
 clicks.neverHeld	A click made while the game is busy is played later or refused with a note, never held silently	screen	Two copies at the table with hidden hands, the bot clicking while a card is dealt: no stall, each click played or refused with a note	v0.211.3
 hand.detachButton	The hand detaches from a button on its own strip (core HandDock.paintButton), not only a menu	code	HandDock\.paintButton\(	v0.218.0
-hand.shiftDock	The hand window docks only with Shift held (core HandDock.Docker)	code	HandDock\.Docker\(	v0.218.0
+hand.shiftDock	The hand window docks only with Shift held (core HandDock.Docker, or HandWin)	code	HandDock\.Docker\(|HandWin\(	v0.218.0
+hand.core	The hand's window on core HandWin (place and size kept, fitted, Shift docking, minimise, two hands)	code	HandWin\(	v0.220.0
+hand.strip	The hand strip's card and button places from core HandStrip, with a rendered check in every layout	code	HandStrip\.layout\(	v0.221.0
