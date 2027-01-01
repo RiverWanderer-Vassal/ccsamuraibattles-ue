@@ -137,6 +137,7 @@ public final class HiddenCardsCheck {
         if (x == null) return;
         try { m.act(x); n[0]++; did[0] = true; } catch (IllegalArgumentException e) { n[1]++; log.println("REFUSED " + x.core() + " at " + d + ": " + e.getMessage()); }
       });
+      SwingUtilities.invokeAndWait(() -> { Card e = m.game.effectiveCard(); if (e != null) everPublic.add(ccsbue.ui.I18n.card(e)); });   // a card played as another section's (Tactical Wisdom) is named so in the log
       if (h != seen) { seen = h; quiet = System.currentTimeMillis(); }
       if (System.currentTimeMillis() - quiet > 90000) { check(false, "stuck at " + h + " actions: " + m.game.decision()); break; }
       Thread.sleep(did[0] ? 25 : 60);
@@ -152,6 +153,7 @@ public final class HiddenCardsCheck {
 
   /** What this copy holds now: its save, its log, its screen's texts, and (once) its memory; with the cards it can't
    *  see and its own, by pile and number. */
+  static final Set<String> everPublic = Collections.synchronizedSet(new HashSet<>());
   static void snap(GameModule gm, CCSBUEModule m, String tag, boolean heap) throws Exception {
     File d = new File(out, "snap-" + role + "-" + tag); d.mkdirs();
     StringBuilder un = new StringBuilder(), own = new StringBuilder(), names = new StringBuilder(), pub = new StringBuilder(), screen = new StringBuilder();
@@ -167,6 +169,7 @@ public final class HiddenCardsCheck {
       for (Dragon c : g.dragonDiscardPile()) pub.append(ccsbue.ui.I18n.dragon(c)).append('\n');
       for (Side s : Side.values()) { Dragon x = g.dragonPlayed(s); if (x != null) pub.append(ccsbue.ui.I18n.dragon(x)).append('\n'); }
       if (g.played() != null) pub.append(ccsbue.ui.I18n.card(g.played())).append('\n');
+      if (g.effectiveCard() != null) everPublic.add(ccsbue.ui.I18n.card(g.effectiveCard())); synchronized (everPublic) { for (String x : everPublic) pub.append(x).append('\n'); }
       for (Map.Entry<Integer, String[]> e : g.hiddenShown().entrySet()) pub.append(ccsbue.ui.I18n.card(Card.valueOf(e.getValue()[0]))).append('\n');
       for (Map.Entry<Integer, String[]> e : g.hiddenShown('D').entrySet()) pub.append(ccsbue.ui.I18n.dragon(Dragon.valueOf(e.getValue()[0]))).append('\n');
       for (Window w : Window.getWindows()) if (w.isShowing()) texts(w, screen);

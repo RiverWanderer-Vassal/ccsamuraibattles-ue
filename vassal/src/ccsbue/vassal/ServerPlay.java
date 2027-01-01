@@ -325,12 +325,12 @@ final class ServerPlay {
     });
   }
   /**
-   * The moves the room holds: a hidden-hands game's last record, every card once it is over, stays on this computer (the
+   * The moves the room holds: a hidden-hands game's last records, every card of each deck once it is over, stay on this computer (the
    * room takes no move after the end, and each player's computer asks for the cards and records them itself; the
    * Napoleonics bot test by email of 31 Dec 2026 found the refusal, which took the cards away again).
    */
   static List<String> held(List<String> h) {
-    int n = h.size(); while (n > 0 && h.get(n - 1).startsWith("NOTE|" + ccsbue.engine.HiddenHands.PUBLISH + "|")) n--;
+    int n = h.size(); while (n > 0 && (h.get(n - 1).startsWith("NOTE|" + ccsbue.engine.HiddenHands.PUBLISH + "|") || h.get(n - 1).startsWith("NOTE|" + ccsbue.engine.HiddenHands.PUBLISH_D + "|"))) n--;   // the Dragon cards' too (0.0.99)
     return n == h.size() ? h : new ArrayList<>(h.subList(0, n));
   }
   /** A move that did not get through: tried again every half minute (and before the next move) until it does. */
