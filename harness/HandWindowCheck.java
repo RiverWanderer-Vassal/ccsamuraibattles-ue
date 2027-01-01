@@ -57,13 +57,26 @@ public class HandWindowCheck extends CCSBHarness {
       snap(gm, out + "/hw_strip.png");
       SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method dh = ccsbue.ui.GamePanel.class.getDeclaredMethod("detachHand"); dh.setAccessible(true); dh.invoke(gp); } catch (Exception e) { e.printStackTrace(log); } });
       Thread.sleep(1200);   // no idle(): it closes stray dialogs, this window among them
-      JDialog w = gp.handWin; String title = w == null ? null : w.getTitle();
+      RootPaneContainer w = (RootPaneContainer) gp.handWin; String title = gp.handWin == null ? null : gp.handWin instanceof Frame ? ((Frame) gp.handWin).getTitle() : ((Dialog) gp.handWin).getTitle();
       if (w != null) SwingUtilities.invokeAndWait(() -> { Container cp = w.getContentPane(); if (cp.getComponentCount() > 0) { JComponent hc = (JComponent) cp.getComponent(0); hc.paintImmediately(hc.getVisibleRect()); } });
-      title = w == null ? null : w.getTitle();
+      title = gp.handWin == null ? null : gp.handWin instanceof Frame ? ((Frame) gp.handWin).getTitle() : ((Dialog) gp.handWin).getTitle();
       Object border = w == null ? null : ((JComponent) w.getContentPane()).getBorder();
-      if (w != null) { BufferedImage im = new BufferedImage(w.getWidth(), w.getHeight(), BufferedImage.TYPE_INT_RGB); SwingUtilities.invokeAndWait(() -> { Graphics2D g2 = im.createGraphics(); w.getRootPane().paint(g2); g2.dispose(); }); ImageIO.write(im, "png", new File(out + "/hw_window.png")); }
+      if (w != null) { BufferedImage im = new BufferedImage(gp.handWin.getWidth(), gp.handWin.getHeight(), BufferedImage.TYPE_INT_RGB); SwingUtilities.invokeAndWait(() -> { Graphics2D g2 = im.createGraphics(); w.getRootPane().paint(g2); g2.dispose(); }); ImageIO.write(im, "png", new File(out + "/hw_window.png")); }
       log.println("HANDWINDOW title " + title + " band " + (border != null));
       ok = title != null && title.endsWith(" hand") && border != null && reset && back;
+      // docking back (core HandDock, v0.218.0): a plain drag to the top edge never docks; with Shift held it does
+      final Point[] top = new Point[1];
+      SwingUtilities.invokeAndWait(() -> { Point o = gp.getLocationOnScreen(); top[0] = new Point(o.x + 200, o.y + 2); gp.handWin.setLocation(top[0]); });
+      Thread.sleep(2000);
+      boolean plainStays = gp.handWin != null;
+      java.lang.reflect.Method ss = ccue.ui.HandDock.class.getDeclaredMethod("setShift", boolean.class); ss.setAccessible(true); ss.invoke(null, true);
+      SwingUtilities.invokeAndWait(() -> { if (gp.handWin != null) gp.handWin.setLocation(top[0].x + 30, top[0].y); });
+      Thread.sleep(300); snap(gm, out + "/hw_dockzone.png");
+      for (int i = 0; i < 20 && gp.handWin != null; i++) Thread.sleep(200);
+      boolean shiftDocks = gp.handWin == null; ss.invoke(null, false);
+      log.println("HANDDOCK plain drag stays " + plainStays + ", Shift drag docks " + shiftDocks + " (layout " + ccsbue.ui.ViewOptions.handLayout() + ")");
+      snap(gm, out + "/hw_docked.png");
+      ok &= plainStays && shiftDocks;
     } catch (Throwable t) { t.printStackTrace(log); }
     log.println(ok ? "RESULT OK handwindow" : "RESULT FAIL handwindow");
     Runtime.getRuntime().halt(0);

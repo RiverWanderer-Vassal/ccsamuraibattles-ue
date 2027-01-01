@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "Duch białego lisa",
  "dragon.WILD_WINDS": "Dzikie wiatry",
  "dragon.WISE_ADVISOR": "Mądry doradca",
+ "dragon.hidden": "zakryta karta Smoka",
  "err.alreadyStarted": "Bitwa już się rozpoczęła.",
  "err.badDestination": "{0} nie może ruszyć się na {1}.",
  "err.badTarget": "{0} nie może walczyć z {1}.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Gość dla Vassal · v{0}",
  "ui.guest.tutorial": "Samouczek",
  "ui.guest.tutorialTip": "Samouczek (lekcje o module i zasadach), FAQ zasad, pomoce do gry i film Jak grać.",
- "ui.hand.dockHere": "Przytrzymaj tutaj, by zadokować: {0}",
  "ui.hand.idle": "nie dałby rozkazu w: {0}",
  "ui.hand.layout": "Układ kart",
  "ui.hand.layout.AUTO": "Auto",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "Natarcie piechoty: jednostki strzeleckie, którym wydało rozkaz, nie mogą walczyć",
  "why.range": "Ta jednostka strzela najwyżej na {0|one:# heks|other:# heksy}",
  "why.terrain": "Teren: żadna jednostka nie może wejść na ten heks",
- "dragon.hidden": "zakryta karta Smoka"
+ "ui.hand.detachTip": "Przenieś rękę do osobnego okna. Aby ją przywrócić, zamknij okno albo przytrzymaj Shift i przeciągnij okno do krawędzi pola bitwy.",
+ "ui.hand.dockShift": "Puść z wciśniętym Shift, by zadokować: {0}",
+ "ui.hand.windowTip": "Przytrzymaj Shift i przeciągnij to okno do krawędzi pola bitwy, by przywrócić tam rękę, albo je zamknij."
 }

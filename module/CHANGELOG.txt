@@ -1,5 +1,10 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.100 (1 Jan 2027) - The hand window docks only with Shift held
+- Hand in a window of its own (Mark, 31 Dec 2026): the button on the hand's strip now looks the same in every UE game, with a tooltip. The window has its normal title bar and can be minimised; the button and the More menu item bring it back. To put the hand back, close the window, or hold Shift and drag the window to the top, left or bottom edge of the battlefield: a drag without Shift no longer docks it. Shift-dragging anywhere inside the window moves it too.
+- Unit details with Shift (Mark, 1 Jan 2027): the details go as soon as Shift is let go, and never show without it.
+- A card manifest, battlefield window or hand window minimised on a Mac comes back from its button.
+
 0.0.99 (1 Jan 2027) - Dragon cards kept secret too
 - Hidden hands now cover the Dragon cards (Mark, 31 Dec 2026: "protect all cards"). In a new game between two players, the Dragon cards are dealt like the Command cards: your copy of the module learns only your own Dragon cards, and your opponent's stay face down in the save, the log and on screen until they are played, or until the game ends, when every card is shown. Games already under way carry on as they began. When you hold no Dragon card you could play, play goes straight on without asking.
 

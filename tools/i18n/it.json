@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "Spirito della volpe bianca",
  "dragon.WILD_WINDS": "Venti selvaggi",
  "dragon.WISE_ADVISOR": "Saggio consigliere",
+ "dragon.hidden": "una carta Drago coperta",
  "err.alreadyStarted": "La battaglia è già iniziata.",
  "err.badDestination": "{0} non può muovere in {1}.",
  "err.badTarget": "{0} non può combattere {1}.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Ospite per Vassal · v{0}",
  "ui.guest.tutorial": "Tutorial",
  "ui.guest.tutorialTip": "Il tutorial (lezioni sul modulo e sulle regole), le FAQ delle regole, gli aiuti di gioco e il video Come si gioca.",
- "ui.hand.dockHere": "Tieni qui per agganciare: {0}",
  "ui.hand.idle": "non attiverebbe nulla in: {0}",
  "ui.hand.layout": "Disposizione delle carte",
  "ui.hand.layout.AUTO": "Automatico",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "Assalto della fanteria: le unità da tiro che attiva non possono combattere",
  "why.range": "Questa unità tira al massimo a {0|one:# esagono|other:# esagoni}",
  "why.terrain": "Terreno: nessuna unità può entrare in quell'esagono",
- "dragon.hidden": "una carta Drago coperta"
+ "ui.hand.detachTip": "Metti la tua mano in una finestra propria. Per rimetterla a posto, chiudi la finestra oppure tieni premuto Maiusc e trascina la finestra su un bordo del campo di battaglia.",
+ "ui.hand.dockShift": "Rilascia tenendo premuto Maiusc per agganciare: {0}",
+ "ui.hand.windowTip": "Tieni premuto Maiusc e trascina questa finestra su un bordo del campo di battaglia per rimettere lì la mano, oppure chiudila."
 }

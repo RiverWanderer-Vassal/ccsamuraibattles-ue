@@ -46,7 +46,7 @@ public final class UnitDetails {
   /** Anything shown when the pointer rests on a unit? */
   public static boolean any() { return mode != Mode.OFF; }
   /** The full details now (otherwise the small label)? */
-  public static boolean full() { return full(mode, shift); }
+  public static boolean full() { return full(mode, shiftHeld()); }
   public static boolean full(Mode m, boolean shiftHeld) { return m == Mode.HOVER || (m == Mode.SHIFT && shiftHeld); }
 
   /**
@@ -65,37 +65,129 @@ public final class UnitDetails {
 
   // ---------------------------------------------------------------- the Shift key, on its own
 
+  /*
+   * The full details show only while Shift is physically down, pointer still or moving, and go the moment it is let go
+   * (Mark, 1 Jan 2027, on the MacBook: Shift brought the details up but letting go left them, and moving onto another unit
+   * brought them up again without Shift). Until v0.219.0 one remembered flag was set by Shift's press and cleared only by
+   * its release as the keyboard focus saw it; on a Mac the release can go where the focus does not see it, and the flag
+   * then outlived it. Now:
+   *  1. every input event anywhere in the application (any window: the board, a detached or 3D board, the details' own
+   *     window, a dialog) settles the state from its own modifiers: no Shift in them, not held; seen before any handler
+   *     can swallow the event (Toolkit's event listener, never consuming);
+   *  2. where the system can be asked (macOS, Windows, on Java 22 or later), the key itself is asked whenever the state
+   *     says held, at once and every 100 ms, so a release that reached no window of ours still closes the details;
+   *  3. the module's window losing the focus lets Shift go, as before.
+   */
   private static volatile boolean shift;
   private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
   private static boolean installed;
-  /** Is Shift held on its own now? */
-  public static boolean shiftHeld() { return shift; }
+  /** Is Shift held on its own now? Asks the key itself where it can ({@link KeyState}), so a lost release never counts. */
+  public static boolean shiftHeld() {
+    if (shift && KeyState.down() == Boolean.FALSE) setShift(false);
+    return shift;
+  }
   /** Called (on the event thread) whenever the details should change: Shift pressed or let go, or the setting changed. */
   public static void listen(Runnable r) { if (r != null && !LISTENERS.contains(r)) LISTENERS.add(r); }
   public static void unlisten(Runnable r) { LISTENERS.remove(r); }
-  private static void fire() { for (Runnable r : LISTENERS) { try { r.run(); } catch (RuntimeException ignored) { } } }
-  /** Watches the keyboard for the whole application (once; never consumes a key). */
+  private static void fire() {
+    for (Runnable r : LISTENERS) { try { r.run(); } catch (RuntimeException ignored) { } }
+  }
+  /** Watches the keyboard and the pointer for the whole application (once; never consumes an event). */
   public static synchronized void install() {
     if (installed || GraphicsEnvironment.isHeadless()) return;
     installed = true;
     KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> { key(e.getID(), e.getKeyCode(), e.getModifiersEx()); return false; });
     Toolkit.getDefaultToolkit().addAWTEventListener(e -> {
-      if (e.getID() == WindowEvent.WINDOW_DEACTIVATED) setShift(false);   // Shift let go in another application
-    }, AWTEvent.WINDOW_EVENT_MASK);
+      if (e.getID() == WindowEvent.WINDOW_DEACTIVATED || e.getID() == WindowEvent.WINDOW_LOST_FOCUS) { if (((WindowEvent) e).getOppositeWindow() == null) setShift(false); }   // to another application: Shift let go there
+      else if (e instanceof KeyEvent) { KeyEvent k = (KeyEvent) e; key(k.getID(), k.getKeyCode(), k.getModifiersEx()); }
+      else if (e instanceof java.awt.event.InputEvent) input(((java.awt.event.InputEvent) e).getModifiersEx());
+    }, AWTEvent.WINDOW_EVENT_MASK | AWTEvent.WINDOW_FOCUS_EVENT_MASK | AWTEvent.KEY_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK
+        | AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.MOUSE_WHEEL_EVENT_MASK);
+    WATCH.setRepeats(true);
   }
-  /** One key event (the dispatcher's, and tests'). */
+  /** One key event (the dispatcher's, the application-wide listener's, and tests'). */
   static void key(int id, int code, int modsEx) {
-    int others = modsEx & (java.awt.event.InputEvent.CTRL_DOWN_MASK | java.awt.event.InputEvent.META_DOWN_MASK | java.awt.event.InputEvent.ALT_DOWN_MASK
-        | java.awt.event.InputEvent.ALT_GRAPH_DOWN_MASK | java.awt.event.InputEvent.BUTTON1_DOWN_MASK | java.awt.event.InputEvent.BUTTON2_DOWN_MASK | java.awt.event.InputEvent.BUTTON3_DOWN_MASK);
+    int others = modsEx & OTHERS;
     if (code == KeyEvent.VK_SHIFT) {
       if (id == KeyEvent.KEY_PRESSED) { if (!shift && others == 0) setShift(true); }
       else if (id == KeyEvent.KEY_RELEASED) setShift(false);
     } else if (id == KeyEvent.KEY_PRESSED && code != KeyEvent.VK_UNDEFINED) setShift(false);   // a combination: not "Shift held"
+    else input(modsEx);
   }
+  /** Any other input event (pointer moved, dragged, entered, pressed; a key let go): its own modifiers say whether Shift is
+   *  down. Without Shift, not held, whatever was remembered; with Shift and a button or another key, not held on its own. */
+  static void input(int modsEx) {
+    if ((modsEx & java.awt.event.InputEvent.SHIFT_DOWN_MASK) == 0) setShift(false);
+  }
+  private static final int OTHERS = java.awt.event.InputEvent.CTRL_DOWN_MASK | java.awt.event.InputEvent.META_DOWN_MASK | java.awt.event.InputEvent.ALT_DOWN_MASK
+      | java.awt.event.InputEvent.ALT_GRAPH_DOWN_MASK | java.awt.event.InputEvent.BUTTON1_DOWN_MASK | java.awt.event.InputEvent.BUTTON2_DOWN_MASK | java.awt.event.InputEvent.BUTTON3_DOWN_MASK;
   /** A click or the wheel while Shift is held is the game's own Shift-click or Shift+wheel: the details close until Shift
    *  is pressed again. The game calls this from its press and wheel handlers. */
   public static void used() { setShift(false); }
-  static void setShift(boolean on) { if (shift != on) { shift = on; fire(); } }
+  static void setShift(boolean on) {
+    if (on && KeyState.down() == Boolean.FALSE) on = false;   // the system says it is already up
+    if (shift != on) { shift = on; if (on) watchStart(); else watchStop(); fire(); }
+  }
+  /** While Shift counts as held: the key itself asked every 100 ms (where it can be), so the details go with it. */
+  private static final javax.swing.Timer WATCH = new javax.swing.Timer(100, e -> { if (shift && KeyState.down() == Boolean.FALSE) setShift(false); if (!shift) ((javax.swing.Timer) e.getSource()).stop(); });
+  private static void watchStart() { if (KeyState.available() && !GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(WATCH::start); }
+  private static void watchStop() { EventQueue.invokeLater(WATCH::stop); }
+
+  /**
+   * Is the Shift key physically down now, asked of the system itself: macOS {@code CGEventSourceFlagsState}, Windows
+   * {@code GetAsyncKeyState}, through Java's foreign function interface (Java 22 or later; Vassal 3.8 ships Java 21 or
+   * later, Mark's Mac 25). Null when it cannot be asked (older Java, Linux, any failure): the events alone decide then.
+   * Nothing here is sent anywhere; only the one key's state is read. Written with reflection so that games still build
+   * for Java 11. {@code -Dccue.keyState=false} turns it off; tests set {@link #override}.
+   */
+  public static final class KeyState {
+    private KeyState() {}
+    /** Tests: the key's state as the system would say (null: cannot be asked). */
+    public static volatile java.util.function.Supplier<Boolean> override;
+    private static volatile boolean tried; private static java.lang.invoke.MethodHandle handle; private static int kind;   // 1 macOS, 2 Windows
+    public static boolean available() { return override != null || (init() && handle != null); }
+    public static Boolean down() {
+      java.util.function.Supplier<Boolean> o = override;
+      if (o != null) return o.get();
+      if (!init() || handle == null) return null;
+      try {
+        if (kind == 1) return (((Long) handle.invokeWithArguments(0)) & 0x20000L) != 0;   // combined session state; kCGEventFlagMaskShift
+        return (((Short) handle.invokeWithArguments(0x10)) & 0x8000) != 0;   // VK_SHIFT, high bit: down now
+      } catch (Throwable t) { handle = null; return null; }
+    }
+    /** Which way it was asked, for a report's debug details. */
+    public static String how() { init(); return handle == null ? "events only" : kind == 1 ? "events + macOS key state" : "events + Windows key state"; }
+    private static synchronized boolean init() {
+      if (tried) return true;
+      tried = true;
+      if ("false".equals(System.getProperty("ccue.keyState"))) return true;
+      try {
+        if (Runtime.version().feature() < 22) return true;
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        int k = os.contains("mac") ? 1 : os.contains("win") ? 2 : 0;
+        if (k == 0) return true;
+        Class<?> linkerC = Class.forName("java.lang.foreign.Linker"), lookupC = Class.forName("java.lang.foreign.SymbolLookup"),
+            arenaC = Class.forName("java.lang.foreign.Arena"), fdC = Class.forName("java.lang.foreign.FunctionDescriptor"),
+            layoutC = Class.forName("java.lang.foreign.MemoryLayout"), vlC = Class.forName("java.lang.foreign.ValueLayout"),
+            segC = Class.forName("java.lang.foreign.MemorySegment"), optC = Class.forName("java.lang.foreign.Linker$Option");
+        Object linker = linkerC.getMethod("nativeLinker").invoke(null);
+        Object arena = arenaC.getMethod("global").invoke(null);
+        String lib = k == 1 ? "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices" : "user32";
+        Object lookup = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, lib, arena);
+        Object found = lookupC.getMethod("find", String.class).invoke(lookup, k == 1 ? "CGEventSourceFlagsState" : "GetAsyncKeyState");
+        Object sym = ((Optional<?>) found).orElse(null);
+        if (sym == null) return true;
+        Object ret = vlC.getField(k == 1 ? "JAVA_LONG" : "JAVA_SHORT").get(null), arg = vlC.getField("JAVA_INT").get(null);
+        Object args = java.lang.reflect.Array.newInstance(layoutC, 1); java.lang.reflect.Array.set(args, 0, arg);
+        Object fd = fdC.getMethod("of", layoutC, args.getClass()).invoke(null, ret, args);
+        Object opts = java.lang.reflect.Array.newInstance(optC, 0);
+        handle = (java.lang.invoke.MethodHandle) linkerC.getMethod("downcallHandle", segC, fdC, opts.getClass()).invoke(linker, sym, fd, opts);
+        kind = k;
+        down();   // asked once now: a failure leaves the events alone
+      } catch (Throwable t) { handle = null; }
+      return true;
+    }
+  }
 
   // ---------------------------------------------------------------- where the details go
 

@@ -80,6 +80,7 @@
  "dragon.WHITE_FOX_SPIRIT": "Espíritu del zorro blanco",
  "dragon.WILD_WINDS": "Vientos salvajes",
  "dragon.WISE_ADVISOR": "Sabio consejero",
+ "dragon.hidden": "una carta Dragón oculta",
  "err.alreadyStarted": "La batalla ya ha comenzado.",
  "err.badDestination": "{0} no puede moverse a {1}.",
  "err.badTarget": "{0} no puede combatir contra {1}.",
@@ -1736,7 +1737,6 @@
  "ui.guest.title": "Ultimate Edition - Invitado para Vassal · v{0}",
  "ui.guest.tutorial": "Tutorial",
  "ui.guest.tutorialTip": "El tutorial (lecciones sobre el módulo y las reglas), las preguntas frecuentes, las ayudas de juego y el vídeo Cómo jugar.",
- "ui.hand.dockHere": "Mantén aquí para acoplar: {0}",
  "ui.hand.idle": "no daría ninguna orden en: {0}",
  "ui.hand.layout": "Disposición de las cartas",
  "ui.hand.layout.AUTO": "Automático",
@@ -2667,5 +2667,7 @@
  "why.onslaughtMissile": "Embestida de infantería: las unidades a distancia que ordena no pueden combatir",
  "why.range": "Esta unidad dispara a {0|one:# hexágono|other:# hexágonos} como máximo",
  "why.terrain": "Terreno: ninguna unidad puede entrar en ese hexágono",
- "dragon.hidden": "una carta Dragón oculta"
+ "ui.hand.detachTip": "Pon tu mano en una ventana propia. Para devolverla, cierra la ventana o mantén pulsada Mayús y arrastra la ventana a un borde del campo de batalla.",
+ "ui.hand.dockShift": "Suelta con Mayús pulsada para acoplar: {0}",
+ "ui.hand.windowTip": "Mantén pulsada Mayús y arrastra esta ventana a un borde del campo de batalla para devolver allí la mano, o ciérrala."
 }
