@@ -2072,6 +2072,8 @@
  "ui.opt.EDGE_BANNER_STRENGTH": "Siła każdego bloku",
  "ui.opt.FIGURES": "Pokazuj figurki zamiast bloków",
  "ui.opt.FIGURE_BASES": "Figurki: podstawka w kolorze armii pod każdą jednostką",
+ "ui.opt.FIGURE_ICONS": "Figurki: siła każdej jednostki w jej symbolu rodzaju",
+ "ui.opt.FIGURE_LEADER_ICONS": "Figurki: symbole dowódców z gry obok dowódców",
  "ui.opt.HEX_COORDS": "Współrzędne heksów na planszy (A1 to heks w lewym dolnym rogu)",
  "ui.opt.HOVER_SUMMARY": "Najechanie na pionki: Skrót",
  "ui.opt.LABELS": "Pionki: Etykiety",
@@ -2665,6 +2667,5 @@
  "why.onslaughtMissile": "Natarcie piechoty: jednostki strzeleckie, którym wydało rozkaz, nie mogą walczyć",
  "why.range": "Ta jednostka strzela najwyżej na {0|one:# heks|other:# heksy}",
  "why.terrain": "Teren: żadna jednostka nie może wejść na ten heks",
- "ui.opt.FIGURE_ICONS": "Figurki: siła każdej jednostki w jej symbolu rodzaju",
- "ui.opt.FIGURE_LEADER_ICONS": "Figurki: symbole dowódców z gry obok dowódców"
+ "dragon.hidden": "zakryta karta Smoka"
 }

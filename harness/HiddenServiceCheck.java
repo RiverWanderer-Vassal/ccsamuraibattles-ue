@@ -72,14 +72,14 @@ public final class HiddenServiceCheck {
   /** Varrobot plays (-Dplayer=bot; else random legal choices): from the player's own copy, with only the cards it holds. */
   static final boolean BOT = "bot".equals(System.getProperty("player"));
   static final HeuristicBot HB = new HeuristicBot();
-  static long slowest; static int trials, trialFails;
+  static long slowest; static int trials, trialFails, dragonViews;
   static Action choose(Client me) { for (int i = 0; i < 20; i++) { Action x = BOT ? HB.choose(me.game, R) : RP.choose(me.game); if (x == null) return null; if (x.type != Action.Type.CONCEDE && x.type != Action.Type.OVERRIDE) return x; } return null; }
 
   public static void main(String[] args) throws Exception {
     Fair.SERVICE_MODULE = "CCSBue"; HiddenPlay.WATCH_MS = 0; ccue.vassal.HandWatch.QUIET_MS = 0; HiddenPlay.FINISH_MS = 500;
     int steps = Integer.parseInt(args[0]); boolean old = false;
     for (int i = 1; i < args.length; i++) game(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[i])), "UTF-8"), steps, old);
-    System.out.println("trials " + trials + ", refused " + trialFails + ", slowest step " + slowest + " ms"); if (trialFails > 0) fails++;
+    System.out.println("trials " + trials + ", refused " + trialFails + ", slowest step " + slowest + " ms, Dragon views checked " + dragonViews); if (trialFails > 0) fails++;
     System.out.println(fails == 0 ? "HiddenServiceCheck ALL OK (" + oks + ")" : "HiddenServiceCheck FAILURES: " + fails); System.exit(fails == 0 ? 0 : 1);
   }
   static String view(Game g) { StringBuilder b = new StringBuilder(); b.append(g.phase()).append(g.turn()).append(g.active()).append(g.hiddenPlace()).append(g.hiddenLastDeal()); for (Side s : Side.values()) b.append(g.banners(s)).append(g.hiddenHeld(s)); for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks); return b.toString(); }
@@ -89,20 +89,24 @@ public final class HiddenServiceCheck {
     Client A = new Client(Side.TOP), B = new Client(Side.BOTTOM); A.other = B; B.other = A;
     A.game = new Game(Scenario.parse(t), new Random(1)); B.game = new Game(Scenario.parse(t), new Random(2));
     String gid = DiceService.newGame("hidden hands check"); o.add("DICE:" + gid); o.add(HiddenHands.OPTION); if (!old) o.add(HiddenHands.PROOF);
-    HiddenPlay.register(gid, sc, o); final boolean tied = HiddenPlay.tied(gid); if (tied) o.add(HiddenHands.ROLLS);   // each card tied to the dice (service 0.6.72)
+    List<String> extras = HiddenPlay.register(gid, sc, o, "hidden hands check"); final boolean tied = HiddenPlay.tied(gid); if (tied) o.add(HiddenHands.ROLLS);   // each card tied to the dice (service 0.6.72)
+    o.addAll(extras); final boolean dragons = !extras.isEmpty();   // the Dragon cards: a second service game tied to the first (-Dccsbue.hiddenDragons=false: not)
     int high = 1;   // (the start may use roll 1)
     if (old) {   // as 0.0.13 registered it, before the service asked for proof: the local database's row set back (-Dservice=folder of the dev server)
       Process p = new ProcessBuilder("npx", "wrangler", "d1", "execute", "commandsandcolors-dice", "--local", "--command", "UPDATE hand_games SET proof = 0, starter = NULL WHERE game_id = '" + gid + "'").directory(new java.io.File(System.getProperty("service"))).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
       if (p.waitFor() != 0) throw new IllegalStateException("the row was not set back");
     }
-    Hands.SeatKey k = A.hidden.claimNew(gid, Side.TOP);
-    edt(() -> { A.hidden.starting(gid, Side.TOP, k); A.start(Game.startAction(o)); }); settle(A);
+    Map<Character, Hands.SeatKey> k = A.hidden.claimNew(gid, extras, Side.TOP);
+    edt(() -> { A.hidden.starting(gid, extras, Side.TOP, k); A.start(Game.startAction(o)); }); settle(A);
+    check(A.game.hiddenDragons() == dragons && B.game.hiddenDragons() == dragons, sc.code + ": Dragon cards dealt by the service: " + dragons);
     int n = 0, refused = 0; long t0 = System.currentTimeMillis();
     for (; n < steps && A.game.phase() != Game.Phase.OVER; n++) {
       Decision d = A.game.decision(); if (d == null || d.side == null) break;
       Client me = d.side == Side.TOP ? A : B; Action[] a = new Action[1];
-      for (int i = 0; i < 400; i++) { boolean[] ok = { true }; edt(() -> { me.refresh(); for (Card c : me.game.hand(me.side)) if (c.isHidden()) ok[0] = false; }); if (ok[0]) break; Thread.sleep(10); }
-      edt(() -> { for (Card c : me.game.hand(me.side)) check(!c.isHidden(), sc.code + ": own hand seen"); for (Card c : me.other.game.hand(me.side)) check(c.isHidden() || me.other.game.hiddenShown().values().stream().anyMatch(x -> x[0].equals(c.name())), sc.code + ": the other computer does not see it"); a[0] = choose(me); });
+      for (int i = 0; i < 400; i++) { boolean[] ok = { true }; edt(() -> { me.refresh(); for (Card c : me.game.hand(me.side)) if (c.isHidden()) ok[0] = false; for (Dragon c : me.game.dragonHand(me.side)) if (c.isHidden()) ok[0] = false; }); if (ok[0]) break; Thread.sleep(10); }
+      edt(() -> { for (Card c : me.game.hand(me.side)) check(!c.isHidden(), sc.code + ": own hand seen"); for (Card c : me.other.game.hand(me.side)) check(c.isHidden() || me.other.game.hiddenShown().values().stream().anyMatch(x -> x[0].equals(c.name())), sc.code + ": the other computer does not see it");
+        if (dragons) { for (Dragon c : me.game.dragonHand(me.side)) check(!c.isHidden(), sc.code + ": own Dragon cards seen"); for (Dragon c : me.other.game.dragonHand(me.side)) check(c.isHidden() || me.other.game.hiddenShown('D').values().stream().anyMatch(x -> x[0].equals(c.name())), sc.code + ": the other computer does not see a Dragon card"); dragonViews++; }
+        a[0] = choose(me); });
       if (a[0] == null) break;
       edt(() -> {   // the screen's trial of this move, on this computer's own view (Game.again): never refused when legal
         Decision md = me.game.decision();
@@ -118,8 +122,9 @@ public final class HiddenServiceCheck {
     check(A.warned.isEmpty() && B.warned.isEmpty(), sc.code + ": no warning in an honest game " + A.warned + B.warned);
     System.out.println(sc.code + ": " + n + " steps, " + A.game.hiddenLastDeal() + " deals, "  + refused + " refused, " + (System.currentTimeMillis() - t0) / 1000 + " s, " + A.game.phase());
     if (A.game.phase() == Game.Phase.OVER) {
-      for (int i = 0; i < 1200 && !(A.game.hiddenPublished() && B.game.hiddenPublished()); i++) { edt(() -> { A.refresh(); B.refresh(); }); Thread.sleep(25); }
+      for (int i = 0; i < 1200 && !(A.game.hiddenPublished() && B.game.hiddenPublished() && (!dragons || A.game.hiddenPublished('D') && B.game.hiddenPublished('D'))); i++) { edt(() -> { A.refresh(); B.refresh(); }); Thread.sleep(25); }
       check(A.game.hiddenPublished() && B.game.hiddenPublished(), sc.code + ": the finished game shows every card");
+      if (dragons) { check(A.game.hiddenPublished('D') && B.game.hiddenPublished('D'), sc.code + ": and every Dragon card"); boolean any = false; for (Side sd : Side.values()) for (Dragon x : Game.replay(A.game.scenario, A.game.encodedHistory()).dragonHand(sd)) any |= x.isHidden(); check(!any, sc.code + ": the saved game shows every Dragon card"); }
       if (!A.game.hiddenPublished()) {   // why not: asked again here, the service's answers shown
         String gid2 = A.game.hiddenGame();
         try { System.out.println("  before: published " + HandService.published(gid2).size() + ", A " + A.game.hiddenPublished() + " B " + B.game.hiddenPublished() + " A refused " + A.refused + " B refused " + B.refused + " last " + A.game.encodedHistory().get(A.game.historySize() - 1).substring(0, 40)); } catch (Exception e) { System.out.println("  before: " + e); }
@@ -156,13 +161,13 @@ public final class HiddenServiceCheck {
   static void left(Scenario sc, String gid, Client A, Client B) throws Exception {
     if (!HiddenPlay.tied(gid) || A.game.phase() == Game.Phase.OVER) return;
     Client c = new Client(Side.TOP); c.other = B;
-    c.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), c.hidden::opener, Side.TOP, false);
+    c.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), c.hidden::opener, k -> c.hidden.opener('D', k), Side.TOP, false);
     for (int i = 0; i < 30; i++) { edt(c::refresh); Thread.sleep(20); }
     boolean[] sees = new boolean[1]; edt(() -> sees[0] = c.game.hand(Side.TOP).stream().anyMatch(x -> !x.isHidden() && !B.game.hand(Side.TOP).contains(x)));   // (a card every player has seen aside)
     check(!sees[0], sc.code + ": a seat whose player is there can't be taken");
     leave(A); leave(B);   // both leave, and TOP's old player takes the other side
-    Client d = new Client(Side.TOP); d.other = B; d.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), d.hidden::opener, Side.TOP, false);
-    Client a2 = new Client(Side.BOTTOM, A.id); a2.other = d; a2.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), a2.hidden::opener, Side.BOTTOM, false);
+    Client d = new Client(Side.TOP); d.other = B; d.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), d.hidden::opener, k -> d.hidden.opener('D', k), Side.TOP, false);
+    Client a2 = new Client(Side.BOTTOM, A.id); a2.other = d; a2.game = Game.replayHidden(A.game.scenario, new ArrayList<>(A.game.encodedHistory()), a2.hidden::opener, k -> a2.hidden.opener('D', k), Side.BOTTOM, false);
     for (int i = 0; i < 60; i++) { edt(a2::refresh); if (i > 20) edt(d::refresh); Thread.sleep(20); }
     edt(() -> { for (Card x : d.game.hand(Side.TOP)) check(!x.isHidden(), sc.code + ": the next player has the seat's cards"); for (Card x : a2.game.hand(Side.BOTTOM)) check(!x.isHidden(), sc.code + ": and so has the other seat's"); });
     check(d.warned.size() == 1 && a2.warned.isEmpty(), sc.code + ": and is told that the other side held it before " + d.warned + a2.warned);

@@ -195,7 +195,7 @@ public final class Text {
   }
   public String kind(Kind k) { return raw("kind." + k.name()); }
   public String card(Card c) { return raw(c.isHidden() ? "card.hidden" : "card." + c.name()); }
-  public String dragon(Dragon d) { return raw("dragon." + d.name()); }
+  public String dragon(Dragon d) { return raw(d.isHidden() ? "dragon.hidden" : "dragon." + d.name()); }
   /** An option of a choice (Stand, Roll, a Dragon card's name, a section...). */
   public String option(String o) {
     if (o.startsWith("DRAGON:")) o = o.substring(7);

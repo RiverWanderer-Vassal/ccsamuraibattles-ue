@@ -37,6 +37,9 @@ public final class Action {
    *  after the seed as {@code |~HD..}, {@code |~HR..} and {@code |~HB..}; not part of core(), which the deals are bound to
    *  (as CCA UE, CCN UE and Neptune UE). */
   final List<String> hdeals = new ArrayList<>(), hreveals = new ArrayList<>(); String hback;
+  /** The same for the Dragon deck, a second service game (HiddenHands.DRAGONS; Mark 31 Dec 2026, "protect all cards"):
+   *  carried after the Command deck's parts as {@code |~DD..}, {@code |~DR..} and {@code |~DB..}. */
+  final List<String> ddeals = new ArrayList<>(), dreveals = new ArrayList<>(); String dback;
   /** Not sent: the place in the game the parts above were asked for (HiddenHands.askAgain). */
   transient String askedAt;
 
@@ -48,17 +51,20 @@ public final class Action {
 
   public String encode() {
     String w = ccue.engine.Wire.encode(type.name(), args, rolls, seed, prov, proof);
-    if (hdeals.isEmpty() && hreveals.isEmpty() && hback == null) return w;
+    if (!hiddenParts()) return w;
     StringBuilder b = new StringBuilder(w);
     for (String d : hdeals) b.append("|~HD").append(d);
     for (String r : hreveals) b.append("|~HR").append(r);
     if (hback != null) b.append("|~HB").append(hback);
+    for (String d : ddeals) b.append("|~DD").append(d);
+    for (String r : dreveals) b.append("|~DR").append(r);
+    if (dback != null) b.append("|~DB").append(dback);
     return b.toString();
   }
   /** Applied, it drew random numbers (rolls recorded, or a seed): a secure game asks the service for its seed. */
   public boolean random() { return seed != null || !rolls.isEmpty(); }
   /** Hidden hands: this action carries deals, reveals or cards given back. */
-  public boolean hiddenParts() { return !hdeals.isEmpty() || !hreveals.isEmpty() || hback != null; }
+  public boolean hiddenParts() { return !hdeals.isEmpty() || !hreveals.isEmpty() || hback != null || !ddeals.isEmpty() || !dreveals.isEmpty() || dback != null; }
   public List<String> hiddenDeals() { return Collections.unmodifiableList(hdeals); }
   public List<String> hiddenReveals() { return Collections.unmodifiableList(hreveals); }
   public String hiddenBack() { return hback; }
@@ -68,6 +74,13 @@ public final class Action {
   public Action withReveal(String r) { if (!hreveals.contains(r)) hreveals.add(r); return this; }
   /** Records the cards given back to the service's deck (their k, comma-separated). */
   public Action withBack(String ks) { hback = ks; return this; }
+  /** The Dragon deck's parts (pile 'D'): the same as the Command deck's above. */
+  public List<String> hiddenDeals(char pile) { return Collections.unmodifiableList(pile == 'D' ? ddeals : hdeals); }
+  public List<String> hiddenReveals(char pile) { return Collections.unmodifiableList(pile == 'D' ? dreveals : hreveals); }
+  public String hiddenBack(char pile) { return pile == 'D' ? dback : hback; }
+  public Action withDeal(char pile, String d) { if (pile == 'D') ddeals.add(d); else hdeals.add(d); return this; }
+  public Action withReveal(char pile, String r) { List<String> l = pile == 'D' ? dreveals : hreveals; if (!l.contains(r)) l.add(r); return this; }
+  public Action withBack(char pile, String ks) { if (pile == 'D') dback = ks; else hback = ks; return this; }
   /** The action itself, without its randomness (what a secure seed is bound to). */
   public String core() { return ccue.engine.Wire.core(type.name(), args); }
   public String seed() { return seed; }
@@ -84,11 +97,13 @@ public final class Action {
   /** The next random number below n from the seed (core's Draws: SHA-256 counter mode, rejection sampling). */
   int next(int n) { if (draws == null) draws = new ccue.engine.Draws(seed); return draws.next(n); }
   public static Action decode(String s) {
-    List<String> hd = new ArrayList<>(), hr = new ArrayList<>(); String hb = null;
-    int at = s.indexOf("|~H");
+    List<String> hd = new ArrayList<>(), hr = new ArrayList<>(), dd = new ArrayList<>(), dr = new ArrayList<>(); String hb = null, db = null;
+    int at = s.indexOf("|~H"), atD = s.indexOf("|~D");
+    if (atD >= 0 && (at < 0 || atD < at)) at = atD;
     if (at >= 0) {   // hidden hands' parts come last
       for (String q : s.substring(at + 1).split("\\|")) {
         if (q.startsWith("~HD")) hd.add(q.substring(3)); else if (q.startsWith("~HR")) hr.add(q.substring(3)); else if (q.startsWith("~HB")) hb = q.substring(3);
+        else if (q.startsWith("~DD")) dd.add(q.substring(3)); else if (q.startsWith("~DR")) dr.add(q.substring(3)); else if (q.startsWith("~DB")) db = q.substring(3);
         else throw new IllegalArgumentException("bad action: " + s);
       }
       s = s.substring(0, at);
@@ -96,7 +111,7 @@ public final class Action {
     ccue.engine.Wire.Parts w = ccue.engine.Wire.decode(s);
     Action x = new Action(Type.valueOf(w.type), w.args, w.rolls);
     if (w.seed != null) x.withSeed(w.prov, w.seed, w.proof);
-    x.hdeals.addAll(hd); x.hreveals.addAll(hr); x.hback = hb;
+    x.hdeals.addAll(hd); x.hreveals.addAll(hr); x.hback = hb; x.ddeals.addAll(dd); x.dreveals.addAll(dr); x.dback = db;
     return x;
   }
   /** A copy without recorded randomness (for re-validation). */

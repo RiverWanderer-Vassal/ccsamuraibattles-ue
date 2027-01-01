@@ -1370,6 +1370,15 @@ public final class GamePanel extends JPanel {
     t.addActionListener(e -> ViewOptions.set(ViewOptions.Opt.REACT_ONLY_HOLDING, t.isSelected()));
     promptLine.add(t);
   }
+  /** Hidden Dragon cards: a pause of this player's own (a Dragon window, the choice before a roll) at which their hand, as
+   *  they hold it, offers nothing: the question only stands because the hand may hold a card, as the other computer sees it. */
+  static boolean nothingForMe(Game g, Decision d) {
+    if (!g.hiddenDragons() || d.side == null) return false;
+    if (d.kind == Kind.DRAGON) return d.options.isEmpty();
+    if (d.kind == Kind.PREROLL) return !g.confirmRolls() && d.options.size() == 1 && "ROLL".equals(d.options.get(0));
+    return false;
+  }
+  private static boolean sameAsk(Decision a, Decision b) { return a != null && b != null && a.kind == b.kind && a.side == b.side && String.valueOf(a.msg == null ? null : a.msg.key).equals(String.valueOf(b.msg == null ? null : b.msg.key)) && a.options.equals(b.options); }
   void declineReaction(Decision d) { act(d.kind == Kind.RESPOND ? new Action(Action.Type.RESPOND, "STAND") : new Action(Action.Type.DECLINE)); }
 
   void refreshPrompt() {
@@ -1424,6 +1433,13 @@ public final class GamePanel extends JPanel {
       // 31 Dec 2026: "The tell is a given. Do not have a delay.")
       promptText.setText(" ");
       SwingUtilities.invokeLater(() -> { if (c.game().decision() == d) declineReaction(d); });
+      donePrompt(); return;
+    }
+    if (mine && !c.isObserver() && !reactionPause(g, d) && nothingForMe(g, d) && flashText == null) {
+      // hidden Dragon cards: every computer pauses wherever the hand may hold a card that could be played; when this
+      // player's own hand holds none, the pause is passed at once (the tell is a given: Mark, 31 Dec 2026)
+      promptText.setText(" ");
+      SwingUtilities.invokeLater(() -> { if (c.game().decision() == d || sameAsk(c.game().decision(), d)) act(d.kind == Kind.PREROLL ? new Action(Action.Type.RESPOND, "ROLL") : new Action(Action.Type.DECLINE)); });
       donePrompt(); return;
     }
     if (mine && d.side != null && !c.isObserver()) {   // the gold edge: a question for this screen (core v0.112.0)

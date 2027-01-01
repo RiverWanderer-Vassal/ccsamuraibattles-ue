@@ -214,11 +214,55 @@ public final class Game {
   transient HiddenHands hhBefore;
   /** Hidden hands are in use: Command cards nobody has shown are held as stand-ins (HiddenHands). */
   public boolean hiddenHands() { return hh != null; }
+  /** Hidden hands cover the Dragon cards too (a game started with HiddenHands.DRAGONS). */
+  public boolean hiddenDragons() { return hh != null && hh.dragons != null; }
   /** Hidden hands: this computer's own cards (k to {card, salt}, or null) and its side, so its own hand shows the cards
    *  they are; omniscient once the game's cards are published. */
-  public void hiddenView(java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
-    HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.viewer = viewer; v.omniscient = omniscient; hhBefore = v;
+  public void hiddenView(java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) { hiddenView(opener, null, viewer, omniscient); }
+  /** The same with the Dragon cards' opener too (games started with HiddenHands.DRAGONS). */
+  public void hiddenView(java.util.function.IntFunction<String[]> opener, java.util.function.IntFunction<String[]> dragonOpener, Side viewer, boolean omniscient) {
+    HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.dragonOpener = dragonOpener; v.viewer = viewer; v.omniscient = omniscient; hhBefore = v;
     if (hh != null) hh.keep(v);
+  }
+  /** Hidden hands, pile by pile ('H' the Command cards, 'D' the Dragon cards of a game started with HiddenHands.DRAGONS):
+   *  what a computer's part in them needs to know of each pile, with no card type in it. */
+  public List<Character> hiddenPiles() { List<Character> l = new ArrayList<>(); if (hh != null) { l.add('H'); if (hh.dragons != null) l.add('D'); } return l; }
+  public String hiddenGame(char pile) { return hh == null ? null : pile == 'D' ? (hh.dragons == null ? null : hh.dragons.gameId) : hh.gameId; }
+  public List<ccue.engine.Hands.Slot> hiddenHeld(char pile, Side s) { return pile != 'D' ? hiddenHeld(s) : hh == null || hh.dragons == null ? Collections.emptyList() : hh.dragons.held(s); }
+  public ccue.engine.Hands.Slot hiddenSlot(char pile, int k) { return pile != 'D' ? hiddenSlot(k) : hh == null || hh.dragons == null ? null : hh.dragons.slots.get(k); }
+  public Side hiddenOwner(char pile, int k) { return pile != 'D' ? hiddenOwner(k) : hh == null || hh.dragons == null ? null : hh.dragons.owner.get(k); }
+  public boolean hiddenWasShown(char pile, int k) { return pile != 'D' ? hiddenWasShown(k) : hh != null && hh.dragons != null && (hh.dragonsPublished || hh.dragons.shown.containsKey(k)); }
+  public int hiddenLastDeal(char pile) { return pile != 'D' ? hiddenLastDeal() : hh == null || hh.dragons == null ? 0 : hh.dragons.lastDeal; }
+  public Map<Integer, String[]> hiddenShown(char pile) { return pile != 'D' ? hiddenShown() : hh == null || hh.dragons == null ? Collections.emptyMap() : Collections.unmodifiableMap(hh.dragons.shown); }
+  public boolean hiddenPublished(char pile) { return pile != 'D' ? hiddenPublished() : hh != null && hh.dragons != null && hh.dragonsPublished; }
+  /** The table note that publishes a pile's cards ("HANDS", "HANDSD"). */
+  public static String hiddenPublishNote(char pile) { return pile == 'D' ? HiddenHands.PUBLISH_D : HiddenHands.PUBLISH; }
+  private boolean hasHiddenDragon(Side s) { for (Dragon x : dragonHands.get(s)) if (x.isHidden()) return true; return false; }
+  /** Hidden hands: a Dragon stand-in is turned into the card it is wherever it lies. */
+  void swapDragon(Dragon ph, Dragon d) {
+    for (Side sd : Side.values()) Collections.replaceAll(dragonHands.get(sd), ph, d);
+    Collections.replaceAll(dragonDiscard, ph, d);
+  }
+  /** Whether side s may hold Dragon card d as every computer sees it: in hand, or (hidden Dragon cards) among its hidden
+   *  cards while not every copy has been seen. */
+  boolean mayHoldDragon(Side s, Dragon d) {
+    List<Dragon> h = dragonHands.get(s);
+    if (h.contains(d)) return true;
+    if (hh == null || hh.dragons == null || d.isHidden() || (d == Dragon.NINJA_ASSASSIN && option("NO_NINJA_ASSASSIN"))) return false;
+    boolean hidden = false; for (Dragon x : h) if (x.isHidden()) { hidden = true; break; }
+    if (!hidden) return false;
+    int seen = Collections.frequency(dragonDiscard, d);
+    for (Dragon x : dragonPlayed.values()) if (x == d) seen++;
+    for (Side sd : Side.values()) seen += Collections.frequency(dragonHands.get(sd), d);
+    return seen < d.count;
+  }
+  /** The Dragon cards side s may hold as every computer sees it (each kind once): its shown cards, and with a hidden card
+   *  every kind not all of whose copies are seen. */
+  List<Dragon> dragonsMayHold(Side s) {
+    List<Dragon> l = new ArrayList<>();
+    for (Dragon x : dragonHands.get(s)) if (!x.isHidden() && !l.contains(x)) l.add(x);
+    for (Dragon x : Dragon.values()) if (!x.isHidden() && !l.contains(x) && mayHoldDragon(s, x)) l.add(x);
+    return l;
   }
   public List<ccue.engine.Hands.Slot> hiddenHeld(Side s) { return hh == null ? Collections.emptyList() : hh.held(s); }
   public ccue.engine.Hands.Slot hiddenSlot(int k) { return hh == null ? null : hh.slots.get(k); }
@@ -260,8 +304,10 @@ public final class Game {
     if (decision != null) Collections.replaceAll(decision.cards, ph, c);
   }
   /** Replays a history with hidden hands seen by this computer (opener: its own cards, or every card once published). */
-  public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
-    HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.viewer = viewer; v.omniscient = omniscient;
+  public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) { return replayHidden(s, encoded, opener, null, viewer, omniscient); }
+  /** The same, with the Dragon cards' opener (games started with HiddenHands.DRAGONS). */
+  public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, java.util.function.IntFunction<String[]> dragonOpener, Side viewer, boolean omniscient) {
+    HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.dragonOpener = dragonOpener; v.viewer = viewer; v.omniscient = omniscient;
     return replay(s, encoded, new SecureRandom(), v);
   }
   /** Hidden hands: the game's cards have been published into it (the game is over). */
@@ -270,7 +316,7 @@ public final class Game {
   public static Game replay(Scenario s, List<String> encoded) {
     java.util.function.IntFunction<String[]> pub = HiddenHands.publishedIn(encoded);   // hidden hands, published: every card shown
     if (pub == null) return replay(s, encoded, new Random(0), null);
-    HiddenHands v = new HiddenHands("", "", true); v.opener = pub; v.omniscient = true;
+    HiddenHands v = new HiddenHands("", "", true); v.opener = pub; v.dragonOpener = HiddenHands.publishedDragonsIn(encoded); v.omniscient = true;
     return replay(s, encoded, new Random(0), v);
   }
   /** This game replayed in full; with hidden hands as this computer sees it (its own cards known, as hiddenView set them),
@@ -321,6 +367,20 @@ public final class Game {
     return decision != null ? decision.side : null;
   }
   public Decision decision() {
+    if (hh != null && hh.dragons != null && decision != null && hh.viewer != null && hh.viewer == decision.side && hasHiddenDragon(decision.side)) {
+      // hidden Dragon cards: the question offers every kind the hand may hold (public); this computer's player is offered
+      // only the cards in their own hand as it is
+      List<Dragon> mine = hh.dragons.seen(dragonHands.get(decision.side));
+      Decision d = decision.copyWithCards(hh.seen(decision.cards));
+      boolean plays = d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD || d.kind == Kind.PREROLL || d.kind == Kind.RESPOND || d.kind == Kind.MOVE;   // (not Ninja Thief's choice from the discards)
+      if (plays) d.options.removeIf(o -> { Dragon x = HiddenHands.dragonNamed(o); return x != null && !mine.contains(x); });
+      if (d.kind == Kind.RESPOND && !hh.seen(hands.get(decision.side)).contains(Card.FIRST_STRIKE)) d.options.remove("FIRST_STRIKE");
+      if (d.kind == Kind.PLAY_CARD && d.side != null) {
+        boolean other = false; for (Card c : d.cards) if (!c.isHidden() && c != Card.FIRST_STRIKE) other = true;
+        if (other) d.cards.removeIf(c -> c == Card.FIRST_STRIKE);
+      }
+      return d;
+    }
     if (hh != null && decision != null && decision.kind == Kind.RESPOND && hh.viewer == decision.side && hh.viewer != null) {   // hidden hands: a reply only with the card in the seen hand
       Decision d = decision.copyWithCards(decision.cards);
       if (!hh.seen(hands.get(decision.side)).contains(Card.FIRST_STRIKE)) d.options.remove("FIRST_STRIKE");
@@ -424,6 +484,10 @@ public final class Game {
         need(hh != null && phase == Phase.OVER, "err.notLegalNow");
         if (!hh.published) { hh.publish(this, a.arg(2)); log("log.handsPublished"); }
         break;
+      case HiddenHands.PUBLISH_D:   // the Dragon cards, published the same way (after the Command cards)
+        need(hh != null && hh.dragons != null && phase == Phase.OVER, "err.notLegalNow");
+        hh.publishDragons(this, a.arg(2));
+        break;
       case "READY": need(a.arg(2).length() == 1 && "O".contains(a.arg(2)), "err.notLegalNow"); log("log.seatReady", s, Msg.k("seat.pos." + a.arg(2))); break;
       case "SEAT": need(a.args.size() == 5 && a.arg(4).length() == 1 && "O".contains(a.arg(4)), "err.notLegalNow");
         log(a.arg(3).equals(a.arg(4)) ? "log.seatBack" : "log.seatTaken", s, a.arg(2), Msg.k("seat.pos." + a.arg(4))); break;
@@ -508,7 +572,7 @@ public final class Game {
   public int honor(Side s) { return honor.get(s); }
   public int pool() { return pool; }
   public int tokensOnCards() { return onCards; }
-  public List<Dragon> dragonHand(Side s) { return Collections.unmodifiableList(dragonHands.get(s)); }
+  public List<Dragon> dragonHand(Side s) { return Collections.unmodifiableList(hh == null || hh.dragons == null ? dragonHands.get(s) : hh.dragons.seen(dragonHands.get(s))); }   // (hidden Dragon cards: this computer's own as they are)
   public int dragonDeckSize() { return dragonDeck.size(); }
   public List<Dragon> dragonDiscardPile() { return Collections.unmodifiableList(dragonDiscard); }
   public Dragon dragonPlayed(Side s) { return dragonPlayed.get(s); }
@@ -776,12 +840,15 @@ public final class Game {
     solo = Solo.of(this);
     if (options.contains(HiddenHands.OPTION) && hh == null && solo == null) {   // hidden hands: the service deals from here on
       need(diceGame() != null && HiddenHands.supported(this), "err.notLegalNow");
-      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); if (options.contains(HiddenHands.ROLLS)) hh.rolls = 0; hh.keep(hhBefore); hh.begin(this, current);
+      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); if (options.contains(HiddenHands.ROLLS)) hh.rolls = 0;
+      String dg = HiddenHands.dragonGame(options); if (dg != null) hh.dragons = hh.new DragonPile(dg);   // the Dragon cards too (a second service game)
+      hh.keep(hhBefore); hh.begin(this, current);
     }
     for (Side s : Side.values()) {
       int n = scenario.cards.get(s);
       if (solo == null) for (int i = 0; i < n; i++) hands.get(s).add(drawCard(s, n - i));
-      for (int i = 0; i < scenario.dragons.get(s); i++) { Dragon d = drawDragon(s); if (d != null) dragonHands.get(s).add(d); }
+      int nd = scenario.dragons.get(s);
+      for (int i = 0; i < nd; i++) { Dragon d = drawDragon(s, nd - i); if (d != null) dragonHands.get(s).add(d); }
       int h = Math.min(scenario.honor.get(s), pool); pool -= h; honor.put(s, h);
     }
     if (solo != null) solo.deal(this);
@@ -833,9 +900,16 @@ public final class Game {
     }
     return deck.remove(rand(deck.size(), steer == null ? null : () -> steer.card(s, Collections.unmodifiableList(deck))));
   }
-  Dragon drawDragon(Side s) {
-    if (dragonDeck.isEmpty()) { dragonDeck.addAll(dragonDiscard); dragonDiscard.clear(); if (!dragonDeck.isEmpty()) log("log.dragonDeckExhausted"); }
+  Dragon drawDragon(Side s) { return drawDragon(s, 1); }
+  /** A Dragon card drawn for side s; want: how many this draw is the first of (hidden Dragon cards: one deal for them all). */
+  Dragon drawDragon(Side s, int want) {
+    if (dragonDeck.isEmpty()) { if (hh != null && hh.dragons != null) hh.dragons.reshuffle(this); dragonDeck.addAll(dragonDiscard); dragonDiscard.clear(); if (!dragonDeck.isEmpty()) log("log.dragonDeckExhausted"); }
     if (dragonDeck.isEmpty()) return null;
+    if (hh != null && hh.dragons != null) {   // the service picks the card: the deck here only counts
+      Dragon d = hh.dragons.draw(this, s, Math.min(want, dragonDeck.size()));
+      dragonDeck.remove(dragonDeck.size() - 1);
+      return d;
+    }
     return dragonDeck.remove(rand(dragonDeck.size(), steer == null ? null : () -> steer.dragon(s, Collections.unmodifiableList(dragonDeck))));
   }
 
@@ -1088,7 +1162,7 @@ public final class Game {
             endStep = 3;
             if (dragonPlayed.get(active) == null && !dragonHands.get(active).isEmpty()) {
               Decision d = dec(Kind.DRAGON_DISCARD, active, "prompt.dragonDiscard", active);
-              for (Dragon x : dragonHands.get(active)) if (!d.options.contains(x.name())) d.options.add(x.name());
+              for (Dragon x : dragonsMayHold(active)) if (!d.options.contains(x.name())) d.options.add(x.name());   // (hidden Dragon cards: every kind the hand may hold; the owner's view shows their own)
               d.canDecline = true; return d;
             }
             continue;
@@ -1170,7 +1244,7 @@ public final class Game {
     for (Dragon d : dragonPlayed.values()) if (d != null) dragonDiscard.add(d);
     pool += onCards; onCards = 0;
     if (played == Card.SHOGUN) {
-      reshuffleDiscards(null); dragonDeck.addAll(dragonDiscard); dragonDiscard.clear(); log("log.shogunReshuffle");
+      reshuffleDiscards(null); if (hh != null && hh.dragons != null) hh.dragons.reshuffle(this); dragonDeck.addAll(dragonDiscard); dragonDiscard.clear(); log("log.shogunReshuffle");
     }
     sideTurns.merge(active, 1, Integer::sum);
     active = active.other(); turn++;

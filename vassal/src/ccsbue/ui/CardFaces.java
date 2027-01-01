@@ -47,7 +47,7 @@ public final class CardFaces {
   /** Dragon card faces: GMT's, or the community reskinned deck ("Event cards": layout by Alessandro Crespi after
    *  Minakami Yuki's idea, published on commandsandcolors.net) when that view option is on. Same effects, other names. */
   static boolean yuki() { return ViewOptions.on(ViewOptions.Opt.YUKI_DRAGON_DECK) && Art.get("YukiDragon_BACK.png") != null; }
-  public static BufferedImage image(Dragon d) { return d == null ? null : Art.get(yuki() ? "YukiDragon_" + d.name() + ".png" : file(d)); }
+  public static BufferedImage image(Dragon d) { return d == null ? null : d.isHidden() ? dragonBack() : Art.get(yuki() ? "YukiDragon_" + d.name() + ".png" : file(d)); }   // (hidden hands: a Dragon card this computer may not see)
   public static BufferedImage back() { return Art.get("CommandCardBack.png"); }
   public static BufferedImage dragonBack() { return Art.get(yuki() ? "YukiDragon_BACK.png" : "Dragon_1.png"); }
 }

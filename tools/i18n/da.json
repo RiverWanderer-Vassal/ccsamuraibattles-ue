@@ -2072,6 +2072,8 @@
  "ui.opt.EDGE_BANNER_STRENGTH": "Styrken på hver klods",
  "ui.opt.FIGURES": "Vis figurer i stedet for klodser",
  "ui.opt.FIGURE_BASES": "Figurer: en sokkel i hærens farve under hver enhed",
+ "ui.opt.FIGURE_ICONS": "Figurer: hver enheds styrke inde i dens typesymbol",
+ "ui.opt.FIGURE_LEADER_ICONS": "Figurer: spillets ledersymboler ved siden af lederne",
  "ui.opt.HEX_COORDS": "Feltkoordinater på slagmarken (A1 er feltet nederst til venstre)",
  "ui.opt.HOVER_SUMMARY": "Hold musen over brikker: Kort",
  "ui.opt.LABELS": "Brikker: Mærkater",
@@ -2665,6 +2667,5 @@
  "why.onslaughtMissile": "Infanteristorm: fjernkampsenheder, der får ordre med det, må ikke kæmpe",
  "why.range": "Denne enhed skyder højst {0|one:# felt|other:# felter}",
  "why.terrain": "Terræn: ingen enhed må gå ind i det felt",
- "ui.opt.FIGURE_ICONS": "Figurer: hver enheds styrke inde i dens typesymbol",
- "ui.opt.FIGURE_LEADER_ICONS": "Figurer: spillets ledersymboler ved siden af lederne"
+ "dragon.hidden": "et skjult dragekort"
 }

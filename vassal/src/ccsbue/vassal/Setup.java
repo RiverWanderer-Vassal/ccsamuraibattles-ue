@@ -59,13 +59,13 @@ final class Setup implements CCSBUEModule.SetupHook {
       m.serviceBusy = true; m.panelFlash(I18n.t("ui.module.serviceWaiting"));
       String label = m.logName();   // the scenario and its date only: never GameModule.getUserId(), the VASSAL password (core docs/fair-play.md)
       final boolean hide = HiddenPlay.wanted(g.scenario, o, m.mySide() != null && !m.computerGame());   // hidden hands: with the service's dice, two players, never against the computer
-      final Side me = m.mySide(); final ccue.engine.Hands.SeatKey[] handKey = new ccue.engine.Hands.SeatKey[1];
+      final Side me = m.mySide(); final Map<Character, ccue.engine.Hands.SeatKey> handKeys = new HashMap<>(); final List<String> extraDecks = new ArrayList<>();
       new Thread(() -> {
         String gid = null; Exception err = null; boolean dealt = false;
         try { gid = DiceService.newGame(label, solo); } catch (Exception e) { err = e; }
         if (gid != null && hide) {   // the service deals the Command cards: registered with the deck and both seats
           Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION);
-          try { HiddenPlay.register(gid, g.scenario, ho); handKey[0] = m.hidden.claimNew(gid, me); dealt = true; } catch (Exception e) { System.err.println("CCSBUE: hidden hands not used (" + e + ")"); }
+          try { List<String> more = HiddenPlay.register(gid, g.scenario, ho, label); handKeys.putAll(m.hidden.claimNew(gid, more, me)); extraDecks.addAll(more); dealt = true; } catch (Exception e) { System.err.println("CCSBUE: hidden hands not used (" + e + ")"); }   // (the Dragon cards too, a second game tied to it)
         }
         final String id = gid; final Exception fail = err; final boolean hid = dealt;
         SwingUtilities.invokeLater(() -> {
@@ -83,7 +83,7 @@ final class Setup implements CCSBUEModule.SetupHook {
             return;
           }
           o.add("DICE:" + id); m.serviceHigh = 0;
-          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
+          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); o.addAll(extraDecks); m.hidden.starting(id, extraDecks, me, handKeys); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
           m.serviceRoll(Game.startAction(o), o);
         });
       }, "ccsbue-dice").start();

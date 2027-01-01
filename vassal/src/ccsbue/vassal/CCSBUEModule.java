@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.98";
+  public static final String VERSION = "0.0.99";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1499,6 +1499,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         if (o.startsWith("DICE:")) v = max(v, "0.0.7");
         if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.94");   // hidden hands (0.0.43; on, with the two-copy faults fixed, from 0.0.94)
         if (o.equals(ccsbue.engine.HiddenHands.ROLLS)) v = max(v, "0.0.96");   // hidden hands: each card tied to the dice rolled so far
+        if (o.startsWith(ccsbue.engine.HiddenHands.DRAGONS + ":")) v = max(v, "0.0.99");   // hidden hands: the Dragon cards dealt by the service too
         else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
         else if (o.equals(Game.HELD_START)) v = max(v, "0.0.15");
         else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.0.58");
@@ -2886,7 +2887,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
     if (game.hiddenHands()) {   // hidden hands: checked as this computer sees it (own cards named shown); a roll, a draw or a reshuffle goes to the service
       hidden.attach(game, mySide());
-      Game r = Game.replayHidden(game.scenario, game.encodedHistory(), hidden::opener, mySide(), false); Action t = Action.decode(a.core()); HiddenHands.prepare(r, t);
+      Game r = Game.replayHidden(game.scenario, game.encodedHistory(), hidden::opener, k -> hidden.opener('D', k), mySide(), false); Action t = Action.decode(a.core()); HiddenHands.prepare(r, t);
       boolean rolls;
       try { r.applyRecorded(t); rolls = t.random(); }   // (throws if not legal)
       catch (HiddenHands.NeedDeal | HiddenHands.NeedBack n) { rolls = true; }
