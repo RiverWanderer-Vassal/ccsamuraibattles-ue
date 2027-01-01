@@ -50,6 +50,24 @@
 2. Mark's answers to Q1–Q8.
 3. Translations with the CCN UE i18n tools.
 
+## Hidden hands: every card (core row "Hidden hands protect every card", 0.0.99)
+New games between two players deal both decks locked by the dice service: the Command deck (service game in the
+`HIDDEN_HANDS` option) and the Dragon deck, a second service game tied to the first (`HandService.registerByRoll(...,
+mainGame)`, start option `HIDDEN_DRAGONS:<id>`, pile `'D'` in `HiddenHands.DragonPile`, stand-ins `Dragon.X01..X40`).
+The module side is generic: `HiddenPlay.ExtraDeck` (pile letter, start option, the deck's cards) lists the extra decks;
+`-Dccsbue.hiddenDragons=false` leaves the Dragon deck open (as games begun before 0.0.99, which carry on as they began).
+Rules decide from public facts (`Game.mayHoldDragon`); the owner's own offer is cut to the cards they hold
+(`Game.decision()`), and the panel passes a Dragon window or pre-roll pause at once when they hold nothing to play.
+Checks: engine `HiddenHandsTest` (every other game with hidden Dragon cards), `harness/HiddenServiceCheck` (two module
+copies) and `harness/HiddenCardsCheck` (two real Vassal copies and an observer, in one room and by email; the save,
+the log, the history and every window's texts at many points, heap dumps searched for unseen cards' salts).
+
+### Hidden hands: formats not yet protected
+- Games against the computer (Varrobot): the bot's hand is in the player's own copy of the module. Varrobot answers
+  only from the engine's offer and nothing shows it, but the cards are not locked.
+- Solo play (CDG Solo System, Power of Three) and pass and play: one person or one screen holds both sides; the
+  hand-over screen hides a hand between turns, the save holds both.
+
 ## Cross-UE decisions to follow
 - Epic and multiplayer formats stay game-side (`claude/ue-repo-layout.md`); any multiplayer format added to CCSB needs the Commander's Guide (`claude/ue-commanders-guide.md`). CCSB has none yet.
 - Shared files (the common-core list in `claude/ue-issues-and-common-core.md`): port fixes to all four UEs until `cc-ue-core` exists.

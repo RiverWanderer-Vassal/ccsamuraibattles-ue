@@ -1,5 +1,8 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.99 (1 Jan 2027) - Dragon cards kept secret too
+- Hidden hands now cover the Dragon cards (Mark, 31 Dec 2026: "protect all cards"). In a new game between two players, the Dragon cards are dealt like the Command cards: your copy of the module learns only your own Dragon cards, and your opponent's stay face down in the save, the log and on screen until they are played, or until the game ends, when every card is shown. Games already under way carry on as they began. When you hold no Dragon card you could play, play goes straight on without asking.
+
 0.0.98 (31 Dec 2026) - Tighter card table; bigger labels
 - Card table (Mark, 31 Dec 2026): only as tall as the card in play, giving the hand about 80 pixels more. The Dragon deck and its discards are now piles with their counts, like the Command cards, and a Dragon card played this turn lies on the Dragon discards edged in its side's colour. The Honor & Fortune pool shows as its token and a number. The I Am Spartacus and Rally dice sit over the foot of the card in play.
 - Labels view (Mark, 31 Dec 2026): bigger labels, the same sizes in every UE game (foot units 24 mm against the board's hexes, mounted units and Leaders in proportion), and each unit's code drawn like its strength number, one size on every label.
