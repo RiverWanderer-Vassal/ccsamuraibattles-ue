@@ -72,7 +72,7 @@ final class ServerHost implements ServerPlay.Host {
   @Override public boolean botGame() { return m.computerGame(); }
   @Override public void notOpened(Exception e) { m.byEmailNote(); ccue.vassal.FairPlaySignIn.refused(e, m.holder, I18n::t, null); }
   /** The dice game's label: the battle's name and date, as before. */
-  @Override public String serviceLabel() { return m.logName(); }
+  @Override public String serviceLabel() { return m.scenarioName; }   // the code: the joiner loads the scenario by it (as Medieval)
   @Override public String diceGame() { return m.game.diceGame(); }
   /** Samurai Battles' armies as the scenario names them. */
   @Override public Map<String, String> seatArmies() {

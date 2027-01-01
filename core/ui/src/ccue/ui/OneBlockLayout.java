@@ -133,8 +133,20 @@ public final class OneBlockLayout {
 
   // ---- the search (slow: run by main to write the table) ----
 
+  /** Tilted view: no piece alone in its hex stands with its foot further forward than this (mm in front of the
+   *  middle), the mounted block's place. The tall pieces (a Leader alone, a large block alone) stood about 3 mm nearer the
+   *  front edge than the rest (Mark, 1 Jan 2027, 21:15, on the tilted sheet's Leader alone: "bottom edge slightly back"). */
+  public static final double LONE_FOOT_MAX = 14.45;
   /** Works out the places for one mix (seconds to minutes); null when the search has no answer for it. */
   static Places solve(Mix m) {
+    Places p = solve0(m);
+    if (p != null && m.tilted && !m.base && !m.flat && m.marker == Marker.NONE && (m.unit == null) == m.leader) {   // a piece alone
+      if (p.unit != null && p.unit[1] > LONE_FOOT_MAX) p.unit = new double[] { p.unit[0], LONE_FOOT_MAX };
+      if (p.leader != null && p.leader[1] > LONE_FOOT_MAX) p.leader = new double[] { p.leader[0], LONE_FOOT_MAX };
+    }
+    return p;
+  }
+  static Places solve0(Mix m) {
     PieceSizes.Kind L = PieceSizes.Kind.LEADER, u = m.unit;
     double mk = PieceSizes.Kind.MARKER.wMm;
     OneBlockBase.W = L.oneH(); OneBlockBase.H = L.oneW(); OneBlockBase.T = L.oneD();
@@ -149,7 +161,11 @@ public final class OneBlockLayout {
       if (m.tilted) h = OneBlockTilt.tilted(h);
       return h == null ? null : fromHex(p, h, m);
     }
-    if (u == null && !m.leader) return null;
+    if (u == null && !m.leader) {   // a base block on its own (Ancients' Baggage Wagon or Wagon Laager): in the hex's middle
+      if (!m.base || m.marker != Marker.NONE || m.flat) return null;
+      p.base = m.tilted ? new double[] { 0, baseH() / 2 } : new double[] { 0, 0 };
+      return p;
+    }
     if (u == null && m.marker != Marker.NONE) return null;
     if (!m.tilted && u != null && m.leader && !m.base && u != PieceSizes.Kind.LARGE) {   // the approved Napoleonics sheet's search
       List<double[]> cs = OneBlockSolver.solve(u, L);
@@ -204,7 +220,7 @@ public final class OneBlockLayout {
     for (boolean t : new boolean[] { false, true }) {
       for (PieceSizes.Kind u : units) for (boolean lead : new boolean[] { false, true }) for (boolean base : new boolean[] { false, true })
         for (Marker mk : new Marker[] { Marker.NONE, Marker.SQUARE }) {
-          if (u == null && (mk != Marker.NONE || !lead)) continue;
+          if (u == null && (mk != Marker.NONE || !lead && !base)) continue;
           l.add(new Mix(u, lead, mk, false, base, t));
         }
       for (PieceSizes.Kind u : new PieceSizes.Kind[] { PieceSizes.Kind.FOOT, PieceSizes.Kind.MOUNTED, PieceSizes.Kind.WIDE }) {

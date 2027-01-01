@@ -181,7 +181,17 @@ public final class HiddenCardsCheck {
     write(d.getName() + "/unseen", un); write(d.getName() + "/own", own); write(d.getName() + "/names", names); write(d.getName() + "/public", pub); write(d.getName() + "/screen", screen);
     write(d.getName() + "/history", new StringBuilder(hist[0]));
     File lg = AutoLog.current; if (lg != null && lg.exists()) Files.copy(lg.toPath(), new File(d, "game.vlog").toPath(), StandardCopyOption.REPLACE_EXISTING);
-    if (heap) java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(new File(d, "memory.hprof").getPath(), false);
+    if (heap) {
+      java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(new File(d, "memory.hprof").getPath(), false);
+      // A card the opponent plays can arrive between the look above and the dump: what the dump may not hold is what
+      // was unseen both before and after it (seen once, a card stays seen).
+      Set<String> after = new HashSet<>();
+      SwingUtilities.invokeAndWait(() -> { Game g = m.game; Side me = m.mySide();
+        for (char p : g.hiddenPiles()) for (Side s : Side.values()) for (Hands.Slot x : g.hiddenHeld(p, s)) if (s != me && !g.hiddenWasShown(p, x.k)) after.add(p + ":" + x.k); });
+      StringBuilder both = new StringBuilder(); for (String k : un.toString().split("\n")) if (!k.isEmpty() && after.contains(k)) both.append(k).append('\n');
+      if (both.length() != un.length()) log.println("snapshot " + tag + ": a card was shown while memory was written");
+      write(d.getName() + "/unseen", both);
+    }
     log.println("snapshot " + d.getName() + (heap ? " with memory" : "") + (lg == null ? ", no log file" : ""));
   }
   /** Every text a window shows or holds for a hover: labels, buttons, text fields, lists, trees, tables, tool tips. */

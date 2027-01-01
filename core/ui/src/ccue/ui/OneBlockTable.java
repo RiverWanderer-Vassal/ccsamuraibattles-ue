@@ -5,8 +5,10 @@ final class OneBlockTable {
   private OneBlockTable() {}
   /** mix (unit|leader|marker N/S/R|flat counter|base block|tilted), then unit, leader, marker, flat counter, base block, mm from the hex's centre. */
   static final String[] ROWS = {
+    "-|0|N|0|1|0\t-\t-\t-\t-\t0.00 0.00",
+    "-|0|N|0|1|1\t-\t-\t-\t-\t0.00 12.45",
     "-|1|N|0|0|0\t-\t-2.00 2.00\t-\t-\t-",
-    "-|1|N|0|0|1\t-\t-2.00 17.42\t-\t-\t-",
+    "-|1|N|0|0|1\t-\t-2.00 14.45\t-\t-\t-",
     "-|1|N|0|1|0\t-\t-2.00 -2.00\t-\t-\t0.00 12.48",
     "-|1|N|0|1|1\t-\t-2.00 13.42\t-\t-\t0.00 22.13",
     "FOOT|0|N|0|0|0\t-1.00 1.00\t-\t-\t-\t-",
@@ -34,7 +36,7 @@ final class OneBlockTable {
     "FOOT|1|S|1|0|0\t-10.00 8.00\t1.25 -1.06\t-20.00 -13.18\t17.00 3.82\t-",
     "FOOT|1|S|1|0|1\t-16.00 8.20\t-4.75 4.36\t20.00 -9.00\t6.00 16.00\t-",
     "LARGE|0|N|0|0|0\t-2.00 2.00\t-\t-\t-\t-",
-    "LARGE|0|N|0|0|1\t-2.00 17.42\t-\t-\t-\t-",
+    "LARGE|0|N|0|0|1\t-2.00 14.45\t-\t-\t-\t-",
     "LARGE|0|N|0|1|0\t-2.00 -1.00\t-\t-\t-\t-0.00 13.48",
     "LARGE|0|N|0|1|1\t-2.00 14.42\t-\t-\t-\t-0.00 23.13",
     "LARGE|0|S|0|0|0\t-9.00 2.00\t-\t19.00 -10.18\t-\t-",

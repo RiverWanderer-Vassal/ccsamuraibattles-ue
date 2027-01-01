@@ -1676,7 +1676,7 @@
  "ui.flow.top": "↑ Top Army",
  "ui.flow.topTip": "The {0} are orientated from the top edge on commandsandcolors.net.",
  "ui.front.emailFailed": "Could not save the game: {0}",
- "ui.front.emailSavedThem": "Saved: {0}<br><br>Your opponent moves first: send him this file now.",
+ "ui.front.emailSavedThem": "Saved: {0}<br><br>Your opponent moves first: send them this file now.",
  "ui.front.emailSavedYou": "Saved: {0}<br><br>You move first: play your turn, then save and send the file to your opponent.",
  "ui.front.faq": "Rules FAQ",
  "ui.front.foot": "Online play uses the Vassal game server, as set in Preferences (Server).",
