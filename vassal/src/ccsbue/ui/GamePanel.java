@@ -215,13 +215,11 @@ public final class GamePanel extends JPanel {
         m.add(pm); m.add(optionItem(ViewOptions.Opt.FIGURE_BASES, true)); m.add(optionItem(ViewOptions.Opt.FIGURE_ICONS, true)); m.add(optionItem(ViewOptions.Opt.FIGURE_LEADER_ICONS, true));
         continue;
       }
-      if (o == ViewOptions.Opt.TOOLTIPS) {   // Unit details: With Shift key, On hover or Off (core UnitDetails, v0.208.0)
-        JMenu hm = new JMenu(I18n.t("ui.unitDetails.label")); ButtonGroup hg = new ButtonGroup(); hm.setToolTipText(tipHtml(I18n.t("ui.unitDetails.tip")));
-        for (ccue.ui.UnitDetails.Mode md : ccue.ui.UnitDetails.Mode.values()) {
-          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.unitDetails." + md.name()), ccue.ui.UnitDetails.mode() == md);
-          it.addActionListener(ev -> { ViewOptions.setUnitDetails(md); refresh(); }); hg.add(it); hm.add(it);
-        }
-        m.add(hm);
+      if (o == ViewOptions.Opt.TOOLTIPS) {   // Unit summary on hover, on or off; Shift always gives the full details (core v0.224.0)
+        JCheckBoxMenuItem it = new JCheckBoxMenuItem(I18n.t("ui.unitDetails.summary"), ccue.ui.UnitDetails.summary());
+        it.setToolTipText(tipHtml(I18n.t("ui.unitDetails.summaryTip")));
+        it.addActionListener(ev -> { ViewOptions.setUnitSummary(it.isSelected()); refresh(); });
+        m.add(it);
         continue;
       }
       m.add(optionItem(o, false));

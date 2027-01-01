@@ -62,6 +62,17 @@ public class CCSBHarness {
         }
         pk[0] = b1.toString(); });
       log.println("PREFS pieces: " + pk[0]);
+      String[] us = new String[1];   // core v0.224.0: one tick, Unit summary on hover, on by default; the summary follows it
+      SwingUtilities.invokeAndWait(() -> { StringBuilder b2 = new StringBuilder();
+        for (JCheckBox cb : findAll(gm.getPrefs().getEditor().getDialog(), JCheckBox.class)) {   // the tick whose click turns the summary off
+          boolean was = cb.isSelected(), sum = ccue.ui.UnitDetails.summary();
+          cb.doClick(); boolean moved = ccue.ui.UnitDetails.summary() != sum; String after = "tick " + cb.isSelected() + " summary " + ccue.ui.UnitDetails.summary();
+          cb.doClick();
+          if (moved) { b2.append("tick ").append(was).append(" summary ").append(sum).append(" -> ").append(after).append(" -> tick ").append(cb.isSelected()).append(" summary ").append(ccue.ui.UnitDetails.summary()); break; }
+        }
+        if (b2.length() == 0) for (JLabel jl : findAll(gm.getPrefs().getEditor().getDialog(), JLabel.class)) if (String.valueOf(jl.getText()).contains("nit summary")) b2.append("label only: ").append(jl.getText()).append(" in ").append(jl.getParent().getClass().getSimpleName()).append(' ');
+        us[0] = b2.toString(); });
+      log.println("PREFS unit summary: " + us[0]);
       log.println(t[0].contains("Game Display | Game Manual | Game Setup | Game System") && !t[0].contains("CCSB") ? "RESULT OK tabs" : "RESULT FAIL tabs");
       return;
     }
@@ -914,7 +925,7 @@ public class CCSBHarness {
     snapBoard(gm, out + "/9y_labels_tick_off_x3.png", 3); ccsbue.ui.ViewOptions.set(ccsbue.ui.ViewOptions.Opt.STRENGTH, true);
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.FIGURES); idle(); Thread.sleep(800); idle(); snap(gm, out + "/9c_figures.png");
     log.println("PIECES now " + ccsbue.ui.ViewOptions.pieces() + " hover " + ccsbue.ui.ViewOptions.hover());
-    log.println("UNIT DETAILS " + ccue.ui.UnitDetails.mode() + " full " + ccue.ui.UnitDetails.full() + " card hint " + ccue.ui.CardLanding.hint + " seen " + ccue.ui.CardLanding.hintSeen.getAsInt());
+    log.println("UNIT DETAILS summary " + ccue.ui.UnitDetails.summary() + " hint " + ccue.ui.UnitDetails.hint() + " full " + ccue.ui.UnitDetails.full() + " card hint " + ccue.ui.CardLanding.hint + " seen " + ccue.ui.CardLanding.hintSeen.getAsInt());
     ccsbue.ui.ViewOptions.setPieces(ccue.ui.PieceLook.Style.BLOCKS);
     // choices beside the unit and the answers on the left (core v0.140.0); the Window menu
     { boolean[] menu = new boolean[1]; SwingUtilities.invokeAndWait(() -> { JMenuBar mb = gm.getPlayerWindow().getJMenuBar(); for (int i = 0; i < mb.getMenuCount(); i++) if (mb.getMenu(i) != null && "Window".equals(mb.getMenu(i).getText())) menu[0] = true; });

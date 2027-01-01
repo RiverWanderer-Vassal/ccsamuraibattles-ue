@@ -2477,7 +2477,7 @@ public final class BoardCanvas extends JComponent {
   }
 
   void showHover() {
-    if (hover == null || g() == null || !ccue.ui.UnitDetails.any() || !isShowing()) return;   // Unit details Off: no hover (core v0.208.0)
+    if (hover == null || g() == null || (!ccue.ui.UnitDetails.any() && !ccue.ui.UnitDetails.full()) || !isShowing()) return;   // summary off and no Shift: no hover (core v0.224.0)
     { Piece hp = g().unitAt(hover) != null ? g().unitAt(hover) : g().leaderAt(hover); if (manualMine(hp) && (!ViewOptions.on(Opt.MANUAL_HOVER) || ViewOptions.correction)) return; }   // #32
     Game gm = g();
     Piece u = gm.unitAt(hover), l = gm.leaderAt(hover);
@@ -2487,15 +2487,19 @@ public final class BoardCanvas extends JComponent {
     // (army, type and strength) at rest and the full card while Shift is held; On hover, the full card at once
     if (!ccue.ui.UnitDetails.full()) {
       if (u == null && l == null) return;
+      // the small label; until the player has used Shift a few times, a faint second line says how to get the full
+      // details (core v0.224.0: Mark, 1 Jan 2027, "How to help players discover shift ?" - the coordinator's hint)
       StringBuilder sb = new StringBuilder("<html>");
       if (u != null) sb.append("<b>").append(I18n.piece(gm, u)).append("</b> &nbsp;").append(I18n.t("ui.board.hover.minBlocks", u.blocks));
       if (l != null) sb.append(u != null ? "<br>" : "<b>").append(I18n.piece(gm, l)).append(u != null ? "" : "</b>");
+      if (ccue.ui.UnitDetails.hint()) sb.append("<br><span style='color:#8a7f66'><small>").append(I18n.t("ui.unitDetails.hint")).append("</small></span>");
       JLabel lab = new JLabel(sb.append("</html>").toString());
       lab.setOpaque(true); lab.setBackground(new Color(0xf6f0dc));
       lab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(sideColor((u != null ? u : l).side), 2), BorderFactory.createEmptyBorder(3, 6, 3, 6)));
       Magnifier.show(this, "min" + hover, lab, new Point(sp.x + 18, sp.y + 18));
       return;
     }
+    if (u != null || l != null) ccue.ui.UnitDetails.shownFull();   // counts toward the label's Shift hint going (core v0.224.0)
     JComponent card = Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(hover));
     Window w = SwingUtilities.getWindowAncestor(this);
     if ((u != null || l != null) && w != null && w.isShowing()) {   // a unit's full details: clear of its hex and its neighbours (core UnitDetails.place)

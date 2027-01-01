@@ -58,7 +58,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.101";
+  public static final String VERSION = "0.0.102";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -472,22 +472,15 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
           VASSAL.configure.BooleanConfigurer kept = new VASSAL.configure.BooleanConfigurer("ccsbue." + t.name(), null, t.def); addOpt(gm, null, kept);
           ViewOptions.setQuiet(t, Boolean.TRUE.equals(kept.booleanValue()));
         }
-        // Unit details: With Shift key (default) / On hover / Off (core UnitDetails; Mark, 31 Dec 2026, "Build as shown");
-        // once, Full and Summary move to With Shift key and None stays Off
-        String[] modes = ccue.ui.UnitDetails.MODES, labels = new String[modes.length];
-        for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.unitDetails." + modes[i]);
-        VASSAL.configure.StringConfigurer moved = new VASSAL.configure.StringConfigurer("ccsbue." + ccue.ui.UnitDetails.MOVED, null, "");
-        addOpt(gm, null, moved);
-        VASSAL.configure.StringEnumConfigurer uc = new VASSAL.configure.StringEnumConfigurer("ccsbue." + ccue.ui.UnitDetails.PREF, I18n.t("ui.unitDetails.label"), labels);
-        if (uc.getValueString() == null || uc.getValueString().isEmpty()) uc.setValue(labels[0]);
+        // Unit summary on hover (core v0.224.0; Mark, 1 Jan 2027: "leave on/off for the simple summary (on by default),
+        // Shift for the full popup is always on"): one tick, on by default, under a new name so no older choice is read
+        VASSAL.configure.BooleanConfigurer uc = new VASSAL.configure.BooleanConfigurer("ccsbue." + ccue.ui.UnitDetails.SUMMARY_PREF, I18n.t("ui.unitDetails.summary"), true);
         addOpt(gm, UI_TAB, uc);
-        java.util.function.Function<String, String> code = v -> { for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) return modes[i]; return modes[0]; };
-        ccue.ui.UnitDetails.migrateOnce(k -> k.equals(ccue.ui.UnitDetails.MOVED) ? moved.getValueString() : code.apply(uc.getValueString()),
-            (k, v) -> { if (k.equals(ccue.ui.UnitDetails.MOVED)) moved.setValue(v); else uc.setValue(labels[Arrays.asList(modes).indexOf(v)]); try { gm.getPrefs().save(); } catch (java.io.IOException ignored) { } }, ViewOptions.oldHover());
-        ccue.ui.UnitDetails.set(ccue.ui.UnitDetails.parse(code.apply(uc.getValueString())));
-        uc.addPropertyChangeListener(ev -> ccue.ui.UnitDetails.set(ccue.ui.UnitDetails.parse(code.apply(uc.getValueString()))));
-        ViewOptions.setUnitDetailsSaver(md -> { uc.setValue(labels[md.ordinal()]); try { gm.getPrefs().save(); } catch (java.io.IOException ignored) { } });
-        optCfgs.put(o, uc); restorable.add(new Object[] { uc, labels[0] });
+        if (uc.getControls() instanceof javax.swing.JComponent) ((javax.swing.JComponent) uc.getControls()).setToolTipText(I18n.t("ui.unitDetails.summaryTip"));
+        ccue.ui.UnitDetails.setSummary(!Boolean.FALSE.equals(uc.getValue()));
+        uc.addPropertyChangeListener(ev -> ccue.ui.UnitDetails.setSummary(!Boolean.FALSE.equals(uc.getValue())));
+        ViewOptions.setUnitSummarySaver(on -> { uc.setValue(on); try { gm.getPrefs().save(); } catch (java.io.IOException ignored) { } });
+        optCfgs.put(o, uc); restorable.add(new Object[] { uc, Boolean.TRUE });
         continue;
       }
       if (o == ViewOptions.Opt.FIGURES || o == ViewOptions.Opt.TOOLTIPS) {   // one choice of three (core PieceLook, v0.130.0), kept as the two ticks it replaces
@@ -1011,7 +1004,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
    *  before, unseen. The classic module had no Game Options of its own. */
   static final java.util.Set<String> CLASSIC_PREFS = new java.util.HashSet<>(Arrays.asList(
       "ccsbue.SOUND", "ccsbue.PIECES", "ccsbue.STRENGTH",
-      "ccsbue." + ccue.ui.UnitDetails.PREF, "ccsbue." + ccue.ui.CardZoom.PREF, "ccsbue.MANUAL_CLICKOMATIC", "ccsbue.AUTO_LOG"));
+      "ccsbue." + ccue.ui.UnitDetails.SUMMARY_PREF, "ccsbue." + ccue.ui.CardZoom.PREF, "ccsbue.MANUAL_CLICKOMATIC", "ccsbue.AUTO_LOG"));
   /** The Classic Vassal look (core v0.209.0 ClassicLook): the look setting, the settings filter, the Quick setup bridge. */
   ccue.vassal.ClassicLook look;
   ccue.vassal.ClassicLook look(GameModule gm) {
