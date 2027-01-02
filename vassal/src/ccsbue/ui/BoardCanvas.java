@@ -754,22 +754,23 @@ public final class BoardCanvas extends JComponent {
     path.closePath();
     return path;
   }
+  /** Which hex a press means (core PressCheck.hexAt, "A press means what is drawn there, on every board"): the hex of the
+   *  piece drawn on top there (core PieceHit, recorded as the board was painted), else the hex of the ground under it (flat:
+   *  the nearest hex centre; tilted: the same once the tilt is undone onto the ground). Presses, hover, tooltips and the
+   *  tour all read it. */
   Hex hexAt(Point pt) {
     if (g() == null) return null;
-    if (!hit.isEmpty()) {   // the piece drawn on top there (core PieceHit): a Leader or block reaching over the next hex still means its own
-      Piece hp = pieceHit(pt); if (hp != null && hp.hex != null) return hp.hex;
-    } else { Hex lh = leaderHexAt(pt); if (lh != null) return lh; }   // before the first paint: the old test
-    if (tilting() && hit.isEmpty()) {   // a standing piece first, nearest the player first: its picture covers the hexes behind it
-      List<Hex> hs = new ArrayList<>(g().board.allHexes());
-      hs.sort(Comparator.comparingDouble(h -> -centre(h).getY()));
-      for (Hex h : hs) {
-        if (g().unitAt(h) == null && g().leaderAt(h) == null) continue;
-        Point2D c0 = centre(h), q = toBoardUpright(pt.x, pt.y, c0);
-        double dx = q.getX() - c0.getX(), dy = q.getY() - c0.getY();
-        if (Math.abs(dx) < R * 0.62 && dy > -R * 0.85 && dy < R * 0.45) return h;
-      }
-    }
-    Point2D bp0 = toBoard(pt.x, pt.y); double x = bp0.getX(), y = bp0.getY();
+    return ccue.ui.PressCheck.hexAt(hit, this::hexOfPiece, (x, y) -> groundHex(x, y), pt.x, pt.y);
+  }
+  /** The hex a recorded piece stands in now, or null (gone since the paint). */
+  private Hex hexOfPiece(int id) {
+    Piece p; try { p = g().piece(id); } catch (RuntimeException ex) { return null; }
+    return p == null || p.gone ? null : p.hex;
+  }
+  /** The hex of the ground at this screen point, pieces ignored (null off the board). */
+  Hex groundHex(double sx, double sy) {
+    if (g() == null) return null;
+    Point2D bp0 = toBoard(sx, sy); double x = bp0.getX(), y = bp0.getY();
     Hex best = null; double bd = R * R * 0.85;
     for (Hex h : g().board.allHexes()) { Point2D p = centre(h); double d = p.distanceSq(x, y); if (d < bd) { bd = d; best = h; } }
     return best;
@@ -964,7 +965,8 @@ public final class BoardCanvas extends JComponent {
     trackTurn();
     layoutView();
     g.translate(ox, oy); g.scale(scale, scale);
-    hit.clear();   // what a click means: the pieces as drawn now, in paint order (core PieceHit, v0.251.0)
+    hit.clear(); hit.margin = tilting() ? 1 : 3;   // the Leader's margin: a pixel on the tilted board, where pieces stand smaller (core PressCheck, 1%)
+    // what a click means: the pieces as drawn now, in paint order (core PieceHit, v0.251.0)
     try { hitBase = ((Graphics2D) g0).getTransform().createInverse(); } catch (java.awt.geom.NoninvertibleTransformException ex) { hitBase = null; }
     try { if (tilting()) paintTilted(g); else paintFlat(g); } finally { hitBase = null; }
     g.dispose();
@@ -1777,17 +1779,61 @@ public final class BoardCanvas extends JComponent {
   private AffineTransform clickTransform(Graphics2D g) { AffineTransform t = new AffineTransform(hitBase); t.concatenate(g.getTransform()); return t; }
   private ccue.ui.PieceHit.Role hitRole(Piece p) { return p.isLeader() ? ccue.ui.PieceHit.Role.LEADER : ccue.ui.PieceHit.Role.UNIT; }
   /** A piece drawn as a shape (a label, a One block block, a standard). */
-  void noteShape(Graphics2D g, Piece p, Shape drawn) {
+  void noteShape(Graphics2D g, Piece p, Shape drawn) { noteShape(g, p, drawn, true); }
+  /** @param edge the piece's outline is drawn on its edge (a block, a label), so half a line beyond the shape counts too */
+  void noteShape(Graphics2D g, Piece p, Shape drawn, boolean edge) {
     if (hitBase == null || g == null || p == null || film) return;
-    hit.add(p.id, hitRole(p), clickTransform(g).createTransformedShape(drawn));
+    Shape dev = clickTransform(g).createTransformedShape(drawn);
+    hit.add(p.id, hitRole(p), dev);
+    if (edge) hit.add(p.id, hitRole(p), EDGE.createStrokedShape(dev));   // the outline drawn on its edge, half outside the shape (a block's bevel line)
   }
+  /** A standing block's edge (its picture's soft rim, drawn a pixel beyond the picture), as the piece. */
+  void noteEdge(Graphics2D g, Piece p, double[] r) {
+    if (hitBase == null || g == null || p == null || film) return;
+    hit.add(p.id, hitRole(p), EDGE.createStrokedShape(clickTransform(g).createTransformedShape(new Rectangle2D.Double(r[0], r[1], r[2], r[3]))));
+  }
+  /** The width of a piece's outline, in screen pixels (core PieceHit counts it as the piece). */
+  private static final BasicStroke EDGE = new BasicStroke(1.4f);
   /** A piece drawn as a picture at (x, y), w by h, as drawImage: only its drawn pixels count. */
   void noteArt(Graphics2D g, Piece p, BufferedImage im, double x, double y, double w, double h) {
     if (hitBase == null || g == null || p == null || film) return;
     if (im == null) { noteShape(g, p, new Rectangle2D.Double(x, y, w, h)); return; }
     AffineTransform t = clickTransform(g); t.translate(x, y); t.scale(w / im.getWidth(), h / im.getHeight());
+    double sx = Math.hypot(t.getScaleX(), t.getShearY()), sy = Math.hypot(t.getShearX(), t.getScaleY());
+    if (sx < 1 && sy < 1) {
+      // drawn smaller than the picture (and tilted, perhaps): its pixels as they come out on screen, smoothed together, so
+      // a press lands where the soldiers show, not where the picture's own pixels were
+      Rectangle bd = t.createTransformedShape(new Rectangle2D.Double(0, 0, im.getWidth(), im.getHeight())).getBounds();
+      double fx = t.getTranslateX() - bd.x, fy = t.getTranslateY() - bd.y;
+      List<Object> key = Arrays.asList(System.identityHashCode(im), im.getWidth(), im.getHeight(), bd.width, bd.height,
+        Math.round(t.getScaleX() * 2000), Math.round(t.getShearX() * 2000), Math.round(t.getShearY() * 2000), Math.round(t.getScaleY() * 2000),
+        Math.round(fx * 4), Math.round(fy * 4));
+      BufferedImage m;
+      synchronized (HIT_MASKS) { m = HIT_MASKS.get(key); }
+      if (m == null) {
+        m = new BufferedImage(Math.max(1, bd.width), Math.max(1, bd.height), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D mg = m.createGraphics();
+        mg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        mg.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        AffineTransform mt = AffineTransform.getTranslateInstance(-bd.x, -bd.y); mt.concatenate(t);
+        mg.drawImage(im, mt, null); mg.dispose();
+        for (int yy = 0; yy < m.getHeight(); yy++) for (int xx = 0; xx < m.getWidth(); xx++) {   // a pixel counts where it is mostly covered (a faint rim does not show)
+          int al = m.getRGB(xx, yy) >>> 24; m.setRGB(xx, yy, al >= HIT_ALPHA ? 0xff000000 : 0);
+        }
+        synchronized (HIT_MASKS) { HIT_MASKS.put(key, m); }
+      }
+      hit.addImage(p.id, hitRole(p), m, AffineTransform.getTranslateInstance(bd.x, bd.y));
+      return;
+    }
     hit.addImage(p.id, hitRole(p), im, t);
   }
+  /** How covered a pixel of a smaller-drawn picture must be to count as drawn (of 255). */
+  static int HIT_ALPHA = Integer.getInteger("ccsbue.hitAlpha", 70);
+  /** Pictures as drawn smaller on screen, by picture, size, slant and place within a pixel (core PieceHit reads their
+   *  pixels); the last 4000 kept. */
+  private static final Map<List<Object>, BufferedImage> HIT_MASKS = new LinkedHashMap<List<Object>, BufferedImage>(256, 0.75f, true) {
+    @Override protected boolean removeEldestEntry(Map.Entry<List<Object>, BufferedImage> e) { return size() > 4000; }
+  };
   /** A Leader's standard as core LeaderMark.standard draws it (medal, staff and crossbar; not its shadows). */
   static Shape standardShape(double x, double y, double dia, double staff) {
     double r = dia / 2, sw = Math.max(1.6, dia * 0.07), bar = dia * 0.62, by = y + r + dia * 0.12;
@@ -1805,6 +1851,8 @@ public final class BoardCanvas extends JComponent {
     return l;
   }
 
+  /** Tests (core PressCheck.measure): hexes whose pieces are left out of the next paints. */
+  final Set<Hex> hiddenForTest = new HashSet<>();
   void paintPieces(Graphics2D g0) {
     if (noPieces) return;   // the browser's Terrain only
     Game gm = g(); Decision d = gm.decision();
@@ -1815,7 +1863,7 @@ public final class BoardCanvas extends JComponent {
     try {
     for (Hex h : hexes) {
       Piece u = gm.unitAt(h), l = gm.leaderAt(h);
-      if (u == null && l == null) continue;
+      if (u == null && l == null || hiddenForTest.contains(h)) continue;
       Point2D p = centre(h);
       Point2D mv = u != null ? movingAt(u.id) : movingAt(l.id);
       if (mv != null) p = mv;
@@ -1929,7 +1977,7 @@ public final class BoardCanvas extends JComponent {
       int blocks = Math.max(1, Math.min(n, 6));
       for (int i = 0; i < blocks && i < gr.length; i++) {
         double[] r = standBlock(g, p, gr[i], im, sc);
-        noteArt(g, u, im, r[0], r[1], r[2], r[3]);
+        noteArt(g, u, im, r[0], r[1], r[2], r[3]); noteEdge(g, u, r);
         double bx = r[0] + r[2] / 2, by = r[1] + r[3] / 2;
         if (Double.isNaN(fx) || by > fy + 1 || (Math.abs(by - fy) <= 1 && bx > fx)) { fx = bx; fy = by; fw = r[2]; fh = r[3]; }
       }
@@ -1978,6 +2026,7 @@ public final class BoardCanvas extends JComponent {
     if (ViewOptions.on(Opt.FIGURE_BASES)) {   // the army's base under the figures (Display › Figure bases)
       g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 105)); g.fill(baseE);
       g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
+      noteShape(g, u, new BasicStroke(2.4f).createStrokedShape(baseE), false); noteShape(g, u, baseE, false);   // the base is the unit's too
     }
     base(g, u, new Point2D.Double(p.getX(), baseE.getCenterY()), bw + 8, bh + 8, d);
     Composite old = g.getComposite();
@@ -2168,12 +2217,16 @@ public final class BoardCanvas extends JComponent {
     if (ViewOptions.on(Opt.STRENGTH) && !Double.isNaN(frontX)) {   // the block count, on the front (front-right) block
       BufferedImage im = figures() ? null : blockArt(u); double[] lr = im == null ? null : BlockFaces.label(im);
       if (lr == null && ViewOptions.on(Opt.FIGURE_ICONS)) typeMark(g, u, n, iw, ih, frontX, frontY, true);   // Figures: the strength inside the unit's type symbol (Mark 31 Dec 2026, "C")
-      else if (lr == null) { Point2D at = markSpot(u, iw, ih, frontX, frontY); double upm = labelUpm(), gap = ccue.ui.PieceSizes.NUMERAL_GAP_MM * upm; ccue.ui.PieceSizes.numeralMm(g, n, at.getX() + gap, at.getY() + gap + 0.2 * upm, 0, 0, upm); }   // unit icons off: the Blocks view's numeral, in the same place
+      else if (lr == null) { Point2D at = markSpot(u, iw, ih, frontX, frontY); double upm = labelUpm(), gap = ccue.ui.PieceSizes.NUMERAL_GAP_MM * upm; ccue.ui.PieceSizes.numeralMm(g, n, at.getX() + gap, at.getY() + gap + 0.2 * upm, 0, 0, upm); noteNumeral(g, u, at.getX(), at.getY(), upm); }   // unit icons off: the Blocks view's numeral, in the same place
       else {   // blocks: Medieval's numeral at its one size, 6.3 mm, in the label's lower right (core numeralMm, v0.199.0; Mark 30 Dec 2026)
         double k = iw / im.getWidth(), bx = frontX - iw / 2, by = frontY - ih / 2;
         ccue.ui.PieceSizes.numeralMm(g, n, bx + lr[0] * k, by + lr[1] * k, lr[2] * k, lr[3] * k, lr[4] * k);
       }
     }
+  }
+  /** The strength numeral centred at (cx, cy) is the unit's (core PieceHit): a square as wide as the numeral is tall. */
+  void noteNumeral(Graphics2D g, Piece u, double cx, double cy, double upm) {
+    double s = ccue.ui.PieceSizes.NUMERAL_MM * upm * 1.1; noteShape(g, u, new Rectangle2D.Double(cx - s / 2, cy - s / 2, s, s), false);
   }
   /** a bold numeral centred at (cx, cy), h tall. */
   static void comboNumber(Graphics2D g0, int n, double cx, double cy, double h, Color c) {
@@ -2189,7 +2242,16 @@ public final class BoardCanvas extends JComponent {
   /** Figures view: the unit's type symbol below its front figures, inside the hex, with its strength when {@code number}. */
   void typeMark(Graphics2D g, Piece u, int n, double iw, double ih, double frontX, double frontY, boolean number) {
     Point2D at = markSpot(u, iw, ih, frontX, frontY);
-    comboSymbol(g, u.kind.symbol, number ? n : -1, at.getX(), at.getY(), ccue.ui.PieceSizes.NUMERAL_MM * labelUpm() * 1.55, sideColor(u.side), paleEdge(u.kind));
+    double sz = ccue.ui.PieceSizes.NUMERAL_MM * labelUpm() * 1.55;
+    comboSymbol(g, u.kind.symbol, number ? n : -1, at.getX(), at.getY(), sz, sideColor(u.side), paleEdge(u.kind));
+    Shape sh = comboShape(u.kind.symbol, at.getX(), at.getY(), sz);   // the symbol and its army edge are the unit's (core PieceHit)
+    noteShape(g, u, new BasicStroke((float) Math.max(3.0, sz * 0.40), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(sh), false); noteShape(g, u, sh, false);
+  }
+  /** The outline comboSymbol fills for this symbol. */
+  static Shape comboShape(Types.Symbol k, double cx, double cy, double sz) {
+    if (k == Types.Symbol.TRIANGLE) { double h = sz * 1.12; Path2D t = new Path2D.Double(); t.moveTo(cx - h * 0.58, cy - h * 0.42); t.lineTo(cx + h * 0.58, cy - h * 0.42); t.lineTo(cx, cy + h * 0.58); t.closePath(); return t; }
+    if (k == Types.Symbol.SQUARE) return new Rectangle2D.Double(cx - sz * 0.45, cy - sz * 0.45, sz * 0.9, sz * 0.9);
+    return new Ellipse2D.Double(cx - sz / 2, cy - sz / 2, sz, sz);
   }
   /** Figures view: where a unit's mark goes, below its front figures and inside its hex. */
   Point2D markSpot(Piece u, double iw, double ih, double frontX, double frontY) {
@@ -2298,7 +2360,7 @@ public final class BoardCanvas extends JComponent {
       Piece u = attached ? g().unitAt(l.hex) : null; BufferedImage ua = u == null ? null : art(u);
       double[] foot = ua != null ? groundOf(u, ua)[groundOf(u, ua).length - 1] : GROUND.ground(1, false, GROUND.spec.faceMm(im) * sc / (GROUND.spec.unitsPerMm / GROUND.spec.pxPerMm), false, 0, 1)[0];
       double[] r = standBlock(g, uprightAt, foot, im, sc);
-      noteArt(g, l, im, r[0], r[1], r[2], r[3]);
+      noteArt(g, l, im, r[0], r[1], r[2], r[3]); noteEdge(g, l, r);
       p = new Point2D.Double(r[0] + r[2] / 2, r[1] + r[3] / 2); ih = r[3];
     } else {
     if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
