@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.107 (2 Jan 2027) - No false alarms in games with hidden cards
+- Fixed (online, real time, hands hidden): within the first few moves both computers said "The game here differs from ...'s although the moves are the same: a bug", the host's copy was sent round and an "Out of step" window could interrupt a player. Each computer checked the game against the other's including its own hidden cards, which the other can't see; now it checks only how many cards each side holds. Playing against someone still on 0.0.106: their copy may still show the message once, yours doesn't, and the game carries on.
+- Light graphics: the check for a slow computer is made once per computer and counts only the module's own drawing, so a fast computer that was busy with other programs is no longer judged slow. Every computer is checked once more the next time the module is opened; after that only your Graphics setting (Preferences) changes the graphics. A computer wrongly judged slow before gets full graphics back.
+- Hidden hands: when the online dice were busy as a game opened, your hand could stay face down for the whole game with a message that another computer held your side's cards. Now the module asks again a few seconds later and your hand appears by itself.
+- Dice on the battlefield stop redrawing as soon as they land, even when light graphics come on during a throw.
+
 0.0.106 (1 Jan 2027) - Labels laid out as in the other games
 - Labels view: each label sits where the other UE games put it (the unit in front, its Leader behind at the upper right, a unit or Leader alone in the middle), face-on with a slight bevel on its edges.
 - One block view: a Leader alone now stands where the other games stand him; on the tilted board, a little further back, level with a lone cavalry block. (The 0.0.105 notes said this already, but 0.0.105 still stood him in the middle of his hex.)

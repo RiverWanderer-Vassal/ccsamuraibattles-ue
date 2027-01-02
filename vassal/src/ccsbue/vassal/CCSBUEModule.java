@@ -59,7 +59,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.106";
+  public static final String VERSION = "0.0.107";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1627,11 +1627,15 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   final String testSalt = System.getProperty("ccsbue.test.stateSalt", "");
   final boolean testNoCheck = Boolean.getBoolean("ccsbue.test.noCheck");   // test: this client neither sends nor reads fingerprints
   /** The game's state, written out for its fingerprint: everything a player can see or the rules use. */
+  /** The first version whose fingerprint leaves hidden cards out (hand sizes only). */
+  static final String DIGEST_HIDDEN = "0.0.107";
   String stateDigest() {
     Game g = game; if (g == null) return "";
     StringBuilder b = new StringBuilder(testSalt);
     b.append(g.turn()).append('|').append(g.active()).append('|').append(g.phase()).append('|').append(g.deckSize());
-    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hand(sd));
+    // with hidden hands each computer knows only its own cards (the other hand is stand-ins): only the hand's size is the
+    // same on every computer (as Ancients 0.1.417; before 0.0.107 every hidden-hands game reported a false "bug")
+    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hiddenHands() ? "#" + g.hand(sd).size() : String.valueOf(g.hand(sd)));
     Decision d = g.decision(); b.append('|').append(d == null ? "-" : d.kind + ":" + d.side);
     for (Piece p : g.pieces()) b.append('|').append(p.id).append(':').append(p.hex).append(':').append(p.blocks).append(p.gone ? "x" : "");
     return b.toString();
@@ -1683,6 +1687,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
         }
         recover("crossed", k); return;
       case STATES_DIFFER:   // a bug: reported and repaired once a session; the same difference again changes nothing more
+        if (game.hiddenHands() && newer(DIGEST_HIDDEN, k.version)) return;   // a copy before 0.0.107 fingerprints the cards it holds, which no other computer can see: nothing to compare
         if (bugReported) return;
         bugReported = true; recover("bug", k); return;
     }

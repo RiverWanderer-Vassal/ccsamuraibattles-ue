@@ -122,6 +122,17 @@ public final class HiddenCardsCheck {
     Thread.sleep(2000);
     check(m.game != null && m.game.hiddenHands() && m.game.hiddenDragons() == !HiddenPlay.EXTRA.isEmpty(), "hidden hands, Dragon cards too: " + (m.game == null ? null : m.game.hiddenDragons()));
     if (m.game == null || !m.game.hiddenHands()) return;
+    if (!watch) {   // the seat's hand opens here, also when the site answered the claim "busy" first (core ClaimRetry, v0.247.0)
+      long th = System.currentTimeMillis(); boolean keyed = false; Object refused = null;
+      for (int i = 0; i < 240 && !keyed; i++) {
+        final Object[] r = new Object[2];
+        SwingUtilities.invokeAndWait(() -> { try { r[0] = HiddenOnlineCheck.call(m.hidden, HiddenPlay.class, "allKeyed", new Class<?>[0]); java.lang.reflect.Field f = HiddenPlay.class.getDeclaredField("claimRefused"); f.setAccessible(true); r[1] = f.get(m.hidden); } catch (Exception e) { e.printStackTrace(log); } });
+        keyed = Boolean.TRUE.equals(r[0]); refused = r[1]; if (refused != null) break; if (!keyed) Thread.sleep(250);
+      }
+      log.println("HAND OPEN " + role + ": " + keyed + " after " + (System.currentTimeMillis() - th) + " ms, refused " + refused);
+      if (Boolean.getBoolean("expectRefused")) { check(!keyed && refused != null, "a real refusal is kept: " + refused); return; }
+      check(keyed && refused == null, "this seat's hand opened with no refusal");
+    }
     write("games", new StringBuilder(m.game.hiddenGame() + "\n" + (m.game.hiddenGame('D') == null ? "" : m.game.hiddenGame('D'))));
     Side me = m.mySide(); int[] n = new int[2]; int next = every, dumpAt = Integer.getInteger("dumpAt", 3 * every);
     HeuristicBot bot = new HeuristicBot(); Random r = new Random(role.hashCode()); RandomPlayer rp = new RandomPlayer(r);
@@ -143,6 +154,11 @@ public final class HiddenCardsCheck {
       Thread.sleep(did[0] ? 25 : 60);
     }
     log.println("PLAYED " + n[0] + " here, " + n[1] + " refused, " + m.game.historySize() + " in the game, " + m.game.phase());
+    // the table check (fingerprints sent every move): the two copies' games must never differ (0.0.107: with hidden hands
+    // the fingerprint held this computer's own cards, so every game reported "a bug" and the host's copy was sent round)
+    Thread.sleep(9000);   // a last round of fingerprints (heartbeat every 5 s, sent again after 8 s quiet)
+    log.println("RECOVERIES " + role + ": " + m.recoveries);
+    check(!m.recoveries.containsKey("bug"), "the table check found no difference between the copies (" + m.recoveries + ")");
     check(n[1] == 0, "no step refused");
     check(m.game.phase() == Game.Phase.OVER, "the game was played to its end");
     for (int i = 0; i < 240 && !(m.game.hiddenPublished() && m.game.hiddenPublished('D') == m.game.hiddenDragons()); i++) { SwingUtilities.invokeAndWait(() -> { if (m.panel != null) m.panel.refresh(); }); Thread.sleep(250); }
@@ -295,6 +311,7 @@ public final class HiddenCardsCheck {
       }
       // the screen names an unseen card only where everyone may see one of that name, or the player holds one
       Set<String> allowed = new HashSet<>(lines(s + "/public")); allowed.addAll(lines(s + "/names"));
+      for (String k : own) if (card.get(k) != null) allowed.add(card.get(k)[0]);   // its own cards by name too, those drawn and not yet kept included (Order One Unit: two drawn, one kept; the deck has several copies of one name)
       Set<String> base = baseline();
       String screen = read(s + "/screen"); int named = 0;
       for (String k : unseen) { String[] c = card.get(k); if (c == null || allowed.contains(c[0]) || base.contains(c[0])) continue; if (Arrays.asList(screen.split("\n")).stream().anyMatch(l -> unfixed(l).contains(c[0]))) { named++; log.println("NAMED " + s + ": " + k + " " + c[0]); } }
