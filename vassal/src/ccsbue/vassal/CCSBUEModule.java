@@ -456,6 +456,9 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     // (core ChatPlace, standard "Where the chat sits", as CCA UE and CCN UE)
     gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccsbue", UI_TAB, I18n::t, holder), BorderLayout.CENTER);
     ScreenLayoutsCcsb.install(this, gm);   // a layout for each set of screens (core ScreenLayouts; standard "A layout for each set of screens")
+    // every window's name ends with the game's short id, the main window names the battle (core MainTitle, v0.257.0)
+    ccue.vassal.MainTitle.install(gm, "CCSB", "Commands & Colors: Samurai Battles", () -> battleOpen() ? (game.scenario.code + " " + gameKey(game)).trim() : null,
+        () -> battleOpen() ? game.scenario.name : null, I18n::t);
     ccsbue.ui.GamePanel.comment = () -> TestReports.comment(this);   // Ctrl/Cmd+J or Shift+F8, More… (test reports and comments)
     newInstall = gm.getPrefs().getStoredValue("ccsbue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
     // What I've changed (core ChangedSettings, v0.128.0): first on the display tab, and in the Display… menu
@@ -2402,8 +2405,10 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   // ---------------------------------------------------------------- UI
 
+  /** A battle is open on the battlefield (for the window names). */
+  boolean battleOpen() { return game != null && "game".equals(shownCard); }
   void show(String card) { PreGameBar.card(card);   // the toolbar, Vassal's buttons and the chat on the battlefield only (as CCN UE); Window › Chat greyed elsewhere
-    shownCard = card; SwingUtilities.invokeLater(() -> fitWindow(card));
+    shownCard = card; SwingUtilities.invokeLater(() -> fitWindow(card)); SwingUtilities.invokeLater(ccue.ui.WindowNames::refresh);
     SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed); ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint(); }
 
   ScenarioBrowser browser;

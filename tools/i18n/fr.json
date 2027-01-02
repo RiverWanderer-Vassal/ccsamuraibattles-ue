@@ -2662,6 +2662,8 @@
  "ui.where.EMAIL": "Tour par tour",
  "ui.window.menu": "Fenêtre",
  "ui.window.none": "Aucune fenêtre ouverte",
+ "ui.window.notLogging": "non enregistré",
+ "ui.window.replaying": "relecture",
  "unit.named": "{1} ({0})",
  "unit.special": "{0} ({1})",
  "update.beside": "La v{0} est enregistrée sous {1}. Fermez ce module, puis dans la bibliothèque de Vassal choisissez Fichier › Ajouter un module… et sélectionnez ce fichier.",

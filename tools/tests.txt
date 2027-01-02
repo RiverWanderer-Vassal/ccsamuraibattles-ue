@@ -20,6 +20,8 @@ ccsbue.engine.SoloTest engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/sce
 ccsbue.ui.HandStripCheck
 ccsbue.ui.HoverShiftCheck
 ccsbue.ui.FindCopyCheck
+ccsbue.ui.ReactionAskCheck
+ccsbue.ui.PromptWrapCheck | timeout: 900
 ccsbue.ui.CommandsPanelCheck
 ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
 # not run here (each needs something test-all can't give it; run by hand as their headers say):
@@ -27,6 +29,7 @@ ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
 # ccsbue.engine.CopyCheck: prints no ALL OK yet
 # ccsbue.engine.ScenarioWriterTest: prints no ALL OK yet
 # ccsbue.engine.ServiceRollTest: prints no ALL OK yet
+# BrowserBotCheck: needs a built .vmod and an output folder: starts "Against Varrobot" from the browser at 1288x715 and waits for Varrobot's first move (-Dside=TOP/BOTTOM); -Dframe=true checks the browser frame and cut rows in every play mode (-Dw -Dh, also 1280x700). Run before every build.
 # ccsbue.ui.CombatWindowCheck: needs a built .vmod and an output folder
 # ccsbue.ui.EditorCheck: needs a built .vmod and an output folder
 # ccsbue.ui.FirstRunCheck: needs a built .vmod and an output folder

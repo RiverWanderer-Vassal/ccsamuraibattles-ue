@@ -504,9 +504,10 @@ public final class ScenarioBrowser extends JPanel {
       b.setToolTipText(tip(I18n.t("ui.browser.tours." + Tour.NAMES[i] + "Tip"))); b.setBorder(new EmptyBorder(6, 9, 6, 9));
       b.addActionListener(e -> startTour(mode)); tourButtons[i] = b; }
     JPanel toursRow = row(notes, tourButtons[0], tourButtons[1], tourButtons[2], tourButtons[3]);
-    if (onNewScenario != null && !browseOnly) {   // New scenario… (Full module only; core standards scenario.new, as Medieval and CCN UE): an empty battlefield or a copy of the one chosen
-      JButton ns = new Flat(I18n.t("ui.browser.newScenario")); ns.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip"))); ns.setBorder(new EmptyBorder(6, 9, 6, 9));
-      ns.addActionListener(e -> newScenario()); toursRow.add(ns);
+    JButton newScen = null;
+    if (onNewScenario != null && !browseOnly) {   // New scenario… (Full module only; core standards scenario.new): under Join and Open beside Start (core BrowserFrame)
+      newScen = new Flat(I18n.t("ui.browser.newScenario")); newScen.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip")));
+      newScen.addActionListener(e -> newScenario());
     }
     // Feedback and the scenario's page as ENDS: core v0.187.0 puts them on their own line under the tour buttons whenever
     // that saves height (this game's long page button once left the tour buttons one per line at ~1280 points)
@@ -591,16 +592,9 @@ public final class ScenarioBrowser extends JPanel {
     playersGroup.setName("coach.browser.players");   // the module tutorial's anchor
     syncMode();
     JPanel optsGroup = group(I18n.t("ui.browser.grp.options"), opts);
-    JPanel mid = new ScrollableColumn(); mid.setOpaque(false); mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
-    for (JPanel gp0 : new JPanel[] { playersGroup, optsGroup }) { gp0.setAlignmentX(0f); mid.add(gp0); mid.add(Box.createVerticalStrut(8)); }
-    mid.add(Box.createVerticalGlue());
-    JScrollPane ms = new JScrollPane(mid, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-    ms.setBorder(null); ms.setOpaque(false); ms.getViewport().setOpaque(false); ms.getVerticalScrollBar().setUnitIncrement(16);
-    JPanel bottom = new JPanel(new BorderLayout(0, 8)); bottom.setOpaque(false);
-    bottom.add(ms, BorderLayout.CENTER);
-    bottom.setPreferredSize(new Dimension(EAST_W, 400));
-    start.setFont(start.getFont().deriveFont(Font.BOLD, 16f));
-    start.setPreferredSize(new Dimension(EAST_W, 48));
+    // the set-up column by core (BrowserFrame, v0.256.0; Mark 2 Jan 2027: the Players rows under the play tiles were cut at
+    // 1288 x 715 on his Mac): the groups scroll and lay themselves out again at each new width, Start at the foot
+    JScrollPane ms = ccue.ui.BrowserFrame.groups(Arrays.asList(playersGroup, optsGroup));
     start.addActionListener(e -> {
       if (selected == null || !selected.ready() || browseOnly) return;
       String side = SOLO;
@@ -614,22 +608,18 @@ public final class ScenarioBrowser extends JPanel {
       if (seat.isEnabled() && seat.getSelectedIndex() >= 0) side = seatChoice(side, Seats.positions(playerCount()).charAt(seat.getSelectedIndex()));
       onStart.accept(selected.code, side);
     });
-    // beside Start, stacked (core standard "The scenario browser", as CCN UE): Join an open game… and Open a file…
-    JPanel foot = new JPanel(new BorderLayout(8, 0)); foot.setOpaque(false);
+    // beside Start, stacked (core BrowserFrame.setUpColumn): Join an open game…, Open a file…, New scenario…
+    List<JButton> alts = new ArrayList<>();
     if (!browseOnly && (onJoin != null || onOpen != null)) {
-      JPanel alt = new JPanel(new GridLayout(2, 1, 0, 4)); alt.setOpaque(false);
       JButton jg = new Flat(I18n.t("ui.browser.joinGame")), of = new Flat(I18n.t("ui.browser.openFile"));
-      for (JButton x : new JButton[] { jg, of }) x.setFont(x.getFont().deriveFont(12f));
       jg.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.front.joinTip"))); of.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.front.openTip")));
       jg.addActionListener(e -> { if (onJoin != null) onJoin.run(); }); of.addActionListener(e -> { if (onOpen != null) onOpen.run(); });
       jg.setEnabled(onJoin != null); of.setEnabled(onOpen != null);
-      alt.add(jg); alt.add(of);
-      foot.add(alt, BorderLayout.WEST);
-      start.setPreferredSize(new Dimension(140, 48));   // Start takes the rest of the column's width
+      alts.add(jg); alts.add(of);
     }
-    foot.add(start, BorderLayout.CENTER);
-    bottom.add(foot, BorderLayout.SOUTH);
-    add(bottom, BorderLayout.EAST);
+    if (newScen != null) alts.add(newScen);
+    JPanel bottom = ccue.ui.BrowserFrame.setUpColumn(ms, start, alts, null, null);
+    ccue.ui.BrowserFrame.lay(this, header, left, right, bottom);
     this.bottomBar = bottom;
     restoreSession();   // the filters and the scenario as last left in this VASSAL session
     if (currentSide == null) restoreChoice();   // the opening choice as last started (or as the Quick setup set it)
