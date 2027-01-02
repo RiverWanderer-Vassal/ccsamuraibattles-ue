@@ -5,6 +5,7 @@ build: bash tools/get-scenarios.sh >/dev/null 2>&1; javac -nowarn -Xlint:-option
 classpath: $V/*:engine/src
 ccsbue.engine.TextBundlesTest
 ccsbue.vassal.RuleVersionsCheck
+ccsbue.vassal.LiveDiceCheck
 ccsbue.engine.ScriptedRules
 ccsbue.engine.LessonTest
 ccsbue.engine.Soak 20 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
