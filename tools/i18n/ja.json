@@ -975,6 +975,7 @@
  "ui.box.base": "Commands & Colors: Samurai Battles",
  "ui.box.from": "{0}より。",
  "ui.box.head": "GMT Games の Commands & Colors: Samurai Battles。箱をクリックすると GMT のページが開きます。",
+ "ui.box.linkTip": "{0}：この箱の出品",
  "ui.box.needs": "ほかに必要：",
  "ui.box.open": "{0}：GMT Games のページを開く",
  "ui.box.secondMap": "2枚目のマップ盤",

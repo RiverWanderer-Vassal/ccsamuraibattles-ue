@@ -975,6 +975,7 @@
  "ui.box.base": "Commands & Colors: Samurai Battles",
  "ui.box.from": "出自{0}。",
  "ui.box.head": "GMT Games 出品的 Commands & Colors: Samurai Battles。点击盒子即可打开它在 GMT 的页面。",
+ "ui.box.linkTip": "{0}：这个盒子的在售商品",
  "ui.box.needs": "还需要：",
  "ui.box.open": "{0}：打开它在 GMT Games 的页面",
  "ui.box.secondMap": "第二块地图板",
