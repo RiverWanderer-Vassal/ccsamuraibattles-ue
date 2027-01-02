@@ -1,7 +1,3 @@
 {
- "option.END_DRAGON": "End turn, draw a Dragon card",
- "option.END_HONOR": "End turn, take 2 Honor & Fortune",
- "prompt.endTurnDraw": "{0}: the fighting is over. End the turn to draw a Command card, then choose a Dragon card or 2 Honor & Fortune, or end it and choose at once (until then you can still undo).",
- "ui.window.notLogging": "not logging",
- "ui.window.replaying": "replaying"
+ "prompt.endTurnDraw": "{0}: the fighting is over. End the turn to draw a Command card (until then you can still undo)."
 }

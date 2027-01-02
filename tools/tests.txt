@@ -27,6 +27,7 @@ ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
 # ccsbue.engine.CopyCheck: prints no ALL OK yet
 # ccsbue.engine.ScenarioWriterTest: prints no ALL OK yet
 # ccsbue.engine.ServiceRollTest: prints no ALL OK yet
+# BrowserBotCheck: needs a built .vmod and an output folder: starts "Against Varrobot" from the browser at 1288x715 and waits for Varrobot's first move (-Dside=TOP/BOTTOM); -Dframe=true checks the browser frame and cut rows in every play mode (-Dw -Dh, also 1280x700). Run before every build.
 # ccsbue.ui.CombatWindowCheck: needs a built .vmod and an output folder
 # ccsbue.ui.EditorCheck: needs a built .vmod and an output folder
 # ccsbue.ui.FirstRunCheck: needs a built .vmod and an output folder

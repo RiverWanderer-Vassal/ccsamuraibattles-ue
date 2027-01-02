@@ -7,10 +7,13 @@ import java.io.*;
 import java.lang.reflect.*;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import java.util.List;
+import java.util.ArrayList;
 
 /** A game against Varrobot started as a player starts it: the scenario browser at a MacBook's window (-Dw, -Dh; 1288x715),
  *  the "Against Varrobot" tile pressed, Start the battle pressed; then Varrobot must make its first move (Mark, 2 Jan
- *  2027: 0.0.110 started the game without Varrobot). Args: vmod, out dir. Prints RESULT OK bot start or RESULT FAIL …. */
+ *  2027: 0.0.110 started the game without Varrobot). -Dframe=true: the browser frame in every play mode (core
+ *  BrowserFrame.walkModes, at BrowserFrame.CHECK_SIZES, -DmacFonts=true for Mac-sized fonts). Args: vmod, out dir. Prints RESULT OK bot start or RESULT FAIL …. */
 public class BrowserBotCheck extends CCSBHarness {
   public static void main(String[] a) throws Exception {
     System.setProperty("ccsbue.testReports", "off");
@@ -18,6 +21,7 @@ public class BrowserBotCheck extends CCSBHarness {
     log = new PrintStream(new FileOutputStream(out + "/browser-bot.log"), true, "UTF-8");
     int w = Integer.getInteger("w", 1288), h = Integer.getInteger("h", 715);
     killDialogs();
+    if (Boolean.getBoolean("macFonts")) SwingUtilities.invokeAndWait(ccue.ui.BrowserFrame::macFonts);   // Mac-sized fonts (core; before the browser is built)
     new Thread(() -> { try { VASSAL.launch.Player.main(new String[] { "--load", vmod }); } catch (Throwable t) { t.printStackTrace(log); } }).start();
     while (GameModule.getGameModule() == null || GameModule.getGameModule().getPlayerWindow() == null || !GameModule.getGameModule().getPlayerWindow().isVisible()) Thread.sleep(300);
     GameModule gm = GameModule.getGameModule(); CCSBUEModule m = CCSBUEModule.getInstance();
@@ -29,8 +33,14 @@ public class BrowserBotCheck extends CCSBHarness {
       if (!browserShown(gm)) { SwingUtilities.invokeAndWait(() -> { try { Method ss0 = CCSBUEModule.class.getDeclaredMethod("showStart"); ss0.setAccessible(true); ss0.invoke(m); } catch (Exception e) { e.printStackTrace(log); } }); }
       for (int i = 0; i < 40 && !browserShown(gm); i++) Thread.sleep(300);
       idle(); Thread.sleep(1200);
+      for (int i = 0; i < 3; i++) {   // after the launch fit: the player's window size (the fit only grows a window once)
+        SwingUtilities.invokeAndWait(() -> { JFrame f = gm.getPlayerWindow(); f.setExtendedState(Frame.NORMAL); f.setBounds(0, 0, w, h); f.validate(); });
+        idle(); Thread.sleep(700);
+      }
+      { Dimension ws = gm.getPlayerWindow().getSize(); log.println("WINDOW " + ws.width + "x" + ws.height); if (ws.width != w || ws.height != h) { fail = "window is " + ws.width + "x" + ws.height; return; } }
       final ccsbue.ui.ScenarioBrowser sb = (ccsbue.ui.ScenarioBrowser) find(gm.getPlayerWindow(), ccsbue.ui.ScenarioBrowser.class);
       if (sb == null) throw new IllegalStateException("no scenario browser");
+      if (Boolean.getBoolean("frame")) { frameCheck(gm, sb, out, w, h); Runtime.getRuntime().halt(0); }
       String tileMode = System.getProperty("mode", "COMPUTER");
       SwingUtilities.invokeAndWait(() -> { try { Field mf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("modes"); mf.setAccessible(true);
         ((ccue.ui.PlayModes) mf.get(sb)).tile(ccue.ui.PlayModes.Mode.valueOf(tileMode)).doClick(); } catch (Exception e) { e.printStackTrace(log); } });
@@ -78,6 +88,49 @@ public class BrowserBotCheck extends CCSBHarness {
       System.out.println(fail == null ? "RESULT OK bot start" : "RESULT FAIL " + fail);
       System.exit(0);
     }
+  }
+  /** The browser's frame in every play mode (core BrowserFrame.faults), and no row of the set-up groups cut: each row lies
+   *  wholly inside its group, and the groups' column is as tall as its rows need (scrolling if the window is short). */
+  static void frameCheck(GameModule gm, ccsbue.ui.ScenarioBrowser sb, String out, int w, int h) throws Exception {
+    List<String> bad = new ArrayList<>();
+    for (ccue.ui.PlayModes.Mode md : ccue.ui.PlayModes.Mode.values()) {
+      SwingUtilities.invokeAndWait(() -> { try { Field mf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("modes"); mf.setAccessible(true);
+        JToggleButton t = ((ccue.ui.PlayModes) mf.get(sb)).tile(md); if (t != null && t.isEnabled()) t.doClick(); } catch (Exception e) { e.printStackTrace(log); } });
+      idle(); Thread.sleep(900); idle();
+      List<String> f = new ArrayList<>();
+      SwingUtilities.invokeAndWait(() -> { try {
+        Field sf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("start"); sf.setAccessible(true);
+        f.addAll(ccue.ui.BrowserFrame.faults(sb, (JButton) sf.get(sb)));
+        Component g = findNamed(sb, "coach.browser.players");
+        if (g instanceof Container) cut((Container) g, (Container) g, f);
+        Component gs = findNamed(sb, ccue.ui.BrowserFrame.GROUPS);
+        if (gs instanceof JScrollPane) { Component v = ((JScrollPane) gs).getViewport().getView();
+          if (v.getHeight() + 1 < v.getPreferredSize().height) f.add("groups column " + v.getHeight() + " px, rows need " + v.getPreferredSize().height); }
+      } catch (Exception e) { f.add(String.valueOf(e)); } });
+      log.println("FRAME " + w + "x" + h + " " + md + (f.isEmpty() ? " OK" : " " + f));
+      if (!f.isEmpty()) bad.add(md + " " + f);
+      shot(gm, out + "/frame-" + w + "x" + h + "-" + md + ".png");
+    }
+    List<String> walk = new ArrayList<>();   // core's walk of every play mode (register browserFrame.check)
+    SwingUtilities.invokeAndWait(() -> { try { Field sf = ccsbue.ui.ScenarioBrowser.class.getDeclaredField("start"); sf.setAccessible(true);
+      walk.addAll(ccue.ui.BrowserFrame.walkModes(sb, (JButton) sf.get(sb))); } catch (Exception e) { walk.add(String.valueOf(e)); } });
+    log.println("WALK " + w + "x" + h + (Boolean.getBoolean("macFonts") ? " mac fonts" : "") + (walk.isEmpty() ? " OK" : " " + walk));
+    if (!walk.isEmpty()) bad.add("walkModes " + walk);
+    String r = bad.isEmpty() ? "RESULT OK frame " + w + "x" + h : "RESULT FAIL frame " + w + "x" + h + " " + bad;
+    log.println(r); System.out.println(r);
+  }
+  /** Visible rows of a group that stick out of it (cut off). */
+  static void cut(Container group, Container c, List<String> f) {
+    for (Component k : c.getComponents()) {
+      if (!k.isVisible() || k.getWidth() == 0) continue;
+      Rectangle r = SwingUtilities.convertRectangle(c, k.getBounds(), group);
+      if (r.y + r.height > group.getHeight() + 1) f.add("cut: " + k.getClass().getSimpleName() + (k.getName() == null ? "" : " " + k.getName()) + " ends " + (r.y + r.height) + " > " + group.getHeight());
+      else if (k instanceof Container && !(k instanceof JComboBox) && !(k instanceof AbstractButton)) cut(group, (Container) k, f);
+    }
+  }
+  static Component findNamed(Container c, String name) {
+    for (Component k : c.getComponents()) { if (name.equals(k.getName())) return k; if (k instanceof Container) { Component x = findNamed((Container) k, name); if (x != null) return x; } }
+    return null;
   }
   static String state(ccsbue.ui.ScenarioBrowser sb) {
     StringBuilder s = new StringBuilder();

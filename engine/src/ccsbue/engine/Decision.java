@@ -42,9 +42,6 @@ public final class Decision implements java.io.Serializable {
   public final List<Integer> pieces = new ArrayList<>();
   public final List<Card> cards = new ArrayList<>();
   public final List<String> options = new ArrayList<>();
-  /** Answers a person may take as a shortcut, kept out of options so bots and random play never see them (the end of turn's
-   *  "End turn, draw a Dragon card" and "End turn, take 2 Honor & Fortune": Mark, 2 Jan 2027). */
-  public final List<String> quick = new ArrayList<>();
   public int max;             // IGNORE_FLAGS maximum, or remaining selections
   public int freeMax = -1;    // IGNORE_FLAGS: of max, those from support, a leader, the unit itself or terrain (not a Dragon card); -1 = all of max
   public int dice, bonusDice, inspireGain;   // PREROLL: the dice to roll now, of them those Inspire added, and what one more Inspire adds

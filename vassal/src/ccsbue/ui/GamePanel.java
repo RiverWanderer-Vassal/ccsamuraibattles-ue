@@ -1158,6 +1158,16 @@ public final class GamePanel extends JPanel {
     int line = (prompt.getWidth() > 0 ? prompt.getWidth() : Math.max(600, getWidth() - 40)) - (tag.isVisible() ? tag.getPreferredSize().width + 8 : 0) - 30;
     int bw = fixed.getPreferredSize().width + PromptKit.GAP; for (Component k : promptLine.getComponents()) if (k != promptText) bw += k.getPreferredSize().width + PromptKit.GAP;
     int avail = line - bw - 20;   // the answers keep their places at the end: the sentence wraps in the room left
+    // sentence and answers too long for one strip together (more than two lines beside them, or under 220 px left): the
+    // answers go on a row of their own under the sentence, which takes the whole width (as Napoleonics' stackPrompt; core
+    // standard: buttons move to a second row, nothing shrinks or runs under them. Mark's "Discard a Drago / & Fortune?")
+    boolean stack = false;
+    if (fixed.getComponentCount() > 0 && tourStep < 0) {
+      JLabel m = new JLabel("<html><div width='" + Math.max(220, avail) + "'>" + inner + "</div></html>"); m.setFont(promptText.getFont());
+      int lineH = promptText.getFontMetrics(promptText.getFont()).getHeight();
+      stack = avail < 220 || m.getPreferredSize().height > lineH * 2 + 4;
+    }
+    if (stack) { promptRow.remove(fixed); promptRow.add(fixed, BorderLayout.SOUTH); avail = line - 20; }
     int w = Math.max(220, avail);
     for (int i = 0; i < 4; i++) {   // CSS px and font metrics differ between platforms: measure and shrink until it fits
       promptText.setText("<html><div style='width:" + w + "px'>" + inner + "</div></html>");
@@ -1555,9 +1565,6 @@ public final class GamePanel extends JPanel {
       case CHOOSE: case END_CHOICE:
         // Battle Back asked (BB_ASK): [Battle Back (+1 die)] [Battle Back] [red Decline] (core row "Battle back or decline")
         for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) || "SEEN".equals(o) || "BATTLE_BACK".equals(o) ? Role.GO : "NO_BATTLE_BACK".equals(o) ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
-        // the end of turn's shortcut: end it and take the replenishment in one press (Mark, 2 Jan 2027); plain End turn keeps
-        // the rule book's order, the new Command card first
-        for (String o : d.quick) button(I18n.text().option(o), Role.OPTIONAL, () -> act(new Action(Action.Type.RESPOND, o)));
         break;
       case PREROLL:
         // the dice to roll on the button itself, Inspire's extra dice named (Mark 29 Dec 2026: the +1 die "should explicitly

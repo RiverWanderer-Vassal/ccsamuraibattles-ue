@@ -69,10 +69,6 @@ public final class Game {
   public Side catchUpSide() { return catchUpAvailable() ? lastTurn.side : null; }
   /** End of turn: the step reached (0 draw, 1 discard Dragon, 2 Dragon or H&F, 3 done). */
   int endStep;
-  /** The end-of-turn choice already made with the End turn press ("DRAGON" or "HONOR"), or null: Mark, 2 Jan 2027, "for speed,
-   *  it should be possible during the end turn sequence to go straight to the draw H&Fx2 or draw a dragon card decision". Plain
-   *  End turn keeps the rule book's order (the new Command card seen first). */
-  String quickEnd;
   /** Order One Unit: the two cards drawn to choose from. */
   final List<Card> drawChoice = new ArrayList<>();
   /** This turn's way for each piece that moved, hex by hex from where it stood (core standard "A move is drawn along a
@@ -567,7 +563,7 @@ public final class Game {
     procs.clear(); active = s; cardPending = false; lastTurn = null; catchUp = false; catchUpLocked.clear();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
-    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; quickEnd = null; drawChoice.clear(); stolen = null; routes.clear();
+    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
     log("log.resumeTurn", s);
     cardDecision();
   }
@@ -1059,7 +1055,7 @@ public final class Game {
     turnRollStart = battleRollStart = rolls.size();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
-    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; quickEnd = null; drawChoice.clear(); stolen = null; routes.clear();
+    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
     log("log.turn", active, turnLabel());
     // a unit occupying the enemy command tent hex at the start of its turn captures it
     Side enemy = active.other();
@@ -1170,7 +1166,6 @@ public final class Game {
             if (!ccue.engine.PlayFlow.askEndTurn(false, false, !option(END_CONFIRM))) continue;
             endStep = 13;
             Decision d = dec(Kind.CHOOSE, active, "prompt.endTurnDraw", active); d.options.add("END_TURN");
-            if (solo == null && !turnEffects.contains("WISE_ADVISOR")) { d.quick.add("END_DRAGON"); d.quick.add("END_HONOR"); }   // the choice with the press (people only)
             return d;
           }
           case 11: {
@@ -1189,7 +1184,7 @@ public final class Game {
           }
           case 2: {   // discard a Dragon card for 1 H&F (only if none was played this turn)
             endStep = 3;
-            if (quickEnd == null && dragonPlayed.get(active) == null && !dragonHands.get(active).isEmpty()) {
+            if (dragonPlayed.get(active) == null && !dragonHands.get(active).isEmpty()) {
               Decision d = dec(Kind.DRAGON_DISCARD, active, "prompt.dragonDiscard", active);
               for (Dragon x : dragonsMayHold(active)) if (!d.options.contains(x.name())) d.options.add(x.name());   // (hidden Dragon cards: every kind the hand may hold; the owner's view shows their own)
               d.canDecline = true; return d;
@@ -1199,7 +1194,6 @@ public final class Game {
           case 3: {
             endStep = 4;
             if (solo != null && solo.mode == Solo.Mode.CDG && honor(active) <= 2) { log("log.cdgHonor", active); gainHonor(active, 2); continue; }   // CDG playsheet: 2 or fewer tokens, the side takes 2
-            if (quickEnd != null) { String q = quickEnd; quickEnd = null; endStep = 4; endChoice(q); continue; }   // chosen with End turn
             Decision d = dec(Kind.END_CHOICE, active, "prompt.endChoice", active);
             d.options.add("DRAGON"); d.options.add("HONOR");
             return d;
@@ -1211,11 +1205,6 @@ public final class Game {
           default: return null;
         }
       }
-    }
-    /** The end-of-turn replenishment: a Dragon card drawn, or 2 Honor & Fortune taken. */
-    void endChoice(String c) {
-      if ("DRAGON".equals(c)) { Dragon d = drawDragon(active); if (d != null) { dragonHands.get(active).add(d); log("log.drawsDragon", active); } else log("log.noDragon", active); }
-      else gainHonor(active, 2);
     }
     /** The solo end-of-turn draw: CDG refills the display; Power of Three keeps one card, then draws. */
     private Decision soloEnd(Game g) {
@@ -1244,9 +1233,7 @@ public final class Game {
           endStep = 15; return true;
         }
         case 13: {
-          if (a.type != Action.Type.RESPOND) return false;
-          if ("END_DRAGON".equals(a.arg(0)) || "END_HONOR".equals(a.arg(0))) { quickEnd = a.arg(0).substring(4); endStep = 11; return true; }
-          if (!"END_TURN".equals(a.arg(0))) return false;
+          if (a.type != Action.Type.RESPOND || !"END_TURN".equals(a.arg(0))) return false;
           endStep = 11; return true;
         }
         case 1: {
@@ -1264,8 +1251,10 @@ public final class Game {
           return true;
         }
         case 4: {
-          if (a.type != Action.Type.RESPOND || !"DRAGON".equals(a.arg(0)) && !"HONOR".equals(a.arg(0))) return false;
-          endChoice(a.arg(0));
+          if (a.type != Action.Type.RESPOND) return false;
+          if ("DRAGON".equals(a.arg(0))) { Dragon d = drawDragon(active); if (d != null) { dragonHands.get(active).add(d); log("log.drawsDragon", active); } else log("log.noDragon", active); }
+          else if ("HONOR".equals(a.arg(0))) gainHonor(active, 2);
+          else return false;
           return true;
         }
         default: return false;
