@@ -975,6 +975,7 @@
  "ui.box.base": "Commands & Colors: Samurai Battles",
  "ui.box.from": "Uit {0}.",
  "ui.box.head": "Commands & Colors: Samurai Battles van GMT Games. Klik op een doos om de pagina bij GMT te openen.",
+ "ui.box.linkTip": "{0}: exemplaren van deze doos",
  "ui.box.needs": "Heeft ook nodig:",
  "ui.box.open": "{0}: open de pagina bij GMT Games",
  "ui.box.secondMap": "een tweede speelbord",

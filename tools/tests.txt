@@ -19,6 +19,7 @@ ccsbue.engine.RulesNoteCheck 3 engine/src/ccsbue/scenarios/G01.txt engine/src/cc
 ccsbue.engine.SoloTest engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
 ccsbue.ui.HandStripCheck
 ccsbue.ui.HoverShiftCheck
+ccsbue.ui.FindCopyCheck
 ccsbue.ui.CommandsPanelCheck
 ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
 # not run here (each needs something test-all can't give it; run by hand as their headers say):
