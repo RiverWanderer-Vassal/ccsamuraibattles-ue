@@ -22,7 +22,7 @@ ccsbue.ui.HoverShiftCheck
 ccsbue.ui.FindCopyCheck
 ccsbue.ui.ReactionAskCheck
 ccsbue.ui.PromptWrapCheck | timeout: 900
-ccsbue.ui.CardPickCheck
+ccsbue.ui.CardPickCheck | may-skip: the whole card needs the card pictures in art/
 ccsbue.ui.ClickPlay G15 400 5
 ccsbue.ui.CommandsPanelCheck
 ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
