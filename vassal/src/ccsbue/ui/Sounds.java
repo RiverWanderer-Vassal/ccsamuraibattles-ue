@@ -88,7 +88,7 @@ public final class Sounds {
     if (!ranged && !melee) return null;
     Piece a; try { a = g.piece(((Msg.P) r.title.args[0]).id); } catch (RuntimeException e) { return null; }
     Kind k = a.kind;
-    if (k == null) return melee ? clash() : "snd_javelins.wav";
+    if (k == null) return melee ? clash() : "snd_arrows.wav";   // no javelins in this game (the file was never in the module)
     if (ranged) {
       if (k == Kind.AA) return "snd_arquebus.wav";   // arquebusiers: CCN UE's musket shot
       return "snd_arrows.wav";   // bow units

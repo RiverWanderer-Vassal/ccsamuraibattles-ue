@@ -43,6 +43,9 @@ fi
 # the films' Japanese music (CC0 / public domain recordings, tools/make_film_music.py --jp), kept in the repo
 cp $ROOT/module/film-music/*.wav $ROOT/build/vmod/sounds/ || { echo "module/film-music/*.wav missing"; exit 1; }
 for f in $ROOT/art/*; do lf=$(printf %s "$f" | tr A-Z a-z); [ -n "$GUEST" ] && [[ "$lf" == *.pdf ]] && continue; case "$lf" in *.wav|*.mp3) cp "$f" $ROOT/build/vmod/sounds/ ;; */ue_tile.png|*/about.png) cp "$f" $ROOT/build/vmod/images/ ;; *) cp "$f" $ROOT/build/vmod/art/ ;; esac; done   # core standard "Art outside images/": Vassal tiles only what is in images/   # sounds as they are, never re-encoded
+# every sound the code names must be in sounds/ (coordinator, 2 Jan 2027: "No build without sounds"; a cloud checkout's art/ has none)
+miss=""; for n in $(grep -rhoE '"[A-Za-z0-9_]+\.(wav|mp3)"' $ROOT/vassal/src $ROOT/engine/src | tr -d '"' | sort -u); do [ -f "$ROOT/build/vmod/sounds/$n" ] || miss="$miss $n"; done
+[ -z "$miss" ] || { echo "sounds missing from art/:$miss"; exit 1; }
 # no GMT rule book in the module (GMT's Fan Creation Policy; Mark, 12 Dec 2026): Help › Rules opens GMT's published copies
 find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" $ROOT/module/buildFile.xml > $ROOT/build/vmod/buildFile.xml
