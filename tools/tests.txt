@@ -22,6 +22,8 @@ ccsbue.ui.HoverShiftCheck
 ccsbue.ui.FindCopyCheck
 ccsbue.ui.ReactionAskCheck
 ccsbue.ui.PromptWrapCheck | timeout: 900
+ccsbue.ui.CardPickCheck
+ccsbue.ui.ClickPlay G15 400 5
 ccsbue.ui.CommandsPanelCheck
 ccsbue.ui.ManifestPrivacyCheck | timeout: 3600
 # not run here (each needs something test-all can't give it; run by hand as their headers say):

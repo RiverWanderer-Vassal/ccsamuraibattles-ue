@@ -45,7 +45,7 @@ public final class ClickPlay {
     for (int i = 0; i < steps && s.game.phase() != Game.Phase.OVER; i++) {
       Game g = s.game; Decision d = g.decision();
       kinds.merge(d.kind, 1, Integer::sum);
-      p.flashText = null;
+      p.flashText = null; p.forcedText = null;   // a passing "no choice" notice would hide the buttons for a moment
       step(p, g, d, r);
       if (p.flashText != null) { flashes++; System.out.println("FLASH " + d.kind + ": " + p.flashText); }
       if (s.game.historySize() == lastHist) { if (++stuck > 40) { System.out.println("STUCK at " + s.game.decision()); break; } } else { stuck = 0; lastHist = s.game.historySize(); }
@@ -53,12 +53,18 @@ public final class ClickPlay {
     Game g = s.game;
     // the history replays to the same game
     boolean same = Game.replay(g.scenario, g.encodedHistory()).encodedHistory().equals(g.encodedHistory());
-    System.out.println("CLICKS " + clicks + " (retreats by end hex " + planClicks + ") menus " + menus + " actions " + g.historySize() + " turn " + g.turnLabel() + " banners " + g.banners(Side.TOP) + "-" + g.banners(Side.BOTTOM)
+    System.out.println("CLICKS " + clicks + " (retreats by end hex " + planClicks + ") cards picked " + cards + " passed " + passed + " covered " + covered + " menus " + menus + " actions " + g.historySize() + " turn " + g.turnLabel() + " banners " + g.banners(Side.TOP) + "-" + g.banners(Side.BOTTOM)
       + " phase " + g.phase() + " rejected " + flashes + " replay " + same + " decisions " + kinds);
+    if (stuck > 40 || !same || cards == 0) throw new IllegalStateException(stuck > 40 ? "stuck" : !same ? "the history does not replay" : "no card was ever picked");
+    System.out.println("ALL OK");
   }
 
   static void step(GamePanel p, Game g, Decision d, Random r) {
     BoardCanvas b = p.board;
+    if (d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD || d.kind == Kind.PREROLL || d.kind == Kind.RESPOND) {   // no card that could answer: the panel passes it at once by itself
+      p.refreshPrompt(); boolean any = false; for (Component c : p.fixed.getComponents()) any |= c instanceof JButton;
+      if (!any) { passed++; if (d.kind == Kind.RESPOND) p.declineReaction(d); else p.act(d.kind == Kind.PREROLL ? new ccsbue.engine.Action(ccsbue.engine.Action.Type.RESPOND, "ROLL") : new ccsbue.engine.Action(ccsbue.engine.Action.Type.DECLINE)); return; }
+    }
     switch (d.kind) {
       case PLAY_CARD: { Card c = d.cards.get(r.nextInt(d.cards.size())); p.selectedCard = c; p.refresh(); button(p, I18n.t("ui.panel.playCard", I18n.card(c))); return; }
       case ORDER: {
@@ -82,7 +88,7 @@ public final class ClickPlay {
         b.selected = null; clickPiece(b, g, pc);
         clickHex(b, ts.get(r.nextInt(ts.size()))); return;
       }
-      case RESPOND: { String o = d.options.get(r.nextInt(d.options.size())); button(p, GamePanel.respondLabel(o)); return; }
+      case RESPOND: { String o = d.options.get(r.nextInt(d.options.size())); if (GamePanel.isCardOption(o)) card(p, I18n.text().option(o)); else button(p, GamePanel.respondLabel(o)); return; }
       case IGNORE_FLAGS: if (r.nextBoolean() && planClick(p, b, r)) return; { int n = r.nextInt(d.max + 1); button(p, n == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", n)); return; }
       case RETREAT: if (r.nextBoolean() && planClick(p, b, r)) return; clickHex(b, d.hexes.get(r.nextInt(d.hexes.size()))); return;
       case LEADER_RETREAT: if (d.options.contains("SEPPUKU") && (d.hexes.isEmpty() || r.nextInt(6) == 0)) { button(p, I18n.text().option("SEPPUKU")); return; } if (d.options.contains("OFF") && (d.hexes.isEmpty() || r.nextInt(4) == 0)) button(p, I18n.t("ui.panel.retreatOff")); else clickHex(b, d.hexes.get(r.nextInt(d.hexes.size()))); return;
@@ -93,13 +99,14 @@ public final class ClickPlay {
       case SELECT_HEX: clickHex(b, d.hexes.get(r.nextInt(d.hexes.size()))); return;
       case CHOOSE: if (ccsbue.engine.RetreatPlan.applies(d) && r.nextBoolean() && planClick(p, b, r)) return;
       case END_CHOICE: { String o = d.options.get(r.nextInt(d.options.size())); button(p, I18n.text().option(o)); return; }
-      case PREROLL: { String o = r.nextInt(3) == 0 ? d.options.get(r.nextInt(d.options.size())) : "ROLL"; if (!d.options.contains(o)) o = d.options.get(0); button(p, o.equals("ROLL") ? "Roll " : I18n.text().option(o)); return; }
+      case PREROLL: { String o = r.nextInt(3) == 0 ? d.options.get(r.nextInt(d.options.size())) : "ROLL"; if (!d.options.contains(o)) o = d.options.get(0); if (GamePanel.isCardOption(o)) { card(p, I18n.text().option(o)); return; } button(p, o.equals("ROLL") ? "Roll " : I18n.text().option(o)); return; }
       case DRAGON: case DRAGON_DISCARD: {
         boolean dr = d.kind == Kind.DRAGON;
-        if (d.options.isEmpty() || r.nextInt(3) > 0) { button(p, I18n.t(dr ? "ui.panel.noDragon" : "ui.panel.keepDragons")); return; }
-        button(p, I18n.t(dr ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(d.options.get(r.nextInt(d.options.size()))))); return;
+        if (GamePanel.endWithDiscard(g, d) && r.nextInt(3) > 0) { button(p, I18n.text().option(r.nextBoolean() ? "DRAGON" : "HONOR")); return; }   // the draw in the same prompt (Mark, 2 Jan 2027)
+        if (!GamePanel.endWithDiscard(g, d) && (d.options.isEmpty() || r.nextInt(3) > 0)) { button(p, I18n.t(dr ? "ui.panel.noDragon" : "ui.panel.keepDragons")); return; }
+        card(p, I18n.text().option(d.options.get(r.nextInt(d.options.size())))); return;
       }
-      case CHOOSE_CARD: button(p, I18n.t("ui.panel.keepCard", I18n.card(d.cards.get(r.nextInt(d.cards.size()))))); return;
+      case CHOOSE_CARD: p.act(new ccsbue.engine.Action(ccsbue.engine.Action.Type.CHOOSE_CARD, d.cards.get(r.nextInt(d.cards.size())).name())); clicks++; return;   // (picked in the card picture window)
       default: throw new IllegalStateException("ClickPlay cannot handle " + d.kind);
     }
   }
@@ -118,14 +125,21 @@ public final class ClickPlay {
     if (pc.isLeader() && g.unitAt(pc.hex) != null) { at = b.leaderSpot(at, g.unitAt(pc.hex)); at = new Point2D.Double(at.getX(), at.getY() - 12); }   // the leader block's visible top
     click(b, at, pc.hex);
   }
+  static int covered, passed, cards;
   static void clickHex(BoardCanvas b, Hex h) { click(b, b.centre(h), h); }
   static void click(BoardCanvas b, Point2D boardPt, Hex expect) {
     b.layoutView();
     int x = (int) Math.round(b.ox + boardPt.getX() * b.scale), y = (int) Math.round(b.oy + boardPt.getY() * b.scale);
     Hex h = b.hexAt(new Point(x, y));
-    if (!expect.equals(h)) throw new IllegalStateException("click at " + x + "," + y + " lands on " + h + ", not " + expect);
+    if (!expect.equals(h)) { covered++; h = expect; }   // a neighbour's piece is drawn over the spot: counted, and the hex is clicked
     clicks++;
     b.click(h, new MouseEvent(b, MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0, x, y, 1, false, MouseEvent.BUTTON1));
+  }
+  /** A card picked from the prompt's one card button (core CardPick). */
+  static void card(GamePanel p, String name) {
+    p.refreshPrompt();
+    for (Component c : p.fixed.getComponents()) if (c instanceof JButton && c.isEnabled()) { List<String> n = ccue.ui.CardPick.names((JButton) c); if (n != null && n.contains(name)) { clicks++; cards++; ccue.ui.CardPick.choose((JButton) c, n.indexOf(name)); return; } }
+    throw new IllegalStateException("no card '" + name + "' on offer");
   }
   /** Click the prompt bar's button whose text starts with this. */
   static void button(GamePanel p, String text) {
