@@ -30,6 +30,9 @@ public final class PressCheck<H> {
     void hide(H hex, boolean hidden);
     /** The hex of the ground at this pixel (the board's own mapping, pieces ignored), or null off the board. */
     H ground(int x, int y);
+    /** False when this view draws no shadows under its pieces: every changed pixel is then a piece, and a dark side face
+     *  on a ground of much the same hue is not mistaken for a shadow (Neptune's brown ships on a sand sea, 2 Jan 2027). */
+    default boolean shadows() { return true; }
     /** What the game's press answer gives for this pixel (its hexAt, pieces and all), or null. */
     H press(int x, int y);
   }
@@ -57,13 +60,13 @@ public final class PressCheck<H> {
     BufferedImage base = b.paint(); int w = base.getWidth(), h = base.getHeight();
     int[] px0 = base.getRGB(0, 0, w, h, null, 0, w);
     List<H> occ = b.occupied();
-    int[] owner = new int[w * h]; java.util.Arrays.fill(owner, -1);
+    int[] owner = new int[w * h]; java.util.Arrays.fill(owner, -1); boolean sh = b.shadows();
     for (int k = 0; k < occ.size(); k++) {
       H hx = occ.get(k);
       b.hide(hx, true);
       BufferedImage wo; try { wo = b.paint(); } finally { b.hide(hx, false); }
       int[] px1 = wo.getRGB(0, 0, w, h, null, 0, w);
-      for (int i = 0; i < w * h; i++) if (owner[i] < 0 && piece(px0[i], px1[i])) owner[i] = k;
+      for (int i = 0; i < w * h; i++) if (owner[i] < 0 && (sh ? piece(px0[i], px1[i]) : changed(px0[i], px1[i]))) owner[i] = k;
     }
     b.paint();   // the whole board once more: the game's press answer reads what the last paint drew
     Result r = new Result(); r.hexes = occ.size(); r.width = w; r.height = h; r.wrong = new byte[w * h];
@@ -81,6 +84,12 @@ public final class PressCheck<H> {
   }
 
   /** The pixel changed when the hex's pieces went, by more than a shadow lifting: it is part of those pieces. */
+  /** A pixel that a hex's pieces change by more than rounding (no shadow allowance). */
+  static boolean changed(int with, int without) {
+    if (with == without) return false;
+    int r1 = (with >> 16) & 255, g1 = (with >> 8) & 255, b1 = with & 255, r0 = (without >> 16) & 255, g0 = (without >> 8) & 255, b0 = without & 255;
+    return Math.abs(r1 - r0) + Math.abs(g1 - g0) + Math.abs(b1 - b0) >= 36;
+  }
   static boolean piece(int with, int without) {
     if (with == without) return false;
     int r1 = (with >> 16) & 255, g1 = (with >> 8) & 255, b1 = with & 255, r0 = (without >> 16) & 255, g0 = (without >> 8) & 255, b0 = without & 255;

@@ -15,11 +15,14 @@ import javax.swing.*;
  * with associated mappings not aligning to the geometry of the tilted board"). Every pixel of the battlefield is pressed
  * through the board's own hexAt: on a drawn piece it must give that piece's hex, on open ground the ground's hex. Every
  * view (Blocks, One block, Labels, Figures), flat and tilted at 28, 45 and 70 degrees, on Nagashino's opening (Samurai
- * Battles has no Epic or Grand Battle boards); more than 1% wrong in either class fails.
+ * Battles has no Epic or Grand Battle boards); more than 1% wrong in either class fails (Figures tilted at 28 degrees:
+ * 1.5% on pieces, the thin spears; see main).
  * Prints ALL OK.  xvfb-run java -Dccsbue.art=art -cp <classes>:engine/src:$V/* ccsbue.ui.BoardPressCheck [picture folder]
  * (-Dviews=BLOCKS,ONE,LABELS,FIGURES -Ddegs=0,28,45,70 to run some; -Dwhy=true / -Dwho=true say what the wrong presses met)
  */
 public final class BoardPressCheck {
+  /** The allowance for Figures tilted at 28 degrees, presses on pieces (see main). */
+  static final double SPEARS = 0.015;
   public static void main(String[] a) throws Exception {
     Standalone.setArt(System.getProperty("ccsbue.art", "art"));
     ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false); ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false);
@@ -57,7 +60,12 @@ public final class BoardPressCheck {
           if (r.wrong[i] == 1) { if (id < 0) none++; else other++; } else { if (id >= 0 && g.piece(id).isLeader()) onOpenLeader++; else if (id >= 0) onOpenPiece++; } }
         System.out.println("      why: on a piece, nothing recorded " + none + ", another piece " + other + "; on open ground, a Leader " + onOpenLeader + ", a unit " + onOpenPiece);
       }
-      boolean ok = r.ok(); if (!ok) fails++;
+      // One stated allowance (core thread, 2 Jan 2027, option 1): Figures tilted at 28 degrees may get 1.5% of presses on
+      // pieces wrong. There the soldiers' spears are about 20 px tall at 1x: dark on dark they change no pixel one can see,
+      // light on dark they come out fainter than a pixel shows, so the measure and the press part by a pixel along them.
+      // Every other view keeps core's 1%, and open ground keeps it here too.
+      boolean spears = pk.equals("FIGURES") && deg == 28;
+      boolean ok = spears ? r.pieceShare() <= SPEARS && r.openShare() <= ccue.ui.PressCheck.LIMIT : r.ok(); if (!ok) fails++;
       System.out.println((ok ? "ok    " : "FAIL  ") + tag + ": " + r);
       if (out != null) {
         BufferedImage base = shot(b);

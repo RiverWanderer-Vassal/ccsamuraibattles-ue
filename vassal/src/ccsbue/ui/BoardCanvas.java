@@ -965,7 +965,7 @@ public final class BoardCanvas extends JComponent {
     trackTurn();
     layoutView();
     g.translate(ox, oy); g.scale(scale, scale);
-    hit.clear(); hit.margin = tilting() ? 1 : 3;   // the Leader's margin: a pixel on the tilted board, where pieces stand smaller (core PressCheck, 1%)
+    hit.clear(); hit.margin = tilting() ? 0.5 : 3;   // the Leader's margin: half a pixel on the tilted board, where pieces stand smaller (core PressCheck, 1%)
     // what a click means: the pieces as drawn now, in paint order (core PieceHit, v0.251.0)
     try { hitBase = ((Graphics2D) g0).getTransform().createInverse(); } catch (java.awt.geom.NoninvertibleTransformException ex) { hitBase = null; }
     try { if (tilting()) paintTilted(g); else paintFlat(g); } finally { hitBase = null; }
@@ -1239,7 +1239,9 @@ public final class BoardCanvas extends JComponent {
             if (im != null) {
               double sc = Math.min(BLOCK, lay.gap * 0.9 / im.getHeight());   // one block at its true size (leaders too)
               double w = im.getWidth() * sc, h = im.getHeight() * sc, ix = r.getCenterX() - w / 2, iy = r.getMaxY() - h;
-              g2.drawImage(im, (int) Math.round(ix), (int) Math.round(iy), (int) Math.round(w), (int) Math.round(h), null);
+              // lying on the board's edge: face up, its bottom edge showing below and to the right (core v0.255.0 drawLaidFlat;
+              // Mark, 2 Jan 2027, "The flat-lying blocks (on the banner track) should be displaying their bottom rather than top edges")
+              ccue.ui.BannerTrack.drawLaidFlat(g2, im, new Rectangle((int) Math.round(ix), (int) Math.round(iy), (int) Math.round(w), (int) Math.round(h)), (double) GROUND.spec.padW / im.getWidth(), 0.16);
               hit = new Rectangle2D.Double(ix, iy, w, h);
               if (!p.isLeader() && (Integer) mk[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) ccue.ui.BannerTrack.badge(g2, String.valueOf(mk[1]), hit.getBounds(), f, !figures());
             }
@@ -1915,8 +1917,31 @@ public final class BoardCanvas extends JComponent {
     boolean cav = !u.kind.foot;
     boolean two = twoUp(u);
     double lm = leaderMmAt(u);   // the Leader placed from his own block's width (core v0.199.3)
-    if (cav && !two) return GROUND.mountedFile(u.blocks, faceMm(u), unitWithLeader, lm);   // core spacing for a mounted file (v0.181.0)
-    return GROUND.ground(u.blocks, two, faceMm(u), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1, lm);
+    double[][] gr = cav && !two ? GROUND.mountedFile(u.blocks, faceMm(u), unitWithLeader, lm)   // core spacing for a mounted file (v0.181.0)
+      : GROUND.ground(u.blocks, two, faceMm(u), unitWithLeader, cav ? 2.0 : 0, cav ? 4 : 1, lm);
+    return unitWithLeader ? gr : centredPair(u, gr, counterBoxes(u));
+  }
+  /** The counters standing by a unit on its hex ({x0, y0, x1, y1} from the hex's centre, board units): none in Samurai
+   *  Battles, whose units carry their marks on the block face. */
+  List<double[]> counterBoxes(Piece u) { return Collections.emptyList(); }
+  /**
+   * A unit with no Leader and its counters stand centred in the hex together, as seen (core v0.254.0 CentredPair; Mark,
+   * 2 Jan 2027: "the single block &amp; counter combination should be positioned centred within its hex"). With no counter
+   * (always, in Samurai Battles) the blocks stay where core StandingBlocks stood them, as in Napoleonics.
+   */
+  double[][] centredPair(Piece u, double[][] ground, List<double[]> counters) {
+    if (counters.isEmpty()) return ground;
+    double mm = GROUND.spec.unitsPerMm, side = GROUND.spec.sideMm(), depth = GROUND.spec.depthMm, w = faceMm(u);
+    List<double[]> foot = new ArrayList<>(), seen = new ArrayList<>();
+    for (double[] o : ground) {
+      foot.add(new double[] { (o[0] - w / 2) * mm, (o[1] - depth) * mm, (o[0] + w / 2) * mm, o[1] * mm });
+      seen.add(new double[] { (o[0] - w / 2) * mm, (o[1] - depth - w) * mm, (o[0] + w / 2 + side) * mm, o[1] * mm });   // seen as far back as it stands tall
+    }
+    foot.addAll(counters); seen.addAll(counters);
+    double[] d = ccue.ui.CentredPair.shift(seen, foot, R);
+    double[][] out = new double[ground.length][];
+    for (int i = 0; i < ground.length; i++) { out[i] = ground[i].clone(); out[i][0] += d[0] / mm; out[i][1] += d[1] / mm; }
+    return out;
   }
   /** A block picture standing on the ground at foot: its shadow, then the picture; {left, top, width, height}. */
   double[] standBlock(Graphics2D g, Point2D hex, double[] foot, BufferedImage im, double sc) {

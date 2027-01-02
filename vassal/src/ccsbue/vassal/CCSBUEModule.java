@@ -1927,6 +1927,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
 
   /** Options chosen in the browser for a game set out and not yet started. */
   Set<String> pendingOptions;
+  @Override public Set<String> setOutOptions() { return pendingOptions; }
   /** Setting out and starting (the Setup class, left out of the Guest Module, #20): found by name; null in the Guest. */
   interface SetupHook { void startNew(String code, Set<String> options); void startGame(); void whereNext(String where); void saveForEmail(); }
   final SetupHook setup = findSetup();
