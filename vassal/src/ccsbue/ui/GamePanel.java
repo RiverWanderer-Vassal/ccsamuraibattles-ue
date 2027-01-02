@@ -135,6 +135,9 @@ public final class GamePanel extends JPanel {
     promptRow.setOpaque(false); promptRow.add(promptLine, BorderLayout.CENTER); promptRow.add(fixed, BorderLayout.EAST);
     prompt.add(tagBox, BorderLayout.WEST); prompt.add(promptRow, BorderLayout.CENTER);
     if (c.botSteps() != null) { botBar = new ccue.ui.BotStepBar(ccue.seat.BotSteps.SHARED, c.botSteps()); prompt.add(botBar, BorderLayout.SOUTH); }   // Pause, Next move, Auto (core v0.82.0)
+    promptLine.addComponentListener(new ComponentAdapter() {   // the sentence's real room known only once laid out
+      @Override public void componentResized(ComponentEvent e) { SwingUtilities.invokeLater(() -> fitPromptToLine()); }
+    });
     prompt.addComponentListener(new ComponentAdapter() {   // re-wrap when the window width changes
       int w = -1;
       @Override public void componentResized(ComponentEvent e) { if (prompt.getWidth() != w) { w = prompt.getWidth(); if (c.game() != null) SwingUtilities.invokeLater(() -> refreshPrompt()); } }
@@ -1163,6 +1166,23 @@ public final class GamePanel extends JPanel {
       w = Math.max(220, w - over - 4);
     }
   }
+  /** After the strip is laid out: a sentence wider than the room its line really has is wrapped again to that room, so it
+   *  never runs under the answers (Mark's 0.0.110 picture, 2 Jan 2027: "Discard a Drago / & Fortune?" on a 1288-wide Mac
+   *  window; the estimate in wrapPrompt missed the answers' real widths). */
+  void fitPromptToLine() {
+    int room = promptLine.getWidth() - promptLine.getInsets().left - promptLine.getInsets().right - 12;
+    String t = promptText.getText();
+    if (room < 120 || t == null || !t.startsWith("<html>") || promptText.getPreferredSize().width <= room) return;
+    String inner = t.replaceFirst("^<html>(<div[^>]*>)?", "").replaceFirst("(</div>)?</html>$", "");
+    int w = room;
+    for (int i = 0; i < 4; i++) {
+      promptText.setText("<html><div style='width:" + w + "px'>" + inner + "</div></html>");
+      int over = promptText.getPreferredSize().width - room;
+      if (over <= 0 || w <= 120) break;
+      w = Math.max(120, w - over - 4);
+    }
+    prompt.revalidate(); prompt.repaint();
+  }
   void donePrompt() {
     promptLine.removeAll(); promptLine.add(promptText);
     if (wantReactTick) putReactTick();
@@ -1171,6 +1191,7 @@ public final class GamePanel extends JPanel {
     bubbleUpdate();
     attend(ask);
     manualBadge(); wrapPrompt(); prompt.revalidate(); prompt.repaint();
+    SwingUtilities.invokeLater(this::fitPromptToLine);
   }
   // ---- fixed buttons (core FixedButtons, v0.173.0): a dialogue's answers keep their places from one press to the next
   /** A tour's places, set by the tour for this step (id, then every label it can take), or null for the game's questions. */
@@ -1534,6 +1555,9 @@ public final class GamePanel extends JPanel {
       case CHOOSE: case END_CHOICE:
         // Battle Back asked (BB_ASK): [Battle Back (+1 die)] [Battle Back] [red Decline] (core row "Battle back or decline")
         for (String o : d.options) wholeCardOnHover(button(I18n.text().option(o), "END_TURN".equals(o) || "SEEN".equals(o) || "BATTLE_BACK".equals(o) ? Role.GO : "NO_BATTLE_BACK".equals(o) ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
+        // the end of turn's shortcut: end it and take the replenishment in one press (Mark, 2 Jan 2027); plain End turn keeps
+        // the rule book's order, the new Command card first
+        for (String o : d.quick) button(I18n.text().option(o), Role.OPTIONAL, () -> act(new Action(Action.Type.RESPOND, o)));
         break;
       case PREROLL:
         // the dice to roll on the button itself, Inspire's extra dice named (Mark 29 Dec 2026: the +1 die "should explicitly

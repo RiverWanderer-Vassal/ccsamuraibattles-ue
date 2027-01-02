@@ -101,7 +101,7 @@ final class CatchUp {
     g.symbolsLeft = r.symbolsLeft == null ? null : r.symbolsLeft.clone(); g.cardDice.clear(); g.cardDice.addAll(r.cardDice); g.oneUnitChoice = r.oneUnitChoice;
     g.orderSeq.clear(); g.orderSeq.addAll(r.orderSeq); g.turnEffects.clear(); g.turnEffects.addAll(r.turnEffects);
     g.dragonPlayed.clear(); g.dragonPlayed.putAll(r.dragonPlayed);   // still one Dragon card a turn (those played are in the discards)
-    g.endStep = 0; g.drawChoice.clear(); g.routes.clear(); g.onCards = 0;
+    g.endStep = 0; g.quickEnd = null; g.drawChoice.clear(); g.routes.clear(); g.onCards = 0;
     g.turnRollStart = g.battleRollStart = g.rolls.size(); g.rollsAtOrders = g.rolls.size();   // no order taken back past a roll
     g.catchUpLocked.clear();
     for (Piece p : g.pieces) {

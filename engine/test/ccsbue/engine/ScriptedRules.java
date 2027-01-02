@@ -28,6 +28,7 @@ public final class ScriptedRules {
     levySwarm();
     battleBackAsked();
     combatEndsItself();
+    quickEnd();
     terrain();
     bodyguard();
     tentCapture();
@@ -380,6 +381,40 @@ public final class ScriptedRules {
     attack(k, kasp, "6,5", "QCC");
     act(k, "RESPOND|NO_BATTLE_BACK");
     eq("without End turn before the draw: never ends the turn by itself", Decision.Kind.COMBAT, dk(k));
+  }
+
+  /** End turn with the choice in one press (Mark, 2 Jan 2027): "End turn, take 2 Honor & Fortune" and "End turn, draw a Dragon
+   *  card" end the turn, draw the Command card and replenish with no further question; plain End turn keeps the rule book's
+   *  order (Command card, the optional discard, then the choice). The shortcut is for people only: not among the options. */
+  static void quickEnd() {
+    Game g = gameO("|BB_ASK|COMBAT_ENDS|END_CONFIRM", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece asp = at(g, "6,6");
+    play(g, Card.ORDER_2_CENTER); order(g, asp); movesDone(g);
+    attack(g, asp, "6,5", "QCC");
+    act(g, "RESPOND|NO_BATTLE_BACK");
+    yes("shortcuts offered beside End turn", g.decision().quick.contains("END_HONOR") && g.decision().quick.contains("END_DRAGON"));
+    yes("shortcuts not among the options (bots, random play)", !g.decision().options.contains("END_HONOR"));
+    int hand = g.hands.get(Side.BOTTOM).size(), h0 = g.honor(Side.BOTTOM);
+    act(g, "RESPOND|END_HONOR");
+    eq("one press: 2 Honor & Fortune taken", h0 + 2, g.honor(Side.BOTTOM));
+    eq("one press: the Command card drawn", hand + 1, g.hands.get(Side.BOTTOM).size());
+    yes("one press: the turn is over", g.active() == Side.TOP);
+    Game k = gameO("|BB_ASK|COMBAT_ENDS|END_CONFIRM", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece kasp = at(k, "6,6");
+    play(k, Card.ORDER_2_CENTER); order(k, kasp); movesDone(k);
+    attack(k, kasp, "6,5", "QCC");
+    act(k, "RESPOND|NO_BATTLE_BACK");
+    int kd = k.dragonHands.get(Side.BOTTOM).size();
+    act(k, "RESPOND|END_DRAGON");
+    eq("one press: a Dragon card drawn", kd + 1, k.dragonHands.get(Side.BOTTOM).size());
+    yes("one press (Dragon): the turn is over", k.active() == Side.TOP);
+    Game p = gameO("|BB_ASK|COMBAT_ENDS|END_CONFIRM", 0, 0, "unit: BOTTOM ASP 6,6", "unit: TOP SSP 6,5");
+    Piece pasp = at(p, "6,6");
+    play(p, Card.ORDER_2_CENTER); order(p, pasp); movesDone(p);
+    attack(p, pasp, "6,5", "QCC");
+    act(p, "RESPOND|NO_BATTLE_BACK");
+    act(p, "RESPOND|END_TURN");
+    eq("plain End turn: the choice asked after the draw", Decision.Kind.END_CHOICE, dk(p));
   }
 
   /** Levy Infantry Swarm (rule book p. 17; Richard Borg's rulings on the LI unit page): two ordered Levy units next to
