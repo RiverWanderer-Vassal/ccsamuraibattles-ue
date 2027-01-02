@@ -1,5 +1,11 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.112 (not built yet) - Choose cards without a button for each
+- Choosing a card to play, answer with or discard no longer fills the prompt with a button for every card. One button opens a list of the cards that fit, each with its picture and name, and the whole card beside it. When only one card fits, the button plays it with one click and shows you the whole card underneath (Mark's request).
+- The same choices work in your hand: click a card that can be discarded, or used in more than one way, and a small menu opens beside it, with the whole card and Cancel. A card is no longer discarded by a single click. Command cards still play with one click.
+- At the end of your turn, drawing a Dragon card or taking 2 Honor & Fortune is now asked together with the Dragon card you may discard first, in one prompt (Mark's request).
+- Escape or a click anywhere else closes the list or menu.
+
 0.0.111 (not built yet)
 - Links to GMT's page for the game now open the page for the second printing; the old address no longer worked (Mark's report).
 - Find a copy now lists, under the box, where to look for a copy for the country your computer is set to: BoardGamePrices, BoardGameGeek's GeekMarket and eBay, as in the other Commands & Colors modules (Mark's report).

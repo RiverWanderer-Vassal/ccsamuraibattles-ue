@@ -1189,6 +1189,54 @@ public final class GamePanel extends JPanel {
     attend(ask);
     manualBadge(); wrapPrompt(); prompt.revalidate(); prompt.repaint();
     SwingUtilities.invokeLater(this::fitPromptToLine);
+    showOnlyCard();
+  }
+  // ---- choosing a card without a button for each (core CardPick, v0.260.0; Mark, 2 Jan 2027)
+  /** The choice asked now: the same value for as long as it is the same question (and, while moving, the same unit). */
+  Object pickSig(Game g, Decision d) { return g == null || d == null || !c.canActOn(d) ? null : g.historySize() + ":" + d.kind + ":" + d.side + (d.kind == Kind.MOVE ? ":" + board.selected : ""); }
+  /** A choice with one card that fits: its button and card, shown whole under the button once the strip is laid out. */
+  JButton onlyCard; BufferedImage onlyFace;
+  void showOnlyCard() {
+    if (onlyCard == null) return;
+    JButton b = onlyCard; BufferedImage im = onlyFace; Object sig = pickSig(c.game(), c.game().decision());
+    SwingUtilities.invokeLater(() -> { if (b == onlyCard && !(handOver != null && handOver.covered())) ccue.ui.CardPick.single(b, im, sig); });
+  }
+  /** The prompt's one button for these cards, {@code show} also showing a lone card whole at once. */
+  JButton cardButton(String many, String one, Role role, List<ccue.ui.CardPick.Offer> offers, BufferedImage face, boolean show) {
+    JButton b = ccue.ui.CardPick.button(many, one, role, offers, pickSig(c.game(), c.game().decision()));
+    pending.add(b);
+    if (show && offers.size() == 1) { onlyCard = b; onlyFace = face; }
+    return b;
+  }
+  static BufferedImage faceOf(String o) {
+    try { return CardFaces.image(Dragon.valueOf(o)); } catch (IllegalArgumentException e) { }
+    try { return CardFaces.image(Card.valueOf(o)); } catch (IllegalArgumentException e) { }
+    return null;
+  }
+  static String dragonCost(Dragon x) { return x.cost == 0 ? I18n.t("ui.dragonHelp.free") : I18n.t("ui.dragonHelp.cost", x.cost); }
+  /** A card on offer in the list: a Dragon card to play says its cost, one to discard when it could have been played. */
+  ccue.ui.CardPick.Offer offer(String o, boolean discard, Action a) {
+    String detail = null;
+    try { Dragon x = Dragon.valueOf(o); if (!x.isHidden()) detail = discard ? I18n.t("ui.dragonWhen." + x.window.name()) : dragonCost(x); } catch (IllegalArgumentException e) { }
+    return new ccue.ui.CardPick.Offer(faceOf(o), I18n.text().option(o), detail, null, () -> act(a));
+  }
+  /** Dragon cards (and First Strike) that answer a question, as one button: RESPOND, PREROLL. */
+  void cardAnswers(Game g, List<String> opts) {
+    if (opts.isEmpty()) return;
+    List<ccue.ui.CardPick.Offer> l = new ArrayList<>(); boolean dragons = true;
+    for (String o : opts) { l.add(offer(o, false, new Action(Action.Type.RESPOND, o))); dragons &= !"FIRST_STRIKE".equals(o); }
+    String o = opts.get(0);
+    cardButton(I18n.t(dragons ? "ui.panel.playACard" : "ui.pick.playCard"), I18n.has("ui.panel.respond." + o) ? respondLabel(o) : I18n.t("ui.panel.playDragon", I18n.text().option(o)), Role.OPTIONAL, l, faceOf(o), true);
+  }
+  static boolean isCardOption(String o) { return "FIRST_STRIKE".equals(o) || faceOf(o) != null || isDragon(o); }
+  static boolean isDragon(String o) { try { Dragon.valueOf(o); return true; } catch (IllegalArgumentException e) { return false; } }
+  /** The end of the turn with a Dragon card that may be discarded and the draw still to choose, in one prompt (Mark, 2 Jan
+   *  2027): the new Command card is seen, then "Draw a Dragon card" or "Take 2 Honor & Fortune", the discard beside them. */
+  static boolean endWithDiscard(Game g, Decision d) { return d.kind == Kind.DRAGON_DISCARD && d.side == g.active() && g.solo == null && d.msg != null && "prompt.dragonDiscard".equals(d.msg.key); }
+  void endChoice(String o) {
+    act(new Action(Action.Type.DECLINE));
+    Decision d = c.game().decision();
+    if (d != null && d.kind == Kind.END_CHOICE && c.canActOn(d) && d.options.contains(o)) act(new Action(Action.Type.RESPOND, o));
   }
   // ---- fixed buttons (core FixedButtons, v0.173.0): a dialogue's answers keep their places from one press to the next
   /** A tour's places, set by the tour for this step (id, then every label it can take), or null for the game's questions. */
@@ -1401,6 +1449,7 @@ public final class GamePanel extends JPanel {
   void refreshPrompt() {
     Game g = c.game(); Decision d = g.decision();
     pending.clear(); tag.set(null, null, null); ask = null; promptText.splitY = -1; wantReactTick = false;
+    onlyCard = null; ccue.ui.CardPick.begin(pickSig(g, d));   // a list or menu of another choice closes
     List<String[]> steps = tourSteps(g);
     if (tourStep >= 0 && tourStep < steps.size()) {
       int n = steps.size();
@@ -1487,16 +1536,9 @@ public final class GamePanel extends JPanel {
         for (String sl : d.options) button(I18n.t("ui.panel.soloFlipSlot", sl), Role.GO, () -> act(new Action(Action.Type.CHOOSE_CARD, sl)));
         break;
       case SOLO_KEEP:   // Power of Three: the card kept
-        // more than three: one button that opens the cards by their pictures, never a row running off the strip (Mark, 30 Dec
-        // 2026: "one button with a drop down menu instead ?"; core standard "Choose a card by its picture")
-        if (d.cards.size() > 3) { List<Card> offer = new ArrayList<>(d.cards); String kp = dp;
-          button(I18n.t("ui.panel.keepACard"), Role.GO, picture(CardFaces.image(offer.get(0))), () -> {
-            List<BufferedImage> faces = new ArrayList<>(); List<String> names = new ArrayList<>();
-            for (Card cd : offer) { faces.add(CardFaces.image(cd)); names.add(I18n.card(cd)); }
-            ccue.ui.CardChooser.reopen();
-            ccue.ui.CardChooser.show("keep", this, I18n.t("ui.chooser.keepTitle"), kp, faces, names, null, i -> { if (i >= 0 && i < offer.size()) act(new Action(Action.Type.CHOOSE_CARD, offer.get(i).name())); });
-          }); }
-        else for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.GO, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
+        { List<ccue.ui.CardPick.Offer> l = new ArrayList<>();
+          for (Card cd : d.cards) l.add(offer(cd.name(), false, new Action(Action.Type.CHOOSE_CARD, cd.name())));
+          if (!l.isEmpty()) cardButton(I18n.t("ui.panel.keepACard"), I18n.t("ui.panel.keepCard", I18n.card(d.cards.get(0))), Role.GO, l, CardFaces.image(d.cards.get(0)), true); }
         break;
       case ORDER: {
         int n = 0; for (Piece p : g.pieces()) if ((p.ordered || p.detached) && p.side == d.side && !p.gone) n++;
@@ -1520,18 +1562,17 @@ public final class GamePanel extends JPanel {
         else readyButton(g, d);
         if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), Role.OPTIONAL, () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }); }
         for (int id : d.pieces) { Piece r = g.piece(id); if (r.hex == null) button(I18n.t("ui.panel.enter", I18n.piece(g, r)), Role.OPTIONAL, () -> { board.selected = id; board.repaint(); refresh(); }); }
-        for (String o : d.options) if (o.startsWith("DRAGON:")) {   // Katchu Keiba Victor / Spirit of Haya-Ji on the selected unit
-          // only the card on the button, greyed until a unit it fits is selected; the hover says what to select, then names
-          // the unit (Mark 30 Dec 2026: "the button mouseover could indicate that a unit has to be selected. The button livens
-          // up when a unit is selected, so I do not think it necessary to have that text in the button"; core v0.182.0 row)
-          Dragon x = Dragon.valueOf(o.substring(7));
-          Piece sel = board.selected == null ? null : g.piece(board.selected);
-          boolean ok = dragonFits(g, x, sel);
-          JButton b = ccue.ui.UnitMenu.forUnit(button(I18n.text().dragon(x), Role.OPTIONAL, picture(CardFaces.image(x)), () -> { if (board.selected != null) act(new Action(Action.Type.DRAGON, x.name(), String.valueOf(board.selected))); }));
-          String need = I18n.t(x == Dragon.KATCHU_KEIBA_VICTOR ? "ui.panel.dragonPickCavalry" : "ui.panel.dragonPickUnit");
-          if (ok) b.setToolTipText(I18n.t("ui.panel.playDragonOn", I18n.text().dragon(x), I18n.piece(g, sel)));
-          FrontDoor.available(b, ok, need);
-        }
+        { // Katchu Keiba Victor / Spirit of Haya-Ji on the selected unit: one button, greyed until a unit one of them fits is
+          // selected; the hover says what to select (Mark 30 Dec 2026), and the card itself shows while the mouse is on it
+          List<Dragon> may = new ArrayList<>(), fits = new ArrayList<>(); Piece sel = board.selected == null ? null : g.piece(board.selected);
+          for (String o : d.options) if (o.startsWith("DRAGON:")) { Dragon x = Dragon.valueOf(o.substring(7)); may.add(x); if (dragonFits(g, x, sel)) fits.add(x); }
+          if (!may.isEmpty()) {
+            List<ccue.ui.CardPick.Offer> l = new ArrayList<>(); List<Dragon> show = fits.isEmpty() ? may : fits;
+            for (Dragon x : show) l.add(new ccue.ui.CardPick.Offer(CardFaces.image(x), I18n.text().dragon(x), dragonCost(x), null, () -> { if (board.selected != null) act(new Action(Action.Type.DRAGON, x.name(), String.valueOf(board.selected))); }));
+            JButton b = ccue.ui.UnitMenu.forUnit(cardButton(I18n.t("ui.panel.playACard"), I18n.t("ui.panel.playDragon", I18n.text().dragon(show.get(0))), Role.OPTIONAL, l, null, false));
+            if (fits.size() == 1) b.setToolTipText(I18n.t("ui.panel.playDragonOn", I18n.text().dragon(fits.get(0)), I18n.piece(g, sel)));
+            FrontDoor.available(b, !fits.isEmpty(), I18n.t(may.size() == 1 && may.get(0) == Dragon.KATCHU_KEIBA_VICTOR ? "ui.panel.dragonPickCavalry" : "ui.panel.dragonPickUnit"));
+          } }
         break;
       case COMBAT:
         if (board.selected != null && flashText == null) promptText.setText(I18n.t("ui.panel.combatHint", dp, I18n.piece(g, g.piece(board.selected))));
@@ -1548,7 +1589,12 @@ public final class GamePanel extends JPanel {
           if (fsPlay) { flash(I18n.t("ui.panel.soloFirstStrike")); SwingUtilities.invokeLater(() -> act(new Action(Action.Type.RESPOND, "FIRST_STRIKE"))); return; }
           hideFs = true;
         }
-        for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) wholeCardOnHover(button(respondLabel(o), o.equals("STAND") ? Role.DECLINE : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o))), o);
+        List<String> withCards = new ArrayList<>();
+        for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) {
+          if (isCardOption(o)) withCards.add(o);
+          else button(respondLabel(o), o.equals("STAND") ? Role.DECLINE : Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.RESPOND, o)));
+        }
+        cardAnswers(g, withCards);
         if (reactionPause(g, d)) addReactTick();
         break;
       }
@@ -1565,7 +1611,8 @@ public final class GamePanel extends JPanel {
       case PREROLL:
         // the dice to roll on the button itself, Inspire's extra dice named (Mark 29 Dec 2026: the +1 die "should explicitly
         // add to the dice to be rolled"); Inspire says what it adds; a Dragon card's whole face on hover
-        for (String o : d.options) {
+        { List<String> withCards = new ArrayList<>(); for (String o : d.options) if (isCardOption(o)) withCards.add(o); cardAnswers(g, withCards); }
+        for (String o : d.options) if (!isCardOption(o)) {
           String label = o.equals("ROLL") ? (d.dice <= 0 ? I18n.t("ui.panel.rollDice") : d.bonusDice > 0 ? I18n.t("ui.panel.rollNInspired", d.dice, d.bonusDice) : I18n.t("ui.panel.rollN", d.dice))
               : o.equals("INSPIRE") ? I18n.t(d.bonusDice > 0 ? "ui.panel.inspireMore" : "ui.panel.inspirePlus", Math.max(1, d.inspireGain)) : I18n.text().option(o);
           JButton b = button(label, o.equals("ROLL") ? Role.GO : o.equals("INSPIRE") ? Role.COSTLY : Role.OPTIONAL, optionIcon(o), () -> act(o.equals("INSPIRE") ? new Action(Action.Type.INSPIRE) : new Action(Action.Type.RESPOND, o)));
@@ -1573,28 +1620,23 @@ public final class GamePanel extends JPanel {
           // change after the first (core FixedButtons; the fixed-buttons check caught Roll widening by 154 px)
           if (o.equals("ROLL")) at(b, "ROLL", I18n.t("ui.panel.rollN", 88), I18n.t("ui.panel.rollNInspired", 88, 88), I18n.t("ui.panel.rollDice"));
           else if (o.equals("INSPIRE")) at(b, "INSPIRE", I18n.t("ui.panel.inspirePlus", 8), I18n.t("ui.panel.inspireMore", 8));
-          wholeCardOnHover(b, o);
         }
         break;
       case DRAGON: case DRAGON_DISCARD:
-        if (d.options.size() > 3) {   // one button opening the Dragon cards by their pictures (as SOLO_KEEP above)
-          List<String> offer = new ArrayList<>(d.options); boolean play = d.kind == Kind.DRAGON; String kp = dp;
-          button(I18n.t(play ? "ui.panel.playACard" : "ui.panel.discardACard"), Role.OPTIONAL, optionIcon(offer.get(0)), () -> {
-            List<BufferedImage> faces = new ArrayList<>(); List<String> names = new ArrayList<>();
-            for (String o : offer) { BufferedImage im = null; try { im = CardFaces.image(Dragon.valueOf(o)); } catch (IllegalArgumentException e) { } faces.add(im); names.add(I18n.text().option(o)); }
-            ccue.ui.CardChooser.reopen();
-            ccue.ui.CardChooser.show("dragon", this, I18n.t(play ? "ui.chooser.playTitle" : "ui.chooser.discardTitle"), kp, faces, names, null, i -> { if (i >= 0 && i < offer.size()) act(new Action(Action.Type.DRAGON, offer.get(i))); });
-          });
-        }
-        else for (String o : d.options) wholeCardOnHover(button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(o)), Role.OPTIONAL, optionIcon(o), () -> act(new Action(Action.Type.DRAGON, o))), o);
-        button(I18n.t(d.kind == Kind.DRAGON ? "ui.panel.noDragon" : "ui.panel.keepDragons"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE)));
+        { boolean play = d.kind == Kind.DRAGON, end = endWithDiscard(g, d);
+          List<ccue.ui.CardPick.Offer> l = new ArrayList<>(); for (String o : d.options) l.add(offer(o, !play, new Action(Action.Type.DRAGON, o)));
+          if (!l.isEmpty()) cardButton(I18n.t(play ? "ui.panel.playACard" : "ui.panel.discardACard"), I18n.t(play ? "ui.panel.playDragon" : "ui.panel.discardDragon", I18n.text().option(d.options.get(0))), Role.OPTIONAL, l, faceOf(d.options.get(0)), true);
+          if (end) {
+            if (flashText == null) promptText.setText(ownSentence(g, d, I18n.t("prompt.endChoiceOrDiscard", I18n.side(g, d.side))));
+            for (String o : new String[] { "DRAGON", "HONOR" }) button(I18n.text().option(o), Role.GO, () -> endChoice(o));
+          }
+          else button(I18n.t(play ? "ui.panel.noDragon" : "ui.panel.keepDragons"), Role.DECLINE, () -> act(new Action(Action.Type.DECLINE))); }
         if (reactionPause(g, d)) addReactTick();
         break;
       case CHOOSE_CARD:
       { final String kp = dp;
         keepChooser(g, d, kp);   // core standard "Choose a card by its picture" (core CardChooser, as CCA UE)
         button(I18n.t("ui.chooser.show"), Role.OPTIONAL, () -> { ccue.ui.CardChooser.reopen(); keepChooser(g, d, kp); }); }
-        if (d.cards.size() <= 3) for (Card cd : d.cards) button(I18n.t("ui.panel.keepCard", I18n.card(cd)), Role.OPTIONAL, picture(CardFaces.image(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())));
         break;
       case ADVANCE:
         if (d.hexes.size() == 1) button(I18n.t("ui.panel.advance"), Role.GO, () -> act(new Action(Action.Type.ADVANCE, d.hexes.get(0).toString())));
@@ -2187,10 +2229,10 @@ public final class GamePanel extends JPanel {
           if (j >= 0 && dhelps.containsKey(j) && dhelps.get(j).contains(e.getPoint())) return;   // the "?" only explains the card
           if (j >= 0 && d != null && c.canAct(d.side) && d.side == handSide()) {   // a Dragon card offered now: play (or discard) it
             Dragon dc = dcards.get(j);
-            if ((d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD) && d.options.contains(dc.name())) act(new Action(Action.Type.DRAGON, dc.name()));
-            else if (d.kind == Kind.RESPOND && d.options.contains(dc.name())) act(new Action(Action.Type.RESPOND, dc.name()));
-            else if (d.kind == Kind.PREROLL && d.options.contains(dc.name())) act(new Action(Action.Type.RESPOND, dc.name()));
-            else if (d.kind == Kind.MOVE && d.options.contains("DRAGON:" + dc.name()) && board.selected != null && dragonFits(g, dc, g.piece(board.selected))) act(new Action(Action.Type.DRAGON, dc.name(), String.valueOf(board.selected)));
+            // a small menu at the card: what it does, and Cancel; the whole card beside it (core CardPick.menu)
+            if ((d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD) && d.options.contains(dc.name())) cardWays(drects.get(j), CardFaces.image(dc), I18n.text().dragon(dc), d.kind == Kind.DRAGON ? I18n.t("ui.pick.playOne") : I18n.t("ui.pick.discardOne"), d.kind == Kind.DRAGON ? dragonCost(dc) : null, new Action(Action.Type.DRAGON, dc.name()));
+            else if ((d.kind == Kind.RESPOND || d.kind == Kind.PREROLL) && d.options.contains(dc.name())) cardWays(drects.get(j), CardFaces.image(dc), I18n.text().dragon(dc), I18n.t("ui.pick.playOne"), dragonCost(dc), new Action(Action.Type.RESPOND, dc.name()));
+            else if (d.kind == Kind.MOVE && d.options.contains("DRAGON:" + dc.name()) && board.selected != null && dragonFits(g, dc, g.piece(board.selected))) cardWays(drects.get(j), CardFaces.image(dc), I18n.text().dragon(dc), I18n.t("ui.pick.playOne"), dragonCost(dc), new Action(Action.Type.DRAGON, dc.name(), String.valueOf(board.selected)));
             else if (d.kind == Kind.MOVE && d.options.contains("DRAGON:" + dc.name())) flash(I18n.t(dc == Dragon.KATCHU_KEIBA_VICTOR ? "ui.panel.dragonPickCavalry" : "ui.panel.dragonPickUnit"));
             else flash(I18n.t("ui.panel.cannotPlayDragon", I18n.text().dragon(dc)));
             return;
@@ -2203,7 +2245,7 @@ public final class GamePanel extends JPanel {
             if (d.options.contains(sl) && !upOf.get(i)) act(new Action(Action.Type.CHOOSE_CARD, sl));
             return;
           }
-          if (d.kind == Kind.SOLO_KEEP && d.side == handSide()) { if (d.cards.contains(cd)) act(new Action(Action.Type.CHOOSE_CARD, cd.name())); return; }
+          if (d.kind == Kind.SOLO_KEEP && d.side == handSide()) { if (d.cards.contains(cd)) cardWays(rects.get(i), CardFaces.image(cd), I18n.card(cd), I18n.t("ui.pick.keepOne"), null, new Action(Action.Type.CHOOSE_CARD, cd.name())); return; }
           if (i < upOf.size() && !upOf.get(i)) return;   // a face-down card
           if (d.kind == Kind.PLAY_CARD && d.side == handSide()) {
             if (!d.cards.contains(cd)) { flash(I18n.t("ui.panel.cannotPlay", I18n.card(cd))); return; }
@@ -2219,6 +2261,10 @@ public final class GamePanel extends JPanel {
      * section or sections, Army, Inspired, Counter-Attack's copy), clear of the card's text. A button plays the card
      * that way; a click anywhere else, on the card or off it, puts the card back.
      */
+    void cardWays(Rectangle r, BufferedImage im, String title, String way, String detail, Action a) {
+      Game g = c.game();
+      ccue.ui.CardPick.menu(this, r, im, title, Collections.singletonList(new ccue.ui.CardPick.Offer(null, way, detail, null, () -> act(a))), I18n.t("ui.pick.cancel"), pickSig(g, g.decision()));
+    }
     /** #32: in Manual, a card in the hand: Play it (when the rules let it be played now) or Discard it by name. */
     void cardMenu(MouseEvent e) {
       Game g = c.game(); if (g == null) return; int i = hit(e.getPoint()); Side s = handSide();
