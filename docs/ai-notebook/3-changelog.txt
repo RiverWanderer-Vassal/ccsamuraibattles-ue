@@ -2,6 +2,83 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the 
 
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.110 (2 Jan 2027) - A click means the piece you see
+- A click on the battlefield now goes to whatever is drawn on top at that spot: a Leader behind a unit can be clicked wherever the Leader shows, in every view, flat or tilted. Between figures, a click goes to what shows through. So a unit, its Leader, both, or a Leader alone can always be ordered.
+- Clicking a piece that already has its order, while orders are left, takes the order back: its outline dims at once and, after a moment (a double-click keeps the order and goes on), the order goes and a note says so. Where the rules keep the order, a note says why. Pointing at an ordered piece says "Take back this order". Clicking one of your pieces that no card can order now says so, instead of nothing happening.
+- New games: with a Leadership card, the unit in the Leader's own hex keeps its order while units linked through the Leader are ordered. Games begun with this version ask older copies of the module to update.
+- On the tilted battlefield, a press goes to the hex of what is drawn where you press: a block standing over the hex behind it means its own hex, and open ground behind a unit means that ground. Before, about one press in fourteen on a piece went to the wrong hex. Every view, flat and tilted at low, middle and high camera angles, is now checked pixel by pixel; Figures seen from the lowest angle is allowed 1.5% instead of 1%, because a spear there is thinner than a pixel can show.
+- Before a battle starts, the side bars already show each side's opening Command cards, Dragon cards and Honour & Fortune tokens.
+- Blocks lying along the battlefield's edge for Victory Banners show their bottom edge, as a block lying face up does.
+
+0.0.109 (2 Jan 2027) - Fair dice against Varrobot and after Back
+- Fixed: against Varrobot, every roll it made while its Command card showed on the battlefield came out the same (since 0.0.94). It now rolls fresh dice each time.
+- Fixed: after a game was opened from a save or log, taken back with Back or Reset, or received from the other player, the dice rolled on this computer followed the same order every time. They are random again. Games played with the online dice were not affected.
+
+0.0.108 (2 Jan 2027) - Your hand in a window of its own
+- Your hand now opens in a window of its own once the cards are dealt, sized just right for the battle's hand: the Command cards side by side across its full width (a six-card hand is one card wider than a five-card one), your Dragon cards in a row underneath. The battlefield uses the room the hand strip took. The window first opens where it hides the fewest of your own units; drag it anywhere and it stays there, and a size you give it is kept. To put the hand back on the main screen, drag the window to an edge with Shift held.
+- Games begun with this version record every rule they use, so a copy of the module too old for one of them asks its player to update instead of playing that rule the old way.
+
+0.0.107 (2 Jan 2027) - No false alarms in games with hidden cards
+- Fixed (online, real time, hands hidden): within the first few moves both computers said "The game here differs from ...'s although the moves are the same: a bug", the host's copy was sent round and an "Out of step" window could interrupt a player. Each computer checked the game against the other's including its own hidden cards, which the other can't see; now it checks only how many cards each side holds. Playing against someone still on 0.0.106: their copy may still show the message once, yours doesn't, and the game carries on.
+- Light graphics: the check for a slow computer is made once per computer and counts only the module's own drawing, so a fast computer that was busy with other programs is no longer judged slow. Every computer is checked once more the next time the module is opened; after that only your Graphics setting (Preferences) changes the graphics. A computer wrongly judged slow before gets full graphics back.
+- Hidden hands: when the online dice were busy as a game opened, your hand could stay face down for the whole game with a message that another computer held your side's cards. Now the module asks again a few seconds later and your hand appears by itself.
+- Dice on the battlefield stop redrawing as soon as they land, even when light graphics come on during a throw.
+
+0.0.106 (1 Jan 2027) - Labels laid out as in the other games
+- Labels view: each label sits where the other UE games put it (the unit in front, its Leader behind at the upper right, a unit or Leader alone in the middle), face-on with a slight bevel on its edges.
+- One block view: a Leader alone now stands where the other games stand him; on the tilted board, a little further back, level with a lone cavalry block. (The 0.0.105 notes said this already, but 0.0.105 still stood him in the middle of his hex.)
+
+0.0.105 (1 Jan 2027) - One block as the other games, tidier Blocks view
+- One block view: each block is 85% of its Labels size (foot 20.4 mm, cavalry 24.9 mm) with its thickness in proportion, a Leader's block standing beside his unit as in the other UE games, and no shadow: every block stands on the board. One block can now be seen on the tilted board; Labels always show on the flat board.
+- Blocks view (flat): side-by-side foot files now stand 2.5 mm apart and spread out while the hex has room; the Army Commander's Bodyguard stands two by two like the other foot units.
+- Turn-based games on the server use the same shared code as the other UE games. Nothing changes in how you play them.
+
+0.0.104 (1 Jan 2027) - Power of Three keeps a second First Strike hidden
+- Fixed (solo, Power of Three, hands hidden): when the side was asked whether to play First Strike and the card it had kept was a First Strike, a second First Strike drawn since was shown face up, in the hand and in the card manifest. Only the kept one shows now; the new draw stays unseen until the side's turn.
+
+0.0.103 (1 Jan 2027) - Turn rules off button, Catch-up, and the Online button
+- Turn rules off… now has its own button at the top of the commands panel, as in the other UE games. Online, the other player is asked first, and the button says who you are waiting for (click it again to take the request back). While the rules are off it reads Turn rules on…, its text slowly pulsing red.
+- More… › Catch-up (new games): when a side's turn has ended and it forgot something its card still allowed, it can complete that turn before the other side plays its Command card. It may give the orders left on the card, move units that did not move and battle with units that did not battle; nothing is ordered, moved or battles twice, and Dragon cards follow the usual rules (still one a turn). The reason goes in the battle log, and online the other player is asked to agree. The other side's start-of-turn banners are then checked again. Catch-up is not offered after a start of turn that rolled dice, captured a command tent, drew cards or destroyed a village. Samurai Battles has no optional rules that can change during a game, so More… has no Optional rules menu.
+- More… also has Battlefield in its own window (F6) and Player Aids (F1).
+- Help › Submit: send a scenario, a variation or a feature request from the module.
+- The Online button on the toolbar: connect or disconnect, join a game, leave this game's room, see rooms and players. Vassal's Retire stays hidden once a battle starts.
+- Tools › Start here as a new player: the Start Screen as a new player sees it, for this session only. Nothing is saved.
+- The battle log's own window, the Settings tabs and their order, and the "module was replaced" message now come from the part every UE game shares. The message says to save, quit the module and open it again.
+- Wording: the dice record says "undone", the statistics say "Battle dice", Direct Connection says "They use Join", and "Could not connect" points to the connection settings in Preferences.
+
+0.0.102 (1 Jan 2027) - Unit summary on hover; Shift always gives the details
+- Unit details (Mark, 1 Jan 2027: "leave on/off for the simple summary (on by default), Shift for the full popup is always on"): one setting, Unit summary on hover, on by default. Resting the pointer on a unit shows its name and strength; holding Shift shows its full details at any time, whether the summary is on or off. The old three-way Unit details choice is gone; everyone starts with the summary on.
+- The small label carries a faint second line, "Hold Shift for details", until you have used Shift on a unit three times.
+
+0.0.101 (1 Jan 2027) - The hand strip and hand window shared with every UE game
+- Hand (Mark, 1 Jan 2027: "do make the hand window / panel handling absolutely core for CCUE"): the cards' places, sizes and overlap in the band, the row, the column and the hand's own window, and where the window button sits, now come from the part every UE game shares, so the hand looks and behaves the same in each. In the band the window button is at the strip's top left; in the row and the column it is in the corner of the army's box. In the band, the row and the window the Dragon cards follow the Command cards at the same size, after a short line; in the column they keep their own box at the far end. Every card and the button stay on the strip at any window size.
+- Hand window: it opens where you left it and fits itself to the cards, never smaller than the cards need; its title names whose hand it is. Close it, or hold Shift and drag it to an edge of the battlefield, to put the hand back.
+- Fixed: after resizing the module window with the hand in the band or the row, choosing the column could leave the hand with no width.
+
+0.0.100 (1 Jan 2027) - The hand window docks only with Shift held
+- Hand in a window of its own (Mark, 31 Dec 2026): the button on the hand's strip now looks the same in every UE game, with a tooltip. The window has its normal title bar and can be minimised; the button and the More menu item bring it back. To put the hand back, close the window, or hold Shift and drag the window to the top, left or bottom edge of the battlefield: a drag without Shift no longer docks it. Shift-dragging anywhere inside the window moves it too.
+- Unit details with Shift (Mark, 1 Jan 2027): the details go as soon as Shift is let go, and never show without it.
+- A card manifest, battlefield window or hand window minimised on a Mac comes back from its button.
+
+0.0.99 (1 Jan 2027) - Dragon cards kept secret too
+- Hidden hands now cover the Dragon cards (Mark, 31 Dec 2026: "protect all cards"). In a new game between two players, the Dragon cards are dealt like the Command cards: your copy of the module learns only your own Dragon cards, and your opponent's stay face down in the save, the log and on screen until they are played, or until the game ends, when every card is shown. Games already under way carry on as they began. When you hold no Dragon card you could play, play goes straight on without asking.
+
+0.0.98 (31 Dec 2026) - Tighter card table; bigger labels
+- Card table (Mark, 31 Dec 2026): only as tall as the card in play, giving the hand about 80 pixels more. The Dragon deck and its discards are now piles with their counts, like the Command cards, and a Dragon card played this turn lies on the Dragon discards edged in its side's colour. The Honor & Fortune pool shows as its token and a number. The I Am Spartacus and Rally dice sit over the foot of the card in play.
+- Labels view (Mark, 31 Dec 2026): bigger labels, the same sizes in every UE game (foot units 24 mm against the board's hexes, mounted units and Leaders in proportion), and each unit's code drawn like its strength number, one size on every label.
+
+0.0.97 (31 Dec 2026) - Figures view; Card manifest button
+- Figures view (Mark, 31 Dec 2026): every unit and Leader is drawn as figures cut from its own block picture. Leaders stand full length behind their unit, and the Army Commander and his Bodyguard show as the rule book's black blocks. Each unit's strength sits inside its type symbol (red square, blue triangle, green circle, crossed swords), edged in the army's colour. Under Pieces › Figures in the settings: turn the unit symbols off to show each unit's strength as the Blocks view's number, or turn the number off too to show neither. The game's Leader symbols beside the Leaders are a setting of their own, off at first. "Leaders as standards" still shows a Leader as his standard instead.
+- Card manifest (Mark, 31 Dec 2026): a small list button in the card table opens it. Its window minimises like the chat window and keeps its place, and its list changes at once when the person looking changes (pass and play, playing both sides), showing only what that player can see.
+
+0.0.96 (31 Dec 2026) - Hidden hands tied to the dice; the Card manifest shows only what you can see
+- The Card manifest shows only the cards you can see on your screen. Before, one person playing both sides with hands hidden, pass and play, Power of Three and the CDG Solo System could see more cards in the manifest than on screen, and both armies' Dragon cards were listed for everyone. The rule book says to keep Dragon cards secret from the other side.
+- Power of Three: a second copy of the card you kept is no longer shown face up before your turn.
+- CDG Solo System: a slot that holds two cards again keeps the second card it already had, instead of taking a third.
+- Hidden hands, each card tied to the dice (Mark, 31 Dec 2026: "full fix next"): in new games the card you draw also depends on the dice rolled so far, so it cannot be looked up before your last roll of the turn. Games under way go on as they were.
+- Hidden hands, seats (Mark, 31 Dec 2026): a seat stays with the player who took it. When you leave it yourself, with Choose side, another player can take it up with its cards, and the other side is told if that player held a seat against them before. Nobody can take the seat of a player who is only away.
+- Hidden hands, fewer messages over the internet: what the other computer has been shown is learnt with your own card draws instead of by reading the game's whole record every minute, so a warning about it can come a little later (with your next card, or after about ten minutes of play).
+
 0.0.95 (31 Dec 2026) - Sign in with Discord to play other people; hidden hands warnings
 - Sign in with Discord to play other people (Mark, 31 Dec 2026: "make it mandatory"): a two-player game starts, and is joined, only by players signed in with Discord. The module offers the sign-in when it is needed. Solo games and games against the computer need none, and games already under way go on as they were. In every language.
 - Hidden hands, warnings (Mark, 31 Dec 2026: "a popup as well as to the log"): both players see a window, and the log a line, when a card was asked for before it was due or the cards are not dealt from this battle's deck; you see one, and the log a line, when the other computer looks at a card of yours that no rule shows, or takes your seat. New card draws are held to a tighter limit.
