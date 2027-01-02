@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.109 (2 Jan 2027) - Fair dice against Varrobot and after Back
+- Fixed: against Varrobot, every roll it made while its Command card showed on the battlefield came out the same (since 0.0.94). It now rolls fresh dice each time.
+- Fixed: after a game was opened from a save or log, taken back with Back or Reset, or received from the other player, the dice rolled on this computer followed the same order every time. They are random again. Games played with the online dice were not affected.
+
 0.0.108 (2 Jan 2027) - Your hand in a window of its own
 - Your hand now opens in a window of its own once the cards are dealt, sized just right for the battle's hand: the Command cards side by side across its full width (a six-card hand is one card wider than a five-card one), your Dragon cards in a row underneath. The battlefield uses the room the hand strip took. The window first opens where it hides the fewest of your own units; drag it anywhere and it stays there, and a size you give it is kept. To put the hand back on the main screen, drag the window to an edge with Shift held.
 - Games begun with this version record every rule they use, so a copy of the module too old for one of them asks its player to update instead of playing that rule the old way.

@@ -416,21 +416,33 @@ public class CCSBHarness {
     SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method c = CCSBUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, "Bottom"); } catch (Exception e) { e.printStackTrace(log); } });
     idle();
     log.println("BOT level " + level + " side " + VASSAL.build.module.PlayerRoster.getMySide() + " options " + m.game().options());
-    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
-    long until = System.currentTimeMillis() + 150_000; int mine = 0, start = m.game().historySize();
-    while (System.currentTimeMillis() < until && m.game().phase() != Game.Phase.OVER && m.game().historySize() - start < 60) {
+    Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r); Set<Integer> byBottom = new HashSet<>();
+    long until = System.currentTimeMillis() + Long.getLong("botSecs", 150) * 1000; int mine = 0, start = m.game().historySize();
+    while (System.currentTimeMillis() < until && m.game().phase() != Game.Phase.OVER && m.game().historySize() - start < Integer.getInteger("botSteps", 60)) {
       Decision d = m.game().decision();
-      if (d != null && d.side == Side.BOTTOM) { SwingUtilities.invokeAndWait(() -> { try { m.act(rp.choose(m.game())); } catch (IllegalArgumentException e) { } }); mine++; }
+      if (d != null && d.side == Side.BOTTOM) { int at = m.game().historySize(); SwingUtilities.invokeAndWait(() -> { try { m.act(rp.choose(m.game())); } catch (IllegalArgumentException e) { } }); for (int k = at; k < m.game().historySize(); k++) byBottom.add(k); mine++; }
       else Thread.sleep(300);
       idle();
     }
     int total = m.game().historySize() - start;
+    // the dice of the computer's steps (Napoleonics 0.1.545: every roll set off by a bot step came out the same, from a
+    // trial copy's fixed dice left on the action): each roll listed, and how many repeat the first one
+    java.util.List<String> hist = m.game().encodedHistory(); java.util.Map<String, Integer> seqs = new java.util.LinkedHashMap<>(); int botRolls = 0;
+    for (int k = 1; k < hist.size(); k++) {
+      String hk = hist.get(k); int hx = Math.max(hk.indexOf("|~H"), hk.indexOf("|~D")); ccue.engine.Wire.Parts x = ccue.engine.Wire.decode(hx < 0 ? hk : hk.substring(0, hx)); if (x.rolls.isEmpty() && x.seed == null) continue;
+      boolean bot = !byBottom.contains(k); String seq = x.seed != null ? x.prov + ":" + x.seed.substring(0, Math.min(12, x.seed.length())) : String.valueOf(x.rolls.subList(0, Math.min(4, x.rolls.size())));
+      log.println("BOT ROLL " + k + (bot ? " computer " : " player   ") + x.type + " " + seq);
+      if (bot) { botRolls++; seqs.merge(seq, 1, Integer::sum); }
+    }
+    int top = seqs.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+    log.println("BOT DICE computer steps with dice " + botRolls + ", distinct first dice " + seqs.size() + ", most repeated " + top + " " + seqs);
+    boolean sameDice = botRolls >= 4 && top * 2 > botRolls; if (sameDice) log.println("FAIL the computer's dice repeat (" + top + " of " + botRolls + " alike)");
     java.util.List<File> whys = new java.util.ArrayList<>();
     java.nio.file.Files.walk(new File(System.getProperty("user.home")).toPath()).filter(q -> q.toString().endsWith(".why")).forEach(q -> whys.add(q.toFile()));
     long lines = 0; for (File f : whys) lines += java.nio.file.Files.readAllLines(f.toPath()).size();
     log.println("BOT steps " + total + " (Bottom " + mine + ", computer " + (total - mine) + ") why files " + whys.size() + " lines " + lines);
     if (!whys.isEmpty()) { java.util.List<String> w0 = java.nio.file.Files.readAllLines(whys.get(0).toPath()); for (String l : w0.subList(0, Math.min(3, w0.size()))) log.println("BOT why: " + l); }
-    log.println("RESULT BOT " + (total - mine > 0 && lines > 0 ? "OK" : "FAIL"));
+    log.println("RESULT BOT " + (total - mine > 0 && lines > 0 && !sameDice ? "OK" : "FAIL"));
   }
 
   /** -DedgeCheck=true: Victory Banners along the board's edge (core EdgeBanners, v0.134.0): random play until both sides

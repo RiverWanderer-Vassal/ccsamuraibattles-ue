@@ -59,7 +59,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.108";
+  public static final String VERSION = "0.0.109";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1832,7 +1832,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     if (text == null) { GameModule.getGameModule().warn(I18n.t(Edition.GUEST ? "ui.guest.noText" : "ui.module.unknownScenario", scen)); return; }
     boolean another = false;
     try {
-      Game ng = Game.replay(Scenario.parse(text), history);
+      Game ng = rebuilt(Scenario.parse(text), history);
       if (Edition.GUEST && ccue.seat.SeatPlayers.choice(ng.options()) != null) {   // core standard "The Guest Module" (5): no computer player
         GameModule.getGameModule().warn(I18n.t("ui.guest.computerGame")); return;
       }
@@ -2310,7 +2310,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
     Runnable open = () -> {
       String text = Scenarios.text(d.ref); if (text == null) return;
       scenarioName = d.ref; scenarioText = text; carried.clear(); pendingOptions = null;
-      try { game = Game.replay(Scenario.parse(text), d.history); }
+      try { game = rebuilt(Scenario.parse(text), d.history); }
       catch (RuntimeException ex) { GameModule.getGameModule().warn(I18n.t("ui.classic.failed", I18n.err(game, ex))); game = null; return; }
       if (panel != null) panel.resetTour();
       showGame();
@@ -3176,13 +3176,22 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       }
       public boolean endsTurn(Game g, Action a) {
         if (!cardShown(g)) return false;   // (the copy only while a card shows)
-        try { Game cp = g.again(); int t = cp.turn(); Side s = cp.active(); cp.apply(a); return cp.turn() != t || cp.active() != s; }
-        catch (RuntimeException e) { return false; }
+        return endsTurnOn(g, a);
       }
     }, "ccsbue-ai");
     computer = new ComputerSeatTimerRef(t);
     t.start();
   }
+  /** Whether the computer's step ends its turn, tried on a copy of the game. The copy is given a fresh copy of the step:
+   *  applied as it was, the copy's fixed dice were written onto the real step, and every roll the computer made while its
+   *  card showed came out the same (Napoleonics 0.1.545; here from 0.0.94 to 0.0.108). */
+  static boolean endsTurnOn(Game g, Action a) {
+    try { Game cp = g.again(); int t = cp.turn(); Side s = cp.active(); cp.apply(a.fresh()); return cp.turn() != t || cp.active() != s; }
+    catch (RuntimeException e) { return false; }
+  }
+  /** A live game rebuilt from its record (a state arriving, a save or log opened, Back, Reset, an imported game), rolling
+   *  with its own dice from then on (Game.liveDice). */
+  static Game rebuilt(Scenario sc, List<String> history) { return Game.replay(sc, history).liveDice(); }
   /** The computer's seat when the decision in hand is its to answer here, else null. It plays only the side named in the
    *  game's start option, only on the computer of the person playing the other side, never while a person holds that
    *  side, and never while a start, roll or request is still being settled. */

@@ -158,7 +158,7 @@ public final class Game {
   /** Rolls made when the orders were given: an order can be taken back until anything more is rolled. */
   int rollsAtOrders;
 
-  private final Random rng;
+  private Random rng;
   Action current;   // package: GameCopy will not copy mid-step
   private Consumer<String> logListener;
 
@@ -323,6 +323,10 @@ public final class Game {
   /** Hidden hands: the game's cards have been published into it (the game is over). */
   public boolean hiddenPublished() { return hh != null && hh.published; }
 
+  /** This game's own dice from now on: a game rebuilt from its record (Game.replay, opening a save or log, Back, Reset, a
+   *  state arriving) rolls with replay's fixed Random(0), so every later roll made here followed one fixed sequence
+   *  (Medieval found it, 2 Jan 2027). A live game calls this once rebuilt; copies and trials keep the fixed dice. */
+  public Game liveDice() { rng = new SecureRandom(); return this; }
   public static Game replay(Scenario s, List<String> encoded) {
     java.util.function.IntFunction<String[]> pub = HiddenHands.publishedIn(encoded);   // hidden hands, published: every card shown
     if (pub == null) return replay(s, encoded, new Random(0), null);
