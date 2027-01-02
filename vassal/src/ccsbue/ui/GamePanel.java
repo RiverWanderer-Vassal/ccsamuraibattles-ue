@@ -1158,23 +1158,10 @@ public final class GamePanel extends JPanel {
     int line = (prompt.getWidth() > 0 ? prompt.getWidth() : Math.max(600, getWidth() - 40)) - (tag.isVisible() ? tag.getPreferredSize().width + 8 : 0) - 30;
     int bw = fixed.getPreferredSize().width + PromptKit.GAP; for (Component k : promptLine.getComponents()) if (k != promptText) bw += k.getPreferredSize().width + PromptKit.GAP;
     int avail = line - bw - 20;   // the answers keep their places at the end: the sentence wraps in the room left
-    // sentence and answers too long for one strip together (more than two lines beside them, or under 220 px left): the
-    // answers go on a row of their own under the sentence, which takes the whole width (as Napoleonics' stackPrompt; core
-    // standard: buttons move to a second row, nothing shrinks or runs under them. Mark's "Discard a Drago / & Fortune?")
-    boolean stack = false;
-    if (fixed.getComponentCount() > 0 && tourStep < 0) {
-      JLabel m = new JLabel("<html><div width='" + Math.max(220, avail) + "'>" + inner + "</div></html>"); m.setFont(promptText.getFont());
-      int lineH = promptText.getFontMetrics(promptText.getFont()).getHeight();
-      stack = avail < 220 || m.getPreferredSize().height > lineH * 2 + 4;
-    }
-    if (stack) { promptRow.remove(fixed); promptRow.add(fixed, BorderLayout.SOUTH); avail = line - 20; }
-    int w = Math.max(220, avail);
-    for (int i = 0; i < 4; i++) {   // CSS px and font metrics differ between platforms: measure and shrink until it fits
-      promptText.setText("<html><div style='width:" + w + "px'>" + inner + "</div></html>");
-      int over = promptText.getPreferredSize().width - Math.max(220, avail);
-      if (over <= 0 || w <= 220) break;
-      w = Math.max(220, w - over - 4);
-    }
+    // core PromptWrap (v0.259.0): the room beside the answers, or the answers on a row of their own under the sentence when
+    // it would take more than two lines beside them (Mark's "Discard a Drago / & Fortune?", 0.0.110)
+    ccue.ui.PromptWrap.Fit f = ccue.ui.PromptWrap.fit(promptText, inner, avail, line - 20, fixed.getComponentCount() > 0 && tourStep < 0, 2);
+    if (f.stack) { promptRow.remove(fixed); promptRow.add(fixed, BorderLayout.SOUTH); }
   }
   /** After the strip is laid out: a sentence wider than the room its line really has is wrapped again to that room, so it
    *  never runs under the answers (Mark's 0.0.110 picture, 2 Jan 2027: "Discard a Drago / & Fortune?" on a 1288-wide Mac
@@ -1376,6 +1363,15 @@ public final class GamePanel extends JPanel {
   }
   /** The pause offers a card this computer's hand holds (First Strike or a Dragon card). The decision is as this computer
    *  sees it, so hidden hands offer only cards in the seen hand. */
+  /** No person across the table to hide a tell from: against Varrobot, or one person playing both armies (solo, not pass and
+   *  play). Then a reaction pause with no card that can answer is never asked, whatever the setting (coordinator's ruling,
+   *  2 Jan 2027, after Mark's 0.0.110 game waited on an answer to Varrobot's card; the setting matters against people). */
+  boolean noTellToHide(Game g) {
+    if (g == null) return false;
+    if (ccue.seat.SeatPlayers.choice(g.options()) != null) return true;
+    return noTellToHide(g.solo != null, c.isHotSeat() && c.canAct(Side.TOP) && c.canAct(Side.BOTTOM), ViewOptions.on(ViewOptions.Opt.PASS_AND_PLAY));
+  }
+  static boolean noTellToHide(boolean soloSystem, boolean bothHere, boolean passAndPlay) { return soloSystem || bothHere && !passAndPlay; }
   static boolean holdsAnswer(Decision d) {
     for (String o : d.options) if (!"STAND".equals(o)) return true;
     return false;
@@ -1449,7 +1445,7 @@ public final class GamePanel extends JPanel {
     boolean mine = c.canActOn(d);
     if (!(mine && (d.kind == Kind.CHOOSE_CARD || d.kind == Kind.SOLO_KEEP || d.kind == Kind.DRAGON || d.kind == Kind.DRAGON_DISCARD))) ccue.ui.CardChooser.close();
     setTag(g, d, mine);
-    if (mine && !c.isObserver() && reactionPause(g, d) && ViewOptions.on(ViewOptions.Opt.REACT_ONLY_HOLDING) && !holdsAnswer(d) && flashText == null) {
+    if (mine && !c.isObserver() && reactionPause(g, d) && (ViewOptions.on(ViewOptions.Opt.REACT_ONLY_HOLDING) || noTellToHide(g)) && !holdsAnswer(d) && flashText == null) {
       // no card that could answer, and the player only wants asking when holding one: passed at once, no delay (Mark,
       // 31 Dec 2026: "The tell is a given. Do not have a delay.")
       promptText.setText(" ");

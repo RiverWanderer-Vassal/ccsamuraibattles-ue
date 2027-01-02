@@ -5,6 +5,7 @@ Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 - Find a copy now lists, under the box, where to look for a copy for the country your computer is set to: BoardGamePrices, BoardGameGeek's GeekMarket and eBay, as in the other Commands & Colors modules (Mark's report).
 - The scenario browser's right-hand column is now the same as in the other Commands & Colors modules: the choices under "How do you want to play?" (your army, Varrobot's level) are never cut off in a small window, and New scenario… sits with Join and Open beside Start (Mark's report).
 - A long question in the prompt strip now puts its buttons on a row of their own underneath, so its words are never hidden behind them (Mark's report: "Discard a Drago…").
+- Against Varrobot, and when you play both armies yourself, the module no longer stops to ask whether you answer a card or a roll when none of your Dragon cards can answer it: there is nobody to hide that from. Against another person, it asks as before unless you tick "Only ask when I hold a reaction card" (Mark's report: a game against Varrobot seemed to stop).
 - Every window's name now ends with the game's short name and the battle's code, and the main window names the battle you are playing.
 
 0.0.110 (2 Jan 2027) - A click means the piece you see

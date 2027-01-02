@@ -158,3 +158,5 @@ findCopy.core	Find a copy opens core's window with the three shops under every b
 browserFrame.check	Scenario browser: nothing cut off in any play mode at 1440x875 and 1280x700, Mac fonts too (core BrowserFrame.walkModes in the game's browser check)	test-code	BrowserFrame\.walkModes\(	v0.258.0
 about.frontDoor	The Start Screen and About built with core FrontDoor (card, about), not the game's own layout	code	FrontDoor\.(card|about)\(	v0.258.0
 settings.coreTabs	Settings in four tabs, named and ordered by core SettingsTabs	code	SettingsTabs\.	v0.258.0
+promptWrap.core	The prompt's question never lies under its answers (core PromptWrap.fit)	code	PromptWrap\.fit\(	v0.259.0
+promptWrap.check	The prompt's question never lies under its answers: checked at both sizes, Mac fonts, longest languages (core PromptWrap.overlaps in the game's prompt check)	test-code	PromptWrap\.overlaps\(	v0.259.0
