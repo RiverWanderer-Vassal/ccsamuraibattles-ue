@@ -48,6 +48,11 @@ public final class HandStripCheck {
       g.start(); p.refresh(); h[0] = s; h[1] = p; h[2] = f;
     });
     Standalone s = (Standalone) h[0]; GamePanel p = (GamePanel) h[1]; JFrame f = (JFrame) h[2];
+    // core v0.248.0 (Mark, 2 Jan 2027): on a fresh computer the hand is in its own window, and the board has the strip's room
+    // even before the cards are dealt; a player who docked it keeps the strip (the rest of this check)
+    String[] first = new String[1]; SwingUtilities.invokeAndWait(() -> first[0] = p.handMode());
+    check("fresh computer: the hand in its own window by default (" + first[0] + ")", "WINDOW".equals(first[0]));
+    SwingUtilities.invokeAndWait(() -> { p.handWindow.dock("BAND"); });
     // play on until the side to play holds Dragon cards, so both groups show
     RandomPlayer rp = new RandomPlayer(new Random(3));
     SwingUtilities.invokeAndWait(() -> {
