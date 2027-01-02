@@ -625,6 +625,22 @@ public final class GamePanel extends JPanel {
   }
 
   public BoardCanvas board() { return board; }
+  /**
+   * Before the start: the same battle with its opening deal made on a copy, so the side bars show each side's Command
+   * cards, Dragon cards and Honour &amp; Fortune tokens as it will begin (core v0.254.0 OpeningCounts; Mark, 2 Jan 2027: "same
+   * principle of using the card/tokens icons to show starting counts ... apply to all C&amp;C Modules"). The numbers only:
+   * the copy's cards are its own, never the game's. A game under way: itself.
+   */
+  Game opening(Game g) {
+    if (g == null || g.historySize() > 0) return g;
+    Set<String> o = new TreeSet<>(c.setOutOptions() != null ? c.setOutOptions() : Collections.emptySet());
+    o.removeIf(x -> x.startsWith("AI:") || x.startsWith("DICE:") || x.equals("SECURE_DICE"));
+    return openingCounts.of(g, false, Arrays.asList(g.scenario, o), () -> {
+      try { Game t = new Game(g.scenario, new Random()); t.start(o); return t; }
+      catch (RuntimeException e) { org.slf4j.LoggerFactory.getLogger(GamePanel.class).warn("CCSBue: no opening counts for " + g.scenario.code, e); return null; }
+    });
+  }
+  private final ccue.ui.OpeningCounts<Game> openingCounts = new ccue.ui.OpeningCounts<>();   // core v0.254.0
 
   /** Solo and hot-seat: the battlefield turns for the side to play once every animation has finished, after a short pause. */
   static final int FLIP_PAUSE_MS = 900;
@@ -1956,6 +1972,7 @@ public final class GamePanel extends JPanel {
       // the Dragon cards in hand and the Honour & Fortune tokens as icons with their numbers (core CountIcons, standard
       // "Side bar counts as icons"); their words stay in the hover
       List<ccue.ui.CountIcons.Count> counts = new ArrayList<>();
+      Game og = g; g = opening(g);   // before the start: the counts the battle will begin with (core OpeningCounts)
       counts.add(new ccue.ui.CountIcons.Count("dragon", g.dragonHand(s).size(), I18n.t("ui.panel.dragonCount", g.dragonHand(s).size()), true, CardFaces.dragonBack(), null, null, null));
       counts.add(new ccue.ui.CountIcons.Count("hf", g.honor(s), I18n.t("ui.panel.hfCount", g.honor(s)), false, Art.get("hf3d.png"), null, null, null));
       String sub = (pl != null ? pl + " · " : "") + (clockShown != null ? clockShown + " · " : "")
@@ -1965,6 +1982,7 @@ public final class GamePanel extends JPanel {
       // #42 (core "Side bar counts as icons; no cut-off text"): the hand as a card-back icon with its count, at the bar's
       // outer end; the text never cut off: the commander, then the player's name, give way first (all in the hover)
       int cards = g.hand(s).size(), cw = compact ? 17 : 21, ch = Math.round(cw * 1.4f);
+      g = og;
       int cx = mirror ? 8 : getWidth() - 8 - cw, cy = (H - ch) / 2;
       BufferedImage back = CardFaces.back();
       if (back != null) gr.drawImage(back, cx, cy, cw, ch, null); else { gr.setColor(new Color(0x7a2a1a)); gr.fillRoundRect(cx, cy, cw, ch, 4, 4); }

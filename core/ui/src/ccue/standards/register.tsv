@@ -72,6 +72,8 @@ handWindow.core	The hand window names whose hand it is (core HandWindow: "<army>
 backReset.core	Back and Reset in the prompt strip (core BackReset; no Un-order buttons)	code	BackReset\.add\(	v0.180.0
 backReset.noUnorder	Back and Reset in the prompt strip: no "Un-order <unit>" buttons	no-text	(?m)^Un-order \{0\}$	v0.180.0
 doubleClick.core	Clicks: a double-click ends the phase (core DoubleClick)	code	DoubleClick\.judge\(	v0.180.0
+orderedClick.core	A click on an ordered piece takes its order back, visibly (core OrderedClick)	code	OrderedClick\.judge\(	v0.251.0
+pieceHit.core	A click means the topmost thing drawn there (core PieceHit)	code	new (ccue\.ui\.)?PieceHit\(	v0.251.1
 blocks.mountedFile	Blocks stand on the ground of their hex (mounted files at the core spacing)	code	mountedFile\(	v0.181.0	ccnue,ccaue,ccmue,ccsbue
 leader.standardTucked	Leaders as a standard or a block (a standard tucked in beside its unit)	code	standardAt\(	v0.181.0	ccaue,ccmue
 cards.help	Special cards (never Command cards) carry a "?" help mark at the bottom right (core CardHelp)	code	CardHelp\.	v0.182.0	ccnue,ccsbue
@@ -147,3 +149,6 @@ markers.bevel	Counters and markers lying on hexes (Napoleonics, Ancients, Mediev
 hands.claimRetry	Hidden hands: a busy dice site (429, 5xx) or lost connection is asked again with growing gaps, never taken as another computer holding the hand (core ClaimRetry)	code	ClaimRetry\.of\(	v0.247.0
 hand.windowDefault	The hand in its own window by default, sized for the entitled hand size, the board laid out for it from the start (core HandWin.DEFAULT_OUT, HandWin.out, HandStrip handSize)	code	DEFAULT_OUT	v0.248.0
 versions.core	Module versions: a game's needs from core RuleVersions, every new game's option listed (a test fails on an unlisted one), needs capped at the module's own version	code	RuleVersions	v0.249.0
+pressCheck.core	A press means what is drawn there, on every board (core PressCheck)	code	PressCheck\.(measure|hexAt)\(	v0.252.0
+openingCounts.core	Opening counts by icon before the start, the Command size always shown (core OpeningCounts)	code	OpeningCounts	v0.254.0
+centredPair.core	A unit with no Leader and its counters stand centred in the hex together (core CentredPair)	code	CentredPair\.shift\(	v0.254.0
