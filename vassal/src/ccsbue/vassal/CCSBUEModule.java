@@ -2064,7 +2064,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   }
   JPanel frontCard;
   /** The game's page at GMT ("Buy the game"; Mark, 15 Nov 2026). */
-  static final String GMT_URL = "https://www.gmtgames.com/p-724-commands-colors-samurai-battles.aspx";
+  static final String GMT_URL = "https://www.gmtgames.com/p-973-commands-colors-samurai-battles-2nd-printing.aspx";
   /** The Guest Module's front page (#20): the Start Screen (Browse scenarios, Join, Open, Learn), and the Guest
    *  screen over it once a session. */
   void showGuestFront() {
