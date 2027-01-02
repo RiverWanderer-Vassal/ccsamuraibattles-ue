@@ -1,14 +1,14 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (CCSB UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Samurai Battles - Ultimate Edition for Vassal 0.0.95: module description and reuse guide
+# Commands & Colors: Samurai Battles - Ultimate Edition for Vassal 0.0.110: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.212.0 (6e1c937)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (2 Jan 2027, cc-ue-core v0.255.0 (baf0d57)). It travels with the release: `CCSamuraiBattlesUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Samurai Battles - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.0.95; **library description:** Taking Samurai Battles fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.212.0 (6e1c937))
+- **Version:** 0.0.110; **library description:** Taking Samurai Battles fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccsbue` (game) on `ccue` (shared core, cc-ue-core v0.255.0 (baf0d57))
 
 A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8, built on the shared CCN/CCA UE rules engine architecture.
 
@@ -16,25 +16,30 @@ A fully rules-enforced Commands & Colors: Samurai Battles module for VASSAL 3.8,
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (as CCA UE #20), build/CCSamuraiBattlesUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccsbue/vassal/Setup, the stand-alone runner), the computer players and the playable scenario library; it carries a browse catalogue instead (tools/java BrowseCatalogue).
 
-### What is new in 0.0.95
+### What is new in 0.0.110
 
 ```
-0.0.95 (31 Dec 2026) - Sign in with Discord to play other people; hidden hands warnings
-- Sign in with Discord to play other people (Mark, 31 Dec 2026: "make it mandatory"): a two-player game starts, and is joined, only by players signed in with Discord. The module offers the sign-in when it is needed. Solo games and games against the computer need none, and games already under way go on as they were. In every language.
-- Hidden hands, warnings (Mark, 31 Dec 2026: "a popup as well as to the log"): both players see a window, and the log a line, when a card was asked for before it was due or the cards are not dealt from this battle's deck; you see one, and the log a line, when the other computer looks at a card of yours that no rule shows, or takes your seat. New card draws are held to a tighter limit.
+0.0.110 (2 Jan 2027) - A click means the piece you see
+- A click on the battlefield now goes to whatever is drawn on top at that spot: a Leader behind a unit can be clicked wherever the Leader shows, in every view, flat or tilted. Between figures, a click goes to what shows through. So a unit, its Leader, both, or a Leader alone can always be ordered.
+- Clicking a piece that already has its order, while orders are left, takes the order back: its outline dims at once and, after a moment (a double-click keeps the order and goes on), the order goes and a note says so. Where the rules keep the order, a note says why. Pointing at an ordered piece says "Take back this order". Clicking one of your pieces that no card can order now says so, instead of nothing happening.
+- New games: with a Leadership card, the unit in the Leader's own hex keeps its order while units linked through the Leader are ordered. Games begun with this version ask older copies of the module to update.
+- On the tilted battlefield, a press goes to the hex of what is drawn where you press: a block standing over the hex behind it means its own hex, and open ground behind a unit means that ground. Before, about one press in fourteen on a piece went to the wrong hex. Every view, flat and tilted at low, middle and high camera angles, is now checked pixel by pixel; Figures seen from the lowest angle is allowed 1.5% instead of 1%, because a spear there is thinner than a pixel can show.
+- Before a battle starts, the side bars already show each side's opening Command cards, Dragon cards and Honour & Fortune tokens.
+- Blocks lying along the battlefield's edge for Victory Banners show their bottom edge, as a block lying face up does.
 ```
 
 ### Materials in the module
 
 Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the file-name prefix before the first `_`.
 
-**Images:** 257 files, 37.7 MB
+**Images:** 285 files, 38.5 MB
 
 | Family | Files | MB | Examples |
 |---|---:|---:|---|
 | `cl` | 51 | 0.18 | `cl_BigDice-2RB32.png`, `cl_BigDice-3RB32.png`, `cl_BigDice-4RB32.png` |
 | `dragon` | 41 | 4.90 | `Dragon_01.png`, `Dragon_02.png`, `Dragon_03.png` |
 | `yukidragon` | 38 | 17.56 | `YukiDragon_AMBUSH.png`, `YukiDragon_ASHIGARU_ATTACK.png`, `YukiDragon_BACK.png` |
+| `fig` | 28 | 0.82 | `fig_Army Leader Blue.png`, `fig_Army Leader.png`, `fig_Ashigaru Arquebusiers.png` |
 | `red` | 10 | 0.03 | `Red-AA.png`, `Red-AB.png`, `Red-ASP.png` |
 | `samurai` | 4 | 0.01 | `Samurai Bowmen Cavalry.png`, `Samurai Bowmen.png`, `Samurai Spearmen Cavalry.png` |
 | `unit` | 4 | 0.03 | `unit_blue_naginata.png`, `unit_blue_nodachi.png`, `unit_red_naginata.png` |
@@ -51,7 +56,7 @@ Counted from the built module `CCSamuraiBattlesUltimate.vmod`. Families are the 
 
 **Data resources:** `ccsbue/i18n (.properties)` 21; `ccsbue/lessons (.txt)` 276; `ccsbue/scenarios (.tsv)` 2; `ccsbue/scenarios (.txt)` 104
 
-**Translations (keys per language):** da 2664, de 2664, en 2152, es 2664, fr 2664, it 2664, ja 2664, ko 2664, nl 2664, pl 2664, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2664
+**Translations (keys per language):** da 2706, de 2706, en 2194, es 2706, fr 2706, it 2706, ja 2706, ko 2706, nl 2706, pl 2706, scen_da 504, scen_de 504, scen_es 504, scen_fr 504, scen_it 504, scen_ja 504, scen_ko 504, scen_nl 504, scen_pl 504, scen_zh 504, zh 2706
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 52 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 

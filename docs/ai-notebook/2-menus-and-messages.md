@@ -100,6 +100,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - White Fox Spirit [dragon.WHITE_FOX_SPIRIT]
 - Wild Winds [dragon.WILD_WINDS]
 - Wise Advisor [dragon.WISE_ADVISOR]
+- a hidden Dragon card [dragon.hidden]
 
 ## err
 
@@ -306,6 +307,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} loses a Command card: its Max Hand Size is now {1}. [log.cardFewer]
 - {0} rolls for {1}: {2}. [log.cardRoll]
 - {0} holds the castle and takes {1|one:# hit|other:# hits} instead of retreating. [log.castleHolds]
+- {0}: catch-up ended; play resumes. [log.catchUpEnd]
+- Catch-up: {0} completes its last turn under {1}; the start-of-turn banners are checked again when it ends. [log.catchUpStart]
+- {0} catches up on its last turn ({1}). [log.catchUpWhy]
 - CDG Solo System: the Card Displays are dealt (Max Hand Size: {0} {1}, {2} {3}); slots A and B are face up. [log.cdgDeal]
 - {0} is drawn and discarded. [log.cdgDiscardDrawn]
 - {0} has five face-up cards it cannot play: {1} in slot A is discarded and cards are drawn until one can be played. [log.cdgForced]
@@ -1078,7 +1082,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - for units eliminated [ui.aids.stats.banner.unit]
 - Turn by turn [ui.aids.stats.byTurn]
 - Dice [ui.aids.stats.dice]
-- Combat dice per enemy block taken [ui.aids.stats.dicePerBlock]
+- Battle dice per enemy block taken [ui.aids.stats.dicePerBlock]
 - The battle die has six faces, each once: Green Circle, Blue Triangle, Red Square, Flag, Honor & Fortune and Crossed Swords. So each face is expected on 1/6 of the dice thrown. [ui.aids.stats.dieNoteSb]
 - {0}: thrown / expected [ui.aids.stats.face]
 - The statistics could not be worked out for this game. [ui.aids.stats.failed]
@@ -1158,6 +1162,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.battleWin
 
 - Put the battlefield back in the main window [ui.battleWin.backTip]
+- Battlefield in its own window [ui.battleWin.menu]
+- The battlefield, with its side bars and prompt, in a window of its own filling its screen (a second screen if you move it there); the cards, hands and log stay here. F6 brings the other window to the front. [ui.battleWin.menuTip]
 - The battlefield in a window of its own (F6 switches windows) [ui.battleWin.openTip]
 
 ## ui.board
@@ -1373,7 +1379,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Copy details [ui.bug.copy]
 - (The debug details are on your clipboard: paste them here.) [ui.bug.debugOnClipboard]
 - The module hit an error. Please report it so that it can be fixed. Your game log is saved here, and it replays the game exactly: {0} [ui.bug.message]
-- The module file was replaced while Vassal had it open (a new version was installed), so parts of the game can no longer load and rules may be skipped. Please save, quit Vassal and start it again; your game log reopens the game. [ui.bug.moduleReplaced]
+- The module file was replaced while Vassal had it open (a new version was installed), so parts of the game can no longer load and rules may be skipped. Please save, quit the module and open it again; your game log reopens the game. [ui.bug.moduleReplaced]
 - Report on GitHub… [ui.bug.report]
 - Something went wrong [ui.bug.title]
 
@@ -1392,6 +1398,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Never [ui.cardZoom.NEVER]
 - Enlarge cards on hover [ui.cardZoom.label]
 - Automatic enlarges a card only when it is too small to read on your screen. [ui.cardZoom.tip]
+
+## ui.catchUp
+
+- {0} asks to catch up on its last turn: it completes what its Command card still allowed, before your turn goes on. Reason: {1} [ui.catchUp.ask]
 
 ## ui.changed
 
@@ -1587,10 +1597,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - ⚠ on one computer only [ui.dice.stLocal]
 - ✓ online, recorded [ui.dice.stService]
 - ✓ online, recorded (after a take-back) [ui.dice.stServiceAgain]
-- taken back [ui.dice.stUndone]
+- undone [ui.dice.stUndone]
 - Dice record [ui.dice.title]
-- Used by an action that was taken back; the new action rolled again [ui.dice.undone]
-- Used by actions that were taken back; the new actions rolled again [ui.dice.undoneMany]
+- Used by an action that was undone; the redo was rolled again [ui.dice.undone]
+- Used by actions that were undone; the redo was rolled again [ui.dice.undoneMany]
 
 ## ui.diceAnim
 
@@ -1839,6 +1849,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Hints [ui.first.hintsTitle]
 - Three steps to your first battle against Varrobot, the computer opponent. Take them in order, or go straight to step 3. [ui.first.intro]
 - Don't show Start here again [ui.first.never]
+- Start here as a new player [ui.first.preview]
+- The Start Screen as a new player sees it, with Start here open, for this session only. Nothing is saved. [ui.first.previewTip]
 - first to {0} banners [ui.first.scenario]
 - Start the module course [ui.first.startModule]
 - Start the rules lessons [ui.first.startRules]
@@ -2008,7 +2020,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.front
 
 - Could not save the game: {0} [ui.front.emailFailed]
-- Saved: {0}Your opponent moves first: send him this file now. [ui.front.emailSavedThem]
+- Saved: {0}Your opponent moves first: send them this file now. [ui.front.emailSavedThem]
 - Saved: {0}You move first: play your turn, then save and send the file to your opponent. [ui.front.emailSavedYou]
 - Rules FAQ [ui.front.faq]
 - Online play uses the Vassal game server, as set in Preferences (Server). [ui.front.foot]
@@ -2086,7 +2098,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.hand
 
-- Hold here to dock: {0} [ui.hand.dockHere]
+- Put your hand in a window of its own. To put it back, close the window, or hold Shift and drag the window to an edge of the battlefield. [ui.hand.detachTip]
+- Let go with Shift held to dock: {0} [ui.hand.dockShift]
 - would order nothing in: {0} [ui.hand.idle]
 - Hand layout [ui.hand.layout]
 - Auto [ui.hand.layout.AUTO]
@@ -2097,6 +2110,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} hand [ui.hand.title]
 - order units in the next section to widen it (one more Field Command each) [ui.hand.widens]
 - Hand in a window of its own [ui.hand.window]
+- Hold Shift and drag this window to an edge of the battlefield to put the hand back there, or close it. [ui.hand.windowTip]
 
 ## ui.handFix
 
@@ -2119,15 +2133,17 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.hidden
 
 - Another computer already holds your side's cards in this game, so your hand can't be shown here. [ui.hidden.claimRefused]
+- The card deck in this game is not the deck this battle should have. Stop this game, ask your opponent about it, and start a new one. [ui.hidden.deck]
+- The card deck in this game is not the deck this battle should have. [ui.hidden.deckLine]
+- A card was asked for before it was due, and then never dealt. This can happen when a turn is taken back, when an older save is opened, or when both players act at the same moment. It also happens when someone looks at their next card early. If none of the first three fits, ask your opponent about it. [ui.hidden.early]
 - Hidden hands could not be set up just now, so this game shows both hands as before. [ui.hidden.notUsed]
+- Another computer now holds {0}'s hand in this game. [ui.hidden.seatLine]
 - Another computer now holds your hand in this game, so new cards are sent there and not here. If that was not you, stop the game and ask your opponent. [ui.hidden.seatTaken]
+- The player on the other side held your seat earlier in this game, so they have seen some of your cards. [ui.hidden.seen]
+- The player on the other side held {0}'s seat earlier in this game and has seen some of those cards. [ui.hidden.seenLine]
 - The cards could not be dealt just now ({0}). Try the step again in a moment. [ui.hidden.serviceDown]
 - Your opponent's computer had one of your cards shown ({0}), and nothing in the game called for it. Ask your opponent about it. [ui.hidden.shownEarly]
 - A card of {0}'s ({1}) was shown to the opponent's computer, and nothing in the game called for it. [ui.hidden.shownLine]
-- Another computer now holds {0}'s hand in this game. [ui.hidden.seatLine]
-- A card was asked for before it was due, and then never dealt. This can happen when a turn is taken back, when an older save is opened, or when both players act at the same moment. It also happens when someone looks at their next card early. If none of the first three fits, ask your opponent about it. [ui.hidden.early]
-- The card deck in this game is not the deck this battle should have. Stop this game, ask your opponent about it, and start a new one. [ui.hidden.deck]
-- The card deck in this game is not the deck this battle should have. [ui.hidden.deckLine]
 - Sign in with Discord to see your hand in this game. [ui.hidden.signIn]
 
 ## ui.join
@@ -2175,9 +2191,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.lobby
 
 - (not known yet: see Vassal's server window) [ui.lobby.addressUnknown]
-- Could not connect. Check your internet connection, and the server settings in Preferences. [ui.lobby.cannotConnect]
+- Could not connect. Check your internet connection, and the connection settings in Preferences. [ui.lobby.cannotConnect]
 - Connecting… [ui.lobby.connecting]
-- Direct Connection (no server): give your opponent this address. He uses Join and types it in. [ui.lobby.directHost]
+- Direct Connection (no server): give your opponent this address. They use Join and type it in. [ui.lobby.directHost]
 - The host's address (as he gives it, for example 81.2.3.4:5050): [ui.lobby.directJoin]
 - Connecting to {0}… [ui.lobby.directSent]
 - Finding your address… [ui.lobby.findingAddress]
@@ -2288,6 +2304,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Manual tools [ui.manual.tools]
 - Cancel the order of {0} [ui.manual.unorder]
 - Why should {0} play in Manual? (The reason goes to the battle log; online, your opponent is asked to agree.) [ui.manual.why]
+- Why should your armies play in Manual? (The reason goes to the battle log; online, your opponent is asked to agree.) [ui.manual.whyAll]
 
 ## ui.mapTip
 
@@ -2459,6 +2476,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Stop looking [ui.offer.withdraw]
 - Not looking [ui.offer.withdrawn]
 
+## ui.online
+
+- Online: connect or disconnect, join a game, leave this game's room, rooms and players [ui.online.buttonTip]
+- Connect to the Vassal server [ui.online.connect]
+- Disconnect from the Vassal server [ui.online.disconnect]
+- Leave the room {0} (back to the Main Room) [ui.online.leaveRoom]
+- Rooms and players… [ui.online.rooms]
+
 ## ui.opt
 
 - Accessibility: full location descriptions (sections) [ui.opt.ACCESSIBLE_TEXT]
@@ -2477,6 +2502,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - The strength of each block [ui.opt.EDGE_BANNER_STRENGTH]
 - Show figures instead of blocks [ui.opt.FIGURES]
 - Figures: a base in the army's colour under each unit [ui.opt.FIGURE_BASES]
+- Figures: each unit's strength inside its type symbol [ui.opt.FIGURE_ICONS]
+- Figures: the game's Leader symbols beside the Leaders [ui.opt.FIGURE_LEADER_ICONS]
 - Hex coordinates on the board (A1 is the bottom left hex) [ui.opt.HEX_COORDS]
 - Hover over pieces: Summary [ui.opt.HOVER_SUMMARY]
 - Pieces: Labels [ui.opt.LABELS]
@@ -2506,6 +2533,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Move and zoom the battlefield: drag or scroll to move it, Ctrl/Cmd + scroll to zoom, Ctrl/Cmd + 0 for the whole battlefield [ui.opt.WHEEL_ZOOM]
 - Dragon cards: community reskinned deck (Minakami Yuki, Alessandro Crespi) [ui.opt.YUKI_DRAGON_DECK]
 
+## ui.order
+
+- {0} keeps this order: the units linked through this Leader rely on it. [ui.order.keptLeader]
+- {0} keeps its order: units linked through {1} rely on it. [ui.order.keptLeaderUnit]
+- No card can order {0} now. [ui.order.nothing]
+- Take back this order [ui.order.takeBackHint]
+- Order taken back from {0}. [ui.order.takenBack]
+
 ## ui.panel
 
 - Adjust Victory Banners [ui.panel.adjustBanners]
@@ -2523,6 +2558,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} cannot be played now. [ui.panel.cannotPlayDragon]
 - CARD DICE [ui.panel.cardDice]
 - The dice rolled for Shogun (used ones dimmed) [ui.panel.cardDiceTip]
+- Catch-up: {0} completes its last turn [ui.panel.catchUp]
+- Catch-up — {0} [ui.panel.catchUpPrompt]
+- Until the other side plays its Command card: order, move and battle with what {0} was still entitled to under its last card (limits included; nothing ordered, moved or battling twice). Dragon cards in its battles, as the rules allow (still one a turn). The other side's start-of-turn banners are checked again when it ends. Not offered after a start of turn that rolled dice, captured a command tent, drew cards or razed terrain. [ui.panel.catchUpTip]
 - CDG · Command {0} [ui.panel.cdgCommand]
 - Change side… [ui.panel.changeSide]
 - Click to show this army's hand [ui.panel.clickArmy]
@@ -2538,7 +2576,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Puts the debug details on the clipboard: the module and computer, the decision in hand, the last log lines and every action of this game, from which it replays exactly. [ui.panel.copyDebugTip]
 - Debug details copied to the clipboard. [ui.panel.debugCopied]
 - Deck {0} [ui.panel.deck]
-- {0} is ordered to move alone (his unit is not ordered). Click him again to cancel. [ui.panel.detached]
+- {0} is ordered to move alone (the Leader's unit is not ordered). Click the Leader again to take the order back. [ui.panel.detached]
 - Online record of this game's dice [ui.panel.diceAudit]
 - Discard a Dragon card… (+1 H&F) [ui.panel.discardACard]
 - Discard {0} (+1 H&F) [ui.panel.discardDragon]
@@ -2587,8 +2625,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Objective: permanent Victory Banner [ui.panel.objTipPerm]
 - Objective: temporary Victory Banner [ui.panel.objTipTemp]
 - Objective: wins the game [ui.panel.objTipWin]
+- Optional rules [ui.panel.optionalRules]
+- Change an optional rule during the game. It is logged as an override, with your reason, and online your opponent must agree. [ui.panel.optionalRulesTip]
 - {0|one:# unit ordered|other:# units ordered} [ui.panel.orderedSoFar]
 - Override banners… [ui.panel.overrideBanners]
+- Umpire override cancelled [ui.panel.overrideCancelled]
+- no reason given [ui.panel.overrideNoReason]
 - Reason for this override (kept with the game): [ui.panel.overrideReason]
 - Umpire override [ui.panel.overrideTitle]
 - Command card [ui.panel.phase.CARD]
@@ -2851,8 +2893,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.rulesOff
 
+- Request to turn the rules off taken back. [ui.rulesOff.cancelled]
+- Turn rules off… [ui.rulesOff.off]
+- Turn the rules off to correct the battlefield by hand (Manual): the other player is asked first. [ui.rulesOff.offTip]
+- Turn rules on… [ui.rulesOff.on]
+- The rules are off. Press to turn them back on: the battlefield is checked, then one OK, and play goes on as it stands. [ui.rulesOff.onTip]
 - RULES OFF — changes are made by hand [ui.rulesOff.strip]
 - Click to turn the rules back on [ui.rulesOff.stripTip]
+- Waiting for {0}… [ui.rulesOff.waiting]
+- The other player has been asked to turn the rules off. Click to take the request back. [ui.rulesOff.waitingTip]
 
 ## ui.scenario
 
@@ -2924,16 +2973,23 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Sign in with Discord [ui.signin.link]
 - Sign in with Discord… [ui.signin.menu]
 - Sign in with Discord: online dice know who started a game, as the Vassal Integration Services rules need. [ui.signin.menuTip]
+- Not now [ui.signin.notNow]
 - Discord sign-in is not available yet. [ui.signin.notSetUp]
 - Not signed in with Discord. [ui.signin.notSignedIn]
 - Approve in your browser. This window sees it by itself and closes. [ui.signin.opened]
 - Refresh [ui.signin.refresh]
 - Signed in with Discord as {0}. [ui.signin.signedInAs]
 - Sign in with Discord [ui.signin.title]
+- To play other people, sign in with Discord first. Solo games and games against the computer don't need it. [ui.signin.twoPlayers]
 - Unlink [ui.signin.unlink]
 - Online dice use your Discord account to know who started a game. Only your Discord name and id are kept, never your Vassal name or password. Unlink signs this account out on every computer. [ui.signin.why]
-- To play other people, sign in with Discord first. Solo games and games against the computer don't need it. [ui.signin.twoPlayers]
-- Not now [ui.signin.notNow]
+
+## ui.submit
+
+- A feature request… [ui.submit.feature]
+- Submit [ui.submit.menu]
+- A scenario… [ui.submit.scenario]
+- A variation (optional rule)… [ui.submit.variation]
 
 ## ui.table
 
@@ -3101,11 +3157,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.unitDetails
 
-- On hover [ui.unitDetails.HOVER]
-- Off [ui.unitDetails.OFF]
-- With Shift key [ui.unitDetails.SHIFT]
-- Unit details [ui.unitDetails.label]
-- Rest the pointer on a unit for its name and strength; hold Shift for its full details. On hover shows the full details at once. [ui.unitDetails.tip]
+- Hold Shift for details [ui.unitDetails.hint]
+- Unit summary on hover [ui.unitDetails.summary]
+- Rest the pointer on a unit for its name and strength. Hold Shift at any time for its full details. [ui.unitDetails.summaryTip]
 
 ## ui.version
 
