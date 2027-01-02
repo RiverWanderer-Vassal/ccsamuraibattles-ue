@@ -1,5 +1,9 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.110 (2 Jan 2027) - A click on an ordered unit picks it up
+- Clicking a unit that already has its order now picks it up to move: the ordering ends there and then, even with orders left, and a note says how many were left unused. Back gives them back. A click never takes an order back any more: to take one back, right-click the unit and choose "Take back the order", or press Back.
+- New games: with a Leadership card, the unit in the Leader's own hex keeps its order while units linked through the Leader are ordered. Games begun with this version ask older copies of the module to update.
+
 0.0.109 (2 Jan 2027) - Fair dice against Varrobot and after Back
 - Fixed: against Varrobot, every roll it made while its Command card showed on the battlefield came out the same (since 0.0.94). It now rolls fresh dice each time.
 - Fixed: after a game was opened from a save or log, taken back with Back or Reset, or received from the other player, the dice rolled on this computer followed the same order every time. They are random again. Games played with the online dice were not affected.

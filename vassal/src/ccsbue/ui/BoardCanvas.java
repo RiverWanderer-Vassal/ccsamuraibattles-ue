@@ -2659,6 +2659,8 @@ public final class BoardCanvas extends JComponent {
     if (manualMovePiece != null) { String id = manualMovePiece; manualMovePiece = null; manual("PLACE", id, h.toString()); return; }
     if (overrideMovePiece != null) { String id = overrideMovePiece; overrideMovePiece = null; panel.overrideWithReason("PLACE", id, h.toString()); return; }
     if (!c.canActOn(d)) return;
+    // the second click of a double-click on a unit the first click picked up (core OrderedClick): it stays picked up
+    if (e.getClickCount() >= 2 && h.equals(pickedUpHex) && e.getWhen() - pickedUpWhen < 1500) return;
     if (e.getClickCount() >= 2 && skipToNextPhase(gm, d, h, e)) return;   // double-click: on to the next phase
     Piece u = gm.unitAt(h), l = gm.leaderAt(h);
     boolean leaderClick = l != null && onLeader(h, e);
@@ -2673,7 +2675,7 @@ public final class BoardCanvas extends JComponent {
           else return;
         }
         if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return; }
-        if (orderedClick(gm, d, p)) return;
+        if (p.ordered || p.detached) { orderedClick(gm, d, p, h, e); return; }   // never takes the order back (core v0.250.0)
         toggleOrder(p); return;
       }
       case MOVE: {
@@ -2738,13 +2740,27 @@ public final class BoardCanvas extends JComponent {
 
   // ---------------------------------------------------------------- clicks move on to the next step (core PlayFlow)
 
-  /** The order phase with every order given: a click on an ordered unit ends ordering and picks the unit up to move. */
-  boolean orderedClick(Game gm, Decision d, Piece p) {
-    if (!ViewOptions.on(Opt.CLICK_THROUGH) || !d.pieces.isEmpty() || !p.ordered || !c.canFinish(d)) return false;
+  /** Where and when a click last picked up an ordered unit (its double-click's second click does nothing more). */
+  Hex pickedUpHex; long pickedUpWhen;
+  /**
+   * A click on a piece that has its order, while its side orders (core OrderedClick, v0.250.0; Mark, 2 Jan 2027, all five
+   * games): ordering ends and the piece is picked up to move, when ending the orders rolls and shows nothing (so Back gives
+   * them back) and the piece can then move; otherwise the orders stay and the player is told how to take one back
+   * (right-click "Take back the order", or Back). A click never takes an order back.
+   */
+  void orderedClick(Game gm, Decision d, Piece p, Hex h, MouseEvent e) {
+    if (!c.canFinish(d)) { panel.flash(I18n.t("ui.order.hasOrder", I18n.piece(gm, p))); return; }
+    final int id = p.id;
+    ccue.ui.OrderedClick.Verdict v = ccue.ui.OrderedClick.judge(Collections.singletonList(new Action(Action.Type.ORDERS_DONE)),
+        () -> new SkipTrial(gm.again()),
+        t -> { Decision td = t.g.decision(); return td != null && td.kind == Kind.MOVE && td.pieces.contains(id) && c.canActOn(td); });
+    if (v != ccue.ui.OrderedClick.Verdict.PICK_UP) { panel.flash(I18n.t("ui.order.hasOrder", I18n.piece(gm, p))); return; }
+    int left = d.pieces.isEmpty() ? 0 : d.max;   // -1: no set number (nothing to count)
     act(new Action(Action.Type.ORDERS_DONE));
     Decision nd = g().decision();
-    if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(p.id) && c.canActOn(nd)) selected = p.id;
-    repaint(); panel.refresh(); return true;
+    if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id) && c.canActOn(nd)) { selected = id; pickedUpHex = h; pickedUpWhen = e == null ? System.currentTimeMillis() : e.getWhen(); }
+    if (left > 0) panel.note(I18n.t("ui.order.pickedUp", left));
+    repaint(); panel.refresh();
   }
   /** Units outlined as still to move, and the enemy clicked (a second click on it within STILL_MS battles anyway). */
   List<Integer> stillToMove = new ArrayList<>(); Hex stillEnemy; long stillAt;
@@ -2955,6 +2971,13 @@ public final class BoardCanvas extends JComponent {
     if (au != null && panel != null && dd != null && dd.kind == Kind.MOVE && dd.pieces.contains(au.id) && c.canActPiece(dd, au)) {
       selected = au.id; repaint(); panel.refresh();
       ccue.ui.UnitMenu.mirror(m, panel.prompt);
+    }
+    // the ordering phase: "Take back the order" for an ordered piece of this side (core v0.250.0: a left-click never does)
+    if (panel != null && dd != null && dd.kind == Kind.ORDER) for (Piece p : new Piece[] { gm.unitAt(h), gm.leaderAt(h) }) {
+      if (p == null || p.side != dd.side || !(p.ordered || p.detached) || !c.canActPiece(dd, p) || !gm.canUnorder(p)) continue;
+      String who = I18n.piece(gm, p);
+      m.add(item(gm.leaderAt(h) != null && gm.unitAt(h) != null ? I18n.t("ui.order.takeBack") + ": " + who : I18n.t("ui.order.takeBack"),
+          () -> act(new Action(Action.Type.UNORDER, String.valueOf(p.id)))));
     }
     // Manual (#32): this side's pieces are changed at once, each a logged override, no reason asked and no agreement
     if (panel != null && gm.historySize() > 0) for (Piece p : new Piece[] { gm.unitAt(h), gm.leaderAt(h) }) {

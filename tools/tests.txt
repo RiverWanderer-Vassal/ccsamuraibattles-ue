@@ -6,6 +6,8 @@ classpath: $V/*:engine/src
 ccsbue.engine.TextBundlesTest
 ccsbue.vassal.RuleVersionsCheck
 ccsbue.vassal.LiveDiceCheck
+ccsbue.engine.LeaderUnitOrderTest
+ccsbue.ui.OrderedClickCheck
 ccsbue.engine.ScriptedRules
 ccsbue.engine.LessonTest
 ccsbue.engine.Soak 20 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900
