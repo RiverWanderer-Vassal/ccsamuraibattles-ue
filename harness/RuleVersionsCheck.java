@@ -31,7 +31,7 @@ public class RuleVersionsCheck {
     check(un.isEmpty(), "every option of a new game is listed: unlisted " + un);
     check(CCSBUEModule.RULES.newerThan(CCSBUEModule.VERSION).isEmpty(), "no entry newer than this build " + CCSBUEModule.VERSION + ": " + CCSBUEModule.RULES.newerThan(CCSBUEModule.VERSION));
     String need = CCSBUEModule.minVersion(Collections.singletonList(start));
-    check("0.0.110".equals(need), "a new game with everything on needs 0.0.110 (the newest entry, LEADER_UNIT): " + need);
+    check("0.0.111".equals(need), "a new game with everything on needs 0.0.111 (the newest entry, OOU_DRAGON): " + need);
     check("0.0.75".equals(CCSBUEModule.RULES.needs(Arrays.asList("SOLO:PO3"), null, CCSBUEModule.VERSION)), "a solo card system needs 0.0.75");
     check("0.0.58".equals(CCSBUEModule.RULES.needs(Arrays.asList("TOUCH_MOVE"), null, CCSBUEModule.VERSION)), "touch move needs 0.0.58");
     check("0.0.1".equals(CCSBUEModule.minVersion(Collections.singletonList("CONCEDE|START"))), "a game with no options needs nothing");

@@ -134,7 +134,13 @@ public final class Game {
    *  through the Leader are ordered (core v0.250.0, item 5; the card orders "he and up to N linked units"). Older games
    *  replay as played. */
   public static final String LEADER_UNIT = "LEADER_UNIT";
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS, CATCH_UP, LEADER_UNIT };
+  /** Games from 0.0.111: an Order One Unit card also draws one Dragon card at the end of the turn, as the card itself says
+   *  ("In addition draw one Dragon card"; the rule book's card list leaves it out; Richard Borg, BoardGameGeek thread
+   *  2651849: in addition to all other card draws and the Dragon card or Honor & Fortune). Mark, 2 Jan 2027. */
+  public static final String OOU_DRAGON = "OOU_DRAGON";
+  /** An Order One Unit card's Dragon card still to draw this end of turn. */
+  boolean oouOwed;
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS, CATCH_UP, LEADER_UNIT, OOU_DRAGON };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;
@@ -563,7 +569,7 @@ public final class Game {
     procs.clear(); active = s; cardPending = false; lastTurn = null; catchUp = false; catchUpLocked.clear();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
-    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
+    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; oouOwed = false; drawChoice.clear(); stolen = null; routes.clear();
     log("log.resumeTurn", s);
     cardDecision();
   }
@@ -1055,7 +1061,7 @@ public final class Game {
     turnRollStart = battleRollStart = rolls.size();
     for (Piece p : pieces) p.resetTurn();
     phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); oneUnitChoice = false;
-    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; drawChoice.clear(); stolen = null; routes.clear();
+    dragonPlayed.clear(); turnEffects.clear(); extraOrders = 0; orderSeq.clear(); endStep = 0; oouOwed = false; drawChoice.clear(); stolen = null; routes.clear();
     log("log.turn", active, turnLabel());
     // a unit occupying the enemy command tent hex at the start of its turn captures it
     Side enemy = active.other();
@@ -1193,6 +1199,7 @@ public final class Game {
           }
           case 3: {
             endStep = 4;
+            if (oouOwed) oouDragon();
             if (solo != null && solo.mode == Solo.Mode.CDG && honor(active) <= 2) { log("log.cdgHonor", active); gainHonor(active, 2); continue; }   // CDG playsheet: 2 or fewer tokens, the side takes 2
             Decision d = dec(Kind.END_CHOICE, active, "prompt.endChoice", active);
             d.options.add("DRAGON"); d.options.add("HONOR");
@@ -1205,6 +1212,12 @@ public final class Game {
           default: return null;
         }
       }
+    }
+    /** The Order One Unit card's own Dragon card, drawn after the discard question. */
+    void oouDragon() {
+      oouOwed = false;
+      Dragon d = drawDragon(active);
+      if (d != null) { dragonHands.get(active).add(d); log("log.oouDragon", active); } else log("log.noDragon", active);
     }
     /** The solo end-of-turn draw: CDG refills the display; Power of Three keeps one card, then draws. */
     private Decision soloEnd(Game g) {
@@ -1241,6 +1254,7 @@ public final class Game {
           Card c = Card.valueOf(a.arg(0)); if (!drawChoice.contains(c)) return false;
           drawChoice.remove(c); hands.get(active).add(c); discard.addAll(drawChoice);
           log("log.keepsOne", active); drawChoice.clear();
+          oouOwed = option(OOU_DRAGON);   // its Dragon card comes after the discard question (a card drawn at the end of the turn may not be discarded that turn)
           endStep = 2; return true;
         }
         case 3: {

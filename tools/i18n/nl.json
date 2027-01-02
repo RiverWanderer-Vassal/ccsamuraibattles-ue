@@ -328,6 +328,7 @@
  "log.noOrders": "{0} geeft geen bevelen.",
  "log.objectiveExit": "{0} bereikt zijn doel en verlaat het slagveld.",
  "log.oneUnitChoice": "Geen eenheden van die soort: 1 eenheid naar keuze van de speler mag een bevel krijgen.",
+ "log.oouDragon": "{0} trekt een drakenkaart (Eén eenheid).",
  "log.optConfirmRolls": "Bevestigde worpen: elke worp wacht op zijn Gooi, en de andere kant ziet hem aankomen.",
  "log.optTouchMove": "Aanraken is zetten: niets kan worden teruggenomen, ook het spelen van een bevelkaart niet.",
  "log.ordered": "{0} krijgt een bevel.",

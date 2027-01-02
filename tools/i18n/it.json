@@ -328,6 +328,7 @@
  "log.noOrders": "{0} non dà ordini.",
  "log.objectiveExit": "{0} raggiunge il suo obiettivo e lascia il campo di battaglia.",
  "log.oneUnitChoice": "Nessuna unità di quel tipo: si può attivare 1 unità a scelta del giocatore.",
+ "log.oouDragon": "{0} pesca una carta Drago (Un'unità).",
  "log.optConfirmRolls": "Tiri confermati: ogni tiro attende il suo Tira, e l'altra parte lo vede arrivare.",
  "log.optTouchMove": "Pezzo toccato: non si può annullare nulla, nemmeno il gioco di una carta Comando.",
  "log.ordered": "{0} viene attivata.",

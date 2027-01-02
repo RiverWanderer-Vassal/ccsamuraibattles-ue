@@ -328,6 +328,7 @@
  "log.noOrders": "{0} gives no orders.",
  "log.objectiveExit": "{0} reaches its objective and leaves the battlefield.",
  "log.oneUnitChoice": "No units of that kind: 1 unit of the player's choice may be ordered.",
+ "log.oouDragon": "{0} draws a Dragon card (Order One Unit).",
  "log.optConfirmRolls": "Confirmed rolls: each roll waits for its Roll, and the other side sees it coming.",
  "log.optTouchMove": "Touch move: nothing can be taken back, Command card play included.",
  "log.ordered": "{0} is ordered.",

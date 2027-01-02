@@ -96,7 +96,7 @@ final class LogIcons {
     String k = m.key;
     switch (k) {
       case "log.plays": case "log.counterBecomes": { Card c = arg(m, Card.class); return c != null ? new Img(CardFaces.image(c), 11, 15) : new Img(CardFaces.back(), 11, 15); }
-      case "log.playsDragon": case "log.dragonOn": case "log.dragonRoll": case "log.dragonRollOn": case "log.drawsDragon": case "log.dragonDiscarded":
+      case "log.playsDragon": case "log.dragonOn": case "log.dragonRoll": case "log.dragonRollOn": case "log.drawsDragon": case "log.oouDragon": case "log.dragonDiscarded":
         { Dragon d = arg(m, Dragon.class); return new Img(d != null && k.equals("log.playsDragon") ? CardFaces.image(d) : CardFaces.dragonBack(), 11, 15); }
       case "log.draws": case "log.keepsOne": case "log.randomDiscard": case "log.firstStrikeDraw": case "log.handGrows": return new Img(CardFaces.back(), 11, 15);
       case "log.ordered": case "log.orderedWith": case "log.autoOrdered": case "log.preOrdered": case "log.groupOrdered": return new Glyph("order", GREEN);

@@ -328,6 +328,7 @@
  "log.noOrders": "{0} no da órdenes.",
  "log.objectiveExit": "{0} alcanza su objetivo y abandona el campo de batalla.",
  "log.oneUnitChoice": "No hay unidades de ese tipo: puede darse orden a 1 unidad a elección del jugador.",
+ "log.oouDragon": "{0} roba una carta Dragón (Una unidad).",
  "log.optConfirmRolls": "Tiradas confirmadas: cada tirada espera a su Tirar, y el otro bando la ve venir.",
  "log.optTouchMove": "Pieza tocada: no se puede deshacer nada, tampoco jugar una carta de mando.",
  "log.ordered": "{0} recibe orden.",

@@ -28,6 +28,7 @@ public final class ScriptedRules {
     levySwarm();
     battleBackAsked();
     combatEndsItself();
+    oouDragon();
     terrain();
     bodyguard();
     tentCapture();
@@ -510,6 +511,40 @@ public final class ScriptedRules {
     act(g, "RESPOND|HONOR");
     eq("2 H&F taken", 2, hf(g, Side.BOTTOM));
     eq("Uesugi's turn", Side.TOP, g.active());
+  }
+
+  /** Order One Unit's own Dragon card (the card: "In addition draw one Dragon card"; new games, OOU_DRAGON): drawn after the
+   *  discard question, on top of the Dragon card or 2 H&F choice; older games draw none. */
+  static void oouDragon() {
+    Game g = gameO("|OOU_DRAGON", 0, 0, "unit: BOTTOM SSP 6,6");
+    g.hands.get(Side.BOTTOM).set(0, Card.ORDER_1_CENTER);
+    Piece a = at(g, "6,6");
+    play(g, Card.ORDER_1_CENTER); order(g, a); movesDone(g);
+    if (g.phase() == Game.Phase.COMBAT) act(g, "COMBAT_DONE");
+    int d0 = g.dragonHands.get(Side.BOTTOM).size();
+    act(g, "CHOOSE_CARD|" + g.decision().cards.get(0).name());
+    eq("no Dragon card held: straight to the choice", Decision.Kind.END_CHOICE, dk(g));
+    eq("Order One Unit: one Dragon card drawn", d0 + 1, g.dragonHands.get(Side.BOTTOM).size());
+    act(g, "RESPOND|DRAGON");
+    eq("and the choice's Dragon card too", d0 + 2, g.dragonHands.get(Side.BOTTOM).size());
+    Game o = gameO("", 0, 0, "unit: BOTTOM SSP 6,6");
+    o.hands.get(Side.BOTTOM).set(0, Card.ORDER_1_CENTER);
+    Piece oa = at(o, "6,6");
+    play(o, Card.ORDER_1_CENTER); order(o, oa); movesDone(o);
+    if (o.phase() == Game.Phase.COMBAT) act(o, "COMBAT_DONE");
+    int od = o.dragonHands.get(Side.BOTTOM).size();
+    act(o, "CHOOSE_CARD|" + o.decision().cards.get(0).name());
+    eq("older games: no extra Dragon card", od, o.dragonHands.get(Side.BOTTOM).size());
+    Game h = gameO("|OOU_DRAGON", 0, 0, "unit: BOTTOM SSP 6,6");   // holding a Dragon card: the new one is not among those it may discard
+    h.hands.get(Side.BOTTOM).set(0, Card.ORDER_1_CENTER); h.dragonHands.get(Side.BOTTOM).add(Dragon.values()[0]);
+    Piece ha = at(h, "6,6");
+    play(h, Card.ORDER_1_CENTER); order(h, ha); movesDone(h);
+    if (h.phase() == Game.Phase.COMBAT) act(h, "COMBAT_DONE");
+    act(h, "CHOOSE_CARD|" + h.decision().cards.get(0).name());
+    eq("discard asked first", Decision.Kind.DRAGON_DISCARD, dk(h));
+    eq("one Dragon card held when asked", 1, h.dragonHands.get(Side.BOTTOM).size());
+    act(h, "DECLINE");
+    eq("then the Order One Unit Dragon card", 2, h.dragonHands.get(Side.BOTTOM).size());
   }
 
   /** Bolster: support of 2 adjacent friendly units, square, leader... at most 2 flags. */
