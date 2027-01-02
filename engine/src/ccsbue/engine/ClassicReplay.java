@@ -153,7 +153,7 @@ public final class ClassicReplay {
   void play() {
     // a game of today's rules, but with its rolls and draws recorded in each action, not drawn from a seed: the steer
     // can then give each the classic log's value
-    Action start = Game.startAction(new TreeSet<>()); start.args.remove(Game.SEEDED); start.args.remove(Game.BB_ASK); start.args.remove(Game.SWARM); start.args.remove(Game.COMBAT_ENDS);   // the classic module battled back as played, swarms rolled as one unit's dice
+    Action start = Game.startAction(new TreeSet<>()); start.args.remove(Game.SEEDED); start.args.remove(Game.BB_ASK); start.args.remove(Game.SWARM); start.args.remove(Game.COMBAT_ENDS); start.args.remove(Game.OOU_DRAGON);   // the classic module battled back as played, swarms rolled as one unit's dice
     try { g.apply(start); } catch (RuntimeException e) { res.report.add("start refused: " + e.getMessage()); return; }
     List<List<Event>> ts = turns();
     int last = -1;

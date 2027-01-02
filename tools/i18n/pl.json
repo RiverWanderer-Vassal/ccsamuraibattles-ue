@@ -328,6 +328,7 @@
  "log.noOrders": "{0} nie wydaje rozkazów.",
  "log.objectiveExit": "{0} osiąga swój cel i opuszcza pole bitwy.",
  "log.oneUnitChoice": "Brak jednostek tego rodzaju: rozkaz może dostać 1 jednostka wybrana przez gracza.",
+ "log.oouDragon": "{0} dobiera kartę Smoka (Jedna jednostka).",
  "log.optConfirmRolls": "Potwierdzane rzuty: każdy rzut czeka na swoje Rzuć, a druga strona widzi, że nadchodzi.",
  "log.optTouchMove": "Dotknięty ruszony: nie można niczego cofnąć, także zagrania karty rozkazu.",
  "log.ordered": "{0} dostaje rozkaz.",

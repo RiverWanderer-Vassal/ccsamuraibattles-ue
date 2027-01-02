@@ -1,3 +1,3 @@
 {
- "prompt.endTurnDraw": "{0}: the fighting is over. End the turn to draw a Command card (until then you can still undo)."
+ "log.oouDragon": "{0} draws a Dragon card (Order One Unit)."
 }

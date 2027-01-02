@@ -59,7 +59,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.110";
+  public static final String VERSION = "0.0.111";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1530,6 +1530,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
       .option(ccsbue.engine.HiddenHands.DRAGONS, "0.0.99")   // the Dragon cards dealt by the service too
       .option(Game.CATCH_UP, "0.0.103")   // More… › Catch-up
       .option(Game.LEADER_UNIT, "0.0.110")   // the Leader's own unit keeps its order while linked units rely on it
+      .option(Game.OOU_DRAGON, "0.0.111")   // Order One Unit also draws a Dragon card (the card's own words)
       .other("ACTION", "NOTE", "0.0.10");
   static String max(String a, String b) { return newer(b, a) ? b : a; }
   /** Opening a game: refused if it needs a newer module than this one. */
