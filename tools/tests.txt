@@ -4,6 +4,7 @@
 build: bash tools/get-scenarios.sh >/dev/null 2>&1; javac -nowarn -Xlint:-options --release 11 -cp "$V/*" -d "$OUT" $(find engine/src core vassal/src engine/test harness -name '*.java') && mkdir -p "$OUT/ccsbue/i18n" "$OUT/ccsbue/scenarios" "$OUT/ccsbue/lessons" && cp engine/src/ccsbue/i18n/*.properties "$OUT/ccsbue/i18n/" && cp engine/src/ccsbue/scenarios/*.txt engine/src/ccsbue/scenarios/*.tsv "$OUT/ccsbue/scenarios/" && cp engine/src/ccsbue/lessons/*.txt "$OUT/ccsbue/lessons/"
 classpath: $V/*:engine/src
 ccsbue.engine.TextBundlesTest
+ccsbue.vassal.RuleVersionsCheck
 ccsbue.engine.ScriptedRules
 ccsbue.engine.LessonTest
 ccsbue.engine.Soak 20 engine/src/ccsbue/scenarios/G01.txt engine/src/ccsbue/scenarios/G15.txt | timeout: 900

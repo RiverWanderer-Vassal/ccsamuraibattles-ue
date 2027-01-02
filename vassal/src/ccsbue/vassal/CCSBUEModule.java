@@ -59,7 +59,7 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The game's times (core GameTimes, v0.154.0; as CCN's CCN6T): each action's wall-clock time, the whole record in
    *  every save and in the starting state of the log being written. Older modules skip the tag. */
   static final String P_TIMES = "CCSB6T\t";
-  public static final String VERSION = "0.0.107";
+  public static final String VERSION = "0.0.108";
   /** The module's full name, as the version messages give it. */
   static final String MODULE_NAME = "Commands & Colors: Samurai Battles - Ultimate Edition for Vassal";
   /** Turn-based games held on the server, with Discord notes and game channels (ServerPlay, from CCN UE by way of CCM UE;
@@ -1500,26 +1500,33 @@ public final class CCSBUEModule extends AbstractConfigurable implements GameComp
   /** The oldest module that can play a game: worked out from the rule options in its start and the steps it uses
    *  (each with the version that brought it in). */
   static String minVersion(List<String> history) {
-    String v = "0.0.1";
+    List<String> opts = new ArrayList<>(); List<String[]> others = new ArrayList<>();
     for (String a : history) {
-      if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) {
-        if (o.startsWith("DICE:")) v = max(v, "0.0.7");
-        if (o.equals(ccsbue.engine.HiddenHands.OPTION)) v = max(v, "0.0.94");   // hidden hands (0.0.43; on, with the two-copy faults fixed, from 0.0.94)
-        if (o.equals(ccsbue.engine.HiddenHands.ROLLS)) v = max(v, "0.0.96");   // hidden hands: each card tied to the dice rolled so far
-        if (o.startsWith(ccsbue.engine.HiddenHands.DRAGONS + ":")) v = max(v, "0.0.99");   // hidden hands: the Dragon cards dealt by the service too
-        else if (o.equals(Game.SEEDED) || o.equals(Game.LEADER_SPLIT) || o.equals(Game.CAV_FIELD_RANGED)) v = max(v, "0.0.8");
-        else if (o.equals(Game.HELD_START)) v = max(v, "0.0.15");
-        else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.0.58");
-        else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.0.74");
-        else if (o.equals(Game.REACT_SEEN)) v = max(v, "0.0.93");
-        else if (o.equals(Game.SWARM) || o.equals(Game.BB_ASK) || o.equals(Game.COMBAT_ENDS)) v = max(v, "0.0.94");   // a module before these would play the game differently
-        else if (o.equals(Game.CATCH_UP)) v = max(v, "0.0.103");   // More… › Catch-up
-        else if (o.startsWith("AI:") || o.startsWith(Starter.BY)) v = max(v, "0.0.10");
-      }
-      else if (a.startsWith("NOTE")) v = max(v, "0.0.10");
+      if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) { if (!o.equals("CONCEDE") && !o.equals("START")) opts.add(o); }
+      else if (a.startsWith("NOTE")) others.add(new String[] { "ACTION", "NOTE" });
     }
-    return newer(v, VERSION) ? VERSION : v;   // a build before its release number is set never refuses its own games
+    return RULES.needs(opts, others, VERSION);   // capped: a build before its release number is set never refuses its own games
   }
+  /** Every rule option a new game may carry, with the first release that plays it (core RuleVersions, v0.249.0). A game
+   *  records the highest; an older module refuses it in plain words instead of playing a rule the old way. An option
+   *  missing here fails ccsbue.engine.RuleVersionsCheck. */
+  static final ccue.engine.RuleVersions RULES = new ccue.engine.RuleVersions("0.0.1")
+      .old("AI_MANUAL_OK", "PLAYERS", "HISTORICAL_COMMAND")   // in the first public code (10 Dec 2026)
+      .option("DICE", "0.0.7")
+      .option(Game.SEEDED, "0.0.8").option(Game.LEADER_SPLIT, "0.0.8").option(Game.CAV_FIELD_RANGED, "0.0.8")
+      .option("AI", "0.0.10").option(Starter.BY, "0.0.10")
+      .option(Game.HELD_START, "0.0.15")
+      .option(Game.END_CONFIRM, "0.0.58").option("TOUCH_MOVE", "0.0.58")   // TOUCH_MOVE was unlisted until 0.0.108
+      .option(Game.CONFIRM_ROLLS, "0.0.74").option("TOURNAMENT", "0.0.74")   // TOURNAMENT unlisted until 0.0.108
+      .option("SOLO", "0.0.75")   // CDG Solo System and Power of Three (unlisted until 0.0.108; 0.0.74 did not carry them)
+      .option(Game.REACT_SEEN, "0.0.93")
+      .option(ccsbue.engine.HiddenHands.OPTION, "0.0.94").option(ccsbue.engine.HiddenHands.PROOF, "0.0.94")   // hidden hands (0.0.43; on, with the two-copy faults fixed, from 0.0.94); PROOF unlisted until 0.0.108
+      .option(Game.SWARM, "0.0.94").option(Game.BB_ASK, "0.0.94").option(Game.COMBAT_ENDS, "0.0.94")   // a module before these would play the game differently
+      .option(ccue.vassal.FairPlaySignIn.OPTION, "0.0.95")   // two-player games need sign-in (unlisted until 0.0.108)
+      .option(ccsbue.engine.HiddenHands.ROLLS, "0.0.96")   // each card tied to the dice rolled so far
+      .option(ccsbue.engine.HiddenHands.DRAGONS, "0.0.99")   // the Dragon cards dealt by the service too
+      .option(Game.CATCH_UP, "0.0.103")   // More… › Catch-up
+      .other("ACTION", "NOTE", "0.0.10");
   static String max(String a, String b) { return newer(b, a) ? b : a; }
   /** Opening a game: refused if it needs a newer module than this one. */
   /** This module refused the game in front of it as too new: its state, steps and fingerprints are ignored until another

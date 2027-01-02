@@ -1038,6 +1038,22 @@ public final class BoardCanvas extends JComponent {
     if (!tilting()) return new Point2D.Double(x, y);
     tiltSetup(); return tilt.toBoard(x, y);
   }
+  /** The side's pieces on the board, as rectangles on the screen (a hex across each), for where the hand's window first
+   *  opens (core HandWin.bestPlace: it hides the fewest of them). */
+  java.util.List<Rectangle> piecesOnScreen(Game g, Side s, boolean flipAs) {
+    boolean was = flipped; flipped = flipAs;   // measured as the board will stand (hot seat turns it for the side to play a moment later)
+    try { return piecesOnScreen(g, s); } finally { flipped = was; }
+  }
+  java.util.List<Rectangle> piecesOnScreen(Game g, Side s) {
+    java.util.List<Rectangle> out = new java.util.ArrayList<>();
+    if (!isShowing()) return out;
+    Point o = getLocationOnScreen(); int d = (int) Math.round(R * 2 * scale);
+    for (Piece p : g.pieces()) if (!p.gone && p.hex != null && p.side == s) {
+      Point2D c0 = centre(p.hex), q = toScreen(c0.getX(), c0.getY());
+      out.add(new Rectangle(o.x + (int) q.getX() - d / 2, o.y + (int) q.getY() - d / 2, d, d));
+    }
+    return out;
+  }
   /** A point in board units, on this canvas. */
   Point2D toScreen(double bx, double by) {
     if (tilting()) { tiltSetup(); Point2D t = tilt.toTilt(bx, by); bx = t.getX(); by = t.getY(); }

@@ -469,7 +469,8 @@ public final class GamePanel extends JPanel {
   String handMode() {
     Game g = c.game();
     if (handWin != null) return "WINDOW";
-    if (g != null && g.solo != null && g.solo.mode == Solo.Mode.CDG) return "COLUMN";   // the five slots, down the column
+    if (cdg(g)) return "COLUMN";   // the five slots, down the column
+    if (handWindow.out(ccue.ui.HandWin.DEFAULT_OUT)) return "WINDOW";   // the hand's own window is the default: the board takes the strip's room from the start (core v0.248.0)
     String m = ViewOptions.handLayout();
     if (m.equals("AUTO")) return "COLUMN";
     return m;
@@ -550,7 +551,27 @@ public final class GamePanel extends JPanel {
     @Override public Object[] need() { return hand.need == null ? null : new Object[] { hand, hand.need }; }
     @Override public Dimension firstSize() { return new Dimension(620, 190); }
     @Override public void made(Window w) { ((RootPaneContainer) w).getRootPane().putClientProperty("ccsbue.keep", true); }
+    @Override public int handSize() { return entitledHand(); }
+    @Override public int otherRows() { Game g = c.game(); int hs = entitledHand(); return g == null ? 0 : ccue.ui.HandStrip.otherRows(java.util.Arrays.asList(hs, g.dragonHand(hand.handSide()).size()), hs); }
+    @Override public Dimension cardShape() { return new Dimension(HandBar.CW, HandBar.CH); }
+    @Override public java.util.List<Rectangle> ownPieces() { Game g = c.game(); return g == null ? java.util.Collections.emptyList() : c.isHotSeat() ? board.piecesOnScreen(g, hand.handSide(), g.active() == Side.TOP) : board.piecesOnScreen(g, hand.handSide()); }
+    @Override public JComponent board() { return board; }
   });
+  /** The hand's window is wanted once the cards are dealt to a hand this computer may see (Mark, 2 Jan 2027: "only be
+   *  activated and appear once the game starts and cards are dealt"). */
+  static boolean cdg(Game g) { return g != null && g.solo != null && g.solo.mode == Solo.Mode.CDG; }
+  boolean handWanted(Game g) {
+    if (g == null) return false;
+    Side s = hand.handSide();
+    return c.canSeeHand(s) && !(g.hand(s).isEmpty() && g.dragonHand(s).isEmpty());
+  }
+  /** The Command hand the side is entitled to (the scenario's cards; in solo the cards held, as its hand size varies). */
+  int entitledHand() {
+    Game g = c.game(); if (g == null) return 0;
+    Side s = hand.handSide();
+    Integer n = g.scenario.cards.get(s);
+    return g.solo != null || n == null ? Math.max(1, g.hand(s).size()) : Math.max(n, g.hand(s).size());
+  }
   /** The window's place and size as HandWin keeps them (key "hand"): a window placed before 0.0.101 keeps its place. */
   static java.util.prefs.Preferences migratedHandPrefs() {
     java.util.prefs.Preferences p = handPrefs();
@@ -648,7 +669,7 @@ public final class GamePanel extends JPanel {
     wasSetOut = g.historySize() == 0;
     syncLogWindow();
     placeHands();
-    handWindow.sync(true, false);   // out again if the player left it out (core HandWin)
+    handWindow.sync(handWanted(g), ccue.ui.HandWin.DEFAULT_OUT && !cdg(g));   // out by default once the cards are dealt, or as the player left it (core HandWin, v0.248.0)
     FilmRecorder fr = c.recorder();
     if (fr != null && fr.recording() && g.phase() == Game.Phase.OVER) { fr.stop(g.historySize()); flash(I18n.t("ui.film.over")); }   // the film ends with the game
     if (g.turn() != turnSeen) { turnSeen = g.turn(); board.trackTurn(); selectedCard = null; selectedPos = -1; }
@@ -2282,6 +2303,7 @@ public final class GamePanel extends JPanel {
       int n = h.size(), nd = dh.size();
       ccue.ui.HandStrip.Spec sp = new ccue.ui.HandStrip.Spec(kind, getWidth(), getHeight()).groups(n, nd);
       sp.cw0 = HandBar.CW; sp.ch0 = HandBar.CH;
+      if (kind == ccue.ui.HandStrip.Kind.WINDOW) sp.handSize = entitledHand();   // Command cards across the window's full width, Dragon cards in rows under them (core v0.248.0)
       sp.button = kind != ccue.ui.HandStrip.Kind.WINDOW && handWin == null;
       strip = ccue.ui.HandStrip.layout(sp);
       int CW = strip.cw, CH = strip.ch; cw = CW; ch = CH;
