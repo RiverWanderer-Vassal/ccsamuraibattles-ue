@@ -1,5 +1,8 @@
 Commands & Colors: Samurai Battles - Ultimate Edition for Vassal - change log
 
+0.0.111 (not built yet)
+- The GMT game page link (Help, and the box in Quick setup) opens GMT's page for the game again (the second printing); the old address no longer worked (Mark's report).
+
 0.0.110 (2 Jan 2027) - A click means the piece you see
 - A click on the battlefield now goes to whatever is drawn on top at that spot: a Leader behind a unit can be clicked wherever the Leader shows, in every view, flat or tilted. Between figures, a click goes to what shows through. So a unit, its Leader, both, or a Leader alone can always be ordered.
 - Clicking a piece that already has its order, while orders are left, takes the order back: its outline dims at once and, after a moment (a double-click keeps the order and goes on), the order goes and a note says so. Where the rules keep the order, a note says why. Pointing at an ordered piece says "Take back this order". Clicking one of your pieces that no card can order now says so, instead of nothing happening.

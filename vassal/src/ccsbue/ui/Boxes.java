@@ -25,7 +25,7 @@ public final class Boxes {
     public List<Box> needs() { List<Box> l = new ArrayList<>(); for (String n : needs) l.add(byId(n)); return l; }
   }
   public static final Box[] ALL = {
-    new Box("base", "box cover.JPG", "https://www.gmtgames.com/p-724-commands-colors-samurai-battles.aspx"),
+    new Box("base", "box cover.JPG", "https://www.gmtgames.com/p-973-commands-colors-samurai-battles-2nd-printing.aspx"),
   };
   static Box byId(String id) { for (Box b : ALL) if (b.id.equals(id)) return b; return null; }
 
