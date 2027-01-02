@@ -398,6 +398,8 @@ final class Orders {
     Card c = g.effective;
     if (c == null) return false;
     if (c.group == Card.Group.LEADERSHIP && !g.oneUnitChoice && g.leadershipLeader > 0 && !keepsChain(g, p)) return false;
+    if (c.group == Card.Group.LEADERSHIP && !g.oneUnitChoice && g.leadershipLeader > 0 && g.option(Game.LEADER_UNIT) && !p.isLeader()
+        && p.hex.equals(g.piece(g.leadershipLeader).hex) && linkedOrdered(g) > 0) return false;   // the Leader's own unit, while linked units rely on it
     if (g.phase == Phase.ORDER) return true;
     if (g.phase != Phase.MOVE && g.phase != Phase.COMBAT) return false;
     return g.rolls.size() == g.rollsAtOrders && !Combat.anyBattled(g) && g.procs.isEmpty();

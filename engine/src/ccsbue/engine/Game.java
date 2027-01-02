@@ -130,7 +130,11 @@ public final class Game {
   /** Games from 0.0.103: More… › Catch-up (core InGameRules, rulings as Napoleonics UE) may be used. Games begun before
    *  carry on without it. */
   public static final String CATCH_UP = "CATCH_UP";
-  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS, CATCH_UP };
+  /** Games from 0.0.110: with a Leadership card, the unit in the Leader's own hex keeps its order while units linked
+   *  through the Leader are ordered (core v0.250.0, item 5; the card orders "he and up to N linked units"). Older games
+   *  replay as played. */
+  public static final String LEADER_UNIT = "LEADER_UNIT";
+  static final String[] NEW_GAMES = { SEEDED, LEADER_SPLIT, CAV_FIELD_RANGED, HELD_START, END_CONFIRM, REACT_SEEN, SWARM, BB_ASK, COMBAT_ENDS, CATCH_UP, LEADER_UNIT };
   final Map<String, String> chainHeads = new TreeMap<>();
   public final List<Roll> rolls = new ArrayList<>(); // dice shown to the UI, newest last
   public int turnRollStart, battleRollStart;

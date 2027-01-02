@@ -1,7 +1,0 @@
-{
- "log.catchUpStart": "Catch-up: {0} completes its last turn under {1}; the start-of-turn banners are checked again when it ends.",
- "log.catchUpWhy": "{0} catches up on its last turn ({1}).",
- "ui.catchUp.ask": "{0} asks to catch up on its last turn: it completes what its Command card still allowed, before your turn goes on. Reason: {1}",
- "ui.manual.whyAll": "Why should your armies play in Manual? (The reason goes to the battle log; online, your opponent is asked to agree.)",
- "ui.panel.catchUpTip": "Until the other side plays its Command card: order, move and battle with what {0} was still entitled to under its last card (limits included; nothing ordered, moved or battling twice). Dragon cards in its battles, as the rules allow (still one a turn). The other side's start-of-turn banners are checked again when it ends. Not offered after a start of turn that rolled dice, captured a command tent, drew cards or razed terrain."
-}
